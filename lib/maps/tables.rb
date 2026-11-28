@@ -41,6 +41,22 @@ module Maps
       "Trentino-Alto Adige" => "Trentino-Alto Adige", "Umbria" => "Umbria", "Valle d'Aosta" => "Valle d'Aosta", "Veneto" => "Veneto"
     }.freeze
 
+    # The regional capitals of Italy (D-412), drawn on the `italy` base only: Natural Earth's 110m populated places hold Rome and no other Italian city.
+    # id => [name_it, name_en, name_es, lat, lon]: the id is the English slug like every city id (`cagliari-it` because the ancient base has a `cagliari` in history/places); the coordinates are the centre of the city, to 0.01 degree,
+    # the precision that a drawing of 1 000 units for 13 degrees keeps.
+    ITALY_CITIES = {
+      "aosta" => [ "Aosta", "Aosta", "Aosta", 45.74, 7.32 ], "turin" => [ "Torino", "Turin", "Turín", 45.07, 7.69 ],
+      "milan" => [ "Milano", "Milan", "Milán", 45.46, 9.19 ], "trento" => [ "Trento", "Trento", "Trento", 46.07, 11.12 ],
+      "venice" => [ "Venezia", "Venice", "Venecia", 45.44, 12.32 ], "trieste" => [ "Trieste", "Trieste", "Trieste", 45.65, 13.78 ],
+      "genoa" => [ "Genova", "Genoa", "Génova", 44.41, 8.93 ], "bologna" => [ "Bologna", "Bologna", "Bolonia", 44.49, 11.34 ],
+      "florence" => [ "Firenze", "Florence", "Florencia", 43.77, 11.26 ], "perugia" => [ "Perugia", "Perugia", "Perugia", 43.11, 12.39 ],
+      "ancona" => [ "Ancona", "Ancona", "Ancona", 43.62, 13.52 ], "l-aquila" => [ "L'Aquila", "L'Aquila", "L'Aquila", 42.35, 13.40 ],
+      "campobasso" => [ "Campobasso", "Campobasso", "Campobasso", 41.56, 14.66 ], "naples" => [ "Napoli", "Naples", "Nápoles", 40.85, 14.27 ],
+      "bari" => [ "Bari", "Bari", "Bari", 41.12, 16.87 ], "potenza" => [ "Potenza", "Potenza", "Potenza", 40.64, 15.80 ],
+      "catanzaro" => [ "Catanzaro", "Catanzaro", "Catanzaro", 38.91, 16.59 ], "palermo" => [ "Palermo", "Palermo", "Palermo", 38.12, 13.36 ],
+      "cagliari-it" => [ "Cagliari", "Cagliari", "Cagliari", 39.22, 9.12 ]
+    }.freeze
+
     RIVER_MAX_RANK = 4
     HISTORIC_RIVERS = %w[Nile Danube Rhine Euphrates Tigris Rhône Po Tiber Ebro Tagus Guadalquivir Loire Seine Elbe Jordan Dnieper Don].freeze
 
@@ -87,6 +103,7 @@ module Maps
         id = "#{id}-#{p['ADM0_A3'].downcase}" if entries.key?(id)
         add.call(id, "city", p["NAME_IT"], p["NAME_EN"], p["NAME_ES"], "Natural Earth populated places NAME_IT")
       end
+      ITALY_CITIES.each { |id, (it, en, es, _lat, _lon)| add.call(id, "city", it, en, es, "ours (the regional capitals of Italy)") }
       # the rivers the bases can draw: the ranks the bases use, and the rivers of the ancient base
       { "river" => [ %w[ne_110m_rivers_lake_centerlines ne_50m_rivers_lake_centerlines], RIVER_MAX_RANK ] }.each do |kind, (files, max_rank)|
         files.each do |file|

@@ -308,7 +308,7 @@ function glossFindings(scope, out, heard = () => {}) {
     heard() // «Ascolta» reads an opened bubble after its word (D-359)
     const pop = b.parentElement.querySelector(".gloss-pop")
     if (pop && !pop.hidden) {
-      const term = text(b.parentElement.querySelector(".gloss-word") ?? b.parentElement)
+      const term = text({ textContent: [...(b.closest(".gloss") ?? b.parentElement).querySelectorAll(".gloss-word")].map((n) => n.textContent).join("") })
       const r = pop.getBoundingClientRect()
       const box = (pop.closest(".card-body, .l2-card") ?? document.documentElement).getBoundingClientRect()
       if (r.left < Math.max(0, box.left) - 1 || r.right > Math.min(window.innerWidth, box.right) + 1)

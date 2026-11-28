@@ -32,16 +32,26 @@ export function ionText(row, indices) {
 // ---- molecules --------------------------------------------------------------------------------------------------------------------------
 
 // The pose of one molecule: atoms at pixel positions from 0,0 (the top left of the box), bonds, the box size. S px per angstrom grows with the text.
-export function pose(row, F, { style = "balls", neutral = false, margin = 0 } = {}) {
+export function pose(row, F, { style = "balls", neutral = false, margin = 0, maxW = Infinity } = {}) {
   const [mx, my] = Array.isArray(margin) ? margin : [margin, margin]
-  const S = F * 3
-  const raw = row.atoms.map((a) => ({ symbol: a.symbol, x: toNumber(a.xy[0]) * S, y: -toNumber(a.xy[1]) * S, r: atomRadius(a.symbol, F, style, neutral) }))
-  const x0 = Math.min(...raw.map((a) => a.x - a.r))
-  const y0 = Math.min(...raw.map((a) => a.y - a.r))
-  const atoms = raw.map((a) => ({ ...a, x: Math.round(a.x - x0 + mx), y: Math.round(a.y - y0 + my) }))
-  const w = Math.ceil(Math.max(...raw.map((a) => a.x + a.r)) - x0) + 2 * mx
-  const h = Math.ceil(Math.max(...raw.map((a) => a.y + a.r)) - y0) + 2 * my
-  return { kind: "molecular", atoms, bonds: row.bonds ?? [], w, h, margin: my }
+  // 3 F px per angstrom; a molecule that would be wider than +maxW+ (propane or ethanol at a large text size on a phone, D-412) is drawn smaller, never
+  // below 1,8 F (a C-H bond then still shows a stick between its two discs), and fails to fit as before when even that is too wide
+  const at = (S) => {
+    const raw = row.atoms.map((a) => ({ symbol: a.symbol, x: toNumber(a.xy[0]) * S, y: -toNumber(a.xy[1]) * S, r: atomRadius(a.symbol, F, style, neutral) }))
+    const x0 = Math.min(...raw.map((a) => a.x - a.r))
+    const y0 = Math.min(...raw.map((a) => a.y - a.r))
+    const w = Math.ceil(Math.max(...raw.map((a) => a.x + a.r)) - x0) + 2 * mx
+    const h = Math.ceil(Math.max(...raw.map((a) => a.y + a.r)) - y0) + 2 * my
+    return { raw, x0, y0, w, h }
+  }
+  let S = F * 3
+  let m = at(S)
+  while (m.w > maxW && S > F * 1.8) {
+    S = Math.max(F * 1.8, S * 0.96)
+    m = at(S)
+  }
+  const atoms = m.raw.map((a) => ({ ...a, x: Math.round(a.x - m.x0 + mx), y: Math.round(a.y - m.y0 + my) }))
+  return { kind: "molecular", atoms, bonds: row.bonds ?? [], w: m.w, h: m.h, margin: my }
 }
 
 const polar = (cx, cy, r, deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy - r * Math.sin((deg * Math.PI) / 180)]

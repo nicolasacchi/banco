@@ -16,7 +16,7 @@
 import schema from "lesson/diagram_schemas/map"
 import * as N from "lesson/num"
 import * as G from "lesson/diagrams/maps/geo"
-import { fail, finish, label, labelNear, listIt, words } from "lesson/diagrams/common"
+import { fail, finish, label, labelNear, listIt, roleInfo, words } from "lesson/diagrams/common"
 import { run } from "lesson/diagrams/run"
 
 export const type = "map"
@@ -83,6 +83,9 @@ function layers(src, add, path, doc, hist, detail) {
     if (seen.includes(p.id)) add(at, `the place ${p.id} is listed twice`)
     seen.push(p.id)
   })
+  const roles = (src.sides ?? []).map((s) => s.role)
+  if (new Set(roles).size !== roles.length) add(`${path}/sides`, "a side is named twice (one line of the legend for each colour role)")
+  ;(src.sides ?? []).forEach((s, i) => lab(add, `${path}/sides/${i}/label_it`, s.label_it))
   ;(src.points ?? []).forEach((p, i) => checkPoint(p, add, `${path}/points/${i}`, doc, hist))
   ;(src.lines ?? []).forEach((l, i) => checkLine(l, add, `${path}/lines/${i}`, doc, hist))
   ;(src.routes ?? []).forEach((r, i) => {
@@ -175,6 +178,8 @@ export function view(data, eff, year) {
   const sinceIn = year === null ? [] : (eff.regions_since ?? []).filter((r) => Number(r.since) <= year)
   const bandsIn = eff.bands ?? []
   const withPattern = (items) => items.map((h, i) => ({ id: h.id, name: nm(doc, "areas", h.id), role: h.role ?? "muted", pattern: G.patternOf(items, i) }))
+  const places = (eff.places ?? []).map((p) => ({ id: p.id, name: nm(doc, "places", p.id), role: p.role }))
+  const points = (eff.points ?? []).map((p) => ({ lat: p.lat, lon: p.lon, label: p.label_it, role: p.role }))
   return {
     doc,
     title: doc.title_it,
@@ -183,8 +188,9 @@ export function view(data, eff, year) {
     graticule: eff.graticule ?? [],
     highlight: withPattern(hlIn),
     since: withPattern(sinceIn),
-    places: (eff.places ?? []).map((p) => ({ id: p.id, name: nm(doc, "places", p.id) })),
-    points: (eff.points ?? []).map((p) => ({ lat: p.lat, lon: p.lon, label: p.label_it })),
+    places,
+    points,
+    sides: sidesView(eff.sides ?? [], [...withPattern(hlIn), ...withPattern(sinceIn)], places, points),
     bands: bandsIn.map((b, i) => ({ from: b.from_lat, to: b.to_lat, label: b.label_it, role: b.role ?? "muted", pattern: G.patternOf(bandsIn, i) })),
     lines: (eff.lines ?? []).map((l) => lineView(doc, l)),
     routes: (eff.routes ?? []).map((r) => ({
@@ -195,6 +201,16 @@ export function view(data, eff, year) {
     year,
     op: eff.op_it
   }
+}
+
+// The sides of the legend (D-412): the author's word for a colour role, the pattern the role's first area wears (else solid) and what stands in that role.
+function sidesView(sides, areas, places, points) {
+  return sides.map((s) => ({
+    role: s.role,
+    label: s.label_it,
+    pattern: areas.find((a) => a.role === s.role)?.pattern ?? "solid",
+    members: [...areas.filter((a) => a.role === s.role).map((a) => a.name), ...places.filter((p) => p.role === s.role).map((p) => p.name), ...points.filter((p) => p.role === s.role && p.label).map((p) => p.label)]
+  }))
 }
 
 function lineView(doc, l) {
@@ -217,6 +233,7 @@ export function describe(data, ctx = {}) {
   out.push(v.polar ? "Il polo è al centro della carta." : "Il nord è in alto, l'ovest a sinistra e l'est a destra.")
   if (v.graticule.length) out.push(`Si vedono: ${listIt(v.graticule.map((g) => GRATICULE[g]))}.`)
   if (v.highlight.length) out.push(`In evidenza: ${listIt(v.highlight.map((h) => h.name))}.`)
+  for (const s of v.sides) out.push(s.members.length === 0 ? `${G.capital(s.label)}.` : `${G.capital(s.label)}: ${listIt(s.members)}.`)
   if (v.year !== null) out.push(v.since.length === 0 ? `Nel ${G.yearWord(v.year)}` : `Nel ${G.yearWord(v.year)} in evidenza: ${listIt(v.since.map((h) => h.name))}.`)
   for (const b of v.bands) out.push(`${G.capital(b.label ?? "fascia")}, da ${latW(b.from)} a ${latW(b.to)}.`)
   if (v.places.length) out.push(`Luoghi: ${listIt(v.places.map((p) => p.name))}.`)
@@ -253,6 +270,7 @@ export function printed(data, state = 0) {
     const v = view(data, eff, y)
     out.push(describe(data, { state, controls: y === null ? undefined : { year: y } }))
     out.push(...v.highlight.map((h) => h.name), ...v.since.map((h) => h.name), ...v.places.map((p) => p.name))
+    out.push(...v.sides.map((s) => s.label))
     out.push(...v.points.map((p) => p.label).filter(Boolean), ...v.bands.map((b) => b.label).filter(Boolean), ...v.lines.map((l) => l.name).filter(Boolean))
     for (const r of v.routes) out.push(...[r.label, ...r.via.map((x) => x.name)].filter(Boolean))
   }
@@ -522,15 +540,18 @@ function build(data, ctx) {
       }
     }
     // the points of the figure, in pixels
+    // a place or a point with a colour role is a marker in the shape of its role, in its colour (D-412); without one, the plain dot and the diamond
+    const markShape = (role, plain) => (role ? roleInfo(ctx.palette, ctx.subject, role)?.shape ?? plain : plain)
     for (const p of v.places) {
       const pl = G.placeOf(doc, p.id)
-      outside.push({ kind: "circle", cx: px(frame, pl.x), cy: py(frame, pl.y), r: 5, cls: "dg-place" })
-      items.push({ kind: "place", text: p.name, x: pl.x, y: pl.y, swatch: { kind: "place" } })
+      if (p.role) outside.push({ kind: "marker", shape: markShape(p.role, "circle"), x: px(frame, pl.x) - 8, y: py(frame, pl.y) - 8, w: 16, h: 16, cls: `dg-place dg-roled mk-${p.role}` })
+      else outside.push({ kind: "circle", cx: px(frame, pl.x), cy: py(frame, pl.y), r: 5, cls: "dg-place" })
+      items.push({ kind: "place", text: p.name, x: pl.x, y: pl.y, role: p.role, swatch: { kind: "place" } })
     }
     for (const p of v.points) {
       const [x, y] = G.projectOf(doc, G.flt(p.lat), G.flt(p.lon))
-      outside.push({ kind: "marker", shape: "diamond", x: px(frame, x) - 7, y: py(frame, y) - 7, w: 14, h: 14, cls: "dg-point mk-muted" })
-      if (p.label) items.push({ kind: "point", text: p.label, x, y, swatch: { kind: "point" } })
+      outside.push({ kind: "marker", shape: markShape(p.role, "diamond"), x: px(frame, x) - 7, y: py(frame, y) - 7, w: 14, h: 14, cls: `dg-point mk-${p.role ?? "muted"}${p.role ? " dg-roled" : ""}` })
+      if (p.label) items.push({ kind: "point", text: p.label, x, y, role: p.role, swatch: { kind: "point" } })
     }
     for (const r of v.routes) for (const n of r.via) {
       const [x, y] = nodeXY(doc, detail, n.id)
@@ -633,8 +654,10 @@ function build(data, ctx) {
     }
   }
   if (doc.approximate) legend.push({ text_it: "Confini approssimativi", swatch: { kind: "note" } })
+  // the sides first (D-412): the one line of the legend for each colour role that says whose it is, before the lines that name the regions
+  const sideLines = select ? [] : v.sides.map((s) => ({ text_it: s.label, swatch: { kind: "area", role: s.role, pattern: s.pattern } }))
   return finish(ctx, below + extra, {
-    legend: select ? [] : legend,
+    legend: select ? [] : [...sideLines, ...legend],
     targets: targetOut,
     live: !select && year !== null ? describe(data, { state: ctx.state, controls: { year } }) : "",
     states: Array.isArray(data.states) ? data.states.length : 1,

@@ -11,6 +11,8 @@ module Lessons
         data["rows"].each_with_index do |row, i|
           c.add("E-LESSON-BLOCK", "/rows/#{i}", "every row has as many cells as the header (#{width}), here #{row.size}", rule: "ragged#{i}") unless row.size == width
         end
+        words = Validation::TableWidth.message(data["header"], data["rows"], :lesson)
+        c.add("W-TABLE-WIDTH", "/header", words, rule: "table-width") if words
       end
     end
   end

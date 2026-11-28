@@ -1267,6 +1267,14 @@
           "minItems": 2,
           "maxItems": 2
         },
+        "x_label_it": {
+          "$ref": "#/$defs/label",
+          "description": "The name of the horizontal axis, drawn under it (at most 6 words)."
+        },
+        "y_label_it": {
+          "$ref": "#/$defs/label",
+          "description": "The name of the vertical axis, drawn over it (at most 6 words)."
+        },
         "grid": {
           "type": "boolean"
         },
@@ -1472,6 +1480,11 @@
                 },
                 "minItems": 0,
                 "maxItems": 4
+              },
+              "op_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
               }
             }
           },
@@ -1486,6 +1499,9 @@
         "points",
         "lines",
         "segments"
+      ],
+      "x-banco-state-only-keys": [
+        "op_it"
       ]
     },
     "sentence": {
@@ -3119,6 +3135,9 @@
         },
         "value": {
           "$ref": "#/$defs/num"
+        },
+        "role": {
+          "$ref": "#/$defs/role"
         }
       }
     },
@@ -3143,6 +3162,22 @@
             "cross",
             "grid"
           ]
+        }
+      }
+    },
+    "map_side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "label_it"
+      ],
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/role"
+        },
+        "label_it": {
+          "$ref": "#/$defs/label"
         }
       }
     },
@@ -4159,7 +4194,7 @@
             "$ref": "#/$defs/map_highlight"
           },
           "minItems": 0,
-          "maxItems": 8
+          "maxItems": 20
         },
         "bands": {
           "type": "array",
@@ -4180,6 +4215,9 @@
             "properties": {
               "id": {
                 "$ref": "#/$defs/gaz_id"
+              },
+              "role": {
+                "$ref": "#/$defs/role"
               }
             }
           },
@@ -4315,7 +4353,7 @@
                   "$ref": "#/$defs/map_highlight"
                 },
                 "minItems": 0,
-                "maxItems": 8
+                "maxItems": 20
               },
               "bands": {
                 "type": "array",
@@ -4336,6 +4374,9 @@
                   "properties": {
                     "id": {
                       "$ref": "#/$defs/gaz_id"
+                    },
+                    "role": {
+                      "$ref": "#/$defs/role"
                     }
                   }
                 },
@@ -4418,12 +4459,28 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 80
+              },
+              "sides": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/map_side"
+                },
+                "minItems": 0,
+                "maxItems": 4
               }
             }
           },
           "minItems": 2,
           "maxItems": 6,
           "description": "Each state overlays the top level, shallowly (A7); at most 6."
+        },
+        "sides": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/map_side"
+          },
+          "minItems": 0,
+          "maxItems": 4
         }
       },
       "x-banco-kind": "diagram",
@@ -4437,7 +4494,8 @@
         "arrows",
         "routes",
         "slider",
-        "regions_since"
+        "regions_since",
+        "sides"
       ],
       "x-banco-state-only-keys": [
         "op_it"

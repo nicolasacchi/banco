@@ -65,8 +65,8 @@ module Search
       def layers(hash, base, from: LAYERS) = from.filter_map { |l| hash["#{base}_#{l}"].presence }
 
       def card_of(body, term)
-        marker = "[[g:#{term.downcase}]]"
-        card = Array(body["cards"]).find { |c| JSON.generate(c).downcase.include?(marker) }
+        markers = [ "[[g:#{term.downcase}]]", "[[g:#{term.downcase}|" ] # a span with its own words: [[g:term|words]]
+        card = Array(body["cards"]).find { |c| json = JSON.generate(c).downcase; markers.any? { |m| json.include?(m) } }
         card && "scheda-#{card['n']}"
       end
     end

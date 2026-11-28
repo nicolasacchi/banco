@@ -281,17 +281,20 @@ module Lessons
       [ { "t" => "code", "v" => code }, stop + 2 ]
     end
 
-    # [[g:term]]: a term of the lesson's glossary (that it is one is the lesson check's business).
+    # [[g:term]]: a term of the lesson's glossary (that it is one is the lesson check's business); [[g:term|words]] (D-412) draws +words+ (an inflected
+    # or plural form, «sposati» for the term «sposarsi») and opens the entry of +term+.
     def gloss_span(text, start, line, head_size)
       from = start + 2 + head_size
       stop = text.index("]]", from)
       raise Refused.new(line, "an unclosed [[g: glossary span") if stop.nil?
 
-      term = text[from...stop].strip
+      term, bar, shown = text[from...stop].partition("|").map(&:strip)
       raise Refused.new(line, "an empty [[g: glossary span") if term.empty?
       raise Refused.new(line, "a glossary term that is not letters, spaces, hyphens, apostrophes and parentheses") unless term.match?(TERM)
+      raise Refused.new(line, "a glossary span [[g:term|words]] with no words after the bar") if !bar.empty? && shown.empty?
+      raise Refused.new(line, "the words of a glossary span are not letters, spaces, hyphens, apostrophes and parentheses") if !bar.empty? && !shown.match?(TERM)
 
-      [ { "t" => "gloss", "term" => term }, stop + 2 ]
+      [ { "t" => "gloss", "term" => term, **(bar.empty? ? {} : { "text" => shown }) }, stop + 2 ]
     end
 
     # [[role:text]] or [[role|it:text]] at +start+: the node and the index after the closing ]].

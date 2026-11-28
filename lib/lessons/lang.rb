@@ -76,7 +76,7 @@ module Lessons
       foreign = []
       plain = text.gsub(/\[\[(en|es|la):(.*?)\]\](?!\])/m) { foreign << [ Regexp.last_match(1), Regexp.last_match(2) ]; " m " }
                   .gsub(/\[\[code:(.*?)\]\](?!\])/m, " m ")
-                  .gsub(/\[\[g:(.*?)\]\](?!\])/m, '\1')
+                  .gsub(/\[\[g:(?:[^\]|]*\|)?(.*?)\]\](?!\])/m, '\1')
                   .gsub(/\[\[[a-z]+(?:[_-][a-z]+)*\|it:(.*?)\]\](?!\])/m, '\1')
       plain = plain.gsub(/\[\[[a-z]+(?:[_-][a-z]+)*:(.*?)\]\](?!\])/m) { foreign << [ target, Regexp.last_match(1) ]; " m " } if target
       plain = plain.gsub(/\[\[[a-z]+(?:[_-][a-z]+)*:(.*?)\]\](?!\])/m, '\1')

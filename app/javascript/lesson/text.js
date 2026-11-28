@@ -122,7 +122,7 @@ export function plainText(text) {
     if (node.t === "text") return node.v
     if (node.t === "math") return plain(node.v)
     if (node.t === "lang" || node.t === "code") return node.v
-    if (node.t === "gloss") return node.term
+    if (node.t === "gloss") return node.text ?? node.term
     return node.children ? words(node.children) : ""
   }).join("")
   return blocks.map((block) => (block.type === "p" ? words(block.children) : block.items.map((item) => words(item.children)).join(" "))).join(" ")
@@ -193,10 +193,16 @@ function place(button, pop) {
 
 // A glossary word: the word, a small book icon that is the button (a padded hit area), and the definition that opens under it (D-266). The
 // definition is hidden until asked for, so the voice reads it only after the student opened it (L10); the card lists its words anyway.
-function glossWord(term, ctx) {
+function glossWord(node, ctx) {
+  const { term } = node
+  const shown = node.text ?? term // [[g:term|words]] draws its own words and opens the entry of the term (D-412)
   const entry = ctx.glossary?.get(term.toLowerCase())
-  const word = el("span", { class: "gloss-word", text: term })
-  if (!entry) return word
+  // A term of several words wraps like any text (D-412: «scuola secondaria obbligatoria» does not fit a phone's line); its last word keeps the
+  // button, the bubble's anchor, so the icon never stands alone on a line. A one-word term is the word and the button, as before.
+  const cut = shown.trimEnd().search(/\s\S+$/)
+  const word = el("span", { class: "gloss-word", text: cut < 0 ? shown : shown.slice(cut + 1) })
+  const head = cut < 0 ? null : el("span", { class: "gloss-word", text: shown.slice(0, cut + 1) })
+  if (!entry) return head ? el("span", {}, head, word) : word
   const t = ctx.t.gloss
   const pop = el("span", { class: "gloss-pop", role: "note", hidden: "" })
   const inner = { ...ctx, glossary: null } // a word inside a definition is only a word: no glossary inside the glossary
@@ -204,7 +210,7 @@ function glossWord(term, ctx) {
   const said = (text) => (ctx.translating ? italianOf(text, ...(ctx.trScopes ?? [])) ?? text : text)
   renderInlineRich(said(entry.def_it), pop.appendChild(el("span", { class: "gloss-def" })), inner)
   if (entry.example_it) renderInlineRich(said(entry.example_it), pop.appendChild(el("span", { class: "gloss-example" })), inner)
-  const button = el("button", { type: "button", class: "gloss-btn", "aria-expanded": "false", "aria-label": `${t.what} ${term}?` }, icon("glossary", "gloss-ic"))
+  const button = el("button", { type: "button", class: "gloss-btn", "aria-expanded": "false", "aria-label": `${t.what} ${shown}?` }, icon("glossary", "gloss-ic"))
   const close = () => {
     pop.hidden = true
     button.setAttribute("aria-expanded", "false")
@@ -221,7 +227,7 @@ function glossWord(term, ctx) {
     document.addEventListener("pointerdown", outside, true)
     document.addEventListener("keydown", escape, true)
   })
-  return el("span", { class: "gloss" }, word, button, pop)
+  return head ? el("span", { class: "gloss gloss-wrap" }, head, el("span", { class: "gloss-tail" }, word, button, pop)) : el("span", { class: "gloss" }, word, button, pop)
 }
 
 function inlineNodes(nodes, parent, ctx, display = false, tiles = false, glued = false) {
@@ -253,7 +259,7 @@ function inlineNodes(nodes, parent, ctx, display = false, tiles = false, glued =
     } else if (node.t === "code") {
       parent.appendChild(el("code", { class: "code-span", text: node.v }))
     } else if (node.t === "gloss") {
-      parent.appendChild(glossWord(node.term, ctx))
+      parent.appendChild(glossWord(node, ctx))
     } else if (node.t === "role") {
       const info = roleOf(ctx.subject, node.role)
       const span = el("span", { class: `role role-${node.role}${node.lang && node.lang !== "it" ? ` lang lang-${node.lang}` : ""}` })

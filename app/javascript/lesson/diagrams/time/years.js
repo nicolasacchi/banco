@@ -268,19 +268,28 @@ export function buildYears(data, ctx, eff) {
   const periods = eff.periods ?? []
   if (periods.length) {
     const barH = lineH + 8
-    const rowsEnd = []
+    const sz = Math.round(f * 0.8)
+    // Each period claims the span it covers: its bar and, when its label is under the bar (the bar is too short for the words), the label's own box, pushed back
+    // inside the figure when it would run past the right edge. A bar too short for its marker (a small box) has the marker beside the label, never sticking
+    // out of the bar (D-412: at 390 px a period was a small box with its label outside the figure). A period goes to the first row where its span touches no other.
+    const claims = []
     const placed = periods.map((p, i) => {
       const a = Math.max(x0, xOf(p.from))
       const b = Math.min(x1, xOf(p.to))
       const text = plain(p.label_it)
       const need = Math.ceil(ctx.measure(text, f).w) + Math.round(f * 0.8) + 30 // marker, paddings and a little room so that the label never wraps inside its bar
       const inner = b - a >= need
-      let row = rowsEnd.findIndex((end) => end <= a - 6)
-      if (row < 0) row = rowsEnd.length
-      rowsEnd[row] = inner ? b : Math.max(b, Math.min(a + need, x1))
-      return { p, i, a, b, text, inner, row }
+      const markInBar = b - a >= sz + 16
+      const lead = inner || markInBar ? 0 : sz + 6 // the marker before the label under the bar
+      const textW = Math.ceil(Math.min(ctx.measure(text, f, W - 12 - lead).w, W - 12 - lead))
+      const lx = Math.max(6, Math.min(a, W - 6 - lead - textW)) // where the label under the bar starts (its marker, when it has one)
+      const span = inner ? [a, b] : [Math.min(a, lx), Math.max(b, lx + lead + textW)]
+      let row = 0
+      while ((claims[row] ?? []).some(([from, to]) => span[0] < to + 6 && from < span[1] + 6)) row += 1
+      ;(claims[row] ??= []).push(span)
+      return { p, i, a, b, text, inner, markInBar, lead, row, lx }
     })
-    const outsideH = Math.max(0, ...placed.filter((q) => !q.inner).map((q) => ctx.measure(q.text, f, W - 12).h + 2))
+    const outsideH = Math.max(0, ...placed.filter((q) => !q.inner).map((q) => ctx.measure(q.text, f, W - 12 - q.lead).h + 2))
     const rowH = barH + outsideH + 6
     for (const q of placed) {
       const top = y + q.row * rowH
@@ -288,11 +297,16 @@ export function buildYears(data, ctx, eff) {
       roles.push(q.p.role)
       shape(ctx, "rect", { x: q.a, y: top, w: Math.max(q.b - q.a, 2), h: barH, r: 8, cls: `dg-tl-period mk-${role}`, key: `pd:${q.i + 1}`, ...(select && set === "periods" ? { target: `t${q.i + 1}` } : {}) })
       if (select) continue
-      const sz = Math.round(f * 0.8)
-      shape(ctx, "marker", { shape: shapeOf(ctx, role), x: q.a + 8, y: top + (barH - sz) / 2, w: sz, h: sz, cls: `mk-${role} dg-tl-periodmark`, key: `pd:${q.i + 1}:mark` })
-      const tx = q.a + 8 + sz + 6
-      if (q.inner) label(ctx, q.text, tx, top + 4, { anchor: "start", maxW: q.b - tx - 6, cls: "dg-tl-periodlabel", key: `pd:${q.i + 1}:label` })
-      else label(ctx, q.text, Math.max(6, Math.min(q.a, W - 6 - Math.ceil(Math.min(ctx.measure(q.text, f, W - 12).w, W - 12)))), top + barH + 2, { anchor: "start", maxW: W - 12, cls: "dg-tl-periodlabel dg-tl-outside", key: `pd:${q.i + 1}:label` })
+      const mark = (x, yTop) => shape(ctx, "marker", { shape: shapeOf(ctx, role), x, y: yTop, w: sz, h: sz, cls: `mk-${role} dg-tl-periodmark`, key: `pd:${q.i + 1}:mark` })
+      if (q.inner) {
+        mark(q.a + 8, top + (barH - sz) / 2)
+        const tx = q.a + 8 + sz + 6
+        label(ctx, q.text, tx, top + 4, { anchor: "start", maxW: q.b - tx - 6, cls: "dg-tl-periodlabel", key: `pd:${q.i + 1}:label` })
+      } else {
+        if (q.markInBar) mark(q.a + 8, top + (barH - sz) / 2)
+        else mark(q.lx, top + barH + 2 + (lineH - sz) / 2)
+        label(ctx, q.text, q.lx + q.lead, top + barH + 2, { anchor: "start", maxW: W - 12 - q.lead, cls: "dg-tl-periodlabel dg-tl-outside", key: `pd:${q.i + 1}:label` })
+      }
     }
     y += (Math.max(...placed.map((q) => q.row)) + 1) * rowH
   }

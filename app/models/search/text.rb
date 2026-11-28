@@ -44,6 +44,7 @@ module Search
     def plain(text)
       s = text.to_s.gsub("\r\n", "\n")
       s = s.gsub(/\$\$.*?\$\$/m, " ").gsub(/\$[^$\n]*\$/, " ")
+      s = s.gsub(/\[\[g:[^\]|]*\|/, "[[g:") # [[g:term|words]] reads as its words
       s = s.gsub(/\[\[[a-z]+(?:[_-][a-z]+)*(?:\|it)?:(.*?)\]\](?!\])/m, '\1')
       s = s.gsub(/\[([^\[\]]*)\]\((?:scheda|argomento):[^()]*\)/, '\1')
       s.gsub(/\*\*|^\s*[-*]\s+|^\s*\d+\.\s+/, " ").gsub(/\s+/, " ").gsub(/\s+([.,;:!?])/, '\\1').strip

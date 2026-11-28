@@ -50,6 +50,12 @@ names:
     name_en: Amsterdam
     name_es: Ámsterdam
     source: Natural Earth populated places NAME_IT
+  ancona:
+    kind: city
+    name_it: Ancona
+    name_en: Ancona
+    name_es: Ancona
+    source: ours (the regional capitals of Italy)
   andorra:
     kind: city
     name_it: Andorra la Vella
@@ -68,6 +74,12 @@ names:
     name_en: Antananarivo
     name_es: Antananarivo
     source: Natural Earth populated places NAME_IT
+  aosta:
+    kind: city
+    name_it: Aosta
+    name_en: Aosta
+    name_es: Aosta
+    source: ours (the regional capitals of Italy)
   apia:
     kind: city
     name_it: Apia
@@ -164,6 +176,12 @@ names:
     name_en: Banjul
     name_es: Banjul
     source: Natural Earth populated places NAME_IT
+  bari:
+    kind: city
+    name_it: Bari
+    name_en: Bari
+    name_es: Bari
+    source: ours (the regional capitals of Italy)
   basseterre:
     kind: city
     name_it: Basseterre
@@ -242,6 +260,12 @@ names:
     name_en: Bogotá
     name_es: Bogotá
     source: Natural Earth populated places NAME_IT
+  bologna:
+    kind: city
+    name_it: Bologna
+    name_en: Bologna
+    name_es: Bolonia
+    source: ours (the regional capitals of Italy)
   brasilia:
     kind: city
     name_it: Brasilia
@@ -296,12 +320,24 @@ names:
     name_en: Bujumbura
     name_es: Buyumbura
     source: Natural Earth populated places NAME_IT
+  cagliari-it:
+    kind: city
+    name_it: Cagliari
+    name_en: Cagliari
+    name_es: Cagliari
+    source: ours (the regional capitals of Italy)
   cairo:
     kind: city
     name_it: Il Cairo
     name_en: Cairo
     name_es: El Cairo
     source: Natural Earth populated places NAME_IT
+  campobasso:
+    kind: city
+    name_it: Campobasso
+    name_en: Campobasso
+    name_es: Campobasso
+    source: ours (the regional capitals of Italy)
   canberra:
     kind: city
     name_it: Canberra
@@ -332,6 +368,12 @@ names:
     name_en: Castries
     name_es: Castries
     source: Natural Earth populated places NAME_IT
+  catanzaro:
+    kind: city
+    name_it: Catanzaro
+    name_en: Catanzaro
+    name_es: Catanzaro
+    source: ours (the regional capitals of Italy)
   chengdu:
     kind: city
     name_it: Chengdu
@@ -440,6 +482,12 @@ names:
     name_en: Dushanbe
     name_es: Dusambé
     source: Natural Earth populated places NAME_IT
+  florence:
+    kind: city
+    name_it: Firenze
+    name_en: Florence
+    name_es: Florencia
+    source: ours (the regional capitals of Italy)
   freetown:
     kind: city
     name_it: Freetown
@@ -464,6 +512,12 @@ names:
     name_en: Geneva
     name_es: Ginebra
     source: Natural Earth populated places NAME_IT
+  genoa:
+    kind: city
+    name_it: Genova
+    name_en: Genoa
+    name_es: Génova
+    source: ours (the regional capitals of Italy)
   georgetown:
     kind: city
     name_it: Georgetown
@@ -644,6 +698,12 @@ names:
     name_en: Kyoto
     name_es: Kioto
     source: Natural Earth populated places NAME_IT
+  l-aquila:
+    kind: city
+    name_it: L'Aquila
+    name_en: L'Aquila
+    name_es: L'Aquila
+    source: ours (the regional capitals of Italy)
   la-paz:
     kind: city
     name_it: La Paz
@@ -818,6 +878,12 @@ names:
     name_en: Miami
     name_es: Miami
     source: Natural Earth populated places NAME_IT
+  milan:
+    kind: city
+    name_it: Milano
+    name_en: Milan
+    name_es: Milán
+    source: ours (the regional capitals of Italy)
   minsk:
     kind: city
     name_it: Minsk
@@ -884,6 +950,12 @@ names:
     name_en: Nairobi
     name_es: Nairobi
     source: Natural Earth populated places NAME_IT
+  naples:
+    kind: city
+    name_it: Napoli
+    name_en: Naples
+    name_es: Nápoles
+    source: ours (the regional capitals of Italy)
   nassau:
     kind: city
     name_it: Nassau
@@ -962,6 +1034,12 @@ names:
     name_en: Ouagadougou
     name_es: Uagadugú
     source: Natural Earth populated places NAME_IT
+  palermo:
+    kind: city
+    name_it: Palermo
+    name_en: Palermo
+    name_es: Palermo
+    source: ours (the regional capitals of Italy)
   palikir:
     kind: city
     name_it: Palikir
@@ -986,6 +1064,12 @@ names:
     name_en: Paris
     name_es: París
     source: Natural Earth populated places NAME_IT
+  perugia:
+    kind: city
+    name_it: Perugia
+    name_en: Perugia
+    name_es: Perugia
+    source: ours (the regional capitals of Italy)
   phnom-penh:
     kind: city
     name_it: Phnom Penh
@@ -1034,6 +1118,12 @@ names:
     name_en: Porto-Novo
     name_es: Porto Novo
     source: Natural Earth populated places NAME_IT
+  potenza:
+    kind: city
+    name_it: Potenza
+    name_en: Potenza
+    name_es: Potenza
+    source: ours (the regional capitals of Italy)
   prague:
     kind: city
     name_it: Praga
@@ -1334,6 +1424,18 @@ names:
     name_en: Toronto
     name_es: Toronto
     source: Natural Earth populated places NAME_IT
+  trento:
+    kind: city
+    name_it: Trento
+    name_en: Trento
+    name_es: Trento
+    source: ours (the regional capitals of Italy)
+  trieste:
+    kind: city
+    name_it: Trieste
+    name_en: Trieste
+    name_es: Trieste
+    source: ours (the regional capitals of Italy)
   tripoli:
     kind: city
     name_it: Tripoli
@@ -1346,6 +1448,12 @@ names:
     name_en: Tunis
     name_es: Túnez
     source: Natural Earth populated places NAME_IT
+  turin:
+    kind: city
+    name_it: Torino
+    name_en: Turin
+    name_es: Turín
+    source: ours (the regional capitals of Italy)
   ulaanbaatar:
     kind: city
     name_it: Ulan Bator
@@ -1388,6 +1496,12 @@ names:
     name_en: Vatican City
     name_es: Ciudad del Vaticano
     source: Natural Earth populated places NAME_IT
+  venice:
+    kind: city
+    name_it: Venezia
+    name_en: Venice
+    name_es: Venecia
+    source: ours (the regional capitals of Italy)
   victoria:
     kind: city
     name_it: Victoria

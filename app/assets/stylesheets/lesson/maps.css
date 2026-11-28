@@ -25,6 +25,8 @@
 .dg-node { stroke: var(--surface); stroke-width: 2px; }
 .dg-place { fill: var(--text); stroke: var(--surface); stroke-width: 2.5px; }
 .dg-point { stroke: var(--surface); stroke-width: 2px; fill: var(--text); }
+/* a place or a point with a colour role (D-412): the role gives the fill, a surface ring keeps it apart from the land */
+.dg-map .dg-roled { stroke: var(--surface); stroke-width: 2.5px; }
 .dg-frame { fill: none; stroke: var(--line); stroke-width: 2px; }
 .dg-north { fill: var(--text); }
 .dg-compass { color: var(--muted); font-weight: 700; line-height: 1.3; }

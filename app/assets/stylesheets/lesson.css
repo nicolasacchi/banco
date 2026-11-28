@@ -155,6 +155,7 @@ body.student:has(.l2-top) #student-menu, body.student:has(.l2-top) .topbar, body
 .l2 .callout-ic { width: 2.1em; height: 2.1em; color: var(--primary); margin-top: 0.1em; }
 [data-theme="dark"] .callout-ic { color: var(--text); }
 .callout-head { margin: 0; font-size: 0.8em; color: var(--muted); font-weight: 800; }
+.callout-title { margin: 0.05em 0 0.1em; font-weight: 800; line-height: 1.3; }
 .callout-body p { margin: 0.2em 0; }
 .callout-warning { background: color-mix(in srgb, var(--brass) 18%, var(--surface)); border-left-color: var(--brass-dark); }
 .callout-warning .callout-ic { color: var(--brass-dark); }
@@ -177,6 +178,9 @@ body.student:has(.l2-top) #student-menu, body.student:has(.l2-top) .topbar, body
 .marker { width: 1.1em; height: 1.1em; vertical-align: -0.2em; margin-right: 0.3em; }
 .l2 .katex { font-size: 1.1em; font-family: inherit; font-weight: inherit; }
 .l2 .katex .mathnormal, .l2 .katex .mathit, .l2 .katex .mord:not(.mathbf), .l2 .katex .mbin, .l2 .katex .mopen, .l2 .katex .mclose, .l2 .katex .mpunct, .l2 .katex .minner { font-family: "Banco Digits", "Atkinson Hyperlegible", "Banco Symbols", KaTeX_Main, Verdana, sans-serif; font-style: normal; }
+/* mhchem's invisible \rlap{\phantom{X}} (every \ce{} that has a subscript, 3 to 6 px) is out of the flow and transparent: it only adds width past the formula's end, which a line-end formula
+   in a lesson read as an overflow of a few px (D-412; the items do the same since D-393). Not drawn, so that no trailing \; is needed before a mark (W-MATH-SPACE-PUNCT). */
+.l2 .katex .rlap > .katex-inner > [style*="transparent"] { display: none; }
 .l2 .katex .mrel { font-family: "Banco Digits", "Atkinson Hyperlegible", "Banco Symbols", KaTeX_Main, Verdana, sans-serif; font-style: normal; }
 .l2 .katex .mord.text { font-family: "Banco Digits", "Atkinson Hyperlegible", "Banco Symbols", sans-serif; font-weight: inherit; }
 .l2 .katex .mathbf { font-weight: 700; }
@@ -494,6 +498,7 @@ details.more { border: 1px solid var(--rule); border-radius: 0.8em; padding: 0 1
 .dg-icon use { stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dg-svg .role-subject, .dg-svg .role-predicate, .dg-svg .role-object, .dg-svg .role-complement { background: none; }
 .dg-tick-label { color: var(--text); }
+.dg-axis-name { color: var(--text); font-weight: 700; } /* the name of an axis of a cartesian plane (D-412) */
 
 /* the balance (E7): a beam on a stand, rounded pans in the member colours, boxes (the unknown) as purple squares with an x,
    units as brass bells with a 1. Right and wrong use no red and no green. */

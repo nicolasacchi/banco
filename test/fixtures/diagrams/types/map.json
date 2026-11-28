@@ -812,6 +812,290 @@
    ]
   },
   {
+   "name": "map-italy-sides",
+   "subject": "geography",
+   "data": {
+    "type": "map",
+    "alt_it": "L'Italia divisa in due parti con le regioni colorate e alcune città segnate. Il disegno ha parole semplici e dice che cosa si vede nella carta.",
+    "base": "italy",
+    "highlight": [
+     {
+      "id": "piemonte",
+      "role": "place"
+     },
+     {
+      "id": "lombardia",
+      "role": "place"
+     },
+     {
+      "id": "veneto",
+      "role": "place"
+     },
+     {
+      "id": "emilia-romagna",
+      "role": "place"
+     },
+     {
+      "id": "liguria",
+      "role": "place"
+     },
+     {
+      "id": "toscana",
+      "role": "place"
+     },
+     {
+      "id": "lazio",
+      "role": "temperate"
+     },
+     {
+      "id": "campania",
+      "role": "temperate"
+     },
+     {
+      "id": "puglia",
+      "role": "temperate"
+     },
+     {
+      "id": "calabria",
+      "role": "temperate"
+     },
+     {
+      "id": "sicilia",
+      "role": "temperate"
+     },
+     {
+      "id": "sardegna",
+      "role": "temperate"
+     }
+    ],
+    "sides": [
+     {
+      "role": "place",
+      "label_it": "Nord"
+     },
+     {
+      "role": "temperate",
+      "label_it": "Centro e Sud"
+     }
+    ],
+    "places": [
+     {
+      "id": "milan",
+      "role": "place"
+     },
+     {
+      "id": "rome",
+      "role": "temperate"
+     },
+     {
+      "id": "naples",
+      "role": "temperate"
+     }
+    ],
+    "points": [
+     {
+      "lat": "45,5",
+      "lon": "12,3",
+      "label_it": "Venezia",
+      "role": "place"
+     }
+    ]
+   },
+   "note": "twelve regions in two sides, the sides named in the legend, cities and a point with a colour role",
+   "schema": "valid",
+   "semantic": "ok",
+   "layout": "ok",
+   "describe": [
+    "Carta: Italia. Il nord è in alto, l'ovest a sinistra e l'est a destra. In evidenza: Piemonte, Lombardia, Veneto, Emilia-Romagna, Liguria, Toscana, Lazio, Campania, Puglia, Calabria, Sicilia e Sardegna. Nord: Piemonte, Lombardia, Veneto, Emilia-Romagna, Liguria, Toscana, Milano e Venezia. Centro e Sud: Lazio, Campania, Puglia, Calabria, Sicilia, Sardegna, Roma e Napoli. Luoghi: Milano, Roma e Napoli. Venezia: 45,5° nord, 12,3° est."
+   ],
+   "printed": [
+    [
+     "Carta: Italia. Il nord è in alto, l'ovest a sinistra e l'est a destra. In evidenza: Piemonte, Lombardia, Veneto, Emilia-Romagna, Liguria, Toscana, Lazio, Campania, Puglia, Calabria, Sicilia e Sardegna. Nord: Piemonte, Lombardia, Veneto, Emilia-Romagna, Liguria, Toscana, Milano e Venezia. Centro e Sud: Lazio, Campania, Puglia, Calabria, Sicilia, Sardegna, Roma e Napoli. Luoghi: Milano, Roma e Napoli. Venezia: 45,5° nord, 12,3° est.",
+     "Piemonte",
+     "Lombardia",
+     "Veneto",
+     "Emilia-Romagna",
+     "Liguria",
+     "Toscana",
+     "Lazio",
+     "Campania",
+     "Puglia",
+     "Calabria",
+     "Sicilia",
+     "Sardegna",
+     "Milano",
+     "Roma",
+     "Napoli",
+     "Nord",
+     "Centro e Sud",
+     "Venezia"
+    ]
+   ]
+  },
+  {
+   "name": "map-italy-sides-states",
+   "subject": "geography",
+   "data": {
+    "type": "map",
+    "alt_it": "L'Italia divisa in due parti con le regioni colorate e alcune città segnate. Il disegno ha parole semplici e dice che cosa si vede nella carta.",
+    "base": "italy",
+    "highlight": [
+     {
+      "id": "piemonte",
+      "role": "place"
+     },
+     {
+      "id": "lombardia",
+      "role": "place"
+     },
+     {
+      "id": "veneto",
+      "role": "place"
+     },
+     {
+      "id": "emilia-romagna",
+      "role": "place"
+     },
+     {
+      "id": "liguria",
+      "role": "place"
+     },
+     {
+      "id": "toscana",
+      "role": "place"
+     },
+     {
+      "id": "lazio",
+      "role": "temperate"
+     },
+     {
+      "id": "campania",
+      "role": "temperate"
+     },
+     {
+      "id": "puglia",
+      "role": "temperate"
+     },
+     {
+      "id": "calabria",
+      "role": "temperate"
+     },
+     {
+      "id": "sicilia",
+      "role": "temperate"
+     },
+     {
+      "id": "sardegna",
+      "role": "temperate"
+     }
+    ],
+    "sides": [
+     {
+      "role": "place",
+      "label_it": "Nord"
+     },
+     {
+      "role": "temperate",
+      "label_it": "Centro e Sud"
+     }
+    ],
+    "places": [
+     {
+      "id": "milan",
+      "role": "place"
+     },
+     {
+      "id": "rome",
+      "role": "temperate"
+     },
+     {
+      "id": "naples",
+      "role": "temperate"
+     }
+    ],
+    "points": [
+     {
+      "lat": "45,5",
+      "lon": "12,3",
+      "label_it": "Venezia",
+      "role": "place"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "Il Nord",
+      "highlight": [
+       {
+        "id": "piemonte",
+        "role": "place"
+       },
+       {
+        "id": "lombardia",
+        "role": "place"
+       },
+       {
+        "id": "veneto",
+        "role": "place"
+       }
+      ],
+      "sides": [
+       {
+        "role": "place",
+        "label_it": "Nord"
+       }
+      ]
+     },
+     {
+      "op_it": "Tutta l'Italia"
+     }
+    ]
+   },
+   "note": "a state replaces the sides shallowly",
+   "schema": "valid",
+   "semantic": "ok",
+   "layout": "ok",
+   "describe": [
+    "Carta: Italia. Il nord è in alto, l'ovest a sinistra e l'est a destra. In evidenza: Piemonte, Lombardia e Veneto. Nord: Piemonte, Lombardia, Veneto, Milano e Venezia. Luoghi: Milano, Roma e Napoli. Venezia: 45,5° nord, 12,3° est. Il Nord.",
+    "Carta: Italia. Il nord è in alto, l'ovest a sinistra e l'est a destra. In evidenza: Piemonte, Lombardia, Veneto, Emilia-Romagna, Liguria, Toscana, Lazio, Campania, Puglia, Calabria, Sicilia e Sardegna. Nord: Piemonte, Lombardia, Veneto, Emilia-Romagna, Liguria, Toscana, Milano e Venezia. Centro e Sud: Lazio, Campania, Puglia, Calabria, Sicilia, Sardegna, Roma e Napoli. Luoghi: Milano, Roma e Napoli. Venezia: 45,5° nord, 12,3° est. Tutta l'Italia."
+   ],
+   "printed": [
+    [
+     "Carta: Italia. Il nord è in alto, l'ovest a sinistra e l'est a destra. In evidenza: Piemonte, Lombardia e Veneto. Nord: Piemonte, Lombardia, Veneto, Milano e Venezia. Luoghi: Milano, Roma e Napoli. Venezia: 45,5° nord, 12,3° est. Il Nord.",
+     "Piemonte",
+     "Lombardia",
+     "Veneto",
+     "Milano",
+     "Roma",
+     "Napoli",
+     "Nord",
+     "Venezia",
+     "Il Nord"
+    ],
+    [
+     "Carta: Italia. Il nord è in alto, l'ovest a sinistra e l'est a destra. In evidenza: Piemonte, Lombardia, Veneto, Emilia-Romagna, Liguria, Toscana, Lazio, Campania, Puglia, Calabria, Sicilia e Sardegna. Nord: Piemonte, Lombardia, Veneto, Emilia-Romagna, Liguria, Toscana, Milano e Venezia. Centro e Sud: Lazio, Campania, Puglia, Calabria, Sicilia, Sardegna, Roma e Napoli. Luoghi: Milano, Roma e Napoli. Venezia: 45,5° nord, 12,3° est. Tutta l'Italia.",
+     "Piemonte",
+     "Lombardia",
+     "Veneto",
+     "Emilia-Romagna",
+     "Liguria",
+     "Toscana",
+     "Lazio",
+     "Campania",
+     "Puglia",
+     "Calabria",
+     "Sicilia",
+     "Sardegna",
+     "Milano",
+     "Roma",
+     "Napoli",
+     "Nord",
+     "Centro e Sud",
+     "Venezia",
+     "Tutta l'Italia"
+    ]
+   ]
+  },
+  {
    "name": "map-arctic",
    "subject": "geography",
    "data": {
@@ -2261,6 +2545,398 @@
    "semantic": {
     "code": "E-LESSON-ROLE",
     "path": "/highlight/0/role"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "map-bad-sides-twice",
+   "subject": "geography",
+   "data": {
+    "type": "map",
+    "alt_it": "L'Italia divisa in due parti con le regioni colorate e alcune città segnate. Il disegno ha parole semplici e dice che cosa si vede nella carta.",
+    "base": "italy",
+    "highlight": [
+     {
+      "id": "piemonte",
+      "role": "place"
+     },
+     {
+      "id": "lombardia",
+      "role": "place"
+     },
+     {
+      "id": "veneto",
+      "role": "place"
+     },
+     {
+      "id": "emilia-romagna",
+      "role": "place"
+     },
+     {
+      "id": "liguria",
+      "role": "place"
+     },
+     {
+      "id": "toscana",
+      "role": "place"
+     },
+     {
+      "id": "lazio",
+      "role": "temperate"
+     },
+     {
+      "id": "campania",
+      "role": "temperate"
+     },
+     {
+      "id": "puglia",
+      "role": "temperate"
+     },
+     {
+      "id": "calabria",
+      "role": "temperate"
+     },
+     {
+      "id": "sicilia",
+      "role": "temperate"
+     },
+     {
+      "id": "sardegna",
+      "role": "temperate"
+     }
+    ],
+    "sides": [
+     {
+      "role": "place",
+      "label_it": "Nord"
+     },
+     {
+      "role": "temperate",
+      "label_it": "Centro e Sud"
+     },
+     {
+      "role": "place",
+      "label_it": "Ancora il Nord"
+     }
+    ],
+    "places": [
+     {
+      "id": "milan",
+      "role": "place"
+     },
+     {
+      "id": "rome",
+      "role": "temperate"
+     },
+     {
+      "id": "naples",
+      "role": "temperate"
+     }
+    ],
+    "points": [
+     {
+      "lat": "45,5",
+      "lon": "12,3",
+      "label_it": "Venezia",
+      "role": "place"
+     }
+    ]
+   },
+   "schema": "valid",
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/sides"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "map-bad-side-role",
+   "subject": "geography",
+   "data": {
+    "type": "map",
+    "alt_it": "L'Italia divisa in due parti con le regioni colorate e alcune città segnate. Il disegno ha parole semplici e dice che cosa si vede nella carta.",
+    "base": "italy",
+    "highlight": [
+     {
+      "id": "piemonte",
+      "role": "place"
+     },
+     {
+      "id": "lombardia",
+      "role": "place"
+     },
+     {
+      "id": "veneto",
+      "role": "place"
+     },
+     {
+      "id": "emilia-romagna",
+      "role": "place"
+     },
+     {
+      "id": "liguria",
+      "role": "place"
+     },
+     {
+      "id": "toscana",
+      "role": "place"
+     },
+     {
+      "id": "lazio",
+      "role": "temperate"
+     },
+     {
+      "id": "campania",
+      "role": "temperate"
+     },
+     {
+      "id": "puglia",
+      "role": "temperate"
+     },
+     {
+      "id": "calabria",
+      "role": "temperate"
+     },
+     {
+      "id": "sicilia",
+      "role": "temperate"
+     },
+     {
+      "id": "sardegna",
+      "role": "temperate"
+     }
+    ],
+    "sides": [
+     {
+      "role": "rome",
+      "label_it": "Nord"
+     },
+     {
+      "role": "temperate",
+      "label_it": "Centro e Sud"
+     }
+    ],
+    "places": [
+     {
+      "id": "milan",
+      "role": "place"
+     },
+     {
+      "id": "rome",
+      "role": "temperate"
+     },
+     {
+      "id": "naples",
+      "role": "temperate"
+     }
+    ],
+    "points": [
+     {
+      "lat": "45,5",
+      "lon": "12,3",
+      "label_it": "Venezia",
+      "role": "place"
+     }
+    ]
+   },
+   "schema": "valid",
+   "semantic": {
+    "code": "E-LESSON-ROLE",
+    "path": "/sides/0/role"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "map-bad-place-role",
+   "subject": "geography",
+   "data": {
+    "type": "map",
+    "alt_it": "L'Italia divisa in due parti con le regioni colorate e alcune città segnate. Il disegno ha parole semplici e dice che cosa si vede nella carta.",
+    "base": "italy",
+    "highlight": [
+     {
+      "id": "piemonte",
+      "role": "place"
+     },
+     {
+      "id": "lombardia",
+      "role": "place"
+     },
+     {
+      "id": "veneto",
+      "role": "place"
+     },
+     {
+      "id": "emilia-romagna",
+      "role": "place"
+     },
+     {
+      "id": "liguria",
+      "role": "place"
+     },
+     {
+      "id": "toscana",
+      "role": "place"
+     },
+     {
+      "id": "lazio",
+      "role": "temperate"
+     },
+     {
+      "id": "campania",
+      "role": "temperate"
+     },
+     {
+      "id": "puglia",
+      "role": "temperate"
+     },
+     {
+      "id": "calabria",
+      "role": "temperate"
+     },
+     {
+      "id": "sicilia",
+      "role": "temperate"
+     },
+     {
+      "id": "sardegna",
+      "role": "temperate"
+     }
+    ],
+    "sides": [
+     {
+      "role": "place",
+      "label_it": "Nord"
+     },
+     {
+      "role": "temperate",
+      "label_it": "Centro e Sud"
+     }
+    ],
+    "places": [
+     {
+      "id": "milan",
+      "role": "rome"
+     },
+     {
+      "id": "rome",
+      "role": "temperate"
+     },
+     {
+      "id": "naples",
+      "role": "temperate"
+     }
+    ],
+    "points": [
+     {
+      "lat": "45,5",
+      "lon": "12,3",
+      "label_it": "Venezia",
+      "role": "place"
+     }
+    ]
+   },
+   "schema": "valid",
+   "semantic": {
+    "code": "E-LESSON-ROLE",
+    "path": "/places/0/role"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "map-bad-point-role",
+   "subject": "geography",
+   "data": {
+    "type": "map",
+    "alt_it": "L'Italia divisa in due parti con le regioni colorate e alcune città segnate. Il disegno ha parole semplici e dice che cosa si vede nella carta.",
+    "base": "italy",
+    "highlight": [
+     {
+      "id": "piemonte",
+      "role": "place"
+     },
+     {
+      "id": "lombardia",
+      "role": "place"
+     },
+     {
+      "id": "veneto",
+      "role": "place"
+     },
+     {
+      "id": "emilia-romagna",
+      "role": "place"
+     },
+     {
+      "id": "liguria",
+      "role": "place"
+     },
+     {
+      "id": "toscana",
+      "role": "place"
+     },
+     {
+      "id": "lazio",
+      "role": "temperate"
+     },
+     {
+      "id": "campania",
+      "role": "temperate"
+     },
+     {
+      "id": "puglia",
+      "role": "temperate"
+     },
+     {
+      "id": "calabria",
+      "role": "temperate"
+     },
+     {
+      "id": "sicilia",
+      "role": "temperate"
+     },
+     {
+      "id": "sardegna",
+      "role": "temperate"
+     }
+    ],
+    "sides": [
+     {
+      "role": "place",
+      "label_it": "Nord"
+     },
+     {
+      "role": "temperate",
+      "label_it": "Centro e Sud"
+     }
+    ],
+    "places": [
+     {
+      "id": "milan",
+      "role": "place"
+     },
+     {
+      "id": "rome",
+      "role": "temperate"
+     },
+     {
+      "id": "naples",
+      "role": "temperate"
+     }
+    ],
+    "points": [
+     {
+      "lat": "45,5",
+      "lon": "12,3",
+      "label_it": "Venezia",
+      "role": "rome"
+     }
+    ]
+   },
+   "schema": "valid",
+   "semantic": {
+    "code": "E-LESSON-ROLE",
+    "path": "/points/0/role"
    },
    "layout": "error"
   },

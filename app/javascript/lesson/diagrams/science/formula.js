@@ -228,7 +228,7 @@ function drawBlock(sub, block, eff, o) {
     if (row) {
       const gap = Math.round(F * 2)
       if (row.kind === "molecular") {
-        const p = pose(row, F)
+        const p = pose(row, F, { maxW: sub.width - 4 })
         let cx = 2
         let cy = y
         let rowH = 0

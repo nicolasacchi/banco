@@ -54,7 +54,7 @@ function planBlock(ctx, item, i, o) {
   const margin = o.margin
   let content
   if (row.kind === "molecular") {
-    const p = pose(row, F, { style: o.style, neutral: o.select, margin })
+    const p = pose(row, F, { style: o.style, neutral: o.select, margin, maxW: o.maxW })
     const perRow = Math.max(1, Math.floor((o.maxW + gap) / (p.w + gap)))
     const cols = Math.min(parsed.coefficient, perRow)
     const rows = Math.ceil(parsed.coefficient / cols)

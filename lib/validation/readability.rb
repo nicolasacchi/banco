@@ -191,7 +191,10 @@ module Validation
     # The opening of a span ([[g:term]], [[time:...]], [[en|it:...]]) is markup, not a word: its letter is not counted.
     SPAN_OPEN = /\[\[[a-z]+(?:[_-][a-z]+)*(?:\|it)?:/
 
-    def count_words(text) = text.gsub(SPAN_OPEN, "").gsub(DOTTED, "x").gsub(CLOCK, "x").scan(WORD).size
+    # a glossary span [[g:term|words]] draws its words, not its term (D-412)
+    GLOSS_ALIAS = /\[\[g:[^\]|]*\|/
+
+    def count_words(text) = text.gsub(GLOSS_ALIAS, "[[g:").gsub(SPAN_OPEN, "").gsub(DOTTED, "x").gsub(CLOCK, "x").scan(WORD).size
 
     # A quotation, «...», “...” or "...": a form or a sentence the text talks about, which the cap on a sentence does not read word by word. An item and a lesson read the
     # same three (D-402): the level lint (Bilingual::QUOTED) leaves the same ones.

@@ -150,12 +150,12 @@ export function inline(text, options = {}) {
       const name = head[1]
       const start = i + head[0].length
       if (!head[2] && (LANG_SPANS.includes(name) || name === "code" || name === "g")) {
-        // [[en:..]] [[es:..]] [[la:..]] [[it:..]] plain words; [[code:..]] literal, up to the first "]]"; [[g:term]] a glossary word (D-266)
+        // [[en:..]] [[es:..]] [[la:..]] [[it:..]] plain words; [[code:..]] literal, up to the first "]]"; [[g:term]] or [[g:term|words]] a glossary word (D-266, D-412)
         const span = plainSpan(text, start, name)
         if (span) {
           flush()
           if (name === "code") nodes.push({ t: "code", v: span.body })
-          else if (name === "g") nodes.push({ t: "gloss", term: span.body.trim() })
+          else if (name === "g") nodes.push({ t: "gloss", ...glossParts(span.body) })
           else nodes.push({ t: "lang", lang: name, v: span.body })
           i = span.end + 2
           continue
@@ -202,12 +202,19 @@ export function inline(text, options = {}) {
   return nodes
 }
 
+// [[g:term]] or [[g:term|words]] (D-412: the words drawn, an inflected form of the term): {term, text?}, null when either is not a word.
+function glossParts(body) {
+  const [term, shown] = body.split("|", 2).map((s) => s.trim())
+  if (!TERM.test(term) || (body.includes("|") && !TERM.test(shown ?? ""))) return null
+  return shown ? { term, text: shown } : { term }
+}
+
 // { body, end } of the plain span [[name:body]] whose head ends at +start+ (name: code, g or a language), where +end+ is the index of its "]]"; null when it is
 // empty, not closed, a code span longer than CODE_MAX or a glossary term that is not a word. Roles (lessons) and items read the spans through this one place.
 function plainSpan(text, start, name) {
   const end = text.indexOf("]]", start)
   const body = end > start ? text.slice(start, end) : ""
-  const valid = end > start && body.trim() !== "" && (name !== "code" || body.length <= CODE_MAX) && (name !== "g" || TERM.test(body.trim()))
+  const valid = end > start && body.trim() !== "" && (name !== "code" || body.length <= CODE_MAX) && (name !== "g" || glossParts(body))
   return valid ? { body, end } : null
 }
 

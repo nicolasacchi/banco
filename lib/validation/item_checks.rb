@@ -25,8 +25,24 @@ module Validation
       quote_ref(item.dig("prompt", "quote"), "/prompt/quote", context, findings) if item.dig("prompt", "quote").is_a?(Hash)
       Readability.lint_document(item, "", findings, skip: target_language_keys(item), bilingual: Bilingual.bilingual?(item), stem_max: writing_stem_max(item))
       calculator(item, findings)
+      table_width(item, findings)
       support_method_words(item, findings)
       code_scan(files, findings)
+    end
+
+    # ---- W-TABLE-WIDTH (D-412) ------------------------------------------------------
+
+    # The table of an item's prompt (and of each sub item of a testlet), once: a table wider than its box scrolls sideways at 390 px, which the item shots find only
+    # after the revision is stored. An estimate (Validation::TableWidth): the shots stay the authority.
+    def table_width(item, findings)
+      bodies = [ [ "", item ], *Units.of(item).reject { |u| u.path.empty? }.map { |u| [ u.path, u.body ] } ]
+      bodies.each do |path, body|
+        table = body["prompt"]["table"] if body["prompt"].is_a?(Hash)
+        next unless table.is_a?(Hash)
+
+        words = TableWidth.message(table["header"], table["rows"], :item)
+        findings.add("W-TABLE-WIDTH", "#{path}/prompt/table", words, rule: "table-width#{path}") if words
+      end
     end
 
     # ---- the writing task (D-407) ----------------------------------------------------
