@@ -1,6 +1,6 @@
 ---
 name: lesson
-version: 8
+version: 9
 formats: banco.lesson/2
 ---
 
@@ -487,6 +487,8 @@ products, `cartesian` for lines and systems, `equation_parts` for anatomy; itali
 - **Chemistry** (chemistry and biology only): `$\ce{2H2 + O2 -> 2H2O}$` and `$\pu{25 kJ/mol}$`; every symbol in `\ce{}` or `\mathrm{}` is an element symbol,
   case-exact (`E-CHEM-SYMBOL`).
 - **A mark after a formula**: end the formula where the maths ends and put the full stop, comma or `?` right after the closing `$`: `$C_3H_6$.`, never `$C_3H_6\;$.` (a spacing command `\;`, `\,`, `\:`, `\ ` or `\quad` at the end of a formula before a mark shows a gap before the mark: `W-MATH-SPACE-PUNCT`). The page already keeps the mark glued to the formula, and a `\ce{}` that ends in a subscript needs no trailing `\;` either: the page does not draw the invisible width that mhchem adds past the formula's end.
+- **Never name a row or an option by its place** (D-411, `E-POSITION-IN-SHUFFLED`, an error): the options of a `choice`, the items of an `ordering`, the tiles and the rows and columns of a `matching` are shuffled for every student, so the `message_it` of an error, the `explain_it`, and the solution, steps and final of a «Prova tu» exercise whose check has them never say «la seconda opzione», «l'ultima», «La prima è sbagliata», «the first option», «the last row» or «la tercera respuesta». Name it by its text. Prose with an ordinal is fine («la prima volta», «la seconda guerra mondiale»); «la prima frase» names a place only when the options are themselves sentences.
+- **A decimal inside a formula is written `1{,}5`, not `1,5`** (D-411, `W-MATH-DECIMAL-COMMA`, a warning): KaTeX draws a plain comma as punctuation with a space after it, so `$6 \cdot 2,5 = 15$` reads «2, 5». The page rewrites a bare comma between two digits (a `\ce{}` group aside), so an approved lesson draws well, but a new text stays clean. A list inside a formula uses «;» («$(2; 4)$»).
 - **Ascolta**: the card has a button that reads it aloud with the device's voice (only voices the operator accepted); nothing in the lesson may depend on
   it. A check can be heard: `listen: {text_en: "I will call you when I get home."}` on a `choice`, `matching` or `span_select` (the text stays behind
   "Mostra il testo").
@@ -679,7 +681,7 @@ looks like a transcription error, do not guess: report it to the teacher and lea
    the lesson is right, and the note is a short proof the teacher can check. `{"stance": "fixed", "revision_id": N,
    "note_it": "..."}`: a later revision of the same lesson fixes it, and the note says what changed. The note is
    Italian, at most 700 characters, sentences of at most 25 words (`E-READ`); it may name an error code (`W-MATCHING-JUDGE-ROWS`). Use an author session that did not review the lesson. Your
-   answer never closes the finding: the teacher reads it beside the finding and decides in the browser.
+   answer never closes the finding: the teacher reads it beside the finding and decides in the browser. A minor finding you will fix at the next revision may instead be answered `{"stance": "noted", "note_it": "..."}` («Annotato per la prossima revisione», D-411): no revision, a blocker or major is refused, and the finding stays open.
 6. The lesson belongs to a topic (`banco topic submit`, see the topic brief). The teacher reads the whole topic
    and approves it in the browser.
 

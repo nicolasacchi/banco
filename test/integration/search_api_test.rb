@@ -282,6 +282,29 @@ class SearchApiTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # D-411 point 13: a lesson submitted a moment ago is stored but not in the index yet; `search --like` says so instead of «no document with the key».
+  test "like of a lesson that is stored but not indexed yet says «not indexed yet», a key that is nowhere says «no document»" do
+    lesson = Lesson.create!(subject: @subject, key: "lezione.math.appena-inviata", kind: "lezione")
+    body = lesson_body.deep_stringify_keys.merge("key" => lesson.key, "sections" => { "idea_it" => "Una lezione appena inviata." })
+    LessonRevision.create!(lesson: lesson, seq: 1, source_md: "---\n", source_sha256: "3" * 64, rules_version: Validation::Rules.version.to_s, warnings_json: "[]", body_json: JSON.generate(body))
+    with_stub do
+      api_like("lezione.math.appena-inviata")
+      assert_response :not_found
+      assert_equal [ "E-NOT-FOUND", "like", false ], json.values_at("code", "field", "indexed")
+      assert_match(/stored but not indexed yet/, json["message"])
+      assert_match(/again in a few minutes/, json["next"])
+      api_like("lezione.math.mai-esistita")
+      assert_response :not_found
+      assert_match(/no document with the key/, json["message"])
+      assert_nil json["indexed"]
+    end
+    Search::Indexer.rebuild!
+    with_stub do
+      api_like("lezione.math.appena-inviata")
+      assert_not_equal 404, response.status, "once the index has caught up the lesson is found"
+    end
+  end
+
   # ---- lessons as objects of "Simili" (D-315) ------------------------------------------------------
 
   LESSON = "ripasso.math.equazioni-due".freeze

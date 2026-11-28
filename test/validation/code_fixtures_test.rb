@@ -196,6 +196,11 @@ class CodeFixturesTest < ActiveSupport::TestCase
                         "tests" => { "must_accept" => [ "No salimos, ya que llovía." ], "must_reject" => [ "mai" ], "blank" => "invalid" }))
     },
     "W-MATH-SPACE-PUNCT" => -> { static_codes(item("instances" => [ F.number_instance(2, 9, stem: "Risolvi $x+2=9\\;$."), F.number_instance(4, 13) ])) },
+    "W-MATH-DECIMAL-COMMA" => -> { static_codes(item("instances" => [ F.number_instance(2, 9, stem: "Risolvi $x+2,5=9$."), F.number_instance(4, 13) ])) },
+    "E-POSITION-IN-SHUFFLED" => lambda {
+      bad = F.choice_instance("sette", %w[tredici nove undici]).tap { |i| i["solution"]["steps"] = [ { "text_it" => "Prendi la seconda opzione, che è giusta." } ] }
+      static_codes(F.choice_item("instances" => [ bad, F.choice_instance("otto", %w[quattro sei dieci]) ]))
+    },
     "W-TABLE-WIDTH" => -> { static_codes(item("prompt" => { "stem_it" => "Leggi la tabella.", "table" => { "header" => [ "Parola", "Significato", "Esempio" ], "rows" => [ [ "Weihnachtsmarkt", "mercato", "Ich gehe hin" ] ] } })) },
     "W-INSTANCES-ALIKE" => -> { static_codes(matching_item([ 1, 2, 3, 4 ], [ 1, 2, 3, 4, 5 ])) },
     "E-MATCHING-SIZE" => -> { static_codes(matching_item([ 1, 2, 3 ], [ 1, 2, 3, 4 ])) },
@@ -363,7 +368,7 @@ class CodeFixturesTest < ActiveSupport::TestCase
     },
     "W-HINT-OPTION" => -> { static_codes(F.choice_item.merge("kind" => "practice_item", "level" => 1, "hints_it" => [ "Pensa alla regola.", "La risposta giusta e sette." ])) },
     "W-SOLUTION-STORED-ORDER" => lambda {
-      bad = F.choice_instance("sette", %w[tredici nove undici]).tap { |i| i["solution"]["steps"] = [ { "text_it" => "Dall'alto, la prima opzione non va bene." } ] }
+      bad = F.choice_instance("sette", %w[tredici nove undici]).tap { |i| i["solution"]["steps"] = [ { "text_it" => "Dall'alto, quella non va bene." } ] }
       static_codes(F.choice_item("instances" => [ bad, F.choice_instance("otto", %w[quattro sei dieci]) ]))
     },
     "E-PRACTICE-POOL" => -> { static_codes(F.practice_item({}, count: 9)) },

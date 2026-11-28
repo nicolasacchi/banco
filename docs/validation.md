@@ -52,6 +52,15 @@ Files left out of a submission are carried forward from the base revision.
    choice, ordering and matching, coded distractors, component fit, the solution
    against the key (`E-STEP-INCONSISTENT`), and the supports `answer_format_it` and `steps_it`
    (`E-SUPPORT-LEAK` for the key or a declared error value, `W-STEPS-METHOD`; D-216).
+   Added by D-411 and D-412 (error registry 48): `E-MATH-PARSE` (a formula between `$` of the item or of a generated instance that KaTeX with mhchem cannot parse,
+   read once in the grader's Node worker with the page's own options: `\ce{CH2#CH}`), `W-STEM-REPEATED` (an instance's `display.stem_it` that repeats the item's
+   `prompt.stem_it`: the page draws it once, a new item leaves the copy out), `W-TABLE-WIDTH` (a table of an item's prompt, or a lesson table that stays a grid on a
+   phone, whose longest words and cell padding exceed its box at 390 px: an estimate, the shots and the render check stay the authority; `Validation::TableWidth`),
+   `E-POSITION-IN-SHUFFLED` (a solution step, final, hint or error message of a choice, matching or ordering item, and a message, explanation, solution or final of a
+   lesson check or exercise, that names a row or an option of a shuffled list by its place: «la seconda opzione», «the last row», «la tercera respuesta»; an ordinal
+   beside a noun for a row or an option, or with its article as the subject or the answer of a choice or a matching; «la prima volta» and a place in a passage are
+   prose; `Validation::ShuffledPosition`) and `W-MATH-DECIMAL-COMMA` (`$1,5$` between two digits: KaTeX draws «1, 5», so a decimal is written `1{,}5`; the pages
+   rewrite the bare comma before KaTeX, `items/decimal_comma.js`, so stored texts draw well and the warning keeps new ones clean; a `\ce{}` group is left alone).
 5. **Round trip** (`Roundtrip`): the grader accepts the key, gives each error value its
    own code, treats two error values as different answers, and accepts none of 200
    random well-formed answers (`E-ROUNDTRIP`, `E-ERROR-NEVER-GENERATED`,

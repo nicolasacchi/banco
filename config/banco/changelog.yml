@@ -13,6 +13,15 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: decimal-comma-round11
+    date: 2026-11-28
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-411]
+    title_it: "Numeri decimali nelle formule"
+    body_it: "Nelle formule un numero come 2,5 si legge ora come un numero solo, senza uno spazio dopo la virgola. Vale per le lezioni e per le domande già scritte."
+    title_en: "Decimal numbers in formulas"
+    body_en: "In formulas a number such as 2,5 now reads as one number, with no space after the comma. It applies to the lessons and the questions already written."
   - id: noted-findings-round11
     date: 2026-11-28
     audience: [teacher]

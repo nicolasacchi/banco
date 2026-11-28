@@ -4,6 +4,7 @@
 import katex from "katex"
 import palette from "lesson/palette"
 import { parse, Refused } from "items/markup_parser"
+import { decimalCommas } from "items/decimal_comma"
 import { glueFormulas } from "items/formula_punct"
 import { el, icon } from "lesson/dom"
 import { colourTokens, displayPieces, displayTex } from "lesson/eq"
@@ -165,12 +166,13 @@ export function renderMath(tex, target, ctx, display = false, tiles = false) {
       pieces.forEach((piece, i) => {
         if (i > 0) target.appendChild(document.createTextNode(" "))
         const span = el("span", { class: piece.arrow ? "eq-arrow" : "eq-piece" })
-        katex.render(piece.arrow ?? piece.tex, span, { ...KATEX, displayMode: false })
+        katex.render(decimalCommas(piece.arrow ?? piece.tex), span, { ...KATEX, displayMode: false })
         target.appendChild(span)
       })
     } else {
       const coloured = ctx.subject === "math" ? (tiled ? displayTex(tex) : colourTokens(tex)) : tex
-      katex.render(coloured, target, { ...KATEX, displayMode: display })
+      // a decimal comma between digits is written {,} after the colours (a coloured number stays one span), D-411
+      katex.render(decimalCommas(coloured), target, { ...KATEX, displayMode: display })
     }
     decorateRoles(target, ctx.subject)
   } catch (_error) {

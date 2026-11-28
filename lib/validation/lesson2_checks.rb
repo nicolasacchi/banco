@@ -490,7 +490,13 @@ module Validation
         return unless block["type"] == "math"
 
         ([ [ "tex", block["tex"] ] ] + block["lines"].to_a.each_with_index.map { |l, i| [ "lines/#{i}/tex", l["tex"] ] }).each do |sub, tex|
-          chem_formula("#{path}/#{sub}", tex, field_line(block["line"], sub)) if tex.is_a?(String)
+          next unless tex.is_a?(String)
+
+          line = field_line(block["line"], sub)
+          chem_formula("#{path}/#{sub}", tex, line)
+          next unless Validation::DecimalComma.bare_tex?(tex)
+
+          add("W-MATH-DECIMAL-COMMA", "#{path}/#{sub}", Validation::DecimalComma.message(tex.strip, "line #{line}"), line: line, rule: "math-decimal-comma-#{path}/#{sub}")
         end
       end
 
@@ -578,6 +584,7 @@ module Validation
           Lessons::Markup.links_used(text, line_offset: line, inline: inline).each { |kind, target, at| link(field, kind, target, at) }
           spans(field, text, line, layer, inline: inline)
           formula_space(field, text, line)
+          decimal_comma(field, text, line)
           lint(field, blocks, layer)
         rescue Lessons::Markup::Refused => e
           add("E-LESSON-MARKUP", field, "line #{e.line}: #{e.construct}", line: e.line, rule: "markup-#{field}", construct: e.construct)
@@ -591,6 +598,13 @@ module Validation
       def formula_space(field, text, line)
         Validation::FormulaSpace.spaced(text).each_with_index do |tex, k|
           add("W-MATH-SPACE-PUNCT", field, Validation::FormulaSpace.message(tex, "line #{line}"), line: line, rule: "math-space-punct-#{field}-#{k}")
+        end
+      end
+
+      # W-MATH-DECIMAL-COMMA (D-411): a decimal written with a bare comma between dollar signs is drawn «1, 5»; the page rewrites it, a new text writes `1{,}5`.
+      def decimal_comma(field, text, line)
+        Validation::DecimalComma.bare(text).each_with_index do |tex, k|
+          add("W-MATH-DECIMAL-COMMA", field, Validation::DecimalComma.message(tex, "line #{line}"), line: line, rule: "math-decimal-comma-#{field}-#{k}")
         end
       end
 

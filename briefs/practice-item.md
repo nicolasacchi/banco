@@ -1,6 +1,6 @@
 ---
 name: practice-item
-version: 6
+version: 7
 formats: banco.item/1
 ---
 
@@ -92,8 +92,10 @@ A writing task goes through the same review and blind solve as any item (D-168: 
   `final`). Each step says what is done and why, in short sentences, and the last step ends at the
   key. A step is correct on its own: the reviewer checks them one by one.
 - The solution is shown after the attempt, never before; it may state the key, the hints may not.
-- In a `choice`, `matching` or `ordering` item the options, rows and steps are shuffled for every student: a step, final or hint never says «dall'alto», «nell'ordine delle righe», «la prima frase», «l'opzione b» or names `l1`, `r2`, `e3`; name the option by its text (`W-SOLUTION-STORED-ORDER`, a warning). «La prima frase» and «le frasi in alto» are read as the stored order only when the options or elements are themselves sentences; when the options are the words or forms of one sentence, «nella prima frase» is the stem's own and is quiet.
+- In a `choice`, `matching` or `ordering` item the options, rows and steps are shuffled for every student: a step, final or hint never says «dall'alto», «nell'ordine delle righe», «l'opzione b» or names `l1`, `r2`, `e3`; name the option by its text (`W-SOLUTION-STORED-ORDER`, a warning).
+- **Never name a row or an option by its place** (D-411, `E-POSITION-IN-SHUFFLED`, an error): not «la seconda opzione», «l'ultima riga», «la terza», «La prima è sbagliata», «the first option», «the last row», «la primera respuesta», in a step, a final, a hint or the `message_it` of a catalogue entry of a `choice`, `matching` or `ordering` item. Name it by its text («la risposta con 12»). Prose with an ordinal is fine («la prima volta», «la prima guerra mondiale», «la prima frase del testo»); «la prima frase» names a place only when the options or elements are themselves sentences.
 - A formula never ends in a spacing command (`\;`, `\,`, `\quad`) right before a mark: `$C_3H_6$.`, not `$C_3H_6\;$.` (`W-MATH-SPACE-PUNCT`, a warning).
+- **A decimal inside a formula is written `1{,}5`, not `1,5`** (D-411, `W-MATH-DECIMAL-COMMA`, a warning): KaTeX draws a plain comma as punctuation with a space after it, so `$6 \cdot 2,5$` reads «2, 5». The page rewrites an old bare comma, but a new text stays clean. A list inside a formula uses «;» («$(2; 4)$»).
 
 ## English and Spanish: written in the language, with the Italian one tap away (D-402)
 

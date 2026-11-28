@@ -96,4 +96,27 @@ class Round11aTest < ActiveSupport::TestCase
     doc = F.static_item("prompt" => { "stem_it" => "Quanto vale x?" }, "instances" => [ F.number_instance(1, 3, stem: " Quanto  vale x? "), F.number_instance(2, 5, stem: "Quanto vale x?") ])
     assert_includes Validation::ItemRunner.new(files: F.files_for(doc), context: F.context).call.findings.map(&:code), "W-STEM-REPEATED"
   end
+
+  # E-SOLUTION-IN-DISPLAY with a table (D-411 point 10): the solution's final alone is not looked for in a table cell (in a table-reading item the key is a cell by
+  # design); the key itself still is, and the final still is anywhere else the student reads.
+  def leak_findings(display, answer, final, prompt: nil)
+    unit = Validation::Units::Unit.new(path: "", skill: F::SKILL, component: "number", body: { "kind" => "diagnosis_item", "prompt" => prompt }.compact, generator: false, instances: [])
+    inst = { "display" => display, "answer" => answer, "errors" => [], "solution" => { "steps" => [ { "text_it" => "Leggi la riga." } ], "final" => final } }
+    Validation::InstanceChecks.new(unit, context: F.context).call(inst, label: "/instances/0").select { |f| f.code == "E-SOLUTION-IN-DISPLAY" }
+  end
+
+  TABLE = { "header" => [ "Voce", "Costo" ], "rows" => [ [ "Libro", "12 euro" ], [ "Penna", "2 euro" ] ] }.freeze
+
+  test "the final alone in a table cell of the display or of the prompt is no leak, the same text in the stem is" do
+    assert_empty leak_findings({ "stem_it" => "Quanto costa il libro?", "table" => TABLE }, "12", "12 euro")
+    assert_empty leak_findings({ "stem_it" => "Quanto costa il libro?" }, "12", "12 euro", prompt: { "stem_it" => "Leggi.", "table" => TABLE })
+    got = leak_findings({ "stem_it" => "Quanto costa il libro?", "context_it" => "Il libro costa 12 euro.", "table" => TABLE }, "12", "12 euro")
+    assert_equal [ "/instances/0/display/context_it" ], got.map(&:field)
+  end
+
+  test "the key itself in a table cell is still a leak" do
+    got = leak_findings({ "stem_it" => "Quanto costa il libro?", "table" => { "header" => [ "Voce", "Costo" ], "rows" => [ [ "Libro", "125" ], [ "Penna", "2" ] ] } }, "125", "125 euro")
+    assert_equal 1, got.size
+    assert_match(%r{/display/table/}, got.first.field)
+  end
 end

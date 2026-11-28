@@ -644,32 +644,30 @@ module Validation
       f.add("E-STEP-INCONSISTENT", "#{label}/solution/final", "the solution ends on something other than the key", seed: seed)
     end
 
-    # ---- the solution points at the stored order (W-SOLUTION-STORED-ORDER) ----------------
+    # ---- the solution points at the stored order (W-SOLUTION-STORED-ORDER, E-POSITION-IN-SHUFFLED) ----------------
 
     # The options of a choice, the rows of a matching and the steps of an ordering are shuffled for every student
     # (Diagnosis::Rekey, practice instances, items/matching.js): a solution, final or hint that says «dall'alto»,
-    # «la prima frase», «l'opzione b» or names l1, r2, e3 reads a list that is not on the student's screen.
+    # «l'opzione b» or names l1, r2, e3 reads a list that is not on the student's screen (W-SOLUTION-STORED-ORDER). One that names a row or an option by its
+    # ordinal, «la seconda opzione», «the last row», «la tercera respuesta», does the same in any of the three languages: E-POSITION-IN-SHUFFLED (D-411,
+    # Validation::ShuffledPosition, which says what counts and what is prose).
     STORED_ORDER_COMPONENTS = %w[choice matching ordering].freeze
-    ORDINAL = "prima|seconda|terza|quarta|quinta|penultima|ultima"
-    ROW_NOUN = "frase|opzione|riga|risposta|alternativa"
     # A place word counts only near a word for a row of the list (never «a destra» of a figure or a column).
     LIST_NOUN = "rig(?:a|he)|elenco|lista|opzion[ei]|frasi?|voci?|risposta|risposte|elementi|elemento|passi|passo"
     PLACE = "in alto|in basso|a sinistra|a destra"
-    # «la prima guerra mondiale» is quiet: only «prima» followed by a word for a row, and not of a passage («la prima frase del testo»).
-    # «la prima frase» and «le frasi in alto» point at a list only when the list holds sentences (see +sentence_list?+): with the words or forms of a single sentence, or
+    # «le frasi in alto» points at a list only when the list holds sentences (see +sentence_list?+): with the words or forms of a single sentence, or
     # one sentence of material and nothing to shuffle, the «frase» is the stem's own and the text is quiet.
-    STORED_ORDER_ALTERNATIVES = lambda do |nouns, list_nouns|
+    STORED_ORDER_ALTERNATIVES = lambda do |list_nouns|
       Regexp.union(
         /\bdall'alto\b/, /\bdal basso\b/,
         /\bnell'ordine\s+(?:delle\s+(?:righe|opzioni|frasi|risposte)|dell'elenco)\b/,
         /\bnell'ordine\s+in\s+cui\s+(?:ti\s+)?(?:sono\s+)?(?:elencat|mostrat|presentat|scritt)\w*/,
-        /\b(?:#{ORDINAL})\s+(?:#{nouns})\b(?!\s+(?:del|dello|della|dei|nel|nella)\s+(?:testo|brano|passo|paragrafo|citazione|poesia|lettera|versi?|strofa|canto|periodo))/,
         /\b(?:#{list_nouns})\b[^.;:!?]{0,25}\b(?:#{PLACE})\b/, /\b(?:#{PLACE})\b[^.;:!?]{0,25}\b(?:#{list_nouns})\b/,
         /\b(?:opzione|risposta|alternativa|scelta|lettera)\s+[a-e](?=\s*[).,;:!?»"]|\s*'(?!\p{L})|\s*\z)/
       )
     end
-    STORED_ORDER_POSITION = STORED_ORDER_ALTERNATIVES.call(ROW_NOUN, LIST_NOUN)
-    STORED_ORDER_POSITION_WORDS = STORED_ORDER_ALTERNATIVES.call(ROW_NOUN.sub("frase|", ""), LIST_NOUN.sub("|frasi?", ""))
+    STORED_ORDER_POSITION = STORED_ORDER_ALTERNATIVES.call(LIST_NOUN)
+    STORED_ORDER_POSITION_WORDS = STORED_ORDER_ALTERNATIVES.call(LIST_NOUN.sub("|frasi?", ""))
 
     def stored_order(display, inst, label, seed, f)
       solution = inst["solution"].is_a?(Hash) ? inst["solution"] : {}
@@ -682,10 +680,13 @@ module Validation
       texts.each do |field, text|
         next unless text.is_a?(String)
 
-        found = stored_order_phrase(text, ids, sentences: sentences) or next
-        f.add("W-SOLUTION-STORED-ORDER", field,
-              "the text points at the stored order (#{found.inspect}): the options, rows and steps are shuffled for every student, so name the option by its text, never by its place, letter or id",
-              seed: seed)
+        if (found = stored_order_phrase(text, ids, sentences: sentences))
+          f.add("W-SOLUTION-STORED-ORDER", field,
+                "the text points at the stored order (#{found.inspect}): the options, rows and steps are shuffled for every student, so name the option by its text, never by its place, letter or id",
+                seed: seed)
+        end
+        position = ShuffledPosition.find(text, kind: @unit.component.to_sym, sentences: sentences) or next
+        f.add("E-POSITION-IN-SHUFFLED", field, ShuffledPosition.message(position, field), seed: seed)
       end
     end
 
@@ -693,14 +694,10 @@ module Validation
       %w[options left right elements].flat_map { |k| Array(display[k]).filter_map { |o| o["id"].to_s if o.is_a?(Hash) } }
     end
 
-    SENTENCE_WORDS = 4
-
     # Does a shuffled list of the display (options, elements, left, right) hold at least two sentences? «La prima frase» names a place in such a list; where the material is
     # one sentence and the options are its words or forms, nothing of the sentence is shuffled and the «frase» is the stem's own.
     def sentence_list?(display)
-      %w[options elements left right].any? do |key|
-        Array(display[key]).count { |o| o.is_a?(Hash) && (o["text"].to_s.match?(/[.!?…]\s*\z/) || o["text"].to_s.scan(Readability::WORD).size >= SENTENCE_WORDS) } >= 2
-      end
+      ShuffledPosition.sentence_list?(*%w[options elements left right].map { |key| Array(display[key]).filter_map { |o| o["text"] if o.is_a?(Hash) } })
     end
 
     def stored_order_phrase(text, ids, sentences: true)
@@ -718,15 +715,19 @@ module Validation
       nil
     end
 
-    # ---- a mark after a formula, commas of a sentence key (W-MATH-SPACE-PUNCT, W-SENTENCE-COMMA-VARIANTS) -------------------
+    # ---- a mark after a formula, a decimal comma in a formula, commas of a sentence key (W-MATH-SPACE-PUNCT, W-MATH-DECIMAL-COMMA, W-SENTENCE-COMMA-VARIANTS) ---------------
 
     # The texts of the display, the solution and the instance's hints, each with its path: a formula there that ends in a spacing command
-    # right before a mark shows a gap before the mark (the page glues the mark itself).
+    # right before a mark shows a gap before the mark (the page glues the mark itself); one that writes a decimal with a bare comma (`$1,5$`) is drawn «1, 5» unless
+    # it is written `1{,}5` (the page rewrites the old ones, a new text is clean).
     def formula_space(display, inst, label, seed, f)
       texts = Canonical.strings(display, "#{label}/display") + Canonical.strings(inst["solution"], "#{label}/solution") + Canonical.strings(inst["hints_it"], "#{label}/hints_it")
       texts.each do |field, text|
         FormulaSpace.spaced(text).each do |tex|
           f.add("W-MATH-SPACE-PUNCT", field, FormulaSpace.message(tex, field), seed: seed)
+        end
+        DecimalComma.bare(text).each_with_index do |tex, k|
+          f.add("W-MATH-DECIMAL-COMMA", field, DecimalComma.message(tex, field), rule: "decimal-comma-#{k}", seed: seed)
         end
       end
     end

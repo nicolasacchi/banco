@@ -4,6 +4,7 @@
 import katex from "katex"
 import { parse } from "items/markup_parser"
 import { glueFormulas } from "items/formula_punct"
+import { decimalCommas } from "items/decimal_comma"
 
 const OPTIONS = { trust: false, strict: "ignore", output: "htmlAndMathml" }
 
@@ -82,7 +83,7 @@ function inlineNodes(nodes, parent, glued = false) {
     } else if (node.t === "math") {
       const span = document.createElement("span")
       span.className = "math"
-      parent.appendChild(renderMath(node.v, span))
+      parent.appendChild(renderMath(decimalCommas(node.v), span)) // a bare decimal comma is drawn «1, 5» by KaTeX: written {,} (D-411)
     }
   }
 }

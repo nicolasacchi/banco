@@ -40,7 +40,17 @@ module Lessons
           end
           ex["solution_steps"].to_a.each_with_index { |s, k| ctx.tag("exercises/#{i}/solution_steps/#{k}/tag", s["tag"]) if s["tag"] }
           final(ex, i, checks, ctx)
+          positions(ex, i, checks, ctx)
         end
+      end
+
+      # E-POSITION-IN-SHUFFLED (D-411): the solution, the steps and the final of an exercise whose check has shuffled rows or options name none by its place.
+      def positions(ex, i, checks, ctx)
+        shuffled = checks.find { |c| Check::SHUFFLED.key?(c["component"]) } or return
+        base = "exercises/#{i}"
+        texts = Check.keyed(ex, "solution", base) + Check.keyed(ex, "final", base)
+        ex["solution_steps"].to_a.each_with_index { |s, k| texts += Check.keyed(s, "do", "#{base}/solution_steps/#{k}") + Check.keyed(s, "why", "#{base}/solution_steps/#{k}") }
+        Check.position_findings(shuffled, Check::SHUFFLED.fetch(shuffled["component"]), texts, ctx)
       end
 
       # E-LESSON-BLOCK: an exercise with no text, unless each of its checks is a typed gap that holds the sentence around its box.

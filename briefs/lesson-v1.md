@@ -1,6 +1,6 @@
 ---
 name: lesson-v1
-version: 1
+version: 2
 formats: banco.lesson/1
 ---
 
@@ -148,7 +148,7 @@ skill out.
    `{"stance": "lesson_right", "note_it": "..."}` (the lesson is right; the note is a short proof the teacher can
    check) or `{"stance": "fixed", "revision_id": N, "note_it": "..."}` (a later revision of the same lesson fixes it;
    the note says what changed). The note is Italian, at most 700 characters, sentences of at most 25 words (`E-READ`); it may name an error code. Use an author
-   session that did not review the lesson. Your answer never closes the finding: the teacher decides.
+   session that did not review the lesson. Your answer never closes the finding: the teacher decides. A minor finding you will fix at the next revision may instead be answered `{"stance": "noted", "note_it": "..."}` («Annotato per la prossima revisione», D-411): no revision, a blocker or major is refused, and the finding stays open.
 5. The lesson belongs to a topic (`banco topic submit`, see the topic brief). The teacher reads the
    whole topic and approves it in the browser.
 

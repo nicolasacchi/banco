@@ -69,4 +69,15 @@ class LessonFindingsTeacherTest < ActionDispatch::IntegrationTest
     assert_select ".author-response[data-response=lesson_right]", /Il peso tolto/
     assert Approval::TopicGate.findings_need_reason?(@topic)
   end
+
+  # D-411: a minor lesson finding that the author keeps for the next revision: the findings step and the lesson box say so, and neither calls it answered or lacking one.
+  test "a noted minor finding reads «Annotato per la prossima revisione» in the findings step and the box" do
+    author = AgentSession.create!(label: "b", role: "author", agent: "claude-code", model: "claude-opus-5-5")
+    LessonFindingResponse.create!(lesson_review: @lesson_review, finding_n: 2, agent_session: author, stance: "noted", note_it: "Accorcio il titolo alla prossima revisione.")
+    open_topic_page!(headers: TEACHER)
+    assert_response :success
+    assert_select "#lesson-finding-#{@id.call(2)} .author-response[data-response=noted]", /Annotato per la prossima revisione\.\s*Accorcio il titolo alla prossima revisione\./
+    assert_select "#lesson-finding-#{@id.call(2)} .author-response", text: /Secondo l'autore la lezione è giusta/, count: 0
+    assert_select "#findings-line li[data-box-finding='#{@id.call(2)}']", /annotato per la prossima revisione/
+  end
 end

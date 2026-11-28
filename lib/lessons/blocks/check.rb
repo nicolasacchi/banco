@@ -26,6 +26,36 @@ module Lessons
         errors_common(check, ctx)
         answer_in_prompt(check, ctx)
         sentence(check, ctx)
+        positions(check, ctx)
+      end
+
+      # E-POSITION-IN-SHUFFLED (D-411): the options of a choice, the items of an ordering, the tiles and the rows and columns of a matching are shuffled for every
+      # student, so a message or an explanation that names one by its place («la seconda opzione», «the last row») points at a place that is not on his screen.
+      SHUFFLED = { "choice" => :choice, "matching" => :matching, "ordering" => :ordering, "tiles" => :ordering }.freeze
+      SHUFFLED_LISTS = %w[options left right items tiles].freeze
+
+      def positions(check, ctx)
+        return unless (kind = SHUFFLED[check["component"]])
+
+        texts = check["errors"].to_a.each_with_index.flat_map { |e, i| keyed(e, "message", "errors/#{i}") }
+        texts += keyed(check, "explain", "")
+        position_findings(check, kind, texts, ctx)
+      end
+
+      # [[pointer, text]] of the keys `<stem>_it|en|es` of +node+ that are strings, under +base+.
+      def keyed(node, stem, base)
+        return [] unless node.is_a?(Hash)
+
+        %w[it en es].filter_map { |l| [ "#{base}/#{stem}_#{l}".delete_prefix("/"), node["#{stem}_#{l}"] ] if node["#{stem}_#{l}"].is_a?(String) }
+      end
+
+      def position_findings(check, kind, texts, ctx)
+        lists = SHUFFLED_LISTS.map { |k| check[k].to_a.filter_map { |o| o.is_a?(Hash) ? o.values_at(*TEXT_KEYS).compact.first : nil } }
+        sentences = Validation::ShuffledPosition.sentence_list?(*lists)
+        texts.each do |pointer, text|
+          found = Validation::ShuffledPosition.find(text, kind: kind, sentences: sentences) or next
+          ctx.add("E-POSITION-IN-SHUFFLED", pointer, Validation::ShuffledPosition.message(found, pointer), rule: "position-#{pointer}")
+        end
       end
 
       # D-402: a check's own `sentence_<lang>` (the form material it is about, drawn above its options) belongs to a check that has no place for it: a typed gap

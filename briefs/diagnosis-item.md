@@ -1,6 +1,6 @@
 ---
 name: diagnosis-item
-version: 4
+version: 5
 formats: banco.item/1
 ---
 
@@ -89,7 +89,7 @@ A revision is a folder: `item.json`, optionally `generator.mjs`, and `assets/`.
   `{"stance": "fixed", "revision_id": N, "note_it": "..."}`: a later revision of the same item fixes it,
   and the note says what changed. The note is Italian, at most 700 characters, sentences of at most 25 words (`E-READ`; an error code such as `W-MATCHING-JUDGE-ROWS` may be named), short sentences, and
   follows the readability rules. Use a new author session that did not raise the finding. Your answer
-  never closes the finding: the teacher reads it and decides in the browser.
+  never closes the finding: the teacher reads it and decides in the browser. A minor finding you will fix at the next revision may instead be answered `{"stance": "noted", "note_it": "..."}` («Annotato per la prossima revisione», D-411): no revision, a blocker or major is refused, and the finding stays open.
 - A `normalized_text` item that does not measure accents says `accent_policy: "flag"`
   (a slip in an accent is then credited with a note); one that does says `strict`.
   Choice, ordering, matching and the other components carry no `accent_policy`
@@ -127,8 +127,8 @@ A revision is a folder: `item.json`, optionally `generator.mjs`, and `assets/`.
    text of the correct option appears nowhere outside the options (stem, table,
    figure alt, SVG text; in a testlet, also the passage: a key option of 20 or
    more characters found word for word in `passage_it` is `E-SOLUTION-IN-DISPLAY`).
-   Options, rows and steps are shuffled for every student, so a solution step or final never says «dall'alto», «nell'ordine delle righe», «la prima frase», «l'opzione b» or names `l1`, `r2`, `e3`: name the option by its text (`W-SOLUTION-STORED-ORDER`, a warning). «La prima frase» and «le frasi in alto» are read as the stored order only when the options or elements are themselves sentences; when the options are the words or forms of one sentence, «nella prima frase» is the stem's own and is quiet.
-   A formula never ends in a spacing command (`\;`, `\,`, `\quad`) right before a mark: `$C_3H_6$.`, not `$C_3H_6\;$.` (`W-MATH-SPACE-PUNCT`, a warning).
+   Options, rows and steps are shuffled for every student, so a solution step or final never says «dall'alto», «nell'ordine delle righe», «l'opzione b» or names `l1`, `r2`, `e3`: name the option by its text (`W-SOLUTION-STORED-ORDER`, a warning). Nor does any solution, final, hint or `message_it` name a row or an option by its ordinal, «la seconda opzione», «l'ultima», «La prima è sbagliata», «the first row», «la tercera respuesta» (`E-POSITION-IN-SHUFFLED`, an error, D-411); «la prima volta» and «la prima guerra mondiale» are prose and fine, and «la prima frase» names a place only when the options or elements are themselves sentences.
+   A formula never ends in a spacing command (`\;`, `\,`, `\quad`) right before a mark: `$C_3H_6$.`, not `$C_3H_6\;$.` (`W-MATH-SPACE-PUNCT`, a warning). A decimal inside a formula is written `1{,}5`, not `1,5` (`W-MATH-DECIMAL-COMMA`, a warning, D-411): KaTeX draws a plain comma with a space after it.
 6. **Readability** (plain language for readers who need it). Italian sentences of
    at most 25 words; the instruction (stem) at most 60 words; bold only on key
    words, at most 3 spans of at most 4 words; no ALL-CAPS words, no italics, no
@@ -177,7 +177,7 @@ A revision is a folder: `item.json`, optionally `generator.mjs`, and `assets/`.
     spellings of its own key (`"accept": ["x = 0"]` on the instance whose key is `0`; for English, a key `did not go` with `"accept": ["didn't go"]`); the
     item's `accept` applies to every instance (`W-ACCEPT-ITEM-LEVEL` warns when an item-level entry is not within one edit of every key: move it to the instance). The item's `tests` (`must_accept`, `must_reject`) run on the first
     stored instance only (the first clean seed: seed 1 unless seed 1 throws or is rejected, in which case the next one), so write them for that instance's
-    key; an instance's own `tests` run on that instance (use them for any other seed). A `matching` key is by default a one-to-one pairing: each of the n left entries gets a different one of the n+1 right entries (one is left over); a key that repeats a right id is rejected (reported as `E-GEN-SCHEMA` on the answer, also for a static item). A `matching` that classifies cases (4 or more rows and 3 or more categories, or 6 or more rows and 2 categories; always fewer categories than rows) sets `display.reuse_right: true` on every instance: the key may repeat a category; the right column is then the categories alone (no spare). With 2 categories (a right/wrong judge) give every instance at least 2 rows of each category (`W-MATCHING-JUDGE-ROWS`): one category for every row must not be all right but one. A dropdown cloze page (one form per sentence, a form may be needed twice) is the same shape: set `reuse_right: true`, list each form once in the right column, with fewer forms than sentences. The right column of a `matching` is plain text (no `$`, no backslash:
+    key; an instance's own `tests` run on that instance (use them for any other seed). A `matching` key is by default a one-to-one pairing: each of the n left entries gets a different one of the n+1 right entries (one is left over), or of n right entries (no spare, D-411: the last pair is then given by elimination, so use it only when a believable spare does not exist, and keep 4 or more rows); a key that repeats a right id is rejected (reported as `E-GEN-SCHEMA` on the answer, also for a static item). A `matching` that classifies cases (4 or more rows and 3 or more categories, or 6 or more rows and 2 categories; always fewer categories than rows) sets `display.reuse_right: true` on every instance: the key may repeat a category; the right column is then the categories alone (no spare). With 2 categories (a right/wrong judge) give every instance at least 2 rows of each category (`W-MATCHING-JUDGE-ROWS`): one category for every row must not be all right but one. A dropdown cloze page (one form per sentence, a form may be needed twice) is the same shape: set `reuse_right: true`, list each form once in the right column, with fewer forms than sentences. The right column of a `matching` is plain text (no `$`, no backslash:
     `E-MATCHING-RIGHT-MARKUP`). A `form_skill` should be a prerequisite of the item's skill
     (`W-FORM-SKILL-CLOSURE` otherwise: credit, but no tail suspect).
 13. **Calculating subjects.** Numeric items are generators. A numeric answer

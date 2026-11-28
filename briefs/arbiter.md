@@ -1,9 +1,9 @@
 ---
 name: arbiter
-version: 2
+version: 3
 ---
 
-# Brief: the third reviewer of a finding (version 2)
+# Brief: the third reviewer of a finding (version 3)
 
 A reviewer or the blind solver raised a finding about an item. The author may have answered it.
 You are the third reviewer, the arbiter: you read all sides and say who is right, in a short
@@ -59,6 +59,7 @@ follow it in one click; when it is `unclear` or missing, the teacher reads the c
   `author_right` closes it without a click, `finding_right` marks it to fix and the author changes
   it at the next revision, `unclear` leaves it to the teacher.
   Blocker and major findings stay a teacher click ("Segui il parere") on a clear opinion. Be as careful as for a major one.
+  The author may have answered a minor finding `noted` («Annotato per la prossima revisione», D-411): that is an intention, not a proof. Judge the finding as if it had no answer; the finding stays open either way.
 
 ## The file
 

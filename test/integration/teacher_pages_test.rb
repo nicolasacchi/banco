@@ -233,6 +233,22 @@ class TeacherPagesTest < ActionDispatch::IntegrationTest
     assert_equal 0, Decision.where(kind: "dispose_finding").count
   end
 
+  # D-411: the author may keep a finding «for the next revision»; the card says so in its own words and the finding stays undecided.
+  test "the card shows a noted response as «Annotato per la prossima revisione» with the author's note" do
+    finding, = blind_finding
+    author = AgentSession.create!(label: "a", role: "author", agent: "omp", model: "claude-opus-5-5")
+    FindingResponse.create!(review_finding: finding, agent_session: author, stance: "noted", note_it: "Lo sistemo alla prossima revisione.")
+    page "/teacher/subjects/math/test/skills/math.normalized-text"
+    assert_response :success
+    assert_select "#finding-#{finding.id} [data-response=noted]", /Risposta dell'agente autore:/
+    assert_select "#finding-#{finding.id} [data-response=noted]", /Annotato per la prossima revisione\./
+    assert_select "#finding-#{finding.id} [data-response=noted]", /Lo sistemo alla prossima revisione\./
+    assert_select "#finding-#{finding.id} [data-response=noted]", text: /Secondo l'autore la domanda è giusta/, count: 0
+    assert_select "#finding-#{finding.id}[data-disposition='']"
+    assert_select "#finding-#{finding.id} form button[value=dismissed]"
+    assert_equal 0, Decision.where(kind: "dispose_finding").count
+  end
+
   test "the finding texts explain the choice" do
     finding, = blind_finding
     page "/teacher/subjects/math/test/skills/math.normalized-text"

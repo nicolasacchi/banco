@@ -28,6 +28,25 @@ module Validation
       table_width(item, findings)
       support_method_words(item, findings)
       code_scan(files, findings)
+      catalogue_positions(item, findings)
+    end
+
+    # ---- E-POSITION-IN-SHUFFLED, the catalogue's messages (D-411) -------------------------
+
+    # The message of an error of a choice, a matching or an ordering is shown after a wrong try, beside options the student sees shuffled: it names none by its place
+    # («la seconda opzione», «the last row»). The solution, the final and the hints of each instance are read by InstanceChecks.
+    def catalogue_positions(item, findings)
+      Units.of(item).each do |unit|
+        next unless InstanceChecks::STORED_ORDER_COMPONENTS.include?(unit.component)
+
+        Array(unit.body["error_catalogue"]).each_with_index do |entry, i|
+          %w[it en es].each do |lang|
+            found = ShuffledPosition.find(entry["message_#{lang}"], kind: unit.component.to_sym, sentences: false) or next
+            field = "#{unit.path}/error_catalogue/#{i}/message_#{lang}"
+            findings.add("E-POSITION-IN-SHUFFLED", field, ShuffledPosition.message(found, field), rule: "position-#{field}")
+          end
+        end
+      end
     end
 
     # ---- W-TABLE-WIDTH (D-412) ------------------------------------------------------
