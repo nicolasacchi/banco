@@ -61,6 +61,7 @@ pool:
 readability:
   max_sentence_words: 25      # E-READ sentence_length
   max_stem_words: 60          # E-READ stem_length (the instruction)
+  max_writing_stem_words: 80  # E-READ stem_length for the task text of a writing task (a short answer with a word range), which carries its plan (D-411)
   max_bold_spans: 3           # E-READ bold_spans
   max_bold_span_words: 4      # E-READ bold_span_length
   max_message_sentences: 2    # E-MESSAGE

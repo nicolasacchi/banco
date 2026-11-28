@@ -165,6 +165,9 @@ it:
       matching:
         - "Per ogni voce scegli una risposta dal menu."
         - "Ogni risposta si usa una volta sola. Una risposta avanza."
+      matching_exact:
+        - "Per ogni voce scegli una risposta dal menu."
+        - "Ogni risposta si usa una volta sola. Nessuna risposta avanza."
       matching_reuse:
         - "In questa domanda una risposta può servire per più voci."
       normalized_text:
@@ -215,6 +218,7 @@ it:
     ordering_up: "Su"
     ordering_down: "Giù"
     matching_label: "Abbina ogni voce a una risposta. Usa ogni risposta una volta sola: una resta fuori."
+    matching_exact_label: "Abbina ogni voce a una risposta. Usa ogni risposta una volta sola: nessuna resta fuori."
     matching_reuse_label: "Per ogni voce scegli una risposta. La stessa risposta può servire per più voci."
     matching_blank: "Scegli"
     missing: "Manca"

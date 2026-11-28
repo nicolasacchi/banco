@@ -13,7 +13,7 @@
   <% if (r = entry.response) %>
     <p class="author-response" data-response="<%= r.stance %>">
       <strong><%= t("teacher.skill.response") %></strong>
-      <%= r.stance == "fixed" ? t("teacher.topic.review.response_fixed", seq: r.lesson_revision.seq) : t("teacher.topic.review.response_lesson_right") %><br>
+      <%= r.stance == "fixed" ? t("teacher.topic.review.response_fixed", seq: r.lesson_revision.seq) : r.stance == "noted" ? t("teacher.topic.review.response_noted") : t("teacher.topic.review.response_lesson_right") %><br>
       <%= r.note_it %></p>
   <% elsif entry.severe? %>
     <p class="hint" data-response="none"><%= t("teacher.topic.review.no_response") %></p>

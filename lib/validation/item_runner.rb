@@ -43,6 +43,7 @@ module Validation
       @material = @bilingual && item[Lessons::Bilingual::MARKER] == false
       ItemChecks.call(item, files: @files, context: @context, findings: @findings, grandfathered: @grandfathered)
       instances = collect(item)
+      MathCheck.call(item, instances, @findings)
       finish(item, instances)
     end
 

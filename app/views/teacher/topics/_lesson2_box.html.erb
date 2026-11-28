@@ -88,10 +88,10 @@
       <strong><%= t("teacher.topic.review.box_label") %>:</strong>
       <ul class="plain">
         <% findings.each do |entry| %>
-          <li data-box-finding="<%= entry.id %>" data-severity="<%= entry.severity %>" data-answered="<%= !entry.response.nil? %>">
+          <li data-box-finding="<%= entry.id %>" data-severity="<%= entry.severity %>" data-answered="<%= !entry.response.nil? && !entry.response.noted? %>">
             <% if entry.card %><a href="#card-<%= entry.card %>" data-action="lesson2-preview#goto" data-card="<%= entry.card %>"><span data-markup="inline"><%= local_assigns.fetch(:review).finding_place(entry) %></span></a> ·<% end %>
             <%= t("teacher.skill.severity.#{entry.severity}") %> ·
-            <% if entry.severe? %><%= entry.response ? t("teacher.topic.review.box_answered") : t("teacher.topic.review.box_open") %> ·<% end %>
+            <% if entry.severe? %><%= entry.response ? t("teacher.topic.review.box_answered") : t("teacher.topic.review.box_open") %> ·<% elsif entry.response&.noted? %><%= t("teacher.topic.review.box_noted") %> ·<% end %>
             <a href="#lesson-finding-<%= entry.id %>"><%= t("teacher.topic.review.box_read") %></a>
           </li>
         <% end %>

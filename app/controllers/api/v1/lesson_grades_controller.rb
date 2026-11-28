@@ -36,7 +36,7 @@ module Api
       def grade_answers(answers, command, what)
         unless answers.is_a?(Array) && answers.any? && answers.size <= MAX_ANSWERS && answers.all? { |a| valid_answer?(a) }
           return refuse("E-FILES", "answers", "send {answers: [{check: ID, answer: …}]}: between 1 and #{MAX_ANSWERS} answers, each with the check id and the answer (and, for a tiles, ordering or matching check, " \
-                        "optionally ids: \"lesson\" or \"shown\")", "#{command} --check 1.2 --answer \"…\"", 422)
+                        "optionally ids: \"lesson\" or \"shown\"); the CLI's --answers-file is that array alone, a plain JSON array of #{MAX_ANSWERS} entries at most", "#{command} --check 1.2 --answer \"…\"", 422)
         end
         answers.each_with_index do |a, i|
           next if locate(a["check"])

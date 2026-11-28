@@ -36,6 +36,9 @@ const (
 	lessonGradeNext = `banco lesson grade 12 --check 3.2 --answer "is scared"`
 )
 
+// maxGradeAnswers is the server's cap on the answers of one request (Api::V1::ItemGradesController::MAX_ANSWERS, LessonGradesController::MAX_ANSWERS).
+const maxGradeAnswers = 100
+
 func runItemGrade(e *env, args []string) error {
 	return runGrade(e, gradeCommand{name: "item grade", member: "instance", path: "item-revisions", draftPath: "/api/v1/item-grade", next: itemGradeNext, flagName: "instance",
 		flagHelp: "the instance number (1 is the first instance, as review open numbers them); every --answer is graded against it (give --instance once: one command per instance, or --answers-file)", file: "[{instance, answer}, …]",
@@ -62,11 +65,11 @@ func runGrade(e *env, g gradeCommand, args []string) error {
 	fs.Var(&target, g.flagName, g.flagHelp)
 	var answers stringsFlag
 	fs.Var(&answers, "answer", "an answer to grade, exactly as the student would type it (repeat it for several); structured answers are JSON text; a tiles or ordering check takes ids: the tile ids as a comma list (t1,t2,t3) or the shown ids (e1,e2,e3); a matching takes the object {left id: right id}")
-	file := fs.String("answers-file", "", "a file with one JSON array "+g.file+" instead of --"+g.flagName+" and --answer; the answer may be any JSON value (a list of ids for tiles or an ordering, an object for a matching)")
+	file := fs.String("answers-file", "", "a file with one JSON array "+g.file+", at most "+strconv.Itoa(maxGradeAnswers)+" entries, instead of --"+g.flagName+" and --answer; the answer may be any JSON value (a list of ids for tiles or an ordering, an object for a matching)")
 	draft := fs.String("file", "", g.draftHelp)
 	ids := new(string)
 	if g.ids {
-		fs.StringVar(ids, "ids", "", "which ids a tiles, ordering or matching answer is written in when the lesson's own ids look like the shown ones (l1, r1, e1): lesson or shown (default: the shown ids win)")
+		fs.StringVar(ids, "ids", "", "which ids a tiles, ordering or matching answer is written in when the lesson's own ids look like the shown ones (l1, r1, e1): lesson or shown (default: the shown ids win); with --answers-file it applies to each entry that has no \"ids\" of its own")
 	}
 	fs.Bool("json", false, "JSON output (the default)")
 	pos, err := parseFlags(fs, args)
@@ -93,11 +96,18 @@ func runGrade(e *env, g gradeCommand, args []string) error {
 	var list []map[string]any
 	switch {
 	case *file != "":
-		if target.count > 0 || len(answers) > 0 || *ids != "" {
-			return newErr(ExitUsage, "E-USAGE", "answers-file", "--answers-file replaces --"+g.flagName+", --answer and --ids: give one or the other", g.next)
+		if target.count > 0 || len(answers) > 0 {
+			return newErr(ExitUsage, "E-USAGE", "answers-file", "--answers-file replaces --"+g.flagName+" and --answer: give one or the other (--ids stays: it applies to each entry that has no \"ids\" of its own)", g.next)
 		}
 		if list, err = readGradeFile(*file, g); err != nil {
 			return err
+		}
+		if *ids != "" {
+			for _, entry := range list {
+				if _, own := entry["ids"]; !own {
+					entry["ids"] = *ids
+				}
+			}
 		}
 	default:
 		if target.value == "" || len(answers) == 0 {
@@ -181,7 +191,10 @@ func readGradeFile(path string, g gradeCommand) ([]map[string]any, error) {
 	}
 	var list []map[string]any
 	if err := json.Unmarshal(raw, &list); err != nil || len(list) == 0 {
-		return nil, newErr(ExitUsage, "E-USAGE", "answers-file", path+" must hold one JSON array "+g.file+", at least one entry", g.next)
+		return nil, newErr(ExitUsage, "E-USAGE", "answers-file", path+" must hold one JSON array "+g.file+", at least one entry (a plain array, not {\"answers\": [...]})", g.next)
+	}
+	if len(list) > maxGradeAnswers {
+		return nil, newErr(ExitUsage, "E-USAGE", "answers-file", path+" holds "+strconv.Itoa(len(list))+" entries: a command grades at most "+strconv.Itoa(maxGradeAnswers)+" (the file is a plain JSON array of that many entries at most, not {\"answers\": [...]}): split it and run the command once per part", g.next)
 	}
 	for i, a := range list {
 		if _, ok := a[g.member]; !ok {

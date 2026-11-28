@@ -69,6 +69,11 @@ module Api
         limit = [ [ params[:limit].to_i, 1 ].max, MAX_LIMIT ].min if params[:limit].present?
         result = Search::Engine.new(scope: Search::Scope::Agent.new).like(ref, subject: subject, kind: kinds, status: params[:status].to_s.presence, limit: limit || DEFAULT_LIMIT)
         unless result.source
+          if stored_object?(ref)
+            return refuse("E-NOT-FOUND", "like", "#{ref.first(60).inspect} is stored but not indexed yet: the index catches up within minutes of a submit",
+                          "run banco search --like #{ref.first(60)} again in a few minutes", 404, indexed: false)
+          end
+
           return refuse("E-NOT-FOUND", "like", "no document with the key #{ref.first(60).inspect}",
                         "banco search \"words of it\" (its ref is in every result; a whole lesson is lesson:KEY, its card N lesson_card:KEY#N)", 404)
         end
@@ -85,6 +90,15 @@ module Api
       rescue Search::Engine::BadKind => e
         refuse("E-NOT-FOUND", "kind", "no kind #{e.message.first(40).inspect} for agents; kinds: #{Search::Scope::Agent.new.kinds.join(', ')}",
                "banco search --like KEY --kind item", 404)
+      end
+
+      # A key that names a lesson or an item in the database (D-411): the search index is built after a submit, so a `--like` asked at once finds no document
+      # for it. Case is ignored as the index's key match does; the kind prefix and the #anchor are dropped.
+      def stored_object?(ref)
+        key = ref.sub(/\A[a-z_]+:/, "").split("#", 2).first.to_s.downcase
+        return false if key.blank?
+
+        Lesson.where("lower(key) = ?", key).exists? || Item.where("lower(key) = ?", key).exists?
       end
 
       # A neighbour: same_object for another document of the same key; near (a whole lesson) the address of the lesson's nearest card.

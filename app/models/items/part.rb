@@ -34,6 +34,7 @@ module Items
       out.merge!(Items::Text.pair(prompt, "stem"))
       out.merge!(Items::Text.pair(display, "stem", "instance_stem"))
       out.delete(:instance_stem_it) if Items::Text.material_off?(body) # the sentence with its blank is form material: target only
+      drop_repeated_instance_stem(out, lang)
       out.merge!(Items::Text.pair(display, "task")) # the instance's own task line (a pair), drawn above its sentence: the one line of Italian that a material instance has
       %w[table quote].each { |k| out[k.to_sym] = display[k] || prompt[k] }
       out[:figure] = figure(display["figure"] || prompt["figure"])
@@ -49,6 +50,16 @@ module Items
       out[:accents] = ACCENT_SETS[@subject.key] if component == "normalized_text"
       out[:input] = @expression_input if component == "expression"
       out.compact
+    end
+
+    # An instance stem that says what the item's prompt stem says (after trimming and collapsing whitespace; in a bilingual item on every side it has) is drawn
+    # once (D-411): the page would show the question twice. Approved items that carry the copy are served right with no new revision.
+    def drop_repeated_instance_stem(out, lang)
+      same = ->(key) { out[:"instance_stem_#{key}"].to_s.strip.gsub(/\s+/, " ") == out[:"stem_#{key}"].to_s.strip.gsub(/\s+/, " ") }
+      return if out[:instance_stem_it].to_s.strip.empty? || !same.call("it") || (lang && out[:"instance_stem_#{lang}"] && !same.call(lang))
+
+      out.delete(:instance_stem_it)
+      out.delete(:"instance_stem_#{lang}") if lang
     end
 
     # The passage of an instance (D-402): its own `display.passage_*` when it has one (a reading text per instance, three to five questions on each), else

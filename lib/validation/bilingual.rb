@@ -152,7 +152,7 @@ module Validation
       maths = [ math_of(target), math_of(italian) ]
       out << "the math differs (#{(maths[0] - maths[1]).first(2).join(', ')} / #{(maths[1] - maths[0]).first(2).join(', ')})" if maths[0].sort != maths[1].sort
       digits = [ digits_of(target), digits_of(italian) ]
-      out << "the numbers differ (#{surplus(digits[0], digits[1]).first(3).join(', ')} / #{surplus(digits[1], digits[0]).first(3).join(', ')})" if digits[0].sort != digits[1].sort
+      out << "the numbers differ (#{surplus(digits[0], digits[1]).first(3).join(', ')} / #{surplus(digits[1], digits[0]).first(3).join(', ')})" unless digits_agree?(target, italian)
       out
     end
 
@@ -165,6 +165,13 @@ module Validation
     CLOCK = /(?<![\d:.,])(\d{1,2})[:.](\d{2})(?![\d,]|[:.]\d)/
 
     def digits_of(text) = text.gsub(Readability::MATH, " ").gsub(CLOCK, ' \1\2 ').scan(DIGITS).map { |d| d.delete(".,") }.reject(&:empty?)
+
+    # The numbers of the two texts agree (D-411) when they have the same digits, or the same digits once a quotation («...», “...”, "...") is left out of either text or
+    # both: the number inside a quoted line of the language is the quote's own, and the translation may repeat the quote and say the number again in its paraphrase.
+    def digits_agree?(target, italian)
+      sides = ->(text) { [ digits_of(text).sort, digits_of(text.gsub(QUOTED, " ")).sort ] }
+      sides.(target).product(sides.(italian)).any? { |a, b| a == b }
+    end
 
     # The elements of +a+ that +b+ does not have as many times (a number said twice in one text and once in the other differs).
     def surplus(a, b)
@@ -305,7 +312,7 @@ module Validation
     # names and +known+ aside). +material+: the marker is in force above +doc+. The form material of an exercise (the sentence with its blank, an option, a row,
     # which have no Italian beside them) is read for the level too, as the student reads it in the target language alone: the words of the item's own keys,
     # accepted answers and error values are the forms it teaches and never a level word (+own_words+); it has no W-ABSOLUTE (it is the exercise's material).
-    def lint_target(findings, doc, lang, known: [], prefix: "", line: nil, material: false)
+    def lint_target(findings, doc, lang, known: [], prefix: "", line: nil, material: false, stem_max: nil)
       allowed = names(lang) | Array(known).to_set(&:to_s)
       forms = Lessons::Bilingual.material_pointers(doc, lang, material)
       Lessons::Lang.keyed(doc).each do |pointer, key, text|
@@ -315,7 +322,7 @@ module Validation
         next if NOT_TEXT.include?(base)
 
         form = forms.include?(pointer)
-        target_lint(findings, "#{prefix}#{pointer}", lang, text, known: form ? allowed | own_words(doc, pointer, lang) : allowed, line: line&.call(pointer), stem: base == "stem", absolute: !form)
+        target_lint(findings, "#{prefix}#{pointer}", lang, text, known: form ? allowed | own_words(doc, pointer, lang) : allowed, line: line&.call(pointer), stem: base == "stem", absolute: !form, stem_max: stem_max)
       end
       bare_material(doc, lang, "", material) do |pointer, text|
         target_lint(findings, "#{prefix}#{pointer}", lang, text, known: allowed | own_words(doc, pointer, lang), line: line&.call(pointer), absolute: false, cap: false)
@@ -324,14 +331,15 @@ module Validation
     end
 
     # +absolute+ false: no W-ABSOLUTE; +cap+ false: no sentence cap (a cell of a table is a form, not a sentence).
-    def target_lint(findings, field, lang, text, known: [], line: nil, stem: false, absolute: true, cap: true)
+    def target_lint(findings, field, lang, text, known: [], line: nil, stem: false, absolute: true, cap: true, stem_max: nil)
       at = line ? { line: line }.compact : {}
       name = lang == "es" ? "Spanish" : "English"
       max = Rules.get(:lesson2, :target_sentence_words)
       report = target_report(lang, text, known: known, absolute: absolute)
       findings.add("E-READ", field, "an #{name} sentence has #{report[:long]} words (at most #{max})", rule: "target_sentence_words-#{field}", words: report[:long], **at) if cap && report[:long] > max
-      if cap && stem && report[:words] > Rules.get(:readability, :max_stem_words)
-        findings.add("E-READ", field, "the instruction has #{report[:words]} words (at most #{Rules.get(:readability, :max_stem_words)})", rule: "stem_length-#{field}", words: report[:words], **at)
+      stem_max ||= Rules.get(:readability, :max_stem_words)
+      if cap && stem && report[:words] > stem_max
+        findings.add("E-READ", field, "the instruction has #{report[:words]} words (at most #{stem_max})", rule: "stem_length-#{field}", words: report[:words], **at)
       end
       findings.add("W-ABSOLUTE", field, "an absolute word (#{report[:absolute]}) needs a counterexample check", rule: "absolute-#{field}", word: report[:absolute], **at) if report[:absolute]
       return if report[:unknown].empty?

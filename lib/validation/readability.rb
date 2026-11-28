@@ -34,7 +34,7 @@ module Validation
     # to a finding, which may name an error code (ERROR_CODE passes the ALL-CAPS rule, being one word for the sentence length too). quotes: true for the Italian of a
     # bilingual revision, and always for such a note: a «form» or «sentence» of the language it quotes is not counted in the length of a sentence.
     # absolute: false for a text that translates a line (the gloss of a dialogue line): its «never» is the line's, not a claim of the lesson (W-ABSOLUTE).
-    def lint(text, field:, role:, findings:, negation: true, codes: false, quotes: false, absolute: true)
+    def lint(text, field:, role:, findings:, negation: true, codes: false, quotes: false, absolute: true, stem_max: nil)
       return unless text.is_a?(String)
 
       plain = text.gsub(MATH, " m ")
@@ -48,8 +48,9 @@ module Validation
       max = Rules.get(:readability, :max_sentence_words)
       long = sentences.map { |s| count_words(s) }.max.to_i
       findings.add("E-READ", field, "a sentence has #{long} words (at most #{max})", rule: "sentence_length", words: long) if long > max
-      if role == :stem && words > Rules.get(:readability, :max_stem_words)
-        findings.add("E-READ", field, "the instruction has #{words} words (at most #{Rules.get(:readability, :max_stem_words)})", rule: "stem_length", words: words)
+      stem_max ||= Rules.get(:readability, :max_stem_words)
+      if role == :stem && words > stem_max
+        findings.add("E-READ", field, "the instruction has #{words} words (at most #{stem_max})", rule: "stem_length", words: words)
       end
       if role == :message && sentences.size > Rules.get(:readability, :max_message_sentences)
         findings.add("E-MESSAGE", field, "the message has #{sentences.size} sentences (at most #{Rules.get(:readability, :max_message_sentences)})", sentences: sentences.size)
@@ -59,8 +60,8 @@ module Validation
 
     # Walks a parsed JSON value and lints every *_it string by its key.
     # skip: keys whose text is in the language being taught (D-112): not linted. bilingual: the document is a bilingual item (D-402): the `stem_it` of an
-    # instance's display is the Italian of a sentence, never the instruction.
-    def lint_document(node, path, findings, skip: [], bilingual: false, codes: false)
+    # instance's display is the Italian of a sentence, never the instruction. stem_max: the cap of an instruction when it is not the rule's own (a writing task, D-411).
+    def lint_document(node, path, findings, skip: [], bilingual: false, codes: false, stem_max: nil)
       case node
       when Hash
         node.each do |key, value|
@@ -68,16 +69,16 @@ module Validation
           if skip.include?(key.to_s) && value.is_a?(String)
             next
           elsif value.is_a?(String) && key.to_s.end_with?("_it")
-            lint(value, field: field, role: role_for(key.to_s), findings: findings, negation: !(bilingual && key.to_s == "stem_it" && path.end_with?("/display")) && key.to_s != "task_it", codes: codes, quotes: bilingual)
+            lint(value, field: field, role: role_for(key.to_s), findings: findings, negation: !(bilingual && key.to_s == "stem_it" && path.end_with?("/display")) && key.to_s != "task_it", codes: codes, quotes: bilingual, stem_max: stem_max)
           elsif value.is_a?(Array) && key.to_s.end_with?("_it") && value.all?(String)
             # steps_it: a list of short texts, each linted on its own (D-216).
             value.each_with_index { |text, i| lint(text, field: "#{field}/#{i}", role: :text, findings: findings, codes: codes, quotes: bilingual) }
           elsif key.to_s != "quote"
-            lint_document(value, field, findings, skip: skip, bilingual: bilingual, codes: codes)
+            lint_document(value, field, findings, skip: skip, bilingual: bilingual, codes: codes, stem_max: stem_max)
           end
         end
       when Array
-        node.each_with_index { |v, i| lint_document(v, "#{path}/#{i}", findings, skip: skip, bilingual: bilingual, codes: codes) }
+        node.each_with_index { |v, i| lint_document(v, "#{path}/#{i}", findings, skip: skip, bilingual: bilingual, codes: codes, stem_max: stem_max) }
       end
     end
 
@@ -111,12 +112,13 @@ module Validation
       findings.add("E-READ", field, "an emoji or pictogram", rule: "emoji") if plain.match?(EMOJI)
     end
 
+    # An acronym is a word the text talks about, not shouting: one inside a quotation, «ESO», passes wherever it stands (D-411).
     def caps(plain, field, findings, codes: false)
       allowed = Rules.list(:readability, :caps_allowlist)
       # A spreadsheet function name (SOMMA(, CONTA.SE) is a name, not shouting (D-095); so is an acronym that stands
-      # alone inside parentheses (D-324). Outside parentheses only the allowlist passes. The name of an error code passes in a note (codes).
+      # alone inside parentheses (D-324) or inside a quotation. Outside them only the allowlist passes. The name of an error code passes in a note (codes).
       plain = plain.gsub(ERROR_CODE, " ") if codes
-      word = plain.gsub(PAREN_ACRONYM, " ").scan(/\p{L}+(?![(\p{L}]|\.\p{L})/).find do |w|
+      word = plain.gsub(QUOTATION, " ").gsub(PAREN_ACRONYM, " ").scan(/\p{L}+(?![(\p{L}]|\.\p{L})/).find do |w|
         w.length >= 3 && w == w.upcase && w != w.downcase && !allowed.include?(w) && !w.match?(ROMAN)
       end
       findings.add("E-READ", field, "an ALL-CAPS word (#{word})", rule: "all_caps", word: word) if word

@@ -54,7 +54,7 @@ module Api
 
       def grade_answers(text, answers, command, what, **head)
         unless answers.is_a?(Array) && answers.any? && answers.size <= MAX_ANSWERS && answers.all? { |a| a.is_a?(Hash) && a["instance"].is_a?(Integer) && a.key?("answer") && !a["answer"].nil? }
-          return refuse("E-FILES", "answers", "send {answers: [{instance: N, answer: …}]}: between 1 and #{MAX_ANSWERS} answers, each with the instance number and the answer",
+          return refuse("E-FILES", "answers", "send {answers: [{instance: N, answer: …}]}: between 1 and #{MAX_ANSWERS} answers, each with the instance number and the answer (the CLI's --answers-file is that array alone, a plain JSON array of #{MAX_ANSWERS} entries at most)",
                         "#{command} --instance 1 --answer \"…\"", 422)
         end
         answers.each_with_index do |a, i|

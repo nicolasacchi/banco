@@ -1,10 +1,10 @@
 ---
 name: course
-version: 1
+version: 2
 formats: banco.course/1
 ---
 
-# Brief: the course map of a subject (version 1)
+# Brief: the course map of a subject (version 2)
 
 You write the course map of one subject: the **new skills** of the current year that the diagnosis
 graph does not have, and the **ordered list of topics** the student studies. The map is data in the
@@ -23,7 +23,7 @@ Before you write, search what exists: `banco search "WORDS" --subject KEY` finds
 ```json
 {
   "schema": "banco.course/1", "schema_version": 1, "subject": "math",
-  "notes_it": ["Optional: what the teacher should know (at most 10 notes of 400 characters)."],
+  "notes_it": ["Optional: what the teacher should know (at most 20 notes of 400 characters)."],
   "skills": [
     {"key": "math.demo-system-substitution", "label_it": "Sistemi lineari: sostituzione", "layer": "core",
      "prerequisites": ["math.demo-equation"],
@@ -78,6 +78,20 @@ current map with `banco course open --subject KEY`. An identical file replays th
   extra topics after the programme's; their skills are new map skills citing the official programme, or graph
   skills that no other topic holds. The teacher approves and releases them like any other topic.
 - The key is also the key of the lesson (`banco lesson open KEY`) and of the topic file.
+
+## The bilingual map of english and spanish (D-402)
+
+The titles of the topics and the names of the skills of `english` and `spanish` are written in the language they teach, each with its Italian
+(D-402). A topic entry that has `title_en` (`title_es` in spanish) must also say **`"bilingual": true`**, and a skill that has `label_en|_es` is a pair
+the same way: the pair is `title_en` + `title_it`, `label_en` + `label_it`. Without the marker the target title is refused (`E-LANG-BILINGUAL-FLAG`:
+«… add bilingual: true»), and in a subject that does not teach a language the marker itself is refused (`bilingual: true` is only for `english` and `spanish`).
+
+```json
+{"key": "ripasso.english.demo-house", "kind": "ripasso", "bilingual": true, "title_en": "My house", "title_it": "La mia casa",
+ "term": 1, "minutes": 45, "skills": ["english.demo-house"], "after": []}
+```
+
+The Italian of a title is always there (`E-LANG-PAIR-MISSING`), has the same numbers as the target text and is not a copy of it. You write both.
 
 ## Staleness
 

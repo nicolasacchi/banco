@@ -1,10 +1,10 @@
 ---
 name: lesson-review
-version: 5
+version: 6
 formats: banco.lesson_review/1
 ---
 
-# Brief: review of a lesson revision (version 5)
+# Brief: review of a lesson revision (version 6)
 
 You review one lesson revision as a subject expert and write `banco.lesson_review/1`
 (`config/banco/schemas/lesson_review.json`). You are a session of the reviewer role, independent from
@@ -143,6 +143,8 @@ teacher must write a reason: be precise.
 4. Report transcription doubts about a programme line as a finding for the teacher.
 5. There is no "pass" verdict and no approval: you report, the teacher decides.
 6. A second round uses a session that did not see the first.
+7. `lesson-review open` may show `noted_findings`: minor findings that the author annotated for the next revision, with the severity they were filed at and when (`noted_at`). Rate the same problem the
+   same way: file it again at that severity, never higher, unless the text got worse since (D-411).
 
 ## Public repository
 

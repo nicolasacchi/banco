@@ -13,7 +13,8 @@ module Validation
   #     sentence): «el gato está en la cocina» for «El gato ___ en la cocina».
   #
   # A key of two or three words that are all everyday («have to», «hay que», «going to») is read the same way: it is the phrase a topic teaches and its
-  # texts say it. A longer key, and every key of a legacy (Italian) revision, is scanned as before (Answers.contains_after_lead?).
+  # texts say it. A longer key is scanned as before (Answers.contains_after_lead?). An Italian item (the subject italian, a legacy revision, no translation) reads a key
+  # of three letters or fewer, or an Italian function word («che», «dei», «ma»), the same way (D-411): there is no frequency list for Italian, so no longer word is everyday.
   module KeyWords
     SHORT = 3
     # The first words of the frequency list of a language (config/banco/lexicon/<lang>.txt) that are everyday whatever their length.
@@ -25,7 +26,10 @@ module Validation
       "en" => %w[a an the is are am was were be been in on at of to for by with from and or but do does did have has had can will would not it he she we you they
                  i my your his her its our their this that there here no so as if].freeze,
       "es" => %w[es son soy eres somos sois está están estoy estás estamos estáis hay he has ha hemos han el la los las un una unos unas en de del a al por para con sin
-                 sobre y o e u que se lo le les me te nos mi tu su ya no muy].freeze
+                 sobre y o e u que se lo le les me te nos mi tu su ya no muy].freeze,
+      "it" => %w[il lo la i gli le un uno una di a da in con su per tra fra e o ma se che chi cui non più come anche già è sono sei siamo siete era erano ho hai ha abbiamo
+                 hanno mi ti ci vi si lui lei noi voi loro questo questa quel quella del dello della dei degli delle al allo alla ai agli alle dal dallo dalla nel nello
+                 nella nei negli nelle sul sullo sulla sui sugli sulle poi però dove quando mai sempre molto].freeze
     }.freeze
     EVERY_FUNCTION_WORD = FUNCTION.values.flatten.to_set.freeze
     WORD = /\p{L}[\p{L}'’]*/
@@ -39,7 +43,7 @@ module Validation
 
     module_function
 
-    # Is +needle+ a key to be read as an everyday word of +lang+ (en or es; nil for any other subject)? A word of letters is, or a phrase of up to PHRASE_WORDS
+    # Is +needle+ a key to be read as an everyday word of +lang+ (en, es or it; nil for any other subject)? A word of letters is, or a phrase of up to PHRASE_WORDS
     # words that are all everyday.
     def everyday?(needle, lang, frequent: FREQUENT)
       phrase = Answers.plain(needle)
@@ -48,7 +52,9 @@ module Validation
       phrase.split.all? { |word| everyday_word?(word, lang.to_s, frequent) }
     end
 
-    def everyday_word?(word, lang, frequent = FREQUENT) = word.length <= SHORT || FUNCTION.fetch(lang).include?(word) || Lessons::Lexicon.words(lang, frequent).include?(word)
+    def everyday_word?(word, lang, frequent = FREQUENT)
+      word.length <= SHORT || FUNCTION.fetch(lang).include?(word) || (Lessons::Lexicon::LANGS.include?(lang) && Lessons::Lexicon.words(lang, frequent).include?(word))
+    end
 
     # Does +text+ leak the everyday key +needle+? +frame+: the frame words of the instance (see +frame+).
     def leak?(text, needle, frame: [])

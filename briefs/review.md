@@ -1,10 +1,10 @@
 ---
 name: review
-version: 7
+version: 8
 formats: banco.review/1
 ---
 
-# Brief: expert review of an item revision (version 7)
+# Brief: expert review of an item revision (version 8)
 
 You review one item revision as a subject expert and write `banco.review/1`
 (`config/banco/schemas/review.json`). You are a session of the reviewer role,
@@ -118,6 +118,8 @@ Check that no `accept` entry is a contraction whose full form is a declared erro
 5. Report transcription doubts about a programme line as a finding for the teacher.
 6. There is no "pass" verdict and no approval: you report, the teacher decides.
 7. A second round uses a session that did not see the first.
+8. `review open` may show `noted_findings`: minor findings that the author annotated for the next revision, with the severity they were filed at and when (`noted_at`). Rate the same problem the
+   same way: file it again at that severity, never higher, unless the text got worse since (D-411).
 
 ## Public repository
 

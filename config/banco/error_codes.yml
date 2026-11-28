@@ -8,7 +8,7 @@
 #   reviewer and the teacher (W-).
 # stage: where the code is raised (schema, ruby, chrome, roundtrip, verify,
 #   blueprint, review, grading, api).
-version: 45
+version: 46
 
 validation:
   # Skill graph (synchronous).
@@ -49,8 +49,9 @@ validation:
   E-SESSION-NOT-INDEPENDENT: { stage: verify, severity: error, description: "The author, verifier, reviewer and solver sessions of an item are not disjoint." }
   # Leak.
   E-DISPLAY-KEY: { stage: ruby, severity: error, description: "The display carries a key, a verdict or a field that reveals the answer." }
-  E-SOLUTION-IN-DISPLAY: { stage: ruby, severity: error, description: "The normalized expected answer (3+ characters) appears in a non-stem display string or SVG text, or the key option's text appears outside the options array." }
+  E-SOLUTION-IN-DISPLAY: { stage: ruby, severity: error, description: "The normalized expected answer (3+ characters) appears in a non-stem display string or SVG text, or the key option's text appears outside the options array. The solution's final alone is not looked for in a table cell: in a table-reading item the key is a cell (D-411)." }
   E-SUPPORT-LEAK: { stage: ruby, severity: error, description: "An answer_format_it or a steps_it text (of the item, a sub item or an instance display) states the key or a declared error value of an instance (D-216)." }
+  W-STEM-REPEATED: { stage: ruby, severity: warning, description: "An instance's display.stem_it is the item's prompt.stem_it (whitespace aside): the question would be shown twice. The page draws it once; a new item leaves the copy out (D-411)." }
   W-STEPS-METHOD: { stage: ruby, severity: warning, description: "A steps_it text names a method word of the item's subject (the rules file, supports.method_words): steps say what to do, not how (D-216)." }
   W-ANSWER-IN-STEM: { stage: ruby, severity: warning, description: "The expected answer appears in the stem." }
   W-TESTLET-LEAK: { stage: ruby, severity: warning, description: "A testlet sub-item's key appears in the passage (written keys) or in another sub-item's display." }
@@ -62,7 +63,7 @@ validation:
   W-ERROR-UNREACHABLE: { stage: ruby, severity: warning, description: "A matching error value uses one right-hand id more than once while the widget allows each once (no reuse_right): the value can never be submitted, so its code cannot fire (D-145)." }
   W-LONGEST-CORRECT: { stage: ruby, severity: warning, description: "The correct option is the longest in too many instances." }
   W-INSTANCES-ALIKE: { stage: ruby, severity: warning, description: "Two instances of one item share more than half of their rows: the left rows of a matching, the elements of an ordering, or the options of a choice with the same stem. A repeat must look like a different question (D-297)." }
-  E-MATCHING-SIZE: { stage: ruby, severity: error, description: "A matching item has fewer than 4 pairs or a right column that is not n+1; a classification has 3 or more categories, or 2 (a judge) from 6 rows in a diagnosis item and from practice.judge_min_rows (4) in a practice item, and fewer chips than rows, or as many when a chip is never the right answer (a distractor, D-402) (D-093, D-370)." }
+  E-MATCHING-SIZE: { stage: ruby, severity: error, description: "A matching item has fewer than 4 pairs or a right column that is neither n+1 (one entry left over) nor n (no spare, D-411); a classification has 3 or more categories, or 2 (a judge) from 6 rows in a diagnosis item and from practice.judge_min_rows (4) in a practice item, and fewer chips than rows, or as many when a chip is never the right answer (a distractor, D-402) (D-093, D-370)." }
   W-MATCHING-JUDGE-ROWS: { stage: ruby, severity: warning, description: "A judge matching (a right column of two options: right or wrong, true or false) has an instance with fewer than 2 rows of one option in its key: one option for every row gets all rows right but one, so the instance measures little (the grader never counts it nearly correct). Give every instance at least 2 rows of each option (D-314)." }
   W-MATCHING-ROWS: { stage: ruby, severity: warning, description: "A practice matching, a right/wrong judge included, has an instance with more rows than practice.matching_rows_warn (4; a two-label judge, practice.matching_two_labels_warn, 5, so that the split can be 3 + 2). The engine already counts 4 rows as hard to guess; past that the student gets no more evidence, only a longer list and tries used up (in practice he got 2 of 15 right on 6 or 7 rows). Keep it to 4 rows and put the rest in another item (D-370)." }
   E-MATCHING-ROWS: { stage: ruby, severity: error, description: "A practice matching, a judge included, has an instance with more rows than practice.matching_rows_max (6). An error for a new submission only: a revision that passed under older rules and is validated again keeps its pass, with W-MATCHING-ROWS (D-370)." }
@@ -73,6 +74,7 @@ validation:
   E-PROVA-A-PARAMS: { stage: ruby, severity: error, description: "An item built on last year's exam structure reuses its numbers instead of new ones." }
   # Readability (Italian instructional text only).
   E-READ: { stage: ruby, severity: error, description: "A readability rule failed; the rule name is in the detail (see read_rules).", read_rules: [markup, emoji, all_caps, sentence_length, stem_length, bold_spans, bold_span_length] }
+  E-MATH-PARSE: { stage: ruby, severity: error, description: "A formula between $ of an item that KaTeX (with mhchem) cannot parse, so the student's page draws it as red source text: \\ce{CH2#CH} (a # after a digit). Read in the grader's Node worker with the page's own options, as the lesson render does for a lesson (D-411)." }
   E-PHRASE: { stage: ruby, severity: error, description: "A banned phrase is present (exam-gaming, self-certification, personalisation)." }
   E-MESSAGE: { stage: ruby, severity: error, description: "A message_it is longer than two sentences." }
   E-QUOTE-REF: { stage: ruby, severity: error, description: "A quote reference does not resolve to an imported reference text, or the quote is not an exact substring of it." }

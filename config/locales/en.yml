@@ -157,6 +157,9 @@ en:
       matching:
         - "For each item choose an answer from the menu."
         - "Each answer is used once only. One answer is left over."
+      matching_exact:
+        - "For each item choose an answer from the menu."
+        - "Each answer is used once only. No answer is left over."
       matching_reuse:
         - "In this question one answer can be used for more than one item."
       normalized_text:
@@ -207,6 +210,7 @@ en:
     ordering_up: "Up"
     ordering_down: "Down"
     matching_label: "Match each item to an answer. Use each answer once only: one is left over."
+    matching_exact_label: "Match each item to an answer. Use each answer once only: none is left over."
     matching_reuse_label: "For each item choose an answer. The same answer can be used for more than one item."
     matching_blank: "Choose"
     missing: "Missing"

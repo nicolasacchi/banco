@@ -627,6 +627,7 @@ it:
       response: "Risposta dell'agente autore:"
       response_item_right: "Secondo l'autore la domanda è giusta."
       response_fixed: "L'autore l'ha corretta nella revisione %{seq}."
+      response_noted: "Annotato per la prossima revisione."
       reason_label: "Motivo, in una riga (lo legge l'agente)"
       reason_placeholder: "Per esempio: la chiave è giusta, la seconda risposta è un errore."
       dismiss: "Va bene così: scarta il rilievo"

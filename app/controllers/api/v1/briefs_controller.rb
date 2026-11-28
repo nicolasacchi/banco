@@ -7,7 +7,7 @@ module Api
         return render json: brief if brief
 
         render json: { code: "E-BRIEF-UNKNOWN", field: "name", message: "no brief named #{params[:name].to_s.first(40).inspect}",
-                       next: "available: #{Brief.names.join(', ')}" }, status: :not_found
+                       next: "available: #{Brief.names.join(', ')}", names: Brief.names }, status: :not_found
       end
     end
   end
