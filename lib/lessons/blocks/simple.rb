@@ -86,6 +86,8 @@ module Lessons
       def table(block, ctx)
         width = block["header"].to_a.size
         block["rows"].to_a.each_with_index { |r, i| ctx.error("rows/#{i}", "every row has as many cells as the header (#{width}), here #{r.size}", rule: "ragged-#{i}") unless r.size == width }
+        words = Validation::TableWidth.message(block["header"], block["rows"], :lesson)
+        ctx.add("W-TABLE-WIDTH", "header", words, rule: "table-width-#{ctx.path}") if words
       end
     end
   end

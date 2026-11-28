@@ -2316,6 +2316,70 @@
    }
   },
   {
+   "name": "cartesian-axis-names-and-steps",
+   "subject": "math",
+   "schema": "valid",
+   "semantic": "ok",
+   "note": "the axes carry their names (D-412) and a state says what happens in it with op_it",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano della domanda e dell'offerta: due rette che si incontrano nel punto di coordinate 4 e 6.",
+    "x": [
+     "0",
+     "10"
+    ],
+    "y": [
+     "0",
+     "10"
+    ],
+    "x_label_it": "Quantità",
+    "y_label_it": "Prezzo",
+    "grid": true,
+    "lines": [
+     {
+      "id": "d",
+      "eq": "y = 10 - x",
+      "label_it": "Domanda",
+      "role": "left"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "Prima c'è solo la domanda."
+     },
+     {
+      "op_it": "Poi arriva l'offerta.",
+      "lines": [
+       {
+        "id": "d",
+        "eq": "y = 10 - x",
+        "label_it": "Domanda",
+        "role": "left"
+       },
+       {
+        "id": "o",
+        "eq": "y = x + 2",
+        "label_it": "Offerta",
+        "role": "right"
+       }
+      ],
+      "points": [
+       {
+        "x": "4",
+        "y": "6",
+        "label_it": "Equilibrio",
+        "role": "unknown",
+        "on_lines": [
+         "d",
+         "o"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "sentence-line",
    "subject": "italian",
    "schema": "valid",

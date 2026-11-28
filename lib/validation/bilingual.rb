@@ -178,6 +178,7 @@ module Validation
     def plain(text)
       text.to_s.gsub(Readability::MATH, " ")
           .gsub(/\[\[code:.*?\]\](?!\])/m, " ")
+          .gsub(Readability::GLOSS_ALIAS, "[[g:") # [[g:term|words]] reads as its words (D-412)
           .gsub(/\[\[(?:[a-z]+(?:[_-][a-z]+)*)(?:\|it)?:(.*?)\]\](?!\])/m, '\1')
           .gsub(/\[([^\[\]]*)\]\((?:scheda|argomento):[^()]*\)/, '\1')
           .delete("*_").downcase.gsub(/[[:space:]]+/, " ").strip
@@ -424,12 +425,12 @@ module Validation
     def sentence_text(text)
       text = text.to_s.gsub(COLON_BREAK, "; ")
       one_word = text.gsub(Readability::MATH, " m ").gsub(SPAN_ONE_WORD) { Regexp.last_match(1).match?(/[.!?…]\s*\z/) ? " m . " : " m " }
-      Readability.strip_markup(Readability.without_quotations(one_word).gsub(MARKUP_SPAN, '\1').gsub(LINK, '\1').gsub(PIECES, " "))
+      Readability.strip_markup(Readability.without_quotations(one_word).gsub(Readability::GLOSS_ALIAS, "[[g:").gsub(MARKUP_SPAN, '\1').gsub(LINK, '\1').gsub(PIECES, " "))
     end
 
     # ... as the level lint reads it: no formula, no span of a language, no quoted form («jámon»), no piece of a word (ja-mon, -es); other markup shows its words.
     def level_text(text)
-      text.to_s.gsub(Readability::MATH, " ").gsub(QUOTED_SPAN, " ").gsub(QUOTED, " ").gsub(MARKUP_SPAN, '\1').gsub(LINK, '\1').gsub(PIECES, " ")
+      text.to_s.gsub(Readability::MATH, " ").gsub(QUOTED_SPAN, " ").gsub(QUOTED, " ").gsub(Readability::GLOSS_ALIAS, "[[g:").gsub(MARKUP_SPAN, '\1').gsub(LINK, '\1').gsub(PIECES, " ")
     end
 
     MERIDIEM = /\A[ap]\.m\.\z/i

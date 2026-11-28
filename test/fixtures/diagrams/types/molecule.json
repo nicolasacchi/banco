@@ -982,6 +982,164 @@
     "path": "/items/1/formula"
    },
    "layout": "error"
+  },
+  {
+   "name": "molecule-organic-hydrocarbons",
+   "subject": "chemistry",
+   "schema": "valid",
+   "data": {
+    "type": "molecule",
+    "alt_it": "Quattro idrocarburi disegnati con i loro atomi: etano, etene, etino e propano, con i carboni uniti da un legame semplice, doppio o triplo.",
+    "items": [
+     {
+      "formula": "C2H6",
+      "label_it": "etano"
+     },
+     {
+      "formula": "C2H4",
+      "label_it": "etene"
+     },
+     {
+      "formula": "C2H2",
+      "label_it": "etino"
+     },
+     {
+      "formula": "C3H8",
+      "label_it": "propano"
+     }
+    ],
+    "style": "balls",
+    "show": [
+     "symbols"
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "C",
+    "C2H2",
+    "C2H4",
+    "C2H6",
+    "C3H8",
+    "H",
+    "etano",
+    "etene",
+    "etino",
+    "propano"
+   ],
+   "targets": {
+    "items": [
+     "i1",
+     "i2",
+     "i3",
+     "i4"
+    ],
+    "atoms": [
+     "i1c1a1",
+     "i1c1a2",
+     "i1c1a3",
+     "i1c1a4",
+     "i1c1a5",
+     "i1c1a6",
+     "i1c1a7",
+     "i1c1a8",
+     "i2c1a1",
+     "i2c1a2",
+     "i2c1a3",
+     "i2c1a4",
+     "i2c1a5",
+     "i2c1a6",
+     "i3c1a1",
+     "i3c1a2",
+     "i3c1a3",
+     "i3c1a4",
+     "i4c1a1",
+     "i4c1a2",
+     "i4c1a3",
+     "i4c1a4",
+     "i4c1a5",
+     "i4c1a6",
+     "i4c1a7",
+     "i4c1a8",
+     "i4c1a9",
+     "i4c1a10",
+     "i4c1a11"
+    ]
+   }
+  },
+  {
+   "name": "molecule-organic-ethanol-acid-amine",
+   "subject": "chemistry",
+   "schema": "valid",
+   "data": {
+    "type": "molecule",
+    "alt_it": "Tre molecole organiche con i loro atomi: l'etanolo con il gruppo OH, l'acido acetico con il gruppo COOH e la metilammina con il gruppo NH2.",
+    "items": [
+     {
+      "formula": "C2H5OH",
+      "label_it": "etanolo"
+     },
+     {
+      "formula": "CH3COOH",
+      "label_it": "acido acetico"
+     },
+     {
+      "formula": "CH3NH2",
+      "label_it": "metilammina"
+     }
+    ],
+    "style": "balls",
+    "show": [
+     "symbols"
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "C",
+    "C2H5OH",
+    "CH3COOH",
+    "CH3NH2",
+    "H",
+    "N",
+    "O",
+    "acido acetico",
+    "etanolo",
+    "metilammina"
+   ],
+   "targets": {
+    "items": [
+     "i1",
+     "i2",
+     "i3"
+    ],
+    "atoms": [
+     "i1c1a1",
+     "i1c1a2",
+     "i1c1a3",
+     "i1c1a4",
+     "i1c1a5",
+     "i1c1a6",
+     "i1c1a7",
+     "i1c1a8",
+     "i1c1a9",
+     "i2c1a1",
+     "i2c1a2",
+     "i2c1a3",
+     "i2c1a4",
+     "i2c1a5",
+     "i2c1a6",
+     "i2c1a7",
+     "i2c1a8",
+     "i3c1a1",
+     "i3c1a2",
+     "i3c1a3",
+     "i3c1a4",
+     "i3c1a5",
+     "i3c1a6",
+     "i3c1a7"
+    ]
+   }
   }
  ]
 }

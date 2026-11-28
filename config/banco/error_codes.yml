@@ -8,7 +8,7 @@
 #   reviewer and the teacher (W-).
 # stage: where the code is raised (schema, ruby, chrome, roundtrip, verify,
 #   blueprint, review, grading, api).
-version: 45
+version: 46
 
 validation:
   # Skill graph (synchronous).
@@ -157,6 +157,7 @@ validation:
   W-CHECK-ANSWER-IN-DIAGRAM: { stage: ruby, severity: warning, description: "A text-answer check whose answer equals a string that a figure of the same card prints in any of its states, describe() included." }
   W-MATH-LAST-NOTE: { stage: ruby, severity: warning, description: "The last line of a math block has a note_it: the page draws the note of a line between it and the next line (how to go from one to the other), so the note of the last line is never shown. Put the reason of a line on the line before it." }
   W-MATH-SPACE-PUNCT: { stage: ruby, severity: warning, description: "An inline formula (a lesson text, or an item's display, solution or hint) whose TeX ends with a spacing command (\\;, \\,, \\:, \\ , \\quad) is followed right after the closing dollar sign by a punctuation mark ($C_3H_6\\;$.): the page shows a gap before the mark. Drop the spacing; the renderer already keeps a mark glued to its formula (D-335)." }
+  W-TABLE-WIDTH: { stage: ruby, severity: warning, description: "A table (a lesson table that stays a grid on a phone, or the table of an item's prompt) whose longest words and cell padding add up to more than its box at a 390 px window (D-412), so it would scroll sideways. An estimate: the item shots and the render check stay the authority." }
   W-BLANK-STEP-DATUM: { stage: ruby, severity: warning, description: "The do_it of an example's blank step (never shown before the answer) gives in words a number or a cell reference (not in a formula) that nothing visible before the question shows: the student cannot know it. Put it in an earlier step or in the question." }
   E-CHECK-ANSWER-BY-SIMULATION: { stage: ruby, severity: error, description: "A check whose answer equals an output an interactive figure of the same card can show inside its declared ranges; the only way past is reachable_ok_it on the check." }
   E-DIAGRAM-REACHABLE-CAP: { stage: ruby, severity: error, description: "A figure on a card with a check can show more than 500 values within its declared ranges: narrow the ranges or move the check." }

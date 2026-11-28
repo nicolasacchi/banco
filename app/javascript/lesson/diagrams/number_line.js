@@ -140,7 +140,7 @@ function build(data, ctx) {
     shape(ctx, "line", { x1: x, y1: axisY - 5, x2: x, y2: axisY + 5, cls: "dg-tick" })
     texts.push({ i, x, text: N.format(v), zero: N.isZero(v) })
   }
-  const maxW = Math.max(...texts.map((t) => ctx.measure(t.text, f).w)) + 10
+  const maxW = Math.max(...texts.map((t) => ctx.measure(t.text, f).w)) + 3 // 3 px between two numbers is clear (D-412: 10 thinned a 0 to 10 line to its even numbers at 390 px)
   const pitch = (x1 - x0) / count
   let stride = 1
   if (tickLabels === "ends") stride = count
@@ -148,10 +148,21 @@ function build(data, ctx) {
   else while (stride * pitch < maxW && stride < count) stride += 1
   const zeroIndex = texts.find((t) => t.zero)?.i ?? 0
   const marksAt = new Set((eff.marks ?? []).map((m) => N.canonical(N.parse(m.at))))
+  const wide = texts.map((t) => Math.ceil(ctx.measure(t.text, f).w))
+  const shown = new Set(texts.filter((t) => (stride === Infinity ? marksAt.has(N.canonical(N.add(lo, N.mul(step, N.int(t.i))))) : tickLabels === "ends" ? t.i === 0 || t.i === count : (t.i - zeroIndex) % stride === 0)).map((t) => t.i))
+  // A tick the figure needs keeps its number when the others are thinned out (D-412: a 0 to 10 line that shows the even numbers has no 5): the tick of a
+  // mark, and the two ends, are labelled when their number stands clear of the numbers already shown.
+  if (tickLabels === "all" && stride > 1) {
+    const needed = texts.filter((t) => t.i === 0 || t.i === count || marksAt.has(N.canonical(N.add(lo, N.mul(step, N.int(t.i))))))
+    for (const t of needed) {
+      if (shown.has(t.i)) continue
+      const clear = [...shown].every((j) => Math.abs(texts[j].x - t.x) >= (wide[j] + wide[t.i]) / 2 + 6)
+      if (clear) shown.add(t.i)
+    }
+  }
   let tickBottom = axisY + 8
   for (const t of texts) {
-    const show = stride === Infinity ? marksAt.has(N.canonical(N.add(lo, N.mul(step, N.int(t.i))))) : tickLabels === "ends" ? t.i === 0 || t.i === count : (t.i - zeroIndex) % stride === 0
-    if (!show) continue
+    if (!shown.has(t.i)) continue
     const l = label(ctx, t.text, t.x, axisY + 8, { cls: "dg-tick-label" })
     l.x = Math.max(0, Math.min(l.x, W - l.w))
     tickBottom = Math.max(tickBottom, l.y + l.h)

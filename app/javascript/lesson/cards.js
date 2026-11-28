@@ -53,7 +53,7 @@ export function glossTerms(card) {
   const found = []
   const scan = (value) => {
     if (typeof value === "string") {
-      for (const m of value.matchAll(/\[\[g:([^\]]+?)\]\]/g)) if (!found.some((t) => t.toLowerCase() === m[1].trim().toLowerCase())) found.push(m[1].trim())
+      for (const m of value.matchAll(/\[\[g:([^\]|]+?)(?:\|[^\]]*)?\]\]/g)) if (!found.some((t) => t.toLowerCase() === m[1].trim().toLowerCase())) found.push(m[1].trim())
     } else if (Array.isArray(value)) value.forEach(scan)
     else if (value && typeof value === "object") Object.values(value).forEach(scan)
   }

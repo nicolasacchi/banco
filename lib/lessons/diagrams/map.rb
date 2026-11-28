@@ -111,7 +111,14 @@ module Lessons
           c.diagram(at, "#{p['id']} is not a place of #{d['base']}", rule: "place#{at}") unless Maps::Base.place(d, p["id"])
           c.diagram(at, "the place #{p['id']} is listed twice", rule: "place-dup#{at}") if seen.include?(p["id"])
           seen << p["id"]
+          c.role("#{path}/places/#{i}/role", p["role"]) if p["role"]
         end
+        sides = src["sides"].to_a
+        sides.each_with_index do |s, i|
+          c.role("#{path}/sides/#{i}/role", s["role"])
+          c.label("#{path}/sides/#{i}/label_it", s["label_it"])
+        end
+        c.diagram("#{path}/sides", "a side is named twice (one line of the legend for each colour role)", rule: "sides-dup#{path}") if sides.map { |s| s["role"] }.then { |r| r.uniq.size != r.size }
         src["points"].to_a.each_with_index { |p, i| check_point(p, c, "#{path}/points/#{i}", d, hist) }
         src["lines"].to_a.each_with_index { |l, i| check_line(l, c, "#{path}/lines/#{i}", d, hist) }
         src["routes"].to_a.each_with_index do |r, i|
@@ -153,6 +160,7 @@ module Lessons
         if lat && lon && !(lat >= s && lat <= nn && lon >= w && lon <= e)
           c.diagram(at, "the point (#{p['lat']}, #{p['lon']}) is outside the base's window (lat #{s} to #{nn}, lon #{w} to #{e})", rule: "point-box#{at}")
         end
+        c.role("#{at}/role", p["role"]) if p["role"]
         c.label("#{at}/label_it", p["label_it"])
       end
 
@@ -223,10 +231,11 @@ module Lessons
           { "id" => r["id"], "name" => Maps::Base.name_of(d, "areas", r["id"]) || r["id"], "role" => r["role"] || "muted", "pattern" => pattern_of(since_in, i) }
         end
         bands_in = eff["bands"].to_a
+        places = eff["places"].to_a.map { |p| { "id" => p["id"], "name" => Maps::Base.name_of(d, "places", p["id"]) || p["id"], "role" => p["role"] } }
+        points = eff["points"].to_a.map { |p| { "lat" => p["lat"], "lon" => p["lon"], "label" => p["label_it"], "role" => p["role"] } }
         { "doc" => d, "detail" => detail, "title" => d["title_it"], "approximate" => d["approximate"] == true, "polar" => Maps::Base.polar?(d),
           "graticule" => eff["graticule"].to_a, "highlight" => hl, "since" => since,
-          "places" => eff["places"].to_a.map { |p| { "id" => p["id"], "name" => Maps::Base.name_of(d, "places", p["id"]) || p["id"] } },
-          "points" => eff["points"].to_a.map { |p| { "lat" => p["lat"], "lon" => p["lon"], "label" => p["label_it"] } },
+          "places" => places, "points" => points, "sides" => sides_view(eff["sides"].to_a, hl + since, places, points),
           "bands" => bands_in.each_with_index.map { |b, i| { "from" => b["from_lat"], "to" => b["to_lat"], "label" => b["label_it"], "role" => b["role"] || "muted", "pattern" => pattern_of(bands_in, i) } },
           "lines" => eff["lines"].to_a.map { |l| line_view(d, l) },
           "routes" => eff["routes"].to_a.map do |r|
@@ -234,6 +243,17 @@ module Lessons
               "via" => r["via"].map { |id| { "id" => id, "name" => Maps::Base.place(d, id) ? (Maps::Base.name_of(d, "places", id) || id) : (Maps::Base.name_of(d, "areas", id) || id) } } }
           end,
           "year" => year, "op" => eff["op_it"] }
+      end
+
+      # The sides of the legend (D-412): the author's word for a colour role, the pattern the role's first area wears (else solid) and what stands
+      # in that role, so that the legend says which side each region, city or point belongs to.
+      def sides_view(sides, areas, places, points)
+        sides.map do |s|
+          role = s["role"]
+          members = areas.select { |a| a["role"] == role }.map { |a| a["name"] } + places.select { |p| p["role"] == role }.map { |p| p["name"] } +
+                    points.select { |p| p["role"] == role && p["label"] }.map { |p| p["label"] }
+          { "role" => role, "label" => s["label_it"], "pattern" => areas.find { |a| a["role"] == role }&.fetch("pattern") || "solid", "members" => members }
+        end
       end
 
       def line_view(d, l)
@@ -255,6 +275,7 @@ module Lessons
         out << (v["polar"] ? "Il polo è al centro della carta." : "Il nord è in alto, l'ovest a sinistra e l'est a destra.")
         out << "Si vedono: #{list_it(v['graticule'].map { |g| GRATICULE.fetch(g) })}." unless v["graticule"].empty?
         out << "In evidenza: #{list_it(v['highlight'].map { |h| h['name'] })}." unless v["highlight"].empty?
+        v["sides"].each { |s| out << (s["members"].empty? ? "#{GF.capital(s['label'])}." : "#{GF.capital(s['label'])}: #{list_it(s['members'])}.") }
         if v["year"]
           out << (v["since"].empty? ? "Nel #{year_word(v['year'])}" : "Nel #{year_word(v['year'])} in evidenza: #{list_it(v['since'].map { |h| h['name'] })}.")
         end
@@ -288,6 +309,7 @@ module Lessons
           v = view(data, eff, year: y)
           out << describe(data, state: state, controls: y ? { "year" => y } : nil)
           out.concat(v["highlight"].map { |h| h["name"] }, v["since"].map { |h| h["name"] }, v["places"].map { |p| p["name"] })
+          out.concat(v["sides"].map { |s| s["label"] })
           out.concat(v["points"].filter_map { |p| p["label"] }, v["bands"].filter_map { |b| b["label"] }, v["lines"].filter_map { |l| l["name"] })
           out.concat(v["routes"].flat_map { |r| [ r["label"], *r["via"].map { |x| x["name"] } ].compact })
         end

@@ -43,6 +43,8 @@
 
 /* glossary: the word, a book icon that is the button, the definition that opens under it */
 .l2 .gloss { position: relative; white-space: nowrap; }
+.l2 .gloss-wrap { position: static; white-space: normal; } /* a term of several words wraps (D-412); its last word and the button stay together */
+.l2 .gloss-tail { position: relative; white-space: nowrap; }
 .l2 .gloss-word { border-bottom: 2px dotted var(--primary); font-weight: 650; }
 .l2 .gloss-btn { display: inline-grid; place-items: center; min-width: 1.5rem; min-height: 1.75rem; padding: 0; margin: 0 -0.1em 0 0.05em; vertical-align: middle; border: 0; background: none; color: var(--primary); cursor: pointer; }
 .l2 .gloss-ic { width: 1.15rem; height: 1.15rem; }
@@ -52,7 +54,7 @@
 .l2 .gloss-example { display: block; margin-top: 0.4em; color: var(--muted); }
 .l2 .card-glossary { margin: 1em 0 0.4em; padding: 0.7em 1em 0.9em; border-top: 1px solid var(--rule); }
 .l2 .card-glossary h3 { margin: 0 0 0.3em; font-size: 1em; color: var(--muted); }
-.l2 .card-glossary-list { display: grid; grid-template-columns: max-content 1fr; gap: 0.25em 0.9em; margin: 0; }
+.l2 .card-glossary-list { display: grid; grid-template-columns: fit-content(45%) 1fr; gap: 0.25em 0.9em; margin: 0; }
 .l2 .card-glossary-list dt { font-weight: 800; }
 .l2 .card-glossary-list dd { margin: 0; }
 .l2 .card-glossary-list .speak { margin-left: 0.25em; }

@@ -13,6 +13,15 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: figures-round11b
+    date: 2026-11-28
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-412]
+    title_it: "Figure e formule più chiare sul telefono"
+    body_it: "Sulla retta dei numeri da 0 a 10 vedi ogni numero. Nelle carte dell'Italia le regioni hanno due parti con il loro nome e si vedono le città. I termini lunghi del glossario vanno a capo e le formule delle domande sono piccole come quelle delle lezioni."
+    title_en: "Clearer figures and formulas on a phone"
+    body_en: "On the number line from 0 to 10 you see every number. On the maps of Italy the regions are grouped into named sides and the cities are marked. Long glossary terms wrap to the next line, and the formulas in the questions are as small as those in the lessons."
   - id: writing-format
     date: 2026-11-28
     audience: [student, teacher]

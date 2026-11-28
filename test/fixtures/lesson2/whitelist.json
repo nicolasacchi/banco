@@ -730,6 +730,8 @@
      "size",
      "x",
      "y",
+     "x_label_it",
+     "y_label_it",
      "grid",
      "points",
      "lines",
@@ -888,6 +890,7 @@
      "compare",
      "slider",
      "regions_since",
+     "sides",
      "inset",
      "candidates",
      "states"

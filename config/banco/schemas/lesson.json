@@ -417,7 +417,7 @@
               "def_it": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 160
+                "maxLength": 240
               },
               "example_it": {
                 "type": "string",
@@ -2909,7 +2909,7 @@
               "def_it": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 160
+                "maxLength": 240
               },
               "example_it": {
                 "type": "string",

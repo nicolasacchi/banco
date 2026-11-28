@@ -49,6 +49,8 @@ module Lessons
           hi = Diagrams.num(data[axis][1])
           c.diagram("/#{axis}", "the window of #{axis} goes from a smaller to a larger number", rule: "window-#{axis}") if lo && hi && lo >= hi
         end
+        c.label("/x_label_it", data["x_label_it"]) if data["x_label_it"]
+        c.label("/y_label_it", data["y_label_it"]) if data["y_label_it"]
         ids = {}
         data["lines"].to_a.each_with_index do |l, i|
           if ids.key?(l["id"])

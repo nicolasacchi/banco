@@ -206,7 +206,7 @@ class LessonsStudentBodyTest < ActiveSupport::TestCase
     "number_line" => %w[type alt_it caption_it size min max step labels marks intervals jumps states],
     "balance" => %w[type alt_it caption_it size left right show_value try states],
     "area_model" => %w[type alt_it caption_it size rows cols cells states],
-    "cartesian" => %w[type alt_it caption_it size x y grid points lines segments states],
+    "cartesian" => %w[type alt_it caption_it size x y x_label_it y_label_it grid points lines segments states],
     "sentence" => %w[type alt_it caption_it size text_it text_en text_es parts links layout mode states],
     "concept_map" => %w[type alt_it caption_it size root nodes edges links],
     "flow" => %w[type alt_it caption_it size layout nodes edges branch returns loops token walk case_it states],

@@ -105,10 +105,13 @@ function build(data, ctx) {
   // margins for the tick labels
   const yTickText = (v) => N.format(N.parse(String(v)))
   const widest = Math.max(...[ylo, yhi].map((v) => ctx.measure(yTickText(Math.round(v)), f).w))
+  // the names of the axes (D-412): the y name stands over the top left corner of the plot, the x name under the tick numbers at the right end of the axis
+  const yName = data.y_label_it ? plain(data.y_label_it) : null
+  const xName = data.x_label_it ? plain(data.x_label_it) : null
   const left = Math.ceil(widest) + 12
   const right = 12
-  const top = 10
-  const bottom = ctx.lineH + 10
+  const top = 10 + (yName ? ctx.lineH + 4 : 0)
+  const bottom = ctx.lineH + 10 + (xName ? ctx.lineH + 4 : 0)
   const pw = W - left - right
   const ph = Math.round(Math.max(160, Math.min(pw * ((yhi - ylo) / (xhi - xlo)), 340)))
   const X = (v) => left + ((v - xlo) / (xhi - xlo)) * pw
@@ -116,6 +119,8 @@ function build(data, ctx) {
   const num = (s) => N.toNumber(N.parse(s))
 
   shape(ctx, "rect", { x: left, y: top, w: pw, h: ph, r: 0, cls: "dg-plot" })
+  if (yName) label(ctx, yName, 6, 8, { anchor: "start", maxW: W - 12, cls: "dg-axis-name" })
+  if (xName) label(ctx, xName, left + pw, top + ph + ctx.lineH + 8, { anchor: "end", maxW: W - 12, cls: "dg-axis-name" })
   // a tick label at the edge of the frame is nudged inside it (its box ends at the frame edge, never straddles it), so the step is
   // the first nice one from the slots' count on whose nudged labels stand clear of each other
   const tickText = (v) => N.format(N.parse(String(Math.round(v))))
@@ -222,7 +227,7 @@ function build(data, ctx) {
     const placed = labelNear(ctx, e.l.label_it, e.at[0], e.at[1], 6, box, { cls: `dg-note role-${e.role}`, role: e.role, avoid: drawn })
     if (!placed) return { error: { path: "/lines", message: "no room for the label of a line", code: "E-DIAGRAM-LAYOUT" } }
   }
-  return finish(ctx, top + ph + bottom, { states: stateCount(data), state: ctx.state })
+  return finish(ctx, top + ph + bottom, { states: stateCount(data), state: ctx.state, op: eff.op_it ?? null })
 }
 
 export function describe(data) {
@@ -230,11 +235,12 @@ export function describe(data) {
   const out = []
   for (let i = 0; i < n; i++) {
     const e = effectiveState(data, i)
-    const bits = [`Un piano cartesiano: la x va da ${N.format(N.parse(data.x[0]))} a ${N.format(N.parse(data.x[1]))}, la y da ${N.format(N.parse(data.y[0]))} a ${N.format(N.parse(data.y[1]))}.`]
+    const names = [data.x_label_it ? ` (${plain(data.x_label_it)})` : "", data.y_label_it ? ` (${plain(data.y_label_it)})` : ""]
+    const bits = [`Un piano cartesiano: la x${names[0]} va da ${N.format(N.parse(data.x[0]))} a ${N.format(N.parse(data.x[1]))}, la y${names[1]} da ${N.format(N.parse(data.y[0]))} a ${N.format(N.parse(data.y[1]))}.`]
     for (const l of e.lines ?? []) bits.push(`C'è la retta ${plain(l.label_it ?? l.eq)}.`)
     for (const p of e.points ?? []) bits.push(`C'è il punto (${N.format(N.parse(p.x))}, ${N.format(N.parse(p.y))})${p.on_lines ? `, sulle rette ${listIt(p.on_lines)}` : ""}.`)
     for (const s of e.segments ?? []) bits.push(`C'è un segmento da (${N.format(N.parse(s.from[0]))}, ${N.format(N.parse(s.from[1]))}) a (${N.format(N.parse(s.to[0]))}, ${N.format(N.parse(s.to[1]))}).`)
-    out.push(`${n > 1 ? `Passo ${i + 1}. ` : ""}${bits.join(" ")}`)
+    out.push(`${n > 1 ? `Passo ${i + 1}${e.op_it ? ` (${plain(e.op_it)})` : ""}. ` : ""}${bits.join(" ")}`)
   }
   return out.join(" ")
 }

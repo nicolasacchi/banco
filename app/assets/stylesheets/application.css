@@ -346,6 +346,9 @@ li.skill .button { align-self: flex-start; margin-top: 0.5rem; }
 /* mhchem's invisible \rlap{\phantom{X}} is out of the flow (an absolutely placed child of a zero-width box) and transparent: it adds nothing but width
    past the formula's end (14 px at the item's size), which a checker reads as a box that cuts its content. Not drawn at all. */
 :is(.markup, .prompt, .option-text, .match-left, .row-text, .do-steps, [data-markup]) .math:not(.l2 *) .rlap > .katex-inner > [style*="transparent"] { display: none; }
+/* A formula of an item is drawn as small as a lesson's (D-412): KaTeX's own 1.21em made a five-group formula wider than the 283 px of a matching row, where the same formula in a
+   lesson (.l2 .katex, 1.1em) fits. */
+:is(.markup, .prompt, .option-text, .match-left, .row-text, .do-steps, [data-markup]) .math:not(.l2 *) > .katex { font-size: 1.1em; }
 /* A formula and the mark next to it (a full stop, «?», a closing bracket; an opening one before it) never part at a line end (D-335,
    items/formula_punct.js draws them in one span.nowrap). The formula keeps its own way of fitting: in an item it is the scrolling box above,
    which keeps room for the mark (3em) and breaks inside as before; in a lesson (lesson.css) it is an inline-block that breaks between its

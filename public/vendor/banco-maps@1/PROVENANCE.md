@@ -10,6 +10,7 @@ say whether this directory equals the build.
 | Data | Used for | Licence | Upstream |
 |---|---|---|---|
 | Natural Earth v5.1.2 1:110m and 1:50m (countries, land, lakes, rivers, populated places) and 1:10m admin-1 (Italy, Greece, Turkey) | every base: borders, coasts, lakes, rivers, capitals and cities, the twenty regions of Italy, the units the ancient regions are composed from | public domain, no attribution needed ("Made with Natural Earth" is courteous) | https://www.naturalearthdata.com/about/terms-of-use/ |
+| Our own table of the nineteen regional capitals of Italy besides Rome (`Maps::Tables::ITALY_CITIES`: the centre of the city to 0.01 degree) | `italy`: the cities a lesson can mark (Natural Earth's 110m populated places hold Rome and no other Italian city) | ours, no restriction | none |
 | Pleiades gazetteer of ancient places, dump 2026-10-11 | `mediterraneo_antico`: the coordinates of 69 places (`history/places`) | CC BY 3.0: (c) The Contributors of Pleiades, https://pleiades.stoa.org (attribution is on the card: "Luoghi: Pleiades") | https://pleiades.stoa.org/ |
 | World Bank World Development Indicators (area AG.SRF.TOTL.K2 from FAO, 2021; population SP.POP.TOTL, 2023) | `geo/countries` (not in the base files) | CC BY 4.0 | https://data.worldbank.org/ |
 
