@@ -35,6 +35,7 @@ module Validation
       @files = files
       @subject = subject || unit.body["subject"]
       @lang = bilingual ? Lessons::Lang.target(@subject) : nil
+      @key_lang = @lang || ("it" if @subject == "italian") # the language the key is a word of, for KeyWords (D-411)
       @material = material
       layer_unit if @lang
     end
@@ -92,6 +93,7 @@ module Validation
       keys = Answers.display_keys(display)
       keys.each { |path, name| f.add("E-DISPLAY-KEY", "#{label}/display#{path}", "the display carries a field that reveals the answer (#{name})", seed: seed) }
       passage_rules(display, label, seed, f)
+      stem_repeated(display, label, seed, f)
       frame_blank(display, label, seed, f) if layered
       SchemaCheck.generated(inst, f, seed: seed, subject: @subject) if generated && keys.empty? && !layered
       size_rules(display, answer, label, seed, f)
@@ -180,6 +182,15 @@ module Validation
       Readability.lint_document({ "display" => inst["display"], "solution" => inst["solution"], "hints_it" => inst["hints_it"] }.compact, label, f, bilingual: true)
     end
 
+    # W-STEM-REPEATED (D-411): an instance whose display.stem_it says what the item's prompt.stem_it already says (after trimming and collapsing whitespace) would show
+    # the question twice. The page draws it once, but a new item should not carry the copy: leave display.stem_it out, or say something of this instance.
+    def stem_repeated(display, label, seed, f)
+      own = display["stem_it"].to_s.strip.gsub(/\s+/, " ")
+      return if own.empty? || own != @unit.body.dig("prompt", "stem_it").to_s.strip.gsub(/\s+/, " ")
+
+      f.add("W-STEM-REPEATED", "#{label}/display/stem_it", "the instance's stem repeats the item's prompt stem: the question would be on screen twice", seed: seed)
+    end
+
     # ---- sizes ---------------------------------------------------------------
 
     def size_rules(display, answer, label, seed, f)
@@ -200,8 +211,8 @@ module Validation
           unless (r >= MIN_CATEGORIES || (r == 2 && l >= judge_rows)) && (r < l || (r == l && distractor_chip?(display, answer)))
             f.add("E-MATCHING-SIZE", "#{label}/display/right", "a classification has 3 or more categories (2 from #{judge_rows} rows) and fewer categories than rows (#{l}), or as many when one of them is never the right answer (a distractor), not #{r}", count: r, seed: seed)
           end
-        elsif r != l + 1
-          f.add("E-MATCHING-SIZE", "#{label}/display/right", "the right column has n+1 entries (#{l + 1}), not #{r}", count: r, seed: seed)
+        elsif r != l + 1 && r != l # n+1: one entry is left over; n: no spare (D-411)
+          f.add("E-MATCHING-SIZE", "#{label}/display/right", "the right column has n+1 entries (#{l + 1}: one is left over) or n (#{l}: no spare), not #{r}", count: r, seed: seed)
         end
         # The right column is drawn as <option> elements: no markup renders there (D-081).
         Array(display["right"]).each_with_index do |e, i|
@@ -430,9 +441,12 @@ module Validation
       end
       passage_leak(needles, display, label, seed, f) if component == "choice"
       final = inst.dig("solution", "final").to_s
-      needles += distinct_needles([ final ]) if Answers.plain(final).length >= Answers::MIN_LEAK_CHARS && component != "choice"
-      needles.each do |n|
-        hit = scope.find { |_path, text| Answers.contains?(text, n) }
+      # The final is how the solution prints the key («3 euro»); in a table-reading item the key is a cell by design (D-411), so a cell never counts for the final
+      # alone. The key itself (the needles above) is still looked for in every cell.
+      final_needles = Answers.plain(final).length >= Answers::MIN_LEAK_CHARS && component != "choice" ? distinct_needles([ final ]) : []
+      outside_cells = scope.reject { |path, _| TABLE_CELL.match?(path) }
+      (needles.map { |n| [ n, scope ] } + final_needles.map { |n| [ n, outside_cells ] }).each do |n, where_scope|
+        hit = where_scope.find { |_path, text| Answers.contains?(text, n) }
         next unless hit
 
         where = hit[0].start_with?("prompt:") ? "#{label}/prompt#{hit[0].delete_prefix('prompt:')}" : "#{label}/display#{hit[0]}"
@@ -440,6 +454,9 @@ module Validation
         break
       end
     end
+
+    # A cell of a table: a path of the display or of the item's prompt under /table/.
+    TABLE_CELL = %r{\A(?:prompt:)?/table/}
 
     # A long key option stated word for word in a reading text (D-094): the testlet's passage, and the instance's own (display.passage_*, D-402: the
     # target text in the target layer, its Italian in the Italian layer). Short keys (a name in the story) are too common in a passage to be an error.
@@ -507,10 +524,10 @@ module Validation
     # The words around the gap of the instance's sentence (the display's stem, else the item's), for the everyday keys (KeyWords).
     def key_frame(display) = Validation::KeyWords.frame(display["stem_it"]).presence || Validation::KeyWords.frame(@unit.body.dig("prompt", "stem_it"))
 
-    # Does +text+ state the key +needle+? An everyday word of the language taught (KeyWords.everyday?) only when it is quoted, named as the answer or stands with
-    # the frame words; any other key wherever it stands in the text but as the first word of a line (Answers.contains_after_lead?).
+    # Does +text+ state the key +needle+? An everyday word of the language of the key (KeyWords.everyday?: the language taught, or Italian in an Italian item) only when it is
+    # quoted, named as the answer or stands with the frame words; any other key wherever it stands in the text but as the first word of a line (Answers.contains_after_lead?).
     def key_leak?(text, needle, frame, frequent: Validation::KeyWords::FREQUENT)
-      return Validation::KeyWords.leak?(text, needle, frame: frame) if Validation::KeyWords.everyday?(needle, @lang, frequent: frequent)
+      return Validation::KeyWords.leak?(text, needle, frame: frame) if Validation::KeyWords.everyday?(needle, @key_lang, frequent: frequent)
 
       Answers.plain(needle).length >= support_min && Answers.contains_after_lead?(text, needle, min: support_min)
     end

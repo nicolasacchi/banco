@@ -22,7 +22,7 @@
     <% r = entry.response %>
     <p class="author-response" data-response="<%= r.stance %>">
       <strong><%= t("teacher.skill.response") %></strong>
-      <%= r.stance == "fixed" ? t("teacher.skill.response_fixed", seq: r.item_revision.seq) : t("teacher.skill.response_item_right") %><br>
+      <%= r.stance == "fixed" ? t("teacher.skill.response_fixed", seq: r.item_revision.seq) : r.stance == "noted" ? t("teacher.skill.response_noted") : t("teacher.skill.response_item_right") %><br>
       <%= r.note_it %></p>
   <% end %>
   <% op = entry.opinion %>

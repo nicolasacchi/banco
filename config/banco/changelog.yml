@@ -13,6 +13,22 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: noted-findings-round11
+    date: 2026-11-28
+    audience: [teacher]
+    kind: software
+    decisions: [D-411]
+    title_it: "Rilievi annotati per la prossima revisione"
+    body_it: "Un rilievo di poco conto può ora essere annotato dall'autore per la prossima revisione: sulle tue pagine appare come «Annotato per la prossima revisione» e resta aperto. Chi rivede un testo vede quali rilievi sono già annotati, con la data, e li giudica allo stesso modo."
+  - id: matching-no-spare-round11
+    date: 2026-11-28
+    audience: [student]
+    kind: software
+    decisions: [D-411]
+    title_it: "Abbinamenti con tutte le risposte usate"
+    body_it: "In alcuni abbinamenti ogni risposta va usata una volta e nessuna resta fuori: la domanda te lo dice."
+    title_en: "Matching questions that use every answer"
+    body_en: "In some matching questions every answer is used once and none is left over: the question tells you so."
   - id: writing-format
     date: 2026-11-28
     audience: [student, teacher]

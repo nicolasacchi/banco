@@ -212,6 +212,8 @@ class CodeFixturesTest < ActiveSupport::TestCase
     "E-ACCENT-POLICY" => -> { static_codes(item("accent_policy" => "strict")) },
     "E-PROVA-A-PARAMS" => -> { static_codes(item("sources" => [ { "kind" => "prova_a_structure", "ref" => "struttura", "fragment" => "esercizio" } ])) },
     "E-READ" => -> { static_codes(item("prompt" => { "stem_it" => long_sentence })) },
+    "E-MATH-PARSE" => -> { static_codes(item("prompt" => { "stem_it" => "Scrivi $\\ce{CH2#CH}$." })) },
+    "W-STEM-REPEATED" => -> { static_codes(item("prompt" => { "stem_it" => "Quanto vale x?" }, "instances" => [ F.number_instance(1, 3, stem: " Quanto  vale x? "), F.number_instance(2, 5, stem: "Quanto vale x?") ])) },
     "E-PHRASE" => -> { static_codes(item("prompt" => { "stem_it" => "Scrivi la risposta che cercano." })) },
     "E-MESSAGE" => -> { static_codes(item("error_catalogue" => [ item["error_catalogue"].first.merge("message_it" => "Uno. Due. Tre.") ])) },
     "E-QUOTE-REF" => -> { static_codes(item("prompt" => { "stem_it" => "Leggi.", "quote" => { "ref" => "nessuno", "text" => "x" } })) },

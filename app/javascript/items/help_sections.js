@@ -4,7 +4,9 @@
 const COMPONENTS = ["number", "fraction", "expression", "choice", "ordering", "matching", "normalized_text", "short_answer", "tiles", "select"]
 
 function linesFor(component, part, help) {
-  const lines = [...(help[component] || [])]
+  // A matching with as many answers as rows has no spare answer (D-411): its second line says so.
+  const noSpare = component === "matching" && !part.reuse_right && (part.left || []).length > 0 && (part.right || []).length === part.left.length && help.matching_exact
+  const lines = [...((noSpare ? help.matching_exact : help[component]) || [])]
   if (component === "normalized_text" && part.accents) lines.push(...(help.normalized_text_accents || []))
   if (component === "number" && part.unit) lines.push(...(help.number_unit || []))
   if (component === "fraction" && part.mixed) lines.push(...(help.fraction_mixed || []))

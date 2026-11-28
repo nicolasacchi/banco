@@ -28,7 +28,10 @@ export function render(part, ctx) {
     })
   }
   if (!part.reuse_right) rows.forEach(({ select }) => select.addEventListener("change", sync))
-  const wrapper = el("div", { class: "answer" }, el("p", { class: "hint", text: part.reuse_right ? ctx.t.matching_reuse_label : ctx.t.matching_label }), rows.map((r) => r.row), legendOf(part.right, lang))
+  // The right column is one longer than the left (one answer is left over), or as long when the item has no spare (D-411).
+  const noSpare = !part.reuse_right && (part.right || []).length === (part.left || []).length
+  const label = part.reuse_right ? ctx.t.matching_reuse_label : noSpare ? ctx.t.matching_exact_label ?? ctx.t.matching_label : ctx.t.matching_label
+  const wrapper = el("div", { class: "answer" }, el("p", { class: "hint", text: label }), rows.map((r) => r.row), legendOf(part.right, lang))
   // A row left empty is marked (class missing on the row, aria-invalid on its select) by showMissing(); the mark goes when it gets an answer.
   const clearMarks = () => rows.forEach(({ select, row }) => {
     if (select.value === "") return

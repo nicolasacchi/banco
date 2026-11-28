@@ -136,7 +136,10 @@ class LessonFindingsApiTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     respond(@blocker, { stance: "item_right", note_it: note })
     assert_equal "response/stance", json["field"]
-    assert_match(/lesson_right or fixed.*item_right is for the findings of an item/, json["message"])
+    assert_match(/lesson_right, fixed or noted.*item_right is for the findings of an item/, json["message"])
+    respond(@blocker, { stance: "noted", note_it: "Lo tengo per la prossima revisione." })
+    assert_equal "response/stance", json["field"]
+    assert_match(/noted is for a minor finding/, json["message"])
     newer = make_lesson(KEY)
     respond(@blocker, right.merge(revision_id: newer.id))
     assert_equal "response/revision_id", json["field"]

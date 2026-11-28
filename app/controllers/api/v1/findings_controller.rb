@@ -24,7 +24,7 @@ module Api
       # GET /api/v1/subjects/:subject/findings[?open=1][&all=1][&kind=item|lesson][&lesson=KEY][&topic=KEY]
       # Blocker and major findings of the subject (all=1: minor ones too, for the third reviewer), newest revision last, with the teacher's
       # disposition, the latest response of the author and the third reviewer's opinion (the first and the second assessment). The assessments are shown only to a valid
-      # session that is not an arbiter still to assess that finding (else a count only). open=1: no response yet, on the current or a pinned
+      # session that is not an arbiter still to assess that finding (else a count only). open=1: no response yet (or only a `noted` one, D-411: a minor finding the author keeps for the next revision), on the current or a pinned
       # revision (not a superseded one), and not closed by the teacher: a finding she dismissed, or one on a lesson whose latest topic revision she approved (a newer topic revision, a re-pin, is not approved: D-403). A finding she
       # wants fixed (fix_requested), or on a lesson she sent back, is exactly what the author has still to answer (D-402).
       #
@@ -130,7 +130,7 @@ module Api
             severity: f.severity, source: f.source, instance: f.instance, problem_it: f.problem_it, fix_it: f.fix_it,
             disposition: dispositions[f.id], response: responses[f.id]&.to_h, opinion: visible_opinion(opinions[f.id], viewer) }.compact
         end
-        open ? rows.select { |r| r[:disposition] != "dismissed" && r[:response].nil? && (r[:current] || pinned.include?(r[:revision_id])) } : rows
+        open ? rows.select { |r| r[:disposition] != "dismissed" && still_open?(r[:response]) && (r[:current] || pinned.include?(r[:revision_id])) } : rows
       end
 
       # The rows of the lesson findings (D-313). keys: none for every lesson, one key for that lesson, two different keys
@@ -139,8 +139,11 @@ module Api
         return [] if keys.size > 1
 
         rows = LessonFindings.rows(subject, keys: keys.presence, all: all)
-        open ? rows.select { |r| r[:decision] != "topic_approved" && r[:response].nil? && (r[:current] || r[:pinned]) } : rows
+        open ? rows.select { |r| r[:decision] != "topic_approved" && still_open?(r[:response]) && (r[:current] || r[:pinned]) } : rows
       end
+
+      # No answer yet, or only a `noted` one (D-411): a finding the author keeps for the next revision is still open.
+      def still_open?(response) = response.nil? || response[:stance] == FindingResponse::NOTED
 
       # The item revisions the latest revision of the topic pins (none when it has no revision yet). The topic page shows
       # them and its gate needs them disposed, even when a newer revision of the item exists.
@@ -218,19 +221,20 @@ module Api
         false
       end
 
-      # [ok, revision]: the revision of a fixed answer (nil for item_right). On a problem it answers 422 and ok is false.
+      # [ok, revision]: the revision of a fixed answer (nil for item_right and noted). noted is for a minor finding (D-411). On a problem it answers 422 and ok is false.
       def checked_revision(doc, finding, item)
         extra = doc.keys - KEYS
         return bad("response/#{extra.first}", "the answer has only #{KEYS.join(', ')}", finding) if extra.any?
 
         stance = doc["stance"]
-        return bad("response/stance", "stance is item_right or fixed", finding) unless FindingResponse::STANCES.include?(stance)
+        return bad("response/stance", "stance is item_right, fixed or noted", finding) unless FindingResponse::STANCES.include?(stance)
+        return bad("response/stance", "noted is for a minor finding: a #{finding.severity} one is answered item_right or fixed", finding) if stance == FindingResponse::NOTED && finding.severity != "minor"
 
         raw = doc["revision_id"]
-        if stance == "item_right"
+        if stance != "fixed"
           return [ true, nil ] if raw.nil?
 
-          return bad("response/revision_id", "item_right has no revision_id", finding)
+          return bad("response/revision_id", "#{stance} has no revision_id", finding)
         end
         id = raw.to_s
         revision = ItemRevision.find_by(id: id) if id.match?(AgentSession::ID)
@@ -241,21 +245,22 @@ module Api
         [ true, revision ]
       end
 
-      # [ok, revision] for a lesson finding: lesson_right has no revision, fixed names a later revision of the same lesson.
+      # [ok, revision] for a lesson finding: lesson_right and noted have no revision (noted: a minor finding only, D-411), fixed names a later revision of the same lesson.
       def checked_lesson_revision(doc, entry, base)
         extra = doc.keys - KEYS
         return bad("response/#{extra.first}", "the answer has only #{KEYS.join(', ')}", entry) if extra.any?
 
         stance = doc["stance"]
         unless LessonFindingResponse::STANCES.include?(stance)
-          return bad("response/stance", "the stance of a lesson finding is lesson_right or fixed#{' (item_right is for the findings of an item)' if stance == 'item_right'}", entry)
+          return bad("response/stance", "the stance of a lesson finding is lesson_right, fixed or noted#{' (item_right is for the findings of an item)' if stance == 'item_right'}", entry)
         end
+        return bad("response/stance", "noted is for a minor finding: a #{entry.severity} one is answered lesson_right or fixed", entry) if stance == FindingResponse::NOTED && entry.severity != "minor"
 
         raw = doc["revision_id"]
-        if stance == "lesson_right"
+        if stance != "fixed"
           return [ true, nil ] if raw.nil?
 
-          return bad("response/revision_id", "lesson_right has no revision_id", entry)
+          return bad("response/revision_id", "#{stance} has no revision_id", entry)
         end
         id = raw.to_s
         revision = LessonRevision.find_by(id: id) if id.match?(AgentSession::ID)

@@ -23,7 +23,7 @@ module Validation
       accent_policy(item, findings)
       prova_a(item, findings)
       quote_ref(item.dig("prompt", "quote"), "/prompt/quote", context, findings) if item.dig("prompt", "quote").is_a?(Hash)
-      Readability.lint_document(item, "", findings, skip: target_language_keys(item), bilingual: Bilingual.bilingual?(item))
+      Readability.lint_document(item, "", findings, skip: target_language_keys(item), bilingual: Bilingual.bilingual?(item), stem_max: writing_stem_max(item))
       calculator(item, findings)
       support_method_words(item, findings)
       code_scan(files, findings)
@@ -80,7 +80,12 @@ module Validation
 
       known = Array(item["teaches_#{lang}"]).flat_map { |w| w.to_s.downcase.scan(Lessons::Lexicon::WORD) }
       Bilingual.check(findings, item, lang: lang, conflicts: false, known: known)
-      Bilingual.lint_target(findings, item, lang, known: known)
+      Bilingual.lint_target(findings, item, lang, known: known, stem_max: writing_stem_max(item))
+    end
+
+    # The task text of a writing task (a short answer with a word range) carries the plan of the text: 80 words, not the 60 of an instruction (D-411).
+    def writing_stem_max(item)
+      Rules.get(:readability, :max_writing_stem_words) if item["kind"] == "short_answer" && item.key?("words_min")
     end
 
     # ---- E-SKILL-UNKNOWN ---------------------------------------------------------

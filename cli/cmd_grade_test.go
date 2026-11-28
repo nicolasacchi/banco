@@ -335,3 +335,36 @@ func TestLessonGradeFileSendsTheLessonMdToTheDraftRoute(t *testing.T) {
 		t.Errorf("a usage error sends nothing: %d calls", g.calls)
 	}
 }
+
+// D-411: --ids goes with --answers-file (on each entry without its own), and a file over 100 entries is refused before any request.
+func TestGradeAnswersFileIdsAndCap(t *testing.T) {
+	srv, g := newGradeServer(t, 200, `{"results":[]}`)
+	dir := t.TempDir()
+	file := filepath.Join(dir, "a.json")
+	if err := os.WriteFile(file, []byte(`[{"check":"1.1","answer":["t1","t2"]},{"check":"1.2","answer":"x","ids":"shown"}]`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	res := runItemShotsCLI(t, srv.URL, "lesson", "grade", "40", "--answers-file", file, "--ids", "lesson")
+	if res.exit != 0 || g.calls != 1 {
+		t.Fatalf("exit %d, calls %d: %s", res.exit, g.calls, res.stderr)
+	}
+	list, _ := g.body["answers"].([]any)
+	first, _ := list[0].(map[string]any)
+	second, _ := list[1].(map[string]any)
+	if first["ids"] != "lesson" || second["ids"] != "shown" {
+		t.Errorf("ids: %v and %v", first["ids"], second["ids"])
+	}
+	var many []string
+	for i := 0; i < 101; i++ {
+		many = append(many, `{"instance":1,"answer":"x"}`)
+	}
+	big := filepath.Join(dir, "big.json")
+	if err := os.WriteFile(big, []byte("["+strings.Join(many, ",")+"]"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	calls := g.calls
+	res = runItemShotsCLI(t, srv.URL, "item", "grade", "12", "--answers-file", big)
+	if res.exit != ExitUsage || g.calls != calls || !strings.Contains(res.stderr, "plain JSON array") || !strings.Contains(res.stderr, "100") {
+		t.Errorf("101 entries: exit %d, calls %d: %s", res.exit, g.calls, res.stderr)
+	}
+}

@@ -23,10 +23,13 @@ module Api
         current = latest.id == @revision.id
         # A lesson/2: the render check's result and where its pictures are (A13): the reviewer looks at every card.
         shots = @revision.lesson2? ? { render: LessonRenders.summary(@revision).merge(shots_url: "/api/v1/lesson-revisions/#{@revision.id}/shots") } : {}
+        # D-411: the findings that the author annotated for the next revision, with their severity and when, so that a fresh reviewer rates the same text the same way.
+        noted = Review::NotedFindings.for_lesson(@lesson, @revision)
+        noted_part = noted.any? ? { noted_findings: noted, noted_findings_guide: Review::NotedFindings::GUIDE } : {}
         render json: { revision_id: @revision.id, lesson: @lesson.key, seq: @revision.seq, superseded: !current, lesson_md: @revision.source_md,
                        body: @revision.body, programme_lines: programme_lines, skills: skills(@revision.body["skills"]),
                        uses: skills(@revision.body["uses"]).map { |s| s.slice(:key, :label_it) },
-                       checklist: Review::LessonChecklist.for(@revision), brief: brief_row("lesson-review"), **shots,
+                       checklist: Review::LessonChecklist.for(@revision), brief: brief_row("lesson-review"), **shots, **noted_part,
                        next: current ? "write banco.lesson_review/1 (banco brief show lesson-review) and run banco lesson-review submit #{@revision.id} --file review.json" :
                                        "superseded: a review of this revision cannot be filed; run banco lesson-review open #{latest.id}" }
       end

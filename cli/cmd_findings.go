@@ -15,14 +15,14 @@ import (
 //
 // A finding of a lesson review (D-313) is listed and answered the same way. Its id is
 // L<review>-<n> (the n-th finding of lesson review <review>), never a bare number, and the
-// stances are lesson_right and fixed (a later revision of the same lesson).
+// stances are lesson_right, fixed (a later revision of the same lesson) and noted (a minor finding kept for the next revision, D-411).
 
 // lessonFindingRe is the id of a lesson review's finding: L<review>-<n>.
 var lessonFindingRe = regexp.MustCompile(`^L[1-9][0-9]{0,17}-[1-9][0-9]?$`)
 
 // runFindingsList lists the blocker and major findings of a subject
 // (GET /api/v1/subjects/:subject/findings): the items' first, then the lesson reviews'.
-// --open keeps those the author has not answered yet on the current revisions, leaving out the ones the teacher closed (dismissed, or the topic approved);
+// --open keeps those the author has not answered yet, or has only noted for the next revision (D-411), on the current revisions, leaving out the ones the teacher closed (dismissed, or the topic approved);
 // --kind item|lesson keeps one kind; --lesson KEY the findings of one lesson; --topic KEY
 // those of the topic's lesson and of the items it pins. With --lesson or --topic the
 // subject is the key's middle part when --subject is not given.
@@ -31,7 +31,7 @@ func runFindingsList(e *env, args []string) error {
 	fs.SetOutput(io.Discard)
 	subject := fs.String("subject", "", "subject key, for example italian")
 	all := fs.Bool("all", false, "minor findings too (the third reviewer reads them)")
-	open := fs.Bool("open", false, "only findings with no answer yet on the current revisions (not those the teacher closed)")
+	open := fs.Bool("open", false, "only findings with no answer yet on the current revisions, or only a noted one (not those the teacher closed)")
 	kind := fs.String("kind", "", "item or lesson: only the findings of items, or of lesson reviews")
 	lesson := fs.String("lesson", "", "only the findings of this lesson's reviews (a lesson key)")
 	topic := fs.String("topic", "", "only the findings of this topic: its lesson and the items it pins (a topic key)")
@@ -90,7 +90,7 @@ func runFindingsList(e *env, args []string) error {
 }
 
 // respondBody names the members of the --file of `findings respond`, for the usage error.
-const respondBody = `{"stance": "item_right" (an item) | "lesson_right" (a lesson) | "fixed", "revision_id": N (fixed only: a later revision of the same item or lesson), "note_it": "short Italian proof or change, at most 700 characters, sentences of at most 25 words"}`
+const respondBody = `{"stance": "item_right" (an item) | "lesson_right" (a lesson) | "fixed" | "noted" (a minor finding that you keep for the next revision: it stays open), "revision_id": N (fixed only: a later revision of the same item or lesson), "note_it": "short Italian proof, change or note, at most 700 characters, sentences of at most 25 words"}`
 
 // runFindingsRespond sends the author's answer to a finding
 // (POST /api/v1/findings/:finding/responses). The file is

@@ -53,8 +53,8 @@ module Grading
         def reset! = (@table = nil)
 
         # The value of a spec's `contractions` for a normalized_text answer: the one the author wrote, else "en" for the subject english
-        # (D-398), else nil. Italian, Spanish and every other subject are never expanded.
-        def option(subject, explicit = nil) = explicit.presence || (subject.to_s == "english" ? "en" : nil)
+        # (D-398), else nil. Italian, Spanish and every other subject are never expanded. "off" (an item, D-411) turns the rule off: nil, so the answer is read as typed.
+        def option(subject, explicit = nil) = explicit == "off" ? nil : explicit.presence || (subject.to_s == "english" ? "en" : nil)
 
         # Is the table there?
         def ready? = table.any?

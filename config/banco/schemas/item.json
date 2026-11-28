@@ -202,6 +202,10 @@
     "case_sensitive": {
       "type": "boolean"
     },
+    "contractions": {
+      "description": "normalized_text only (D-411). A typed answer of the subject english reads the contractions of english/contractions as the long forms («Yes, there's.» is «Yes, there is.», D-398). off turns the rule off for this item: an answer is then graded as typed, so a short-answer item can test the contraction mistake itself. en is the default of english, and asks for the rule in another subject.",
+      "enum": ["en", "off"]
+    },
     "words_min": {
       "description": "short_answer only, a writing task (D-407): the least number of words the student is asked for, shown to him. With words_max.",
       "type": "integer", "minimum": 1, "maximum": 600
@@ -1071,6 +1075,10 @@
         },
         "case_sensitive": {
           "type": "boolean"
+        },
+        "contractions": {
+          "description": "normalized_text only (D-411): off reads this sub item's typed answer without the english contraction rule, so «there's» is not «there is».",
+          "enum": ["en", "off"]
         }
       },
       "required": [

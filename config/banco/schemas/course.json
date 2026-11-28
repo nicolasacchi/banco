@@ -35,7 +35,7 @@
     },
     "notes_it": {
       "type": "array",
-      "maxItems": 10,
+      "maxItems": 20,
       "items": {
         "type": "string",
         "minLength": 1,

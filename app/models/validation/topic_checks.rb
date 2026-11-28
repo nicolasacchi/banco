@@ -278,15 +278,24 @@ module Validation
       terms.join(" + ")
     end
 
+    # The same text, or the same formulas (D-411: formulas that are only names, a chemical formula or a symbol, say nothing a worked answer could repeat).
     def same_line?(stem, line)
       return true if flat(stem) == flat(line)
 
       mine = formulas(stem)
-      mine.any? && mine == formulas(line)
+      mine.any? && mine == formulas(line) && !mine.all? { |f| name?(f) }
     end
 
     def flat(text) = text.to_s.downcase.delete("$ ").tr("−", "-")
     def formulas(text) = text.to_s.scan(/\$([^$]+)\$/).flatten.map { |f| flat(f) }.sort
+
+    # A formula that names a thing and does no work: `\ce{OH}`, `\ce{Na+}`, `C_3H_6`, `25`, `x`: no relation, no operation, and in \ce no reaction (an arrow, a sum, an equal sign).
+    # Charges (`+` or `-` before the closing brace) are part of a name. +formula+ is flat (lower case, no spaces).
+    def name?(formula)
+      return !formula.match?(/->|<-|<=>|=|\+[^}]/) if formula.include?("\\ce{")
+
+      !formula.match?(%r{[=<>≤≥≠+\-*/^]|\\(?:frac|times|cdot|div|sqrt|leq|geq|neq|to|rightarrow)})
+    end
 
     # A pinned instance that has the fingerprint of a diagnosis instance of the same skill (S has met it).
     def overlap(resolved, subject, findings)

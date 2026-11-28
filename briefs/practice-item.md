@@ -1,10 +1,10 @@
 ---
 name: practice-item
-version: 5
+version: 6
 formats: banco.item/1
 ---
 
-# Brief: practice items (version 5)
+# Brief: practice items (version 6)
 
 A practice item is an item of kind `practice_item` (`banco.item/1`, `config/banco/schemas/item.json`).
 The student meets it while studying a topic: after a lesson, on one skill, with help on request and an
@@ -205,3 +205,16 @@ or a report the repository can see is public. No name of the student or of the h
 no city, no exam-session details, no programme text. Say "the student" and "the teacher".
 
 The direction of an accent (è/é, à/á…) is never tested and never makes an answer wrong (D-296); a missing accent and an apostrophe for an accent still count. A diacritic that turns a word into another one (porque/porqué, el/él, e/è) is not a slip: it is wrong (D-403).
+
+## Round 11 additions (D-411)
+
+- **A reading-comprehension key is stated in the text, never computed.** The answer to a question about a passage is a word, number or phrase that the passage says. If the student must add, subtract
+  or infer («a los 16» from «14 + 2»), a literal reader fails it and the review passes it as «inference»: put the figure in the text, or ask a different question.
+- **A writing task's `teacher_notes_it` is plain Italian for the teacher, with no bullets.** A line starting with `-` or `*` is `E-READ` (markup: only numbered lists `1.`, `2.` are allowed) and each sentence has at most 25 words,
+  as every Italian text. Write short numbered points or short sentences. The task text (`prompt.stem_it`, and `stem_en|es`) may have 80 words instead of 60: the plan of the text fits in it.
+- **Typed short answers and contractions: `"contractions": "off"`.** The item-level option (item root, or a sub item) switches the contraction reading of D-398 off, so «Yes, there's.» is not «Yes, there is.» and the
+  classic slip can be tested in a typed item. Leave it out otherwise.
+- **A matching may have as many right entries as rows (no spare)**, besides n+1: the last pair is then given by elimination (one pair less to know), so use it only when a believable spare does not exist, and keep 4 or more rows.
+  The student's page says «nessuna resta fuori».
+- **A quoted all-caps acronym passes** in an Italian text: «ESO» between «…». A table cell that is the solution of a table-reading item does not trip `E-SOLUTION-IN-DISPLAY` through the `final` alone.
+- **A formula KaTeX cannot draw is `E-MATH-PARSE`**: `\ce{CH2#CH}` fails (a `#` after a digit); write `\ce{CH2\bond{#}CH}` or another form that draws.

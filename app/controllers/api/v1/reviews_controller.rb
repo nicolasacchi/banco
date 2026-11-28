@@ -31,10 +31,13 @@ module Api
                               "superseded: a review of this revision cannot be filed; run banco review open #{latest.id}"
         instances = @text.review_instances
         figures = figure_files_or_refuse(@text, step: "review") or return
+        # D-411: the findings that the author annotated for the next revision, with their severity and when, so that a fresh reviewer rates the same text the same way.
+        noted = Review::NotedFindings.for_item(@item, @revision)
+        noted_part = noted.any? ? { noted_findings: noted, noted_findings_guide: Review::NotedFindings::GUIDE } : {}
         render json: { revision_id: @revision.id, item: @item.key, subject: @item.subject.key, seq: @revision.seq, status: @revision.status,
                        current: current, superseded_by: current ? nil : latest.id,
                        item_json: JSON.parse(@revision.body_json), instances: instances, figures: figures, programme_lines: @text.programme_lines,
-                       checklist: Review::Checklist.all(practice: @item.practice?, bilingual: @text.bilingual?), brief: brief_row("review"),
+                       checklist: Review::Checklist.all(practice: @item.practice?, bilingual: @text.bilingual?), brief: brief_row("review"), **noted_part,
                        next: next_step }
       end
 
