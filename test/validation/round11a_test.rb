@@ -83,7 +83,7 @@ class Round11aTest < ActiveSupport::TestCase
   end
 
   test "an instance stem that repeats the prompt stem is served once, a different one stays" do
-    part = Items::Part.new(subject: Subject.new("law")).method(:call)
+    part = Items::Part.new(subject: Struct.new(:key).new("law")).method(:call)
     body = { "prompt" => { "stem_it" => "Abbina ogni ente alla sua funzione." }, "component" => "matching" }
     repeated = part.call(body, "matching", { "stem_it" => "  Abbina ogni ente  alla sua funzione. " })
     assert_nil repeated[:instance_stem_it]
@@ -94,6 +94,6 @@ class Round11aTest < ActiveSupport::TestCase
 
   test "W-STEM-REPEATED warns on a new item that repeats its prompt stem" do
     doc = F.static_item("prompt" => { "stem_it" => "Quanto vale x?" }, "instances" => [ F.number_instance(1, 3, stem: " Quanto  vale x? "), F.number_instance(2, 5, stem: "Quanto vale x?") ])
-    assert_includes Validation::ItemRunner.new(files: F.files_for(doc), context: F.context).call.codes, "W-STEM-REPEATED"
+    assert_includes Validation::ItemRunner.new(files: F.files_for(doc), context: F.context).call.findings.map(&:code), "W-STEM-REPEATED"
   end
 end
