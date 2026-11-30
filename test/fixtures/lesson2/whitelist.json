@@ -736,6 +736,7 @@
      "points",
      "lines",
      "segments",
+     "functions",
      "states"
     ]
    },
@@ -1372,6 +1373,22 @@
     "provisional": true,
     "targets": [
      "blocks"
+    ]
+   },
+   "geometry": {
+    "release": "w2-2",
+    "serve": [
+     "type",
+     "alt_it",
+     "caption_it",
+     "size",
+     "points",
+     "polar",
+     "silent",
+     "shapes",
+     "marks",
+     "highlight",
+     "states"
     ]
    }
   }

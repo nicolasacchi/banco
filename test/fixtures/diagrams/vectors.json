@@ -5247,6 +5247,495 @@
      }
     ]
    }
+  },
+  {
+   "name": "cartesian-function-parabola-with-points",
+   "subject": "math",
+   "schema": "valid",
+   "semantic": "ok",
+   "note": "a function of degree 2 is drawn smooth, its points have the y that the function computes (D-414)",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano con una parabola e alcuni punti segnati sulla curva, con il testo alternativo lungo.",
+    "x": [
+     "-1",
+     "6"
+    ],
+    "y": [
+     "-2",
+     "6"
+    ],
+    "grid": true,
+    "functions": [
+     {
+      "id": "f",
+      "eq": "y = x^2 - 4x + 3",
+      "label_it": "$y = x^2 - 4x + 3$",
+      "role": "left",
+      "points": [
+       {
+        "x": "2",
+        "label_it": "V"
+       },
+       {
+        "x": "1"
+       },
+       {
+        "x": "3"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "cartesian-function-line-and-parabola",
+   "subject": "math",
+   "schema": "valid",
+   "semantic": "ok",
+   "note": "a line written as a function, beside a parabola, one of them dashed",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano con una parabola e alcuni punti segnati sulla curva, con il testo alternativo lungo.",
+    "x": [
+     "-1",
+     "6"
+    ],
+    "y": [
+     "-2",
+     "6"
+    ],
+    "grid": true,
+    "functions": [
+     {
+      "id": "f",
+      "eq": "y = x^2 - 4x + 3",
+      "role": "left"
+     },
+     {
+      "id": "g",
+      "eq": "y = 1/2x + 1",
+      "role": "right",
+      "dashed": true,
+      "label_it": "retta"
+     }
+    ]
+   }
+  },
+  {
+   "name": "cartesian-function-fractions-and-bounds",
+   "subject": "math",
+   "schema": "valid",
+   "semantic": "ok",
+   "note": "a parabola with fractional coefficients between x bounds, and a window that cuts it",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano con una parabola e alcuni punti segnati sulla curva, con il testo alternativo lungo.",
+    "x": [
+     "-4",
+     "4"
+    ],
+    "y": [
+     "-2",
+     "4"
+    ],
+    "grid": true,
+    "functions": [
+     {
+      "id": "f",
+      "eq": "y = -1/2x^2 + 3",
+      "from": "-3",
+      "to": "3",
+      "points": [
+       {
+        "x": "0",
+        "label_it": "vertice"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "cartesian-function-states",
+   "subject": "math",
+   "schema": "valid",
+   "semantic": "ok",
+   "note": "a state changes the function (a parabola moved up) and says so with op_it",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano con una parabola e alcuni punti segnati sulla curva, con il testo alternativo lungo.",
+    "x": [
+     "-1",
+     "6"
+    ],
+    "y": [
+     "-2",
+     "6"
+    ],
+    "grid": true,
+    "functions": [
+     {
+      "id": "f",
+      "eq": "y = x^2 - 4x + 3",
+      "role": "left"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "La parabola di partenza"
+     },
+     {
+      "op_it": "La stessa parabola, salita di due",
+      "functions": [
+       {
+        "id": "f",
+        "eq": "y = x^2 - 4x + 5",
+        "role": "left"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "cartesian-function-with-a-line",
+   "subject": "math",
+   "schema": "valid",
+   "semantic": "ok",
+   "note": "a function beside a line of lines: the ids are one list",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano con una parabola e alcuni punti segnati sulla curva, con il testo alternativo lungo.",
+    "x": [
+     "-1",
+     "6"
+    ],
+    "y": [
+     "-2",
+     "6"
+    ],
+    "grid": true,
+    "lines": [
+     {
+      "id": "r",
+      "eq": "y = 2"
+     }
+    ],
+    "functions": [
+     {
+      "id": "f",
+      "eq": "2x + x^2 - 3",
+      "role": "known"
+     }
+    ]
+   }
+  },
+  {
+   "name": "cartesian-function-not-a-polynomial",
+   "subject": "math",
+   "schema": "valid",
+   "semantic": "E-LESSON-DIAGRAM",
+   "path": "/functions/0/eq",
+   "note": "a cube is not a function of degree 2",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano con una parabola e alcuni punti segnati sulla curva, con il testo alternativo lungo.",
+    "x": [
+     "-1",
+     "6"
+    ],
+    "y": [
+     "-2",
+     "6"
+    ],
+    "grid": true,
+    "functions": [
+     {
+      "id": "f",
+      "eq": "y = x^3"
+     }
+    ]
+   }
+  },
+  {
+   "name": "cartesian-function-not-y",
+   "subject": "math",
+   "schema": "valid",
+   "semantic": "E-LESSON-DIAGRAM",
+   "path": "/functions/0/eq",
+   "note": "the left side must be y (or nothing)",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano con una parabola e alcuni punti segnati sulla curva, con il testo alternativo lungo.",
+    "x": [
+     "-1",
+     "6"
+    ],
+    "y": [
+     "-2",
+     "6"
+    ],
+    "grid": true,
+    "functions": [
+     {
+      "id": "f",
+      "eq": "z = x^2"
+     }
+    ]
+   }
+  },
+  {
+   "name": "cartesian-function-bounds-reversed",
+   "subject": "math",
+   "schema": "valid",
+   "semantic": "E-LESSON-DIAGRAM",
+   "path": "/functions/0/to",
+   "note": "from is smaller than to",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano con una parabola e alcuni punti segnati sulla curva, con il testo alternativo lungo.",
+    "x": [
+     "-1",
+     "6"
+    ],
+    "y": [
+     "-2",
+     "6"
+    ],
+    "grid": true,
+    "functions": [
+     {
+      "id": "f",
+      "eq": "y = x^2",
+      "from": "3",
+      "to": "1"
+     }
+    ]
+   }
+  },
+  {
+   "name": "cartesian-function-id-as-a-line",
+   "subject": "math",
+   "schema": "valid",
+   "semantic": "E-LESSON-DIAGRAM",
+   "path": "/functions/0/id",
+   "note": "a function and a line cannot share an id",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano con una parabola e alcuni punti segnati sulla curva, con il testo alternativo lungo.",
+    "x": [
+     "-1",
+     "6"
+    ],
+    "y": [
+     "-2",
+     "6"
+    ],
+    "grid": true,
+    "lines": [
+     {
+      "id": "f",
+      "eq": "y = 2"
+     }
+    ],
+    "functions": [
+     {
+      "id": "f",
+      "eq": "y = x^2"
+     }
+    ]
+   }
+  },
+  {
+   "name": "cartesian-function-point-outside-the-bounds",
+   "subject": "math",
+   "schema": "valid",
+   "semantic": "E-LESSON-DIAGRAM",
+   "path": "/functions/0/points/0/x",
+   "note": "a point's x is inside the function's bounds",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano con una parabola e alcuni punti segnati sulla curva, con il testo alternativo lungo.",
+    "x": [
+     "-1",
+     "6"
+    ],
+    "y": [
+     "-2",
+     "6"
+    ],
+    "grid": true,
+    "functions": [
+     {
+      "id": "f",
+      "eq": "y = x^2",
+      "from": "0",
+      "to": "2",
+      "points": [
+       {
+        "x": "3"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "cartesian-function-point-outside-the-window",
+   "subject": "math",
+   "schema": "valid",
+   "semantic": "E-LESSON-DIAGRAM",
+   "path": "/functions/0/points/0",
+   "note": "the y of the point is computed and must be inside the window",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano con una parabola e alcuni punti segnati sulla curva, con il testo alternativo lungo.",
+    "x": [
+     "-1",
+     "6"
+    ],
+    "y": [
+     "-2",
+     "6"
+    ],
+    "grid": true,
+    "functions": [
+     {
+      "id": "f",
+      "eq": "y = x^2",
+      "points": [
+       {
+        "x": "5"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "cartesian-function-label-too-long",
+   "subject": "math",
+   "schema": "valid",
+   "semantic": "E-LESSON-DIAGRAM",
+   "path": "/functions/0/label_it",
+   "note": "a label of at most 6 words, a formula counting as one",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano con una parabola e alcuni punti segnati sulla curva, con il testo alternativo lungo.",
+    "x": [
+     "-1",
+     "6"
+    ],
+    "y": [
+     "-2",
+     "6"
+    ],
+    "grid": true,
+    "functions": [
+     {
+      "id": "f",
+      "eq": "y = x^2",
+      "label_it": "una due tre quattro cinque sei sette"
+     }
+    ]
+   }
+  },
+  {
+   "name": "cartesian-function-four",
+   "subject": "math",
+   "schema": "invalid",
+   "semantic": "ok",
+   "note": "at most three functions",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano con una parabola e alcuni punti segnati sulla curva, con il testo alternativo lungo.",
+    "x": [
+     "-1",
+     "6"
+    ],
+    "y": [
+     "-2",
+     "6"
+    ],
+    "grid": true,
+    "functions": [
+     {
+      "id": "a",
+      "eq": "y = x^2"
+     },
+     {
+      "id": "b",
+      "eq": "y = x^2"
+     },
+     {
+      "id": "c",
+      "eq": "y = x^2"
+     },
+     {
+      "id": "d",
+      "eq": "y = x^2"
+     }
+    ]
+   }
+  },
+  {
+   "name": "cartesian-function-unknown-field",
+   "subject": "math",
+   "schema": "invalid",
+   "semantic": "ok",
+   "note": "a function has an id, an eq, bounds, a label, a role, dashed and points",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano con una parabola e alcuni punti segnati sulla curva, con il testo alternativo lungo.",
+    "x": [
+     "-1",
+     "6"
+    ],
+    "y": [
+     "-2",
+     "6"
+    ],
+    "grid": true,
+    "functions": [
+     {
+      "id": "f",
+      "eq": "y = x^2",
+      "colour": "red"
+     }
+    ]
+   }
+  },
+  {
+   "name": "cartesian-function-point-without-x",
+   "subject": "math",
+   "schema": "invalid",
+   "semantic": "ok",
+   "note": "a point on a function names its x",
+   "data": {
+    "type": "cartesian",
+    "alt_it": "Piano cartesiano con una parabola e alcuni punti segnati sulla curva, con il testo alternativo lungo.",
+    "x": [
+     "-1",
+     "6"
+    ],
+    "y": [
+     "-2",
+     "6"
+    ],
+    "grid": true,
+    "functions": [
+     {
+      "id": "f",
+      "eq": "y = x^2",
+      "points": [
+       {
+        "label_it": "V"
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

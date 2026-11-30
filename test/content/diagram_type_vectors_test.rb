@@ -11,7 +11,7 @@ class DiagramTypeVectorsTest < ActiveSupport::TestCase
 
   test "every type of wave 2 with a schema has its file, and nothing else is in the directory" do
     assert_equal TYPES.map { |t| "#{t}.json" }.sort, Dir.children(DIR).sort
-    assert_equal 26, TYPES.size
+    assert_equal 27, TYPES.size
   end
 
   test "each file says the status, batch and track of the registry, and has a case that passes the schema and one refused" do

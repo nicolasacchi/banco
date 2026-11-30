@@ -17,6 +17,20 @@ class BriefsApiTest < ActionDispatch::IntegrationTest
     assert_equal Contract.digest, response.headers["X-Banco-Contract"]
   end
 
+  test "banco brief show lesson-math: the math addendum is served with its version, its hash and the geometry it teaches (D-414)" do
+    on(:api, "/api/v1/briefs/lesson-math", headers: auth)
+    assert_response :success
+    body = response.parsed_body
+    assert_equal "lesson-math", body["name"]
+    assert_equal 1, body["version"]
+    assert_equal Digest::SHA256.file(Rails.root.join("briefs/lesson-math.md").to_s).hexdigest, body["sha256"]
+    assert_includes body["body"], "# Brief: lessons of matematica (`math`), an addendum to `lesson`"
+    %w[geometry cartesian number_line bar_model].each { |type| assert_includes body["body"], "`#{type}`" }
+    assert_includes body["body"], "### States and the proof as steps"
+    on(:api, "/api/v1/briefs/nope", headers: auth)
+    assert_includes response.parsed_body.to_json, "lesson-math", "the unknown-brief answer lists it among the available ones"
+  end
+
   test "every brief of the repository is served" do
     Brief.names.each do |name|
       on(:api, "/api/v1/briefs/#{name}", headers: auth)

@@ -11,7 +11,7 @@ class LessonTypesTest < ActiveSupport::TestCase
   DIAGRAMS = DATA.fetch("diagrams")
   SCHEMA = JSON.parse(Rails.root.join("config/banco/schemas/diagram.json").read).fetch("$defs")
   LESSON = JSON.parse(Rails.root.join("config/banco/schemas/lesson.json").read).fetch("$defs")
-  FAMILIES = %w[graph time maps chart science computing words docs].freeze
+  FAMILIES = %w[graph time maps chart science computing words docs math].freeze
 
   def js(path) = Rails.root.join("app/javascript/#{path}.js")
 
@@ -24,8 +24,8 @@ class LessonTypesTest < ActiveSupport::TestCase
         assert e["track"].present? || e["batch"] == "r1", "#{kind}.#{name}" unless kind == "blocks" && e["batch"] == "r1"
       end
     end
-    assert_equal 38, DIAGRAMS.size # the 9 of release 1 and the 29 of wave 2 (26 with a schema, calendar, rgb and sheet only a name)
-    assert_equal 29, DIAGRAMS.count { |_, e| e["family"] != "core" }
+    assert_equal 39, DIAGRAMS.size # the 9 of release 1 and the 30 of wave 2 (27 with a schema, calendar, rgb and sheet only a name; geometry is D-414)
+    assert_equal 30, DIAGRAMS.count { |_, e| e["family"] != "core" }
     assert_equal %w[calendar rgb sheet], DIAGRAMS.select { |_, e| e["schema"] == "none" }.keys.sort
     assert_equal %w[dialogue image oral reveal source], DATA["blocks"].select { |_, e| e["batch"].start_with?("w2") }.keys.sort
     assert_equal %w[amount_words cell_formula ordering select tiles trace], DATA["checks"].select { |_, e| e["batch"].start_with?("w2") }.keys.sort
@@ -64,7 +64,7 @@ class LessonTypesTest < ActiveSupport::TestCase
     end
   end
 
-  test "every module, stylesheet, locale and gallery the registry names exists; the families are the nine directories" do
+  test "every module, stylesheet, locale and gallery the registry names exists; the families are the ten directories" do
     DIAGRAMS.each_value { |e| assert js(e["module"]).file?, e["module"] }
     DATA["blocks"].each_value { |e| assert js(e["module"]).file?, e["module"] }
     DATA["checks"].each_value { |e| assert js(e["module"]).file?, e["module"] }
@@ -128,6 +128,7 @@ class LessonTypesTest < ActiveSupport::TestCase
     assert_equal "reserved", Lessons::Types.status(:diagram, "calendar")
     assert_equal "draft", Lessons::Types.status(:diagram, "particles")
     assert_equal "available", Lessons::Types.status(:diagram, "cell"), "cell is available since its look gate (D-312)"
+    assert_equal "available", Lessons::Types.status(:diagram, "geometry"), "geometry is available since its look gate (D-414)"
     assert_equal "available", Lessons::Types.status(:check, "choice")
     assert_nil Lessons::Types.status(:diagram, "venn")
     assert Lessons::Types.usable?(:diagram, "balance")

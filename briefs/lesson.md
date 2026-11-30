@@ -1,6 +1,6 @@
 ---
 name: lesson
-version: 9
+version: 10
 formats: banco.lesson/2
 ---
 
@@ -396,7 +396,8 @@ number line intervals.
 | `number_line` | signs, inequalities, intervals | `min`, `max`, `step` ((max - min)/step an integer, at most 30), `labels: all\|ends\|marks`, `marks: [{at, label_it?, kind: dot\|open\|closed\|cross, role?}]`, `intervals`, `jumps: [{from, by, label_it?, role?}]`. With `labels: all` every number is written while the line has room (a 0 to 10 line at 390 px); where the numbers have to be thinned out, the ends and the ticks of the marks keep theirs |
 | `equation_parts` | the anatomy of an equation | `parts: [{tex, role, label_it?}]` in order (the members and the `=`), `brackets: [{from, to, label_it, role?}]` over whole parts (at most 4) |
 | `area_model` | products, the box method | `rows`, `cols` (at most 4), `cells` |
-| `cartesian` | lines, systems | `x: [min, max]`, `y: [min, max]`, `x_label_it?`, `y_label_it?` (the names of the axes, at most 6 words each, drawn under the x axis and over the y axis), `grid`, `lines: [{id, eq, label_it?, role?}]` with `eq` as `y = 2x + 1`, `x = 3` or `2x + 3y = 6` (rational coefficients), `points: [{x, y, label_it?, role?, on_lines?: [ids]}]` (a point with `on_lines` lies exactly on each line), `segments`, `states` (each state may carry `op_it`, the sentence of the step) |
+| `cartesian` | lines, systems | `x: [min, max]`, `y: [min, max]`, `x_label_it?`, `y_label_it?` (the names of the axes, at most 6 words each, drawn under the x axis and over the y axis), `grid`, `lines: [{id, eq, label_it?, role?}]` with `eq` as `y = 2x + 1`, `x = 3` or `2x + 3y = 6` (rational coefficients), `points: [{x, y, label_it?, role?, on_lines?: [ids]}]` (a point with `on_lines` lies exactly on each line), `segments`, `functions: [{id, eq, from?, to?, label_it?, role?, dashed?, points?: [{x, label_it?, role?}]}]` (at most 3: a parabola or a line as `y = x^2 - 4x + 3` between x bounds, drawn smooth; a point on it has its x written and its y computed; see `banco brief show lesson-math`), `states` (each state may carry `op_it`, the sentence of the step) |
+| `geometry` | plane geometry: polygons, circles, arcs and sectors, parallels, heights, angles, equal sides; a proof as steps | `points: [[A, 0, 0], ...]` (names with coordinates, at most 24), `polar: [[B, O, 6, 60]]`, `silent`, `shapes: [{polygon: ABC \| segment: AB \| line: AB \| circle: O + through or radius \| arc: AB + centre \| sector: AB + centre \| chord: AB \| height: CH + base: AB, id?, role?, fill?, dashed?, label_it?}]` (at most 16), `marks: [{side: AB, label_it?, ticks?: 1-3} \| {angle: ABC, label_it?, arcs?: 1-3, right?} \| {parallel: [AB, CD]}]` (at most 24), `highlight: [shape ids]`, `states` (2 to 6, `op_it`): the drawing cannot lie (equal ticks need equal sides, a right angle 90 degrees, a height a foot on its base); see `banco brief show lesson-math` |
 | `sentence` | logical and grammatical analysis | `text_it`, `parts: [{id?, text_it, role, label_it?, question_it?, implied?}]` (exact substrings of `text_it`, in order, at most 10; **the figure draws only its parts: a stretch of `text_it` that no part covers is not drawn**, so give every stretch a part, `role: muted` for the ones you do not colour; an `implied` part such as "(noi)" is drawn dashed), `links`, `layout: line\|centre`, `states` with `op_it`, `next_label_it` (a part with the same `id` keeps its role) |
 | `concept_map` (schema) | classifications | `root`, `nodes: [{id, text_it, role?, icon?}]`, `edges: [{from, to, label_it?}]` forming a tree of depth at most 3 with at most 4 children per node, `links` (at most 3 cross links); in a bilingual lesson `translate_material: false` makes the nodes target-only (verb forms: `text_en|es` with no `text_it`), the edge labels stay a pair |
 | `flow` (schema) | procedures, and a loop (Do While) as a flowchart | `nodes: [{id, kind: step\|decision\|end, text_it (at most 80 characters, markup included), role?}]`, `edges: [[from, to, "label"?]]`: one main chain, a decision has 2 or 3 branches, no cycles among the edges; `loops: [{from, to, label_it?}]` (at most 2): the one way back, an arrow from a node under a decision to that decision (see «A flow that repeats»). A decision is drawn as a diamond |
@@ -456,7 +457,7 @@ loops:
 - `loops` is for the tree layout. `layout: line` has `returns` (backwards along a lane) instead.
 
 Choose by subject: math uses `balance` for the principles, `number_line` for signs and inequalities, `area_model` for
-products, `cartesian` for lines and systems, `equation_parts` for anatomy; italian uses `sentence` for analysis,
+products, `cartesian` for lines, systems and parabolas, `geometry` for shapes, angles and proofs in steps, `equation_parts` for anatomy; italian uses `sentence` for analysis,
 `concept_map` for classifications, `flow` for procedures such as "trova il predicato", `table` in summaries.
 
 ## Markup (version 2, lessons)

@@ -13,6 +13,15 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: geometry-figures-round12b
+    date: 2026-11-30
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-414]
+    title_it: "Figure di geometria e parabole"
+    body_it: "Nelle lezioni di matematica ci sono ora figure di geometria disegnate con cura: triangoli, cerchi, settori, rette parallele e altezze. Una dimostrazione si segue passo dopo passo. Sul piano cartesiano si può disegnare anche una parabola."
+    title_en: "Geometry figures and parabolas"
+    body_en: "Maths lessons now have carefully drawn geometry figures: triangles, circles, sectors, parallel lines and heights. A proof can be followed step by step. The coordinate plane can also draw a parabola."
   - id: decimal-comma-round11
     date: 2026-11-28
     audience: [student, teacher]

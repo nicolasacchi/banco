@@ -131,6 +131,18 @@ colours are repeated in `lesson/science.css` and held equal to the table by `tes
 its select figure reaches the page with positional ids and one neutral label on every level (`Nested.served`), so the source names no candidate either.
 The gallery is `test/fixtures/lesson2/gallery/science-biology.md` (`nested` also has a card in `graph.md`).
 
+## The math family: `geometry` and the functions of `cartesian` (D-414)
+
+`geometry` is the first type of the family `math` (module `lesson/diagrams/math/geometry.js`, Ruby `Lessons::Diagrams::Geometry`, stylesheet `lesson/math.css`,
+texts `lesson_math.it.yml`, gallery `test/fixtures/lesson2/gallery/math.md`; batch w2-2, track T13, drawn in the palette of math, available from its look gate).
+A figure is named points (`points`, `polar`), shapes that name points (`polygon: ABC`, `segment`, `line`, `circle`, `arc`, `sector`, `chord`, `height`) and
+marks that name sides and angles (`side: AB` with a label and ticks, `angle: ABC` with a label, arcs or `right`, `parallel: [AB, CD]`); the checks refuse a drawing
+that lies (equal ticks on unequal sides, a right angle that is not one, parallels that are not, a height off its base). One frame and one scale serve every
+state, so a proof as steps never jumps; the margins grow until every label of every state is clear of the others. The description (`describe`) is written from
+the figure, and `printed` lists the point names and labels a state prints, which is what the answer-leak rule reads. The DSL, its two worked examples and the
+limits are in D-414 and `briefs/lesson-math.md`. `cartesian` takes `functions` (degree 2 at most, between x bounds, drawn smooth, with points whose y is
+computed); its release 1 vectors are in `test/fixtures/diagrams/vectors.json`, the geometry ones in `test/fixtures/diagrams/types/geometry.json`.
+
 ## The text layer and "Ascolta" (T2, D-282, D-283)
 
 **Spans** (`Lessons::Markup`, `items/markup_parser.js`, the shared cases `test/fixtures/markup/v2.json`): `[[en:..]]`, `[[es:..]]`, `[[la:..]]` (plain words of another
