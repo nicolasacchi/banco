@@ -4,7 +4,7 @@ import "./setup.mjs"
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-const { visualFirst, isSplit } = await import("lesson/cards")
+const { visualFirst, isSplit, isPicture } = await import("lesson/cards")
 const { splitProblem } = await import("lesson/blocks/example")
 const { layout } = await import("lesson/diagrams/registry")
 
@@ -28,6 +28,27 @@ test("a card of one text and one figure is split (the figure drawn first); with 
   assert.equal(isSplit([text, diagram, check]), false)
   assert.equal(isSplit([text, text]), false)
   assert.equal(isSplit([diagram, check]), false)
+})
+
+// D-415: a `table` figure is text in rows, read in the order it was written; only a picture is drawn before its sentence.
+test("a table figure written after its sentence stays after it: such a card is not split, and a callout before it does not move", () => {
+  const text = { type: "text" }
+  const callout = { type: "callout" }
+  const tableFigure = { type: "schema", schema: { type: "table" } }
+  const tableDiagram = { type: "diagram", diagram: { type: "table" } }
+  const picture = { type: "diagram", diagram: { type: "balance" } }
+  const flow = { type: "schema", schema: { type: "flow" } }
+  assert.equal(isSplit([text, tableFigure]), false)
+  assert.equal(isSplit([tableFigure, text]), false)
+  assert.equal(isSplit([text, tableDiagram]), false)
+  assert.equal(isSplit([text, picture]), true)
+  assert.equal(isSplit([text, flow]), true)
+  assert.deepEqual(visualFirst([callout, tableFigure, text]), [callout, tableFigure, text])
+  assert.deepEqual(visualFirst([callout, picture, text]), [picture, callout, text])
+  assert.equal(isPicture(tableFigure), false)
+  assert.equal(isPicture(tableDiagram), false)
+  assert.equal(isPicture(picture), true)
+  assert.equal(isPicture(text), false)
 })
 
 test("the problem of an example: the lead word and the equation", () => {

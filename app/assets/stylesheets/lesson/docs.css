@@ -57,8 +57,9 @@
 .source-no { display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; border: 2px solid var(--rule); font-weight: 800; font-size: 0.85em; color: var(--muted); font-variant-numeric: tabular-nums; }
 .source-body p { margin: 0; }
 .source-plain { font-size: 1.1em; }
-.source-original { padding: 0.1em 0 0.1em 0.8em; border-left: 0.3em solid var(--rule); max-width: 40em; }
-.source-mark { font-weight: 700; text-decoration: underline dotted 0.12em; text-underline-offset: 0.2em; }
+.source-original { padding: 0.1em 0 0.1em 0.8em; border-left: 0.3em solid var(--rule); max-width: 40em; overflow-wrap: break-word; }
+/* a marked span is a `.role` (lesson.css: white-space nowrap, for a word in a sentence): in a quotation it is a stretch of the law, as long as the author marks it, so it wraps like the rest (D-415) */
+.source-original .source-mark { font-weight: 700; text-decoration: underline dotted 0.12em; text-underline-offset: 0.2em; white-space: normal; }
 .source-guide { margin-top: 0.7em; }
 .source-guide summary { cursor: pointer; font-weight: 800; min-height: 2.4em; display: flex; align-items: center; }
 .source-guide-list { margin: 0.2em 0 0; padding-left: 1.4em; }
