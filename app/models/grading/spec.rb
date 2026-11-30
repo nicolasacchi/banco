@@ -5,10 +5,12 @@ module Grading
   # vectors use banco.item/1 field names).
   class Spec
     ATTRIBUTES = %i[component subject skill answer errors form form_skill accent_policy spelling_policy
-                    paradigm_forms accept unit allow_dot display profile case_sensitive thousands contractions
+                    paradigm_forms accept unit allow_dot display profile case_sensitive thousands contractions formula format
                     prompt_stem item_texts].freeze
 
     attr_reader(*ATTRIBUTES)
+
+    def amount_words? = format == "amount_words"
     # A testlet only: {sub item id => Spec}, in the order of the item's sub_items.
     attr_accessor :sub_specs
 
@@ -20,7 +22,7 @@ module Grading
         accent_policy: h["accent_policy"], spelling_policy: h["spelling_policy"],
         paradigm_forms: h["paradigm_forms"], accept: h["accept"], unit: h["unit"],
         allow_dot: h["allow_dot"], display: h["display"], profile: h["profile"],
-        case_sensitive: h["case_sensitive"], thousands: h["thousands"], contractions: h["contractions"],
+        case_sensitive: h["case_sensitive"], thousands: h["thousands"], contractions: h["contractions"], formula: h["formula"], format: h["format"],
         prompt_stem: Items::Text.stem(h["prompt"]),
         item_texts: item_texts_of(h)
       )
@@ -77,7 +79,7 @@ module Grading
 
     def initialize(component:, subject: nil, skill: nil, answer: nil, errors: nil, form: nil, form_skill: nil,
                    accent_policy: nil, spelling_policy: nil, paradigm_forms: nil, accept: nil, unit: nil,
-                   allow_dot: nil, display: nil, profile: nil, case_sensitive: nil, thousands: nil, contractions: nil, prompt_stem: nil, item_texts: nil)
+                   allow_dot: nil, display: nil, profile: nil, case_sensitive: nil, thousands: nil, contractions: nil, formula: nil, format: nil, prompt_stem: nil, item_texts: nil)
       @component = component.to_s
       @subject = subject || skill.to_s.split(".").first
       @skill = skill
@@ -98,6 +100,12 @@ module Grading
       # normalized_text: "en" expands the contractions of english/contractions on both sides before the comparison. It is on for the
       # subject english whatever the author wrote (D-398), never for another subject unless the check says so.
       @contractions = @component == "normalized_text" ? Closed::Contractions.option(@subject, contractions) : contractions.presence
+      # normalized_text: "sheet" reads the answer as a spreadsheet formula (D-413, Closed::Text.formula): spaces outside the string literals,
+      # the case outside them and a leading `=` are ignored, the literals are exact, a trailing `;` is wrong.
+      @formula = @component == "normalized_text" && formula == "sheet" ? "sheet" : nil
+      # normalized_text: "amount_words" reads an amount written in words as on a cheque (D-413, Closed::Text.normalize(amount:)): spaces around the «/» of the cents
+      # are nothing, and a leading or trailing «euro» is dropped; the rest is graded as any text.
+      @format = @component == "normalized_text" && format == "amount_words" ? "amount_words" : nil
       # The item's own stem (prompt.stem_it), shown above the instance's: the text a `___` blank may sit in (Grading::Frame).
       @prompt_stem = prompt_stem
       @item_texts = Array(item_texts)

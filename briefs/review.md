@@ -1,6 +1,6 @@
 ---
 name: review
-version: 8
+version: 9
 formats: banco.review/1
 ---
 
@@ -39,7 +39,7 @@ step is its position in `shown_order` (printed with each file), the ids of the i
 
 **A translation button the page draws is not a finding.** On the practice page a stem whose Italian has more than 20 words (`LONG_WORDS` in `app/javascript/items/bilingual.js`) gets a small «IT» button of its own, next to the text; the exercise's «Traduzione» opens the same translation. It is not a stray chip and not a defect of the item: file it only if the button is missing from a long Italian text, or the Italian is too long to read (point 11).
 
-**Test a refused answer before you file it.** Whether an answer is refused cannot be read off the accept list (contractions such as «'s scared» for «is scared», brackets, punctuation, case and accents all count): run `banco item grade REV --instance N --answer "…"` (`--answer` may be repeated; `--answers-file FILE` takes one JSON array of `{instance, answer}`). It grades through the student's own path and prints the verdict, what matched (the key, an accept entry, an error value), the error code and the message the student would read; it stores nothing. A typed answer whose right variants would be more than the 20 an `accept` list holds is a frame that is too wide: file it, and ask the author to show the sentence and ask for the part. An accent that makes another word (porque/porqué, el/él, e/è) must grade wrong, or as the declared error: if it grades «correct» with an accent note, file it.
+**Test a refused answer before you file it.** Whether an answer is refused cannot be read off the accept list (contractions such as «'s scared» for «is scared», brackets, punctuation, case and accents all count): run `banco item grade REV --instance N --answer "…"` (`--answer` may be repeated; `--answers-file FILE` takes one JSON array of `{instance, answer}`). It grades through the student's own path and prints the verdict, what matched (the key, an accept entry, an error value), the error code and the message the student would read; it stores nothing. A typed answer whose right variants would be more than the 20 an `accept` list holds is a frame that is too wide: file it, and ask the author to show the sentence and ask for the part. An accent that makes another word (porque/porqué, el/él, e/è) must grade wrong, or as the declared error: if it grades «correct» with an accent note, file it. A matching that is right but for one pair (D-301) is `nearly_correct`: its `message_it` is «Corretto.» and `pair_note_it` (also in `note_it`) is the line the student reads under it, which names the pair («Giusto, tranne una coppia: …»); that is not a finding, a missing line is.
 
 Search for duplicates: `banco search "WORDS" --subject KEY` finds the lessons, items and findings that already exist, drafts included; a near copy of one of them is a finding. Check a cited reference text with `banco search "WORDS" --kind reference_article`. Run `banco search --like KEY` (a key, or a ref such as `item:KEY`; a whole lesson is `lesson:KEY`, its card N `lesson_card:KEY#N`) on what you review: its nearest neighbours are the candidates for duplicates.
 

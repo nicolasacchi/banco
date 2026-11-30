@@ -25,6 +25,8 @@ type client struct {
 	session string
 	// urlErr is the refusal of BANCO_URL, reported by the first request.
 	urlErr error
+	// busyBase is the first wait before a retry of an E-BUSY answer (0: one second); tests make it short.
+	busyBase time.Duration
 }
 
 // contractExempt are the commands that work when the CLI's contract differs from the server's (D-330): they are how
@@ -70,6 +72,35 @@ func refuseRedirect(*http.Request, []*http.Request) error { return http.ErrUseLa
 // open performs one request (authenticated, except for the commands of tokenless) and checks the answer (redirect, rate
 // limit, contract header, status). On a 2xx it returns the response with its body still open for the caller to read and close; otherwise an error.
 func (c *client) open(command, method, path string, payload []byte, headers map[string]string) (*http.Response, error) {
+	for attempt := 1; ; attempt++ {
+		resp, err := c.openOnce(command, method, path, payload, headers)
+		ce, busy := err.(*CLIError)
+		if err == nil || !busy || ce.Code != "E-BUSY" {
+			return resp, err
+		}
+		if attempt >= busyAttempts {
+			ce.Message = fmt.Sprintf("the server's database stayed busy for %d tries (another request holds its write lock, as it does when many agents work at once); nothing was stored", attempt)
+			ce.Next = "wait a minute and send the same command again; banco health says whether the server is well"
+			return nil, ce
+		}
+		time.Sleep(c.busyDelay(attempt))
+	}
+}
+
+// busyAttempts is the first try and the retries of an E-BUSY answer (D-413): the server's SQLite database was locked by another writer for longer than its
+// busy timeout. The request stored nothing, so it is sent again, after 1 s, 2 s and 4 s (busyBase, doubled each time), then reported plainly.
+const busyAttempts = 4
+
+func (c *client) busyDelay(attempt int) time.Duration {
+	base := c.busyBase
+	if base == 0 {
+		base = time.Second
+	}
+	return base << (attempt - 1)
+}
+
+// openOnce is one request, whatever it answers.
+func (c *client) openOnce(command, method, path string, payload []byte, headers map[string]string) (*http.Response, error) {
 	if c.urlErr != nil {
 		return nil, c.urlErr
 	}

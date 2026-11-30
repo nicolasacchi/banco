@@ -1,6 +1,6 @@
 ---
 name: lesson
-version: 9
+version: 10
 formats: banco.lesson/2
 ---
 
@@ -112,7 +112,7 @@ at least 2 cards; `E-LESSON-PARTS`). A level-2 heading starts a **card** and end
   before the first `example`, then exactly one `mistakes`, exactly one `try`, exactly one `summary` (the last
   core card). Extra cards (`idea` or `example`, 0 to 4) come after the summary, outside the parts.
 - Counts by role: 1 to 9 `idea` cards and 1 to 3 `example` cards (`E-LESSON-CARDS`; a topic that needs more ideas is two topics, or its depth goes to `extra` cards),
-  and 1 to 6 blocks on every card (`E-CARD-BLOCKS`: a picture, its text, a callout, a check and a `more` already make five).
+  and 1 to 6 blocks on every card (`E-CARD-BLOCKS`: a picture, its text, a callout, a check and a `more` already make five); the `mistakes` card takes up to 8 blocks, as many as its 3 to 8 `mistake` blocks (D-413: the render check draws eight at 390 px).
 - **One idea per card.** The title says the idea as a sentence ("Togli lo stesso peso dai due piatti", not
   "Primo principio"). The core path is complete without `more` blocks and extra cards.
 - **A visual on every `idea` card** (`E-CARD-NO-VISUAL`): a `diagram`, a `schema`, a `procedure`, or a `cases`
@@ -128,9 +128,15 @@ Limits (`config/banco/validation_rules.yml`, block `lesson2`):
 
 - At most 500 words of core prose (`E-LESSON-WORDS`: text, callouts, summary, mistakes, the `why_it` of
   example steps, card titles; each `$...$` counts as one word), at most 90 words per core card and 40
-  per callout (`E-CARD-WORDS`), 1 to 6 blocks per card (`E-CARD-BLOCKS`). Depth (`more` blocks and extra
+  per callout (`E-CARD-WORDS`), 1 to 6 blocks per card (`E-CARD-BLOCKS`; 8 on the `mistakes` card). Depth (`more` blocks and extra
   cards) at most 1000 words, one `more` at most 150 (`E-LESSON-EXTRA-WORDS`).
   A `code` block is outside all of these counts: its program, typed lines, output, title and note are not prose.
+- **The dry run prints the counts, always** (D-413): `banco lesson submit DIR --dry-run` answers with `words` (a refusal carries it too): `core` and `extra` with their `max`, and for every card its `words`, its `max` (90, core
+  cards), its `title_words`, its `more` words and the `words` of each block that counts (a callout also shows its `max` of 40). Trim by the number, not by trial. **Exactly these fields count** (the target language of a bilingual
+  lesson; `$...$` is one word): the card title; `text` and `callout` `text_it`; the `points_it` of a `summary`; `wrong_it`, `right_it` and `why_it` of a `mistake`; the `why_it` of each `example` step; the `text_it` of each
+  `procedure` step; the `text_it`, `condition_it` and `example_it` of each case of a `cases` block (a `cases` block is prose: shorten its `text_it`, not only the paragraphs); the `note_it` of each `legend` role. **Never counted:**
+  the checks (prompt, hints, errors, explanation), everything in «Prova tu» (the exercise text, its `why_it`, hints and solution: shortening it changes no count), an example's `problem_it`, `do_it` and `result_it`, a mistake's
+  `group_it`, tables, diagram and schema labels, `source`, `dialogue`, `reveal` and `oral` blocks (they have the apparatus budget), the glossary and the front matter. A `more` block counts toward the extra depth only.
 - 2 to 8 checks outside the `try` card, step blanks included, at most 3 blanks, at most 2 more in extra
   cards (`E-LESSON-CHECKS`); do not leave 3 idea or example cards in a row without a check
   (`W-LESSON-CHECKS-SPARSE`). On the `try` card at most 3 checks per exercise and 12 in all.
@@ -354,14 +360,16 @@ fields are those of a practice item of the same component, plus:
 - `number` and `fraction`: the answer is exact, decimal comma (`number`: an integer or `2,5`; a fraction such as `5/2` is a `fraction` answer, the student cannot type it in a `number` box); `input_before` and `input_after` put the box
   inside its formula (`$x =$` then the box). `matching`: with `reuse_right: true` it is a classification (a row per
   item, the categories as chips). `span_select`: the sentence split into `spans: [{id: s1, text_it}]`, the answer
-  is a list of span ids. `normalized_text`: when the words of the answer have a common acronym, accept both, one as
+  is a list of span ids; `accept: [[s1, s2, s3]]` (at most 6 sets, D-413) lists other sets that are right too, each graded as a set like the answer: the key span alone, or the whole clause that holds it (a set is never also an `errors` answer, `E-ACCEPT-IS-ERROR`; the student is never told). `select` takes `accept` of target sets the same way (the part and the whole it belongs to). `normalized_text`: when the words of the answer have a common acronym, accept both, one as
   `answer` and the other in `accept` (accepted «prodotto interno lordo» and «PIL»; case is folded, so «pil» passes too;
   a dotted «P.I.L.» only if listed). In the text, put the acronym in parentheses after the words when it matters:
   «prodotto interno lordo (PIL)» (D-324).
+  **A typed spreadsheet formula: `formula: sheet`** (D-413; `normalized_text` only). The answer is then read as a sheet reads it: spaces outside a string literal, the case outside the literals and a leading `=` are nothing (`=INDIRETTO ( C2 )`, `indiretto(c2)` and `INDIRETTO(C2)` are `=INDIRETTO(C2)`); a string literal between `"` is exact, with its spaces, its case and its accents (`"  "` is not `" "`); a trailing `;` or `.` is wrong, and nothing else is forgiven (no slip, no contraction, no comma twin). `answer`, `accept` and `errors` are read the same way, so one spacing is enough in `accept` and an error that differs from the key only by spaces is `E-LESSON-CHECK`. The page never sees the option.
+  **An amount in words: `format: amount_words`** (D-413; `normalized_text` only): the spaces around the slash of `milletrecentodiciotto/00` and a leading or trailing «euro», glued or not, are nothing, so one spelling is enough in `accept` (not 20); the rest is graded as any text. Opt-in per check; the page never sees it.
   A text in `accept` is never also an `answer` of an entry of `errors`: the grader tries `accept` first, so that wrong
   answer would be marked right (`E-ACCEPT-IS-ERROR`; the comparison ignores case, spaces, final punctuation and the
   direction of an accent, as the grader does).
-  **Grade every variant before you submit or re-pin.** Whether a variant is accepted cannot be read off the lists: grade every `accept` entry and every error `answer` with `banco lesson grade --file lesson.md --check ID --answer "…"` (the lesson you have on disk, nothing is stored and no REV is given; `ID` is CARD.BLOCK, CARD.BLOCK.exN, CARD.BLOCK.exN.P or CARD.BLOCK.stepN; `--answer` may be repeated, `--answers-file` takes `{check, answer}` pairs; a tiles, ordering or matching check takes its ids with `--ids`, see `banco lesson grade --help`). Each must give the verdict you mean (right, the declared error with its code, wrong). Do it again at every re-pin: a changed key moves what a variant means. `banco lesson grade REV …` grades a stored revision.
+  **Grade every variant before you submit or re-pin.** Whether a variant is accepted cannot be read off the lists: grade every `accept` entry and every error `answer` with `banco lesson grade --file lesson.md --check ID --answer "…"` (the lesson you have on disk, nothing is stored and no REV is given; `ID` is CARD.BLOCK, CARD.BLOCK.exN, CARD.BLOCK.exN.P or CARD.BLOCK.stepN; `--answer` may be repeated, `--answers-file` takes `{check, answer}` pairs; a tiles, ordering or matching check takes its ids with `--ids`, which is the WORD `lesson` or `shown`, never a list: `shown` is the preview's shuffle (`e1`, `l1`, `r1`: by place on the student's screen, from 1), `lesson` the ids as you wrote them in the file; a matching is graded with `--ids lesson --answer '{"l1":"r1","l2":"r2"}'` (left id to right id), and without `--ids` the answer is read by those shown places when they fit; `banco lesson grade --help` says it again). Each must give the verdict you mean (right, the declared error with its code, wrong). Do it again at every re-pin: a changed key moves what a variant means. `banco lesson grade REV …` grades a stored revision.
   **A diacritic that makes another word is not a slip.** An accent that turns a word into another one («porque» / «porqué», «el» / «él», «si» / «sí», «e» / «è») is graded wrong, or as the error value you declare for it, never «correct with a note» (the slip rule, D-296, is for the same word with a missing or wrong mark). Declare the pair as an error with its teaching message when the student may confuse it.
   **More than 20 right variants: narrow the frame.** An `accept` list holds at most 20 entries. A typed answer that has more right variants than that (free word order, optional adverbs, every contraction with every synonym) is a frame that is too wide: do not widen the list. Show the sentence and ask for the part (a gap, with a cue in brackets), or make it a choice, so that the right answers are few.
 - The answer is among the options, the answer is not in its own prompt, no error equals the answer
@@ -661,13 +669,13 @@ looks like a transcription error, do not guess: report it to the teacher and lea
    whose latest revision is `banco.lesson/1`, `banco lesson open KEY --schema 2` writes a draft in this format,
    converted from it: the content is yours to rewrite into cards, with a visual on every idea. A new lesson has no
    revision yet: start the folder yourself.
-3. Edit, then `banco lesson submit DIR --dry-run` until it exits 0, then `banco lesson submit DIR`. An identical
+3. Edit, then `banco lesson submit DIR --dry-run` until it exits 0, then `banco lesson submit DIR`. A finding says its `place` from 1 («card 7, block 2»: the numbers `lesson grade` and the page use) and begins its message with it; its `field` is the JSON pointer, which counts from 0 (`/cards/6/blocks/1`). An identical
    file replays the latest revision. `E-STALE-BASE` means someone submitted first: open again.
 4. After a stored revision, the server draws every card in its own browser and checks it (`lesson status REV`
    shows the result: an exception, a label too long for its diagram, text under the student's size, a card
    wider than a phone). Fix the data, not the checker. Every exercise of «Prova tu» and every closed part (a
    «Mostra il testo», a «Descrizione») is drawn and checked too; an error says its `state` (`ex3` is exercise 3).
-   `banco lesson shots REV --dir D` downloads the screenshots (one more per exercise, `card-NN-ex3_...`): look
+   `banco lesson shots REV --dir D` downloads the screenshots (named `revREV-card-NN_...`, one more per exercise, `revREV-card-NN-ex3_...`, so a shared folder keeps every revision's files): look
    at your own cards at 390 pixels wide (a phone) before you ask for a review. The time of the render grows with the
    pictures it takes (90 s plus 2 s for each, at most 600 s). A render that failed on its **time limits alone** (every error
    `E-LESSON-RENDER` «timeout:») is the server's limit, never your cards: the server draws it again by itself, with a wait,

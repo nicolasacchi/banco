@@ -125,8 +125,10 @@ module Practice
     end
 
     def answer_key(spec, raw)
+      return Grading::Closed::Text.normalize_formula(raw.to_s) if spec.formula # a formula's spaces inside a literal are its own (D-413)
+
       text = (full_sentence_part(spec, raw.to_s) || raw.to_s).gsub(/[[:space:]]+/, " ").strip
-      spec.component == "normalized_text" ? Grading::Closed::Text.normalize(text, case_sensitive: spec.case_sensitive) : text
+      spec.component == "normalized_text" ? Grading::Closed::Text.normalize(text, case_sensitive: spec.case_sensitive, amount: spec.amount_words?) : text
     end
 
     # Refused, not a try, nothing stored: status `same_answer` (the page and its outbox end the entry on it; the page does not draw it as a

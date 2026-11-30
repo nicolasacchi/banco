@@ -113,7 +113,7 @@ module Lessons
         component: check["component"], subject: subject, answer: check["answer"],
         errors: errors.each_with_index.map { |e, i| { "code" => "e#{i}", "value" => e["answer"] } },
         accept: accept_of(check), unit: check["unit"], form: form,
-        profile: check["profile"], thousands: check["thousands"], contractions: check["contractions"],
+        profile: check["profile"], thousands: check["thousands"], contractions: check["contractions"], formula: check["formula"], format: check["format"],
         item_texts: [ Lang.pick(check, "prompt"), Lang.pick(check, "answer_format") ].grep(String), # a number may end with a unit word they use (D-386)
         # a written word may be answered with the whole sentence around the check's `___` (D-339): the frame is its prompt
         display: { "options" => check["options"], "left" => check["left"], "right" => check["right"],
@@ -128,7 +128,7 @@ module Lessons
     # decimal mark and stays. A twin that equals a declared wrong answer is not added (that answer is declared wrong).
     def accept_of(check)
       accept = check["accept"]
-      return accept unless check["component"] == "normalized_text"
+      return accept unless check["component"] == "normalized_text" && check["formula"] != "sheet" # a comma in a formula is the decimal mark or an argument mark
 
       known = [ check["answer"], *accept ].compact.map(&:to_s)
       declared = check["errors"].to_a.filter_map { |e| e["answer"]&.to_s }
@@ -166,11 +166,16 @@ module Lessons
 
       set = stored.sort
       normalized = JSON.generate(set)
-      return Graded.new(verdict: "right", code: nil, message_it: nil, error_index: nil, normalized: normalized, grader_version: grader_version) if set == check["answer"].sort
+      return Graded.new(verdict: "right", code: nil, message_it: nil, error_index: nil, normalized: normalized, grader_version: grader_version) if accepted_sets(check).include?(set)
 
       index = check["errors"].to_a.index { |e| e["answer"].is_a?(Array) && e["answer"].sort == set }
       entry = index && check["errors"][index]
       Graded.new(verdict: "wrong", code: entry&.[]("code"), message_it: message_of(entry), error_index: index, normalized: normalized, grader_version: grader_version)
+    end
+
+    # The sets of stored ids that a span_select or select check takes as right (D-413): the answer, then each `accept` entry, every one sorted.
+    def accepted_sets(check)
+      [ check["answer"], *check["accept"] ].map { |ids| ids.to_a.map(&:to_s).sort }
     end
 
     # ---- tiles and ordering: a sequence of ids ------------------------------------------------------
@@ -207,7 +212,7 @@ module Lessons
       set = stored.sort
       normalized = JSON.generate(set)
       answer = check["answer"].to_a.map(&:to_s)
-      right = check["pick"] == "one" ? (set.size == 1 && answer.include?(set.first)) : set == answer.sort
+      right = check["pick"] == "one" ? (set.size == 1 && answer.include?(set.first)) || accepted_sets(check).drop(1).include?(set) : accepted_sets(check).include?(set)
       return Graded.new(verdict: "right", code: nil, message_it: nil, error_index: nil, normalized: normalized, grader_version: grader_version) if right
 
       index = check["errors"].to_a.index { |e| e["answer"].is_a?(Array) && e["answer"].map(&:to_s).sort == set }

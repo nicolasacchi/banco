@@ -41,7 +41,7 @@ module Grading
       # Two blanks or none: no frame, the answer is graded as typed. Lesson checks reach this through Lessons::Checks (their
       # prompt_it is the stem), so the rule is the same there.
       def normalized_text(spec, value)
-        frame = value.is_a?(String) && !binary?(spec) ? Frame.for_spec(spec) : nil
+        frame = value.is_a?(String) && !binary?(spec) && !spec.formula ? Frame.for_spec(spec) : nil
         return with_pronoun(spec, value, nil) unless frame
         return invalid("blank_copied") if value.match?(Frame::BLANK)
 

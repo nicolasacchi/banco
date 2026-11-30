@@ -14,13 +14,15 @@ var Raw []byte
 
 // Command is one entry of the contract.
 type Command struct {
-	Name       string   `json:"name"`
-	Local      bool     `json:"local"`
-	Method     *string  `json:"method"`
-	Path       *string  `json:"path"`
-	Args       []string `json:"args"`
-	Flags      []string `json:"flags,omitempty"`
-	ErrorCodes []string `json:"error_codes"`
+	Name   string   `json:"name"`
+	Local  bool     `json:"local"`
+	Method *string  `json:"method"`
+	Path   *string  `json:"path"`
+	Args   []string `json:"args"`
+	Flags  []string `json:"flags,omitempty"`
+	// FlagHelp says in words what a flag takes, where its name is not enough (D-413); `banco COMMAND --help` prints it.
+	FlagHelp   map[string]string `json:"flag_help,omitempty"`
+	ErrorCodes []string          `json:"error_codes"`
 }
 
 // Contract is the parsed commands.json.

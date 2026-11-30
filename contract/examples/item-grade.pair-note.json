@@ -1,0 +1,58 @@
+{
+  "command": "item grade",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/item-revisions/1/grade",
+    "body": {
+      "answers": [
+        {
+          "instance": 1,
+          "answer": {
+            "l1": "r1",
+            "l2": "r2",
+            "l3": "r3",
+            "l4": "r1"
+          }
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "revision_id": 1,
+      "item": "pair-note-1",
+      "read_only": true,
+      "results": [
+        {
+          "instance": 1,
+          "answer": {
+            "l1": "r1",
+            "l2": "r2",
+            "l3": "r3",
+            "l4": "r1"
+          },
+          "verdict": "nearly_correct",
+          "matched": {
+            "kind": "key",
+            "value": {
+              "l1": "r1",
+              "l2": "r2",
+              "l3": "r3",
+              "l4": "r4"
+            }
+          },
+          "error_code": null,
+          "error_codes": [],
+          "form_violations": [],
+          "normalized": "{\"pairs\":{\"l1\":\"r1\",\"l2\":\"r2\",\"l3\":\"r3\",\"l4\":\"r1\"},\"correct_pairs\":3,\"off_pair\":{\"left\":\"l4\",\"given\":\"r1\",\"key\":\"r4\"}}",
+          "outcome": "correct",
+          "message_it": "Corretto.",
+          "note_it": "Giusto, tranne una coppia: «Traiano» va con «Dacia», non con «dittatore».",
+          "pair_note_it": "Giusto, tranne una coppia: «Traiano» va con «Dacia», non con «dittatore»."
+        }
+      ],
+      "next": "nothing was stored: no attempt, no event; to file a finding quote the verdict and the matched value"
+    }
+  }
+}

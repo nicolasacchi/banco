@@ -485,7 +485,9 @@
     "verify",
     "reachable_ok_it",
     "profile",
-    "contractions"
+    "contractions",
+    "formula",
+    "format"
    ],
    "computed": [
     "accents (from the subject, as Items::Part)",
@@ -531,6 +533,7 @@
     "errors",
     "explain_it",
     "answer",
+    "accept",
     "verify",
     "reachable_ok_it"
    ],
@@ -557,7 +560,8 @@
     "explain_it",
     "verify",
     "reachable_ok_it",
-    "answer"
+    "answer",
+    "accept"
    ],
    "rekey": [
     "targets"

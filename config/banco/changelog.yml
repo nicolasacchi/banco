@@ -13,6 +13,15 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: answers-and-labels-round12a
+    date: 2026-11-30
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-413]
+    title_it: "Formule scritte, scelte nel testo e passi delle lezioni"
+    body_it: "Una formula del foglio di calcolo vale anche con spazi in più o in meno e con le maiuscole, ma il testo tra virgolette deve essere uguale. In alcune domande puoi toccare solo la parola giusta o tutta la frase che la contiene. Nelle lezioni di chimica il passo che ordina in gruppi ha ora un nome più semplice."
+    title_en: "Typed formulas, tapped words and lesson steps"
+    body_en: "A spreadsheet formula now counts with spaces added or left out and with capital letters, but the text between quotation marks has to match exactly. In some questions you can tap just the right word or the whole sentence that holds it. In the chemistry lessons the step that sorts things into groups has a simpler name."
   - id: decimal-comma-round11
     date: 2026-11-28
     audience: [student, teacher]

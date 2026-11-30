@@ -37,7 +37,7 @@ module Api
         result = Validation::DryRun.call(submission.subject, submission.files)
         unless result.passed? || waiting_for_verifier?(result)
           first = result.findings.errors.first
-          return refuse(first.code, first.field, first.message, "fix the files and run banco work submit DIR --dry-run again", 422, codes: result.codes, findings: result.findings.map(&:to_h))
+          return refuse(first.code, first.field, first.text, "fix the files and run banco work submit DIR --dry-run again", 422, **{ place: first.place, codes: result.codes, findings: result.findings.map(&:to_h) }.compact)
         end
 
         draft = Draft.new(instances_of(submission, result))
@@ -123,9 +123,12 @@ module Api
         outcome = Practice::Outcome.call(evidence_key: key, aided: false, near: near)
         code = result.error_codes.first
         message = Practice::Messages.feedback_keys(outcome, code && Practice::Instances.catalogue_entry(row, code), violations: result.form_violations, near: near)
-        note = [ Practice::Messages.note(key, violations: result.form_violations, pair_note: key == "nearly_correct" ? Grading::PairNote.line(spec.display, result.normalized) : nil),
+        pair_note = key == "nearly_correct" ? Grading::PairNote.line(spec.display, result.normalized) : nil
+        note = [ Practice::Messages.note(key, violations: result.form_violations, pair_note: pair_note),
                  result.observation == "full_sentence" ? Practice::Messages.full_sentence_note(result.answer_part) : nil ].compact.join(" ").presence
-        { outcome: outcome.to_s, **message, note_it: note }
+        # D-413: a matching right but for one pair (D-301) is «Corretto.» and the line that names the pair, as `lesson grade` says it and the page draws it;
+        # `pair_note_it` is that line alone, so an author who reads `message_it` first does not miss it.
+        { outcome: outcome.to_s, **message, note_it: note, pair_note_it: pair_note }
       end
 
       def load_revision

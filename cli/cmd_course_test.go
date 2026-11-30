@@ -351,16 +351,16 @@ func TestLessonShotsDownloadsEveryImage(t *testing.T) {
 		t.Fatalf("lesson shots: exit %d, stderr %s", res.exit, res.stderr)
 	}
 	oneJSONDocument(t, res.stdout)
-	data, err := os.ReadFile(filepath.Join(dir, "card-01_390x844-cream.webp"))
+	data, err := os.ReadFile(filepath.Join(dir, "rev12-card-01_390x844-cream.webp"))
 	if err != nil || string(data) != "RIFFxxxxWEBP" {
 		t.Fatalf("image not written: %v %q", err, data)
 	}
 	// the cover (card 0, the hero figure) is a file of its own
-	if _, err := os.ReadFile(filepath.Join(dir, "card-00_390x844-cream.webp")); err != nil {
+	if _, err := os.ReadFile(filepath.Join(dir, "rev12-card-00_390x844-cream.webp")); err != nil {
 		t.Fatalf("the cover's image not written: %v", err)
 	}
 	// another exercise of Prova tu (D-311): its own file, the state in the name and in the answer
-	if _, err := os.ReadFile(filepath.Join(dir, "card-01-ex2_390x844-cream.webp")); err != nil {
+	if _, err := os.ReadFile(filepath.Join(dir, "rev12-card-01-ex2_390x844-cream.webp")); err != nil {
 		t.Fatalf("the state's image not written: %v", err)
 	}
 	if !strings.Contains(res.stdout, `"state":"ex2"`) {
@@ -371,6 +371,38 @@ func TestLessonShotsDownloadsEveryImage(t *testing.T) {
 	}
 	if bad := runCLI(t, srv.URL, envToken("tok"), "lesson", "shots", "abc"); bad.exit == 0 {
 		t.Error("a revision that is not a number must be refused")
+	}
+}
+
+// D-413: the revision is in the name of every shot, so two revisions in one folder keep their own files (an earlier revision's were overwritten).
+func TestLessonShotsInASharedFolderKeepEveryRevisionsFiles(t *testing.T) {
+	sha := strings.Repeat("a", 64)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		w.Header().Set("X-Banco-Contract", contract.Digest())
+		for _, rev := range []string{"12", "13"} {
+			switch req.URL.Path {
+			case "/api/v1/lesson-revisions/" + rev + "/shots":
+				_, _ = w.Write([]byte(`{"revision_id":` + rev + `,"status":"passed","errors":[],"shots":[{"card":1,"viewport":"390x844-cream","sha256":"` + sha + `","available":true,"path":"/api/v1/lesson-revisions/` + rev + `/shots/` + sha + `"}]}`))
+				return
+			case "/api/v1/lesson-revisions/" + rev + "/shots/" + sha:
+				_, _ = w.Write([]byte("image of " + rev))
+				return
+			}
+		}
+		w.WriteHeader(404)
+	}))
+	t.Cleanup(srv.Close)
+	dir := filepath.Join(t.TempDir(), "shared")
+	for _, rev := range []string{"12", "13"} {
+		if res := runCLI(t, srv.URL, envToken("tok"), "lesson", "shots", rev, "--dir", dir); res.exit != 0 {
+			t.Fatalf("lesson shots %s: exit %d, stderr %s", rev, res.exit, res.stderr)
+		}
+	}
+	for _, rev := range []string{"12", "13"} {
+		data, err := os.ReadFile(filepath.Join(dir, "rev"+rev+"-card-01_390x844-cream.webp"))
+		if err != nil || string(data) != "image of "+rev {
+			t.Errorf("revision %s: %v %q", rev, err, data)
+		}
 	}
 }
 
@@ -427,5 +459,41 @@ func TestLessonSubmitDryRunRefusalIsOutputOnStdoutWithExitThree(t *testing.T) {
 	res = runCLI(t, srv.URL, envToken("tok"), "lesson", "submit", dir, "--dry-run")
 	if res.exit != ExitConflict || res.stdout != "" || !strings.Contains(res.stderr, "E-CHROME-BUSY") {
 		t.Errorf("busy dry run: exit %d stdout %q stderr %q", res.exit, res.stdout, res.stderr)
+	}
+}
+
+// D-413: a refused lesson submit keeps the word counts and the 1-based place the server sent, and a passed dry run prints the counts as they are.
+func TestLessonSubmitPrintsTheWordCountsAndThePlace(t *testing.T) {
+	refused := `{"code":"E-CARD-WORDS","field":"/cards/6","message":"card 7: the card has 101 words of prose (at most 90)","next":"fix","place":"card 7","dry_run":true,` +
+		`"codes":["E-CARD-WORDS"],"findings":[{"code":"E-CARD-WORDS","severity":"error","field":"/cards/6","place":"card 7","message":"card 7: the card has 101 words of prose (at most 90)"}],` +
+		`"words":{"core":401,"cards":[{"n":7,"words":101,"max":90}]}}`
+	passed := `{"dry_run":true,"status":"passed","codes":[],"warnings":[],"words":{"core":312,"cards":[{"n":1,"words":40,"max":90}]}}`
+	var answer string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		w.Header().Set("X-Banco-Contract", contract.Digest())
+		if answer == refused {
+			w.WriteHeader(422)
+		}
+		_, _ = w.Write([]byte(answer))
+	}))
+	t.Cleanup(srv.Close)
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "lesson.md"), []byte("---\nschema: banco.lesson/2\nkey: ripasso.math.demo-equations\n---\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	answer = passed
+	res := runCLI(t, srv.URL, envToken("tok"), "lesson", "submit", dir, "--dry-run")
+	if res.exit != 0 || !strings.Contains(res.stdout, `"words":{"core":312`) {
+		t.Errorf("a passed dry run prints the counts: exit %d stdout %s", res.exit, res.stdout)
+	}
+	answer = refused
+	res = runCLI(t, srv.URL, envToken("tok"), "lesson", "submit", dir, "--dry-run")
+	if res.exit != ExitValidation {
+		t.Fatalf("a refused dry run: exit %d stdout %s stderr %s", res.exit, res.stdout, res.stderr)
+	}
+	for _, want := range []string{`"place":"card 7"`, `"words":{"core":401`, `"field":"/cards/6"`, `card 7: the card has 101 words`} {
+		if !strings.Contains(res.stdout, want) {
+			t.Errorf("the refusal lacks %s: %s", want, res.stdout)
+		}
 	}
 }

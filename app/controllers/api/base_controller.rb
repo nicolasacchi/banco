@@ -10,6 +10,11 @@ module Api
     class_attribute :teacher_writes, instance_accessor: false, default: false
     class_attribute :reader_grants, instance_accessor: false, default: false
 
+    # A SQLite write that waited out the busy timeout (config/database.yml, 5 s) is not a bug of the request: with many agents at work another writer held the
+    # lock. It answers 503 E-BUSY with `retry_after` and a Retry-After header, never a 500 (D-413); the CLI asks again by itself. Nothing was stored.
+    BUSY_RETRY_AFTER = 5
+    rescue_from ActiveRecord::StatementTimeout, ActiveRecord::LockWaitTimeout, SQLite3::BusyException, with: :database_busy
+
     # Nothing of the API is cached: answers carry the student's words and the teacher's views (D-327).
     before_action :set_no_store
     before_action :authenticate!
@@ -27,6 +32,19 @@ module Api
     end
 
     private
+
+    def database_busy(error)
+      raise error unless busy_error?(error)
+
+      Rails.logger.warn("#{request.method} #{request.path}: the database was busy (#{error.class}: #{error.message.first(120)})")
+      set_contract_header if @token # a caller that holds a token reads it as banco's own answer, not a proxy's
+      response.set_header("Retry-After", BUSY_RETRY_AFTER.to_s)
+      refuse("E-BUSY", "database", "the database is busy (another request holds its write lock); nothing was stored", "retry in #{BUSY_RETRY_AFTER} s", 503, retry_after: BUSY_RETRY_AFTER)
+    end
+
+    def busy_error?(error)
+      [ error, error.cause ].compact.any? { |e| e.is_a?(SQLite3::BusyException) || e.is_a?(ActiveRecord::LockWaitTimeout) || e.message.include?("database is locked") }
+    end
 
     # A renewal that fails (the database busy or locked) is logged and the request goes on: the token is still valid, and
     # the next request renews it.
@@ -90,8 +108,8 @@ module Api
     def refuse_findings(findings, next_step, **extra)
       first = findings.errors.first or return false
 
-      refuse(first.code, first.field, first.message, next_step, 422,
-             **extra.merge(codes: findings.codes, findings: findings.map(&:to_h)))
+      refuse(first.code, first.field, first.text, next_step, 422,
+             **extra.merge(place: first.place, codes: findings.codes, findings: findings.map(&:to_h)).compact)
       true
     end
 

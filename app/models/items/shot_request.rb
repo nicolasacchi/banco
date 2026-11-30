@@ -2,7 +2,7 @@ module Items
   # A request for the shots of an item revision (D-336, `POST /api/v1/item-revisions/:id/shots`, `banco item shots`): appends a `queued` row and enqueues
   # RenderItemRevisionJob, once. No second job while one is pending (a `queued` row younger than item_render.queued_stale_minutes with nothing after it,
   # forced or not) nor when a render (a verdict) of the current host exists, unless `force`; a verdict of an older host is asked again; a lost job (a `queued` row left too long) and an `error` are asked again freely. The row and
-  # the check of the rows before it are one transaction, so two requests at once enqueue one job.
+  # the second check of the rows before it are one transaction, so two requests at once enqueue one job (the first check, which answers most requests, takes no lock).
   class ShotRequest
     Result = Struct.new(:enqueued, :row, keyword_init: true)
 
@@ -14,15 +14,21 @@ module Items
       @now = now
     end
 
+    # The first look is outside a transaction: Rails opens a SQLite transaction with BEGIN IMMEDIATE (the write lock), so a request that only reads («already
+    # queued», «already rendered») must never wait for the writers of the render jobs and the validations (D-413: a read here answered 500 after the 5 s busy
+    # timeout). Only a request that will insert opens the transaction, and looks again inside it, so two requests at once still enqueue one job.
     def call
+      latest = ItemRender.latest_for(@revision)
+      return Result.new(enqueued: false, row: latest) unless needed?(latest)
+
       row = nil
       ItemRender.transaction do
         latest = ItemRender.latest_for(@revision)
-        return Result.new(enqueued: false, row: latest) unless needed?(latest)
-
         row = ItemRender.create!(item_revision: @revision, status: "queued", rules_version: Validation::Rules.version.to_s, harness_version: Validation::Harness.item_version,
-                                 result_json: JSON.generate("force" => @force), shots_json: "[]")
+                                 result_json: JSON.generate("force" => @force), shots_json: "[]") if needed?(latest)
       end
+      return Result.new(enqueued: false, row: latest) unless row
+
       RenderItemRevisionJob.perform_later(@revision.id, row.id)
       Result.new(enqueued: true, row: row)
     end

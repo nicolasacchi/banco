@@ -368,3 +368,31 @@ func TestGradeAnswersFileIdsAndCap(t *testing.T) {
 		t.Errorf("101 entries: exit %d, calls %d: %s", res.exit, g.calls, res.stderr)
 	}
 }
+
+// D-413: --ids is a word, and the refusal and the help say so, with the matching example the reports asked for.
+func TestGradeIdsIsAWordAndTheHelpSaysSo(t *testing.T) {
+	res := runItemShotsCLI(t, "http://127.0.0.1:1", "lesson", "grade", "40", "--check", "1.1", "--answer", "x", "--ids", "l1,r1")
+	if res.exit != ExitUsage {
+		t.Fatalf("exit %d stderr %s", res.exit, res.stderr)
+	}
+	for _, want := range []string{"the word lesson or shown", "not a list of ids", "--ids lesson --answer"} {
+		if !strings.Contains(res.stderr, want) {
+			t.Errorf("the refusal lacks %q: %s", want, res.stderr)
+		}
+	}
+	help := runItemShotsCLI(t, "http://127.0.0.1:1", "lesson", "grade", "--help")
+	if help.exit != ExitOK {
+		t.Fatalf("help: exit %d stderr %s", help.exit, help.stderr)
+	}
+	var doc struct {
+		FlagHelp map[string]string `json:"flag_help"`
+	}
+	if err := json.Unmarshal([]byte(help.stdout), &doc); err != nil {
+		t.Fatalf("help is not JSON: %v %s", err, help.stdout)
+	}
+	for _, want := range []string{"never a list of ids", "--ids lesson --answer", "Without --ids", "counted from 1"} {
+		if !strings.Contains(doc.FlagHelp["--ids"], want) {
+			t.Errorf("the help of --ids lacks %q: %s", want, doc.FlagHelp["--ids"])
+		}
+	}
+}

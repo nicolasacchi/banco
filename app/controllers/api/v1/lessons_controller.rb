@@ -86,7 +86,8 @@ module Api
         if outcome.parsed && outcome.parsed.front_matter["key"] != key
           return refuse("E-FILES", "lesson", "the front matter key #{outcome.parsed.front_matter['key'].inspect} differs from the lesson #{key}", "banco lesson submit DIR", 422)
         end
-        return if refuse_findings(outcome.findings, "fix lesson.md and run banco lesson submit DIR --dry-run again", dry_run: dry_run?)
+        words = Lessons::WordReport.call(outcome.body) # D-413: the counts, always, with the card and block breakdown
+        return if refuse_findings(outcome.findings, "fix lesson.md and run banco lesson submit DIR --dry-run again", **{ dry_run: dry_run?, words: words }.compact)
 
         author = require_session("author") or return
 
@@ -95,7 +96,7 @@ module Api
         return unless base_ok?(body["base"], lesson, latest, key)
 
         warnings = outcome.findings.warnings.map(&:to_h)
-        return render json: { dry_run: true, status: "passed", codes: [], warnings: warnings } if dry_run?
+        return render json: { dry_run: true, status: "passed", codes: [], warnings: warnings, words: words }.compact if dry_run?
 
         store(key, subject, source, outcome.body, warnings, author, body["base"])
       end

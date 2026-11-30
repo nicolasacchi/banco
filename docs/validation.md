@@ -17,6 +17,10 @@ banco work status REV [--wait] [--timeout S]   exit 0 passed, 3 failed (codes on
 banco work retry REV [--dry-run]     validate the same revision again: only after a timeout-only failure or a lost job (D-402)
 ```
 
+A finding says where it is twice (D-413): `field` is the JSON pointer, which counts from 0 (`/cards/6/blocks/1`, `/instances/6`), and `place` says the same with the numbers `lesson grade`, `item grade`
+and the pages use, from 1 (`card 7, block 2`, `instance 7`); its `message` begins with the place. A `lesson submit` of a banco.lesson/2, dry run or not, answers (and refuses) with `words`: `core` and `extra` with their caps,
+every card with its `words`, `max`, `title_words`, `more` and the counted blocks, and `counted`, the list of the fields that count (`Lessons::WordReport`).
+
 Order for a generated item: the author submits `item.json` and `generator.mjs`; the
 validation fails with `E-VERIFY-MISSING` but the 24 instances are stored; a verifier
 opens the item with `--role verifier` (item, tests, every stored instance with their expected

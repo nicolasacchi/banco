@@ -485,7 +485,7 @@ module Lessons
     end
 
     # The counts that have a code of their own are not the schema's to judge (E-LESSON-SUMMARY: 3 to 5 points;
-    # E-CARD-BLOCKS: 1 to 6 blocks): the copy the schema sees is trimmed or padded to fit them.
+    # E-CARD-BLOCKS: 1 to 6 blocks, 8 on the mistakes card, D-413): the copy the schema sees is trimmed or padded to fit them.
     def for_schema(node)
       case node
       when Array then node.map { |v| for_schema(v) }
@@ -498,7 +498,7 @@ module Lessons
           pts += [ pts.last ] * (3 - pts.size) if pts.size < 3
           out[key] = pts
         end
-        out["blocks"] = out["blocks"].first(6) if out["role"] && out["blocks"].is_a?(Array) && out["blocks"].size > 6
+        out["blocks"] = out["blocks"].first(8) if out["role"] && out["blocks"].is_a?(Array) && out["blocks"].size > 8
         out
       else node
       end

@@ -215,14 +215,18 @@ func runHelp(e *env, args []string) int {
 		}
 	}
 	if best != nil {
-		json.NewEncoder(e.stdout).Encode(map[string]any{
+		help := map[string]any{
 			"usage":       "banco " + best.Name + " [args] [flags]",
 			"command":     best.Name,
 			"args":        best.Args,
 			"flags":       best.Flags,
 			"error_codes": best.ErrorCodes,
 			"exit_codes":  c.ExitCodes,
-		})
+		}
+		if len(best.FlagHelp) > 0 {
+			help["flag_help"] = best.FlagHelp
+		}
+		json.NewEncoder(e.stdout).Encode(help)
 		return ExitOK
 	}
 	// "banco work --help": only the commands of that group.

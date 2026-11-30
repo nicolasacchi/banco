@@ -226,8 +226,10 @@ module Teacher
     def answer_key(try)
       spec = spec_of(try[:item_instance_id])
       raw = try[:answer].to_s
+      return Grading::Closed::Text.normalize_formula(raw) if spec.formula # D-413
+
       text = ((spec.component == "normalized_text" && Grading::Frame.for_spec(spec)&.part(raw)) || raw).gsub(/[[:space:]]+/, " ").strip
-      spec.component == "normalized_text" ? Grading::Closed::Text.normalize(text, case_sensitive: spec.case_sensitive) : text
+      spec.component == "normalized_text" ? Grading::Closed::Text.normalize(text, case_sensitive: spec.case_sensitive, amount: spec.amount_words?) : text
     end
 
     # ---- what the ledger says about the tries

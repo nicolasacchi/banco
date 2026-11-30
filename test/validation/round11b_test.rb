@@ -151,9 +151,9 @@ class Round11bTest < ActiveSupport::TestCase
 
   # ---- the error registry ---------------------------------------------------------------------------------------------------------------
 
-  test "the registry holds W-TABLE-WIDTH, a ruby-stage warning, at version 48" do
+  test "the registry holds W-TABLE-WIDTH, a ruby-stage warning, at version 49 (E-BUSY, D-413)" do
     registry = YAML.load_file(Rails.root.join("config/banco/error_codes.yml"))
     assert_equal({ "stage" => "ruby", "severity" => "warning" }, registry["validation"]["W-TABLE-WIDTH"].slice("stage", "severity"))
-    assert_equal 48, registry["version"]
+    assert_equal 49, registry["version"]
   end
 end

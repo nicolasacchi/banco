@@ -500,4 +500,62 @@ class ItemShotsApiTest < ActionDispatch::IntegrationTest
     assert File.exist?(LessonShots.path(shared)), "a file that a kept render also names stays"
     assert_equal 4, ItemRender.where(item_revision_id: [ @revision.id, old_revision.id ]).count, "the rows stay"
   end
+
+  # ---- D-413: a request that only reads takes no write lock; a busy database is 503 E-BUSY, never 500 ----
+
+  test "a request that enqueues nothing opens no transaction: it reads, so it never waits for the write lock" do
+    post_shots(@agent)
+    assert_response :accepted
+    # a queued row, a request again: answered from the first read
+    ItemRender.stub(:transaction, ->(*) { raise "a read took the write lock" }) do
+      result = Items::ShotRequest.call(@revision)
+      assert_not result.enqueued
+      assert_equal "queued", result.row.status
+    end
+    verdict!
+    ItemRender.stub(:transaction, ->(*) { raise "a read took the write lock" }) do
+      assert_not Items::ShotRequest.call(@revision).enqueued, "already rendered"
+    end
+  end
+
+  test "two requests that both found nothing to do enqueue one job: the check is made again under the lock" do
+    request = Items::ShotRequest.new(@revision, force: false, now: Time.current)
+    first = ItemRender.latest_for(@revision) # nil: both saw an empty history
+    assert request.needed?(first)
+    assert_difference -> { ItemRender.where(item_revision_id: @revision.id).count }, 1 do
+      assert_enqueued_jobs 1 do
+        Items::ShotRequest.call(@revision)
+        # the second request had read the same empty history before the first inserted
+        ItemRender.stub(:latest_for, ->(rev) { @calls = (@calls || 0) + 1; @calls == 1 ? nil : ItemRender.where(item_revision_id: rev.id).order(:id).last }) do
+          assert_not Items::ShotRequest.call(@revision).enqueued
+        end
+      end
+    end
+  end
+
+  test "a busy database is 503 E-BUSY with retry_after and the contract header, whichever way it surfaces; nothing else is mapped" do
+    busy = SQLite3::BusyException.new("database is locked")
+    wrapped = (raise busy rescue ActiveRecord::StatementTimeout.new("SQLite3::BusyException: database is locked")) # Rails wraps it, the original is the cause
+    [ busy, wrapped ].each do |error|
+      Items::ShotRequest.stub(:call, ->(*, **) { raise error }) do
+        post_shots(@agent)
+      end
+      assert_response :service_unavailable
+      assert_equal [ "E-BUSY", "database", 5 ], json.values_at("code", "field", "retry_after")
+      assert_equal "5", response.headers["Retry-After"]
+      assert_equal Contract.digest, response.headers["X-Banco-Contract"]
+      assert_match(/nothing was stored/, json["message"])
+      assert_equal "retry in 5 s", json["next"]
+    end
+    # not a lock: the error is the server's own and stays a failure
+    Items::ShotRequest.stub(:call, ->(*, **) { raise ActiveRecord::StatementTimeout, "query took too long" }) do
+      assert_raises(ActiveRecord::StatementTimeout) { post_shots(@agent) }
+    end
+  end
+
+  test "E-BUSY is in the registry with its status and in the contract of item shots" do
+    assert_equal 503, YAML.load_file(Rails.root.join("config/banco/error_codes.yml")).dig("api", "E-BUSY", "http")
+    command = Contract.parsed["commands"].find { |c| c["name"] == "item shots" }
+    assert_includes command["error_codes"], "E-BUSY"
+  end
 end
