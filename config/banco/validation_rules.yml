@@ -307,6 +307,7 @@ lesson2:
     particles: {boxes: [1, 4], particles_per_box: 30}
     phase_changes: {}
     cell: {cells: [1, 2], paths_per_state: 3}
+    geometry: {points: 24, shapes: 16, marks: 24, label_words: 6}   # D-414: points counts the polar ones too
     program: {statements: 12, depth: 2, variables: 6, executed_blocks: 200, trace_rows: 12, value_abs_max: 1000000, try_chips: 6}
     source: {parts: [1, 4], part_words: 60, guide_spans: 6}
     reveal: {answer_words: 40, option_then_words: 25, options: [2, 4]}

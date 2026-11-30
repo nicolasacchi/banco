@@ -22,6 +22,15 @@ entries:
     body_it: "Una formula del foglio di calcolo vale anche con spazi in più o in meno e con le maiuscole, ma il testo tra virgolette deve essere uguale. In alcune domande puoi toccare solo la parola giusta o tutta la frase che la contiene. Nelle lezioni di chimica il passo che ordina in gruppi ha ora un nome più semplice."
     title_en: "Typed formulas, tapped words and lesson steps"
     body_en: "A spreadsheet formula now counts with spaces added or left out and with capital letters, but the text between quotation marks has to match exactly. In some questions you can tap just the right word or the whole sentence that holds it. In the chemistry lessons the step that sorts things into groups has a simpler name."
+  - id: geometry-figures-round12b
+    date: 2026-11-30
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-414]
+    title_it: "Figure di geometria e parabole"
+    body_it: "Nelle lezioni di matematica ci sono ora figure di geometria disegnate con cura: triangoli, cerchi, settori, rette parallele e altezze. Una dimostrazione si segue passo dopo passo. Sul piano cartesiano si può disegnare anche una parabola."
+    title_en: "Geometry figures and parabolas"
+    body_en: "Maths lessons now have carefully drawn geometry figures: triangles, circles, sectors, parallel lines and heights. A proof can be followed step by step. The coordinate plane can also draw a parabola."
   - id: decimal-comma-round11
     date: 2026-11-28
     audience: [student, teacher]

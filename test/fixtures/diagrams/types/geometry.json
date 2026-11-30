@@ -1,0 +1,3080 @@
+{
+ "version": 1,
+ "type": "geometry",
+ "status": "available",
+ "batch": "w2-2",
+ "track": "T13",
+ "provisional": false,
+ "description": "Vectors of round 12b (D-414), invented content: 'schema' valid or invalid; 'semantic' ok or {code, path} of the first finding (Ruby Lessons::Diagrams::Geometry and lesson/diagrams/math/geometry.js give the same one); 'layout' ok at every width (290, 360, 738, 1250 px) and text size (18, 20, 26 px), in every state; 'printed' the strings of the first state (and 'printed_last' of the last), sorted, the same in Ruby and JS (L4): the names of the points a state draws, the labels and the step line; 'describe' the Italian description of the first state (the browser's describe, read by the voice).",
+ "vectors": [
+  {
+   "name": "geometry-pythagoras-by-equivalence",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Due quadrati uguali di lato 7. Nel primo stanno quattro triangoli rettangoli uguali e il quadrato sull'ipotenusa, nel secondo gli stessi triangoli e i quadrati sui due cateti.",
+    "points": [
+     [
+      "P",
+      0,
+      0
+     ],
+     [
+      "Q",
+      7,
+      0
+     ],
+     [
+      "R",
+      7,
+      7
+     ],
+     [
+      "S",
+      0,
+      7
+     ],
+     [
+      "E",
+      3,
+      0
+     ],
+     [
+      "F",
+      7,
+      3
+     ],
+     [
+      "G",
+      4,
+      7
+     ],
+     [
+      "H",
+      0,
+      4
+     ],
+     [
+      "T",
+      4,
+      0
+     ],
+     [
+      "U",
+      7,
+      4
+     ],
+     [
+      "V",
+      4,
+      4
+     ]
+    ],
+    "silent": [
+     "P",
+     "Q",
+     "R",
+     "S",
+     "E",
+     "F",
+     "G",
+     "H",
+     "T",
+     "U",
+     "V"
+    ],
+    "states": [
+     {
+      "op_it": "Quattro triangoli e il quadrato sull'ipotenusa",
+      "shapes": [
+       {
+        "id": "outer",
+        "polygon": "PQRS"
+       },
+       {
+        "id": "t1",
+        "polygon": "PEH",
+        "fill": true,
+        "role": "left"
+       },
+       {
+        "id": "t2",
+        "polygon": "QFE",
+        "fill": true,
+        "role": "right"
+       },
+       {
+        "id": "t3",
+        "polygon": "RGF",
+        "fill": true,
+        "role": "left"
+       },
+       {
+        "id": "t4",
+        "polygon": "SHG",
+        "fill": true,
+        "role": "right"
+       },
+       {
+        "id": "c",
+        "polygon": "EFGH",
+        "fill": true,
+        "role": "highlight",
+        "label_it": "$c^2$"
+       }
+      ],
+      "marks": [
+       {
+        "side": "PE",
+        "label_it": "a"
+       },
+       {
+        "side": "PH",
+        "label_it": "b"
+       },
+       {
+        "side": "EF",
+        "label_it": "c"
+       },
+       {
+        "angle": "HEF",
+        "right": true
+       }
+      ],
+      "highlight": [
+       "c"
+      ]
+     },
+     {
+      "op_it": "Gli stessi triangoli e i quadrati sui cateti",
+      "shapes": [
+       {
+        "id": "outer",
+        "polygon": "PQRS"
+       },
+       {
+        "id": "t1",
+        "polygon": "TQU",
+        "fill": true,
+        "role": "left"
+       },
+       {
+        "id": "t2",
+        "polygon": "TUV",
+        "fill": true,
+        "role": "right"
+       },
+       {
+        "id": "t3",
+        "polygon": "HVG",
+        "fill": true,
+        "role": "left"
+       },
+       {
+        "id": "t4",
+        "polygon": "HGS",
+        "fill": true,
+        "role": "right"
+       },
+       {
+        "id": "qb",
+        "polygon": "PTVH",
+        "fill": true,
+        "role": "unknown",
+        "label_it": "$b^2$"
+       },
+       {
+        "id": "qa",
+        "polygon": "VURG",
+        "fill": true,
+        "role": "known",
+        "label_it": "$a^2$"
+       }
+      ],
+      "marks": [
+       {
+        "side": "PT",
+        "label_it": "b"
+       },
+       {
+        "side": "TQ",
+        "label_it": "a"
+       }
+      ]
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "$c^2$",
+    "Quattro triangoli e il quadrato sull'ipotenusa",
+    "a",
+    "b",
+    "c"
+   ],
+   "printed_last": [
+    "$a^2$",
+    "$b^2$",
+    "Gli stessi triangoli e i quadrati sui cateti",
+    "a",
+    "b"
+   ],
+   "describe": "Passo 1. Quattro triangoli e il quadrato sull'ipotenusa. Una figura di geometria. Il quadrato PQRS. Il triangolo rettangolo PEH. Il triangolo rettangolo QFE. Il triangolo rettangolo RGF. Il triangolo rettangolo SHG. Il quadrato EFGH, con la scritta «c al quadrato». Il segmento PE: «a». Il segmento PH: «b». Il segmento EF: «c». L'angolo in E è retto. In evidenza: il quadrato EFGH."
+  },
+  {
+   "name": "geometry-sector-with-arc",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Un cerchio tratteggiato di centro O e raggio 6. Un settore di 60 gradi, colorato, ha l'arco in evidenza. L'angolo al centro misura 60 gradi.",
+    "points": [
+     [
+      "O",
+      0,
+      0
+     ]
+    ],
+    "polar": [
+     [
+      "A",
+      "O",
+      6,
+      0
+     ],
+     [
+      "B",
+      "O",
+      6,
+      60
+     ]
+    ],
+    "shapes": [
+     {
+      "circle": "O",
+      "through": "A",
+      "dashed": true
+     },
+     {
+      "sector": "AB",
+      "centre": "O",
+      "fill": true,
+      "role": "highlight",
+      "label_it": "S"
+     },
+     {
+      "arc": "AB",
+      "centre": "O",
+      "role": "left",
+      "label_it": "l"
+     }
+    ],
+    "marks": [
+     {
+      "side": "OA",
+      "label_it": "r = 6"
+     },
+     {
+      "side": "OB",
+      "label_it": "r"
+     },
+     {
+      "angle": "AOB",
+      "label_it": "60°"
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "60°",
+    "A",
+    "B",
+    "O",
+    "S",
+    "l",
+    "r",
+    "r = 6"
+   ],
+   "describe": "Una figura di geometria. La circonferenza di centro O, per il punto A, tratteggiata. Il settore circolare di centro O, tra i punti A e B, con la scritta «S». L'arco AB della circonferenza di centro O, con la scritta «l». Il segmento OA: «r = 6». Il segmento OB: «r». Un angolo in O (AOB): «60°»."
+  },
+  {
+   "name": "geometry-parallels-and-transversal",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      4
+     ],
+     [
+      "B",
+      8,
+      4
+     ],
+     [
+      "C",
+      0,
+      0
+     ],
+     [
+      "D",
+      8,
+      0
+     ],
+     [
+      "P",
+      3,
+      4
+     ],
+     [
+      "Q",
+      5,
+      0
+     ],
+     [
+      "T",
+      2,
+      6
+     ],
+     [
+      "U",
+      6,
+      -2
+     ]
+    ],
+    "silent": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "T",
+     "U"
+    ],
+    "shapes": [
+     {
+      "line": "AB",
+      "label_it": "r"
+     },
+     {
+      "line": "CD",
+      "label_it": "s"
+     },
+     {
+      "line": "TU",
+      "label_it": "t"
+     }
+    ],
+    "marks": [
+     {
+      "parallel": [
+       "AB",
+       "CD"
+      ],
+      "arrows": 1
+     },
+     {
+      "angle": "APT",
+      "label_it": "α",
+      "arcs": 1
+     },
+     {
+      "angle": "CQP",
+      "label_it": "β",
+      "arcs": 1
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "P",
+    "Q",
+    "r",
+    "s",
+    "t",
+    "α",
+    "β"
+   ],
+   "describe": "Una figura di geometria. La retta AB, con la scritta «r». La retta CD, con la scritta «s». La retta TU, con la scritta «t». Un angolo in P (APT): «α». Un angolo in Q (CQP): «β». Sono uguali gli angoli in P e in Q. I segmenti AB e CD sono paralleli."
+  },
+  {
+   "name": "geometry-right-isosceles-ticks",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      0,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC",
+      "fill": true,
+      "role": "left",
+      "label_it": "T"
+     }
+    ],
+    "marks": [
+     {
+      "side": "AB",
+      "ticks": 1,
+      "label_it": "4"
+     },
+     {
+      "side": "AC",
+      "ticks": 1,
+      "label_it": "4"
+     },
+     {
+      "side": "BC",
+      "label_it": "$4\\sqrt{2}$"
+     },
+     {
+      "angle": "CAB",
+      "right": true
+     },
+     {
+      "angle": "ABC",
+      "arcs": 2
+     },
+     {
+      "angle": "BCA",
+      "arcs": 2
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "$4\\sqrt{2}$",
+    "4",
+    "A",
+    "B",
+    "C",
+    "T"
+   ],
+   "describe": "Una figura di geometria. Il triangolo rettangolo ABC, con la scritta «T». Il segmento AB: «4». Il segmento AC: «4». Il segmento BC: «4 radice di 2». Sono uguali i segmenti AB e AC. L'angolo in A è retto. Un angolo in B (ABC). Un angolo in C (BCA). Sono uguali gli angoli in B e in C."
+  },
+  {
+   "name": "geometry-height-obtuse",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      6,
+      0
+     ],
+     [
+      "C",
+      -2,
+      4
+     ],
+     [
+      "H",
+      -2,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC",
+      "fill": true,
+      "role": "left"
+     },
+     {
+      "height": "CH",
+      "base": "AB",
+      "label_it": "h"
+     }
+    ],
+    "marks": [
+     {
+      "side": "AB",
+      "label_it": "b = 6 cm"
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "A",
+    "B",
+    "C",
+    "H",
+    "b = 6 cm",
+    "h"
+   ],
+   "describe": "Una figura di geometria. Il triangolo ABC. L'altezza CH sulla base AB, ad angolo retto in H, con la scritta «h». Il segmento AB: «b = 6 cm»."
+  },
+  {
+   "name": "geometry-height-acute",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      8,
+      0
+     ],
+     [
+      "C",
+      3,
+      5
+     ],
+     [
+      "H",
+      3,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC"
+     },
+     {
+      "height": "CH",
+      "base": "AB",
+      "label_it": "h"
+     }
+    ],
+    "marks": [
+     {
+      "side": "AB",
+      "label_it": "base"
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "A",
+    "B",
+    "C",
+    "H",
+    "base",
+    "h"
+   ],
+   "describe": "Una figura di geometria. Il triangolo ABC. L'altezza CH sulla base AB, ad angolo retto in H, con la scritta «h». Il segmento AB: «base»."
+  },
+  {
+   "name": "geometry-circle-chord",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "O",
+      0,
+      0
+     ],
+     [
+      "A",
+      5,
+      0
+     ],
+     [
+      "B",
+      3,
+      4
+     ],
+     [
+      "C",
+      -4,
+      3
+     ]
+    ],
+    "shapes": [
+     {
+      "circle": "O",
+      "through": "A"
+     },
+     {
+      "chord": "AB",
+      "label_it": "corda"
+     },
+     {
+      "segment": "OA"
+     },
+     {
+      "segment": "OB"
+     },
+     {
+      "segment": "OC"
+     }
+    ],
+    "marks": [
+     {
+      "side": "OA",
+      "ticks": 1
+     },
+     {
+      "side": "OB",
+      "ticks": 1
+     },
+     {
+      "side": "OC",
+      "ticks": 1,
+      "label_it": "r"
+     },
+     {
+      "angle": "AOB",
+      "arcs": 1,
+      "label_it": "φ"
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "A",
+    "B",
+    "C",
+    "O",
+    "corda",
+    "r",
+    "φ"
+   ],
+   "describe": "Una figura di geometria. La circonferenza di centro O, per il punto A. La corda AB, con la scritta «corda». Il segmento OA. Il segmento OB. Il segmento OC, con la scritta «r». Sono uguali i segmenti OA, OB e OC. Un angolo in O (AOB): «φ»."
+  },
+  {
+   "name": "geometry-thales-parallel-cut",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      8,
+      0
+     ],
+     [
+      "C",
+      0,
+      6
+     ],
+     [
+      "D",
+      4,
+      0
+     ],
+     [
+      "E",
+      0,
+      3
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC",
+      "fill": true,
+      "role": "left"
+     },
+     {
+      "segment": "DE",
+      "role": "right"
+     }
+    ],
+    "marks": [
+     {
+      "parallel": [
+       "DE",
+       "BC"
+      ]
+     },
+     {
+      "side": "AD",
+      "ticks": 1,
+      "label_it": "4"
+     },
+     {
+      "side": "DB",
+      "ticks": 1,
+      "label_it": "4"
+     },
+     {
+      "side": "AE",
+      "ticks": 2,
+      "label_it": "3"
+     },
+     {
+      "side": "EC",
+      "ticks": 2,
+      "label_it": "3"
+     },
+     {
+      "angle": "EAD",
+      "right": true
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "3",
+    "4",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "describe": "Una figura di geometria. Il triangolo rettangolo ABC. Il segmento DE. Il segmento AD: «4». Il segmento DB: «4». Il segmento AE: «3». Il segmento EC: «3». Sono uguali i segmenti AD e DB. Sono uguali i segmenti AE e EC. L'angolo in A è retto. I segmenti DE e BC sono paralleli."
+  },
+  {
+   "name": "geometry-regular-hexagon-polar",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "O",
+      0,
+      0
+     ]
+    ],
+    "polar": [
+     [
+      "A",
+      "O",
+      5,
+      0
+     ],
+     [
+      "B",
+      "O",
+      5,
+      60
+     ],
+     [
+      "C",
+      "O",
+      5,
+      120
+     ],
+     [
+      "D",
+      "O",
+      5,
+      180
+     ],
+     [
+      "E",
+      "O",
+      5,
+      240
+     ],
+     [
+      "F",
+      "O",
+      5,
+      300
+     ]
+    ],
+    "shapes": [
+     {
+      "circle": "O",
+      "through": "A",
+      "dashed": true
+     },
+     {
+      "polygon": "ABCDEF",
+      "fill": true,
+      "role": "left"
+     },
+     {
+      "segment": "OA"
+     },
+     {
+      "segment": "OB"
+     }
+    ],
+    "marks": [
+     {
+      "side": "OA",
+      "ticks": 1,
+      "label_it": "r"
+     },
+     {
+      "side": "OB",
+      "ticks": 1
+     },
+     {
+      "side": "AB",
+      "ticks": 1,
+      "label_it": "l"
+     },
+     {
+      "angle": "AOB",
+      "label_it": "60°"
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "60°",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "O",
+    "l",
+    "r"
+   ],
+   "describe": "Una figura di geometria. La circonferenza di centro O, per il punto A, tratteggiata. L'esagono ABCDEF. Il segmento OA, con la scritta «r». Il segmento OB. Il segmento AB: «l». Sono uguali i segmenti OA, OB e AB. Un angolo in O (AOB): «60°»."
+  },
+  {
+   "name": "geometry-exact-coordinates",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      "0",
+      "0"
+     ],
+     [
+      "B",
+      "5/2",
+      "0"
+     ],
+     [
+      "C",
+      "5/2",
+      "1,5"
+     ],
+     [
+      "D",
+      "0",
+      "1,5"
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABCD",
+      "fill": true,
+      "role": "right",
+      "label_it": "R"
+     }
+    ],
+    "marks": [
+     {
+      "side": "AB",
+      "label_it": "2,5"
+     },
+     {
+      "side": "BC",
+      "label_it": "1,5"
+     },
+     {
+      "angle": "ABC",
+      "right": true
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "1,5",
+    "2,5",
+    "A",
+    "B",
+    "C",
+    "D",
+    "R"
+   ],
+   "describe": "Una figura di geometria. Il rettangolo ABCD, con la scritta «R». Il segmento AB: «2,5». Il segmento BC: «1,5». L'angolo in B è retto."
+  },
+  {
+   "name": "geometry-major-arc",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "O",
+      0,
+      0
+     ],
+     [
+      "A",
+      4,
+      3
+     ],
+     [
+      "B",
+      -4,
+      3
+     ]
+    ],
+    "shapes": [
+     {
+      "circle": "O",
+      "through": "A",
+      "dashed": true
+     },
+     {
+      "arc": "AB",
+      "centre": "O",
+      "major": true,
+      "role": "unknown",
+      "label_it": "arco maggiore"
+     },
+     {
+      "arc": "AB",
+      "centre": "O",
+      "role": "known"
+     },
+     {
+      "segment": "AB"
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "A",
+    "B",
+    "O",
+    "arco maggiore"
+   ],
+   "describe": "Una figura di geometria. La circonferenza di centro O, per il punto A, tratteggiata. L'arco maggiore AB della circonferenza di centro O, con la scritta «arco maggiore». L'arco AB della circonferenza di centro O. Il segmento AB."
+  },
+  {
+   "name": "geometry-dashed-and-roles",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      6,
+      0
+     ],
+     [
+      "C",
+      3,
+      4
+     ],
+     [
+      "M",
+      3,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC",
+      "role": "left"
+     },
+     {
+      "segment": "CM",
+      "dashed": true,
+      "role": "right",
+      "label_it": "mediana"
+     }
+    ],
+    "marks": [
+     {
+      "side": "AB",
+      "label_it": "base"
+     },
+     {
+      "angle": "CMA",
+      "right": true
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "A",
+    "B",
+    "C",
+    "M",
+    "base",
+    "mediana"
+   ],
+   "describe": "Una figura di geometria. Il triangolo isoscele ABC. Il segmento CM, tratteggiato, con la scritta «mediana». Il segmento AB: «base». L'angolo in M è retto."
+  },
+  {
+   "name": "geometry-highlight-steps",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      6,
+      0
+     ],
+     [
+      "C",
+      6,
+      4
+     ],
+     [
+      "D",
+      0,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "id": "rect",
+      "polygon": "ABCD"
+     },
+     {
+      "id": "diag",
+      "segment": "AC"
+     }
+    ],
+    "marks": [
+     {
+      "side": "AB",
+      "label_it": "b"
+     },
+     {
+      "side": "BC",
+      "label_it": "h"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "Il rettangolo"
+     },
+     {
+      "op_it": "La diagonale",
+      "highlight": [
+       "diag"
+      ]
+     },
+     {
+      "op_it": "Tutto il rettangolo",
+      "highlight": [
+       "rect"
+      ]
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "Il rettangolo",
+    "b",
+    "h"
+   ],
+   "printed_last": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "Tutto il rettangolo",
+    "b",
+    "h"
+   ],
+   "describe": "Passo 1. Il rettangolo. Una figura di geometria. Il rettangolo ABCD. Il segmento AC. Il segmento AB: «b». Il segmento BC: «h»."
+  },
+  {
+   "name": "geometry-states-move-a-point",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      6,
+      0
+     ],
+     [
+      "C",
+      1,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC",
+      "fill": true,
+      "role": "left"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "Il vertice è a sinistra"
+     },
+     {
+      "op_it": "Il vertice sale",
+      "points": [
+       [
+        "A",
+        0,
+        0
+       ],
+       [
+        "B",
+        6,
+        0
+       ],
+       [
+        "C",
+        3,
+        4
+       ]
+      ]
+     },
+     {
+      "op_it": "Il vertice è a destra",
+      "points": [
+       [
+        "A",
+        0,
+        0
+       ],
+       [
+        "B",
+        6,
+        0
+       ],
+       [
+        "C",
+        5,
+        4
+       ]
+      ]
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "A",
+    "B",
+    "C",
+    "Il vertice è a sinistra"
+   ],
+   "printed_last": [
+    "A",
+    "B",
+    "C",
+    "Il vertice è a destra"
+   ],
+   "describe": "Passo 1. Il vertice è a sinistra. Una figura di geometria. Il triangolo ABC."
+  },
+  {
+   "name": "geometry-long-labels-narrow",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      3,
+      0
+     ],
+     [
+      "C",
+      0,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC"
+     }
+    ],
+    "marks": [
+     {
+      "side": "AB",
+      "label_it": "3 centimetri"
+     },
+     {
+      "side": "AC",
+      "label_it": "4 centimetri"
+     },
+     {
+      "side": "BC",
+      "label_it": "5 centimetri"
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "3 centimetri",
+    "4 centimetri",
+    "5 centimetri",
+    "A",
+    "B",
+    "C"
+   ],
+   "describe": "Una figura di geometria. Il triangolo rettangolo ABC. Il segmento AB: «3 centimetri». Il segmento AC: «4 centimetri». Il segmento BC: «5 centimetri»."
+  },
+  {
+   "name": "geometry-trapezoid-states",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      8,
+      0
+     ],
+     [
+      "C",
+      6,
+      3
+     ],
+     [
+      "D",
+      2,
+      3
+     ],
+     [
+      "H",
+      2,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABCD",
+      "fill": true,
+      "role": "left"
+     },
+     {
+      "height": "DH",
+      "base": "AB",
+      "label_it": "h"
+     }
+    ],
+    "marks": [
+     {
+      "parallel": [
+       "AB",
+       "DC"
+      ]
+     },
+     {
+      "side": "AB",
+      "label_it": "B"
+     },
+     {
+      "side": "DC",
+      "label_it": "b"
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "H",
+    "b",
+    "h"
+   ],
+   "describe": "Una figura di geometria. Il trapezio ABCD. L'altezza DH sulla base AB, ad angolo retto in H, con la scritta «h». Il segmento AB: «B». Il segmento DC: «b». I segmenti AB e DC sono paralleli."
+  },
+  {
+   "name": "geometry-no-shape",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ]
+    ],
+    "shapes": []
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-a-state-with-no-shape",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AB"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "Uno"
+     },
+     {
+      "op_it": "Due",
+      "shapes": []
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/states/1/shapes"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-point-named-twice",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "A",
+      1,
+      1
+     ],
+     [
+      "B",
+      2,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AB"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/points/1/0"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-same-place",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      0,
+      0
+     ],
+     [
+      "C",
+      2,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AC"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/points/1"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-unknown-point-in-polygon",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      2,
+      0
+     ],
+     [
+      "C",
+      0,
+      2
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABD"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/0/polygon"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-flat-polygon",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      2,
+      0
+     ],
+     [
+      "C",
+      4,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/0/polygon"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-polygon-crosses-itself",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      4
+     ],
+     [
+      "C",
+      4,
+      0
+     ],
+     [
+      "D",
+      0,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABCD"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/0/polygon"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-polygon-repeats-a-vertex",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      4,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABCA"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/0/polygon"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-two-kinds-in-a-shape",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      4,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC",
+      "segment": "AB"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/0"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-field-of-another-shape",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      4,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC",
+      "centre": "A"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/0/centre"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-shape-label-too-long",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      4,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC",
+      "label_it": "uno due tre quattro cinque sei sette"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/0/label_it"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-shape-id-twice",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      4,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "id": "x",
+      "segment": "AB"
+     },
+     {
+      "id": "x",
+      "segment": "BC"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/1/id"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-circle-needs-one-radius",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "O",
+      0,
+      0
+     ],
+     [
+      "A",
+      3,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "circle": "O"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/0"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-circle-both-radii",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "O",
+      0,
+      0
+     ],
+     [
+      "A",
+      3,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "circle": "O",
+      "through": "A",
+      "radius": "3"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/0"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-arc-ends-not-on-a-circle",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "O",
+      0,
+      0
+     ],
+     [
+      "A",
+      3,
+      0
+     ],
+     [
+      "B",
+      0,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "arc": "AB",
+      "centre": "O"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/0/arc"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-arc-without-centre",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "O",
+      0,
+      0
+     ],
+     [
+      "A",
+      3,
+      0
+     ],
+     [
+      "B",
+      0,
+      3
+     ]
+    ],
+    "shapes": [
+     {
+      "arc": "AB"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/0"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-chord-of-no-circle",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "O",
+      0,
+      0
+     ],
+     [
+      "A",
+      5,
+      0
+     ],
+     [
+      "B",
+      3,
+      4
+     ],
+     [
+      "C",
+      1,
+      1
+     ]
+    ],
+    "shapes": [
+     {
+      "circle": "O",
+      "through": "A"
+     },
+     {
+      "chord": "BC"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/1/chord"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-height-foot-off-the-base",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      6,
+      0
+     ],
+     [
+      "C",
+      2,
+      4
+     ],
+     [
+      "H",
+      2,
+      1
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC"
+     },
+     {
+      "height": "CH",
+      "base": "AB"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/1/height"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-height-not-perpendicular",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      6,
+      0
+     ],
+     [
+      "C",
+      2,
+      4
+     ],
+     [
+      "H",
+      3,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC"
+     },
+     {
+      "height": "CH",
+      "base": "AB"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/1/height"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-height-without-base",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      6,
+      0
+     ],
+     [
+      "C",
+      2,
+      4
+     ],
+     [
+      "H",
+      2,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC"
+     },
+     {
+      "height": "CH"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/shapes/1"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-side-not-drawn",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      4,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AB"
+     }
+    ],
+    "marks": [
+     {
+      "side": "BC",
+      "label_it": "x"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/marks/0/side"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-angle-at-a-point-that-is-not-a-vertex",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      4,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AB"
+     },
+     {
+      "segment": "AC"
+     }
+    ],
+    "marks": [
+     {
+      "angle": "ABC",
+      "label_it": "x"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/marks/0/angle"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-right-angle-that-is-not-right",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      3,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC"
+     }
+    ],
+    "marks": [
+     {
+      "angle": "ABC",
+      "right": true
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/marks/0/right"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-right-angle-with-arcs",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      4,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC"
+     }
+    ],
+    "marks": [
+     {
+      "angle": "ABC",
+      "right": true,
+      "arcs": 1
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/marks/0/right"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-flat-angle",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      8,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AC"
+     },
+     {
+      "segment": "AB"
+     }
+    ],
+    "marks": [
+     {
+      "angle": "ABC",
+      "label_it": "x"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/marks/0/angle"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-ticks-on-unequal-sides",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      4,
+      3
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC"
+     }
+    ],
+    "marks": [
+     {
+      "side": "AB",
+      "ticks": 1
+     },
+     {
+      "side": "BC",
+      "ticks": 1
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/marks/1/ticks"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-arcs-on-unequal-angles",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      4,
+      3
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC"
+     }
+    ],
+    "marks": [
+     {
+      "angle": "BAC",
+      "arcs": 1
+     },
+     {
+      "angle": "ACB",
+      "arcs": 1
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/marks/1/arcs"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-parallel-sides-that-are-not-parallel",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      0,
+      2
+     ],
+     [
+      "D",
+      4,
+      3
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AB"
+     },
+     {
+      "segment": "CD"
+     }
+    ],
+    "marks": [
+     {
+      "parallel": [
+       "AB",
+       "CD"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/marks/0/parallel"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-parallel-on-one-line",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      2,
+      0
+     ],
+     [
+      "C",
+      3,
+      0
+     ],
+     [
+      "D",
+      5,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AB"
+     },
+     {
+      "segment": "CD"
+     }
+    ],
+    "marks": [
+     {
+      "parallel": [
+       "AB",
+       "CD"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/marks/0/parallel"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-mark-with-two-kinds",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AB"
+     }
+    ],
+    "marks": [
+     {
+      "side": "AB",
+      "angle": "ABA"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/marks/0"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-ticks-on-an-angle",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      4,
+      3
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC"
+     }
+    ],
+    "marks": [
+     {
+      "angle": "ABC",
+      "ticks": 1
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/marks/0/ticks"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-polar-about-an-unknown-point",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ]
+    ],
+    "polar": [
+     [
+      "B",
+      "O",
+      3,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AB"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/polar/0/1"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-polar-with-no-distance",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ]
+    ],
+    "polar": [
+     [
+      "B",
+      "A",
+      "0",
+      30
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AB"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/polar/0/2"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-highlight-unknown",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "id": "s",
+      "segment": "AB"
+     }
+    ],
+    "highlight": [
+     "t"
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/highlight/0"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-silent-unknown",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AB"
+     }
+    ],
+    "silent": [
+     "Z"
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/silent/0"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-role-not-in-the-palette",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AB",
+      "role": "reactant"
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-ROLE",
+    "path": "/shapes/0/role"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-mistake-in-a-state",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      4,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AB"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "Uno"
+     },
+     {
+      "op_it": "Due",
+      "shapes": [
+       {
+        "polygon": "ABD"
+       }
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/states/1/shapes/0/polygon"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-mistake-in-a-state-point",
+   "subject": "math",
+   "schema": "valid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ],
+     [
+      "C",
+      4,
+      4
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "ABC"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "Uno"
+     },
+     {
+      "op_it": "Due",
+      "points": [
+       [
+        "A",
+        0,
+        0
+       ],
+       [
+        "B",
+        4,
+        0
+       ],
+       [
+        "C",
+        8,
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/states/1/shapes/0/polygon"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "geometry-unknown-field",
+   "subject": "math",
+   "schema": "invalid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AB"
+     }
+    ],
+    "grid": true
+   },
+   "semantic": "ok"
+  },
+  {
+   "name": "geometry-lower-case-name",
+   "subject": "math",
+   "schema": "invalid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "a",
+      0,
+      0
+     ],
+     [
+      "b",
+      4,
+      0
+     ]
+    ],
+    "shapes": []
+   },
+   "semantic": "ok"
+  },
+  {
+   "name": "geometry-decimal-point-coordinate",
+   "subject": "math",
+   "schema": "invalid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      2.5,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AB"
+     }
+    ]
+   },
+   "semantic": "ok"
+  },
+  {
+   "name": "geometry-empty-shape",
+   "subject": "math",
+   "schema": "invalid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ]
+    ],
+    "shapes": [
+     {}
+    ]
+   },
+   "semantic": "ok"
+  },
+  {
+   "name": "geometry-four-ticks",
+   "subject": "math",
+   "schema": "invalid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "segment": "AB"
+     }
+    ],
+    "marks": [
+     {
+      "side": "AB",
+      "ticks": 4
+     }
+    ]
+   },
+   "semantic": "ok"
+  },
+  {
+   "name": "geometry-polygon-of-two",
+   "subject": "math",
+   "schema": "invalid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "points": [
+     [
+      "A",
+      0,
+      0
+     ],
+     [
+      "B",
+      4,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "polygon": "AB"
+     }
+    ]
+   },
+   "semantic": "ok"
+  },
+  {
+   "name": "geometry-no-points",
+   "subject": "math",
+   "schema": "invalid",
+   "data": {
+    "type": "geometry",
+    "alt_it": "Una figura di geometria di prova, con il testo alternativo lungo abbastanza per il controllo.",
+    "shapes": []
+   },
+   "semantic": "ok"
+  }
+ ]
+}

@@ -2,7 +2,7 @@ require "test_helper"
 
 # C-03: the authoring briefs are versioned files in git.
 class BriefTest < ActiveSupport::TestCase
-  SUBJECT_BRIEFS = %w[biology business chemistry computer_science english geography history law_economics physical_education spanish].freeze
+  SUBJECT_BRIEFS = %w[biology business chemistry computer_science english geography history law_economics math physical_education spanish].freeze
   NAMES = (%w[arbiter blueprint course diagnosis-item grade lesson lesson-review lesson-v1 page page-review practice-item review skill-graph solve topic] +
            SUBJECT_BRIEFS.map { |s| "lesson-#{s.tr('_', '-')}" }).sort.freeze
   VERSION_2 = %w[arbiter diagnosis-item lesson-business lesson-chemistry lesson-computer-science lesson-english lesson-geography lesson-history lesson-law-economics lesson-spanish].freeze # D-227: practice items, review points 12-13; D-245: lesson/2 and its review; D-316: the arbiter without a second opinion; lesson is 5 (D-402 round 7: the untagged procedure step, `W-MIRROR-ORDER`, the render retry; round 6: the final cap, the quoted target words, the wording rules, the persons rule; round 4: card caps, flow node cap, the one-page print, the course-map title), lesson-english and lesson-spanish are 3 and diagnosis-item 3 and practice-item 2 (the same round), the subject briefs with a piece table are 2 (D-402 round 4: `tiles`, `select`, `bar_model`, `climograph`, `seats` are `available`); lesson-review is 3 (shots are drawn with every closed part open), solve is 3 and review 4 (D-320: the figures; D-336: the pictures of the instances)
@@ -11,7 +11,7 @@ class BriefTest < ActiveSupport::TestCase
     assert_equal NAMES, Brief.names
     NAMES.each do |name|
       brief = Brief.find(name)
-      assert_equal({ "review" => 9, "solve" => 5, "lesson" => 10, "lesson-review" => 7, "lesson-v1" => 2, "arbiter" => 3, "lesson-english" => 6, "lesson-spanish" => 6, "diagnosis-item" => 5, "practice-item" => 8, "topic" => 2, "course" => 2, "lesson-chemistry" => 3 }.fetch(name) { VERSION_2.include?(name) ? 2 : 1 }, brief.version, name)
+      assert_equal({ "review" => 9, "solve" => 5, "lesson" => 11, "lesson-review" => 7, "lesson-v1" => 2, "arbiter" => 3, "lesson-english" => 6, "lesson-spanish" => 6, "diagnosis-item" => 5, "practice-item" => 8, "topic" => 2, "course" => 2, "lesson-chemistry" => 3 }.fetch(name) { VERSION_2.include?(name) ? 2 : 1 }, brief.version, name)
       assert_equal name, brief.name
       assert_operator brief.body.size, :>, 800, name
     end
@@ -216,6 +216,27 @@ class BriefTest < ActiveSupport::TestCase
       palette["step_tags"][subject].each_key { |tag| assert_includes body, "`#{tag}`", "#{subject}: #{tag}" }
       icons["subjects"][subject].each_key { |icon| assert_includes body, "`#{icon}`", "#{subject}: #{icon}" }
       assert_includes body, "banco brief show lesson", subject
+    end
+  end
+
+  # D-414: the lesson-math brief teaches `geometry` and the `functions` of `cartesian` with worked examples: each one must be accepted by the parser and the checks,
+  # and the brief must name every geometry key the schema has, so that the brief and the schema cannot drift apart.
+  test "the lesson-math brief's worked examples are clean diagrams and it names every field of geometry and of a function" do
+    body = Brief.find("lesson-math").body
+    blocks = body.scan(/^```\n(::: diagram .*?\n:::)\n```/m).flatten
+    assert_equal %w[geometry geometry cartesian], blocks.map { |b| b[/\A::: diagram (\w+)/, 1] }
+    blocks.each do |block|
+      lines = block.lines.map(&:chomp)
+      head = Lessons::Directives.opening(lines.first.delete_prefix(":::").strip, 1)
+      data = Lessons::Directives.build(head, lines[1..-2], 2).first.fetch("diagram")
+      assert_empty Banco::Schemas.validate("diagram", data).map(&:to_h), head[:arg]
+      assert_empty Lessons::Diagrams.check(data, subject: "math").map { |f| "#{f.path} #{f.message}" }, head[:arg]
+    end
+    schema = Lessons::Diagrams.schema_def("geometry")
+    shape = schema.dig("properties", "shapes", "items", "properties").keys
+    mark = schema.dig("properties", "marks", "items", "properties").keys
+    (schema["properties"].keys - %w[type alt_it caption_it size states] + shape + mark + Lessons::Diagrams.schema_def("cartesian").dig("properties", "functions", "items", "properties").keys).uniq.each do |key|
+      assert(body.include?("`#{key}`") || body.include?("#{key}:"), "the lesson-math brief does not name #{key}")
     end
   end
 

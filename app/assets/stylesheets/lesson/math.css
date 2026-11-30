@@ -1,0 +1,34 @@
+/* lesson/math: plane geometry (D-414; `geometry`). Owned by the track that builds it; the cartesian `function` curve is core and lives in lesson.css.
+   Linked on a page only when the lesson uses one of these types (the page head reads the body), never by hand.
+   Rules: colours only through the role classes (.role-x, .mk-x, .st-x, .fl-x, .tn-x) and the theme variables of
+   lesson_roles.css; no colour alone (A4: every piece also carries its name, its label or its thick outline); a forced-colors block; print rules; no targets. */
+
+/* strokes: ink unless the shape has a role; a role gives the stroke its mark colour (st-ROLE) */
+.dg-svg .dg-gline { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dg-svg .dg-gline.dg-gink { stroke: var(--text); }
+.dg-svg .dg-gdash { stroke-dasharray: 9 7; }
+.dg-svg .dg-gthin { stroke-width: 2; }
+/* a lit piece: a thick outline besides its tint, so it shows without colour */
+.dg-svg .dg-gline.dg-glit { stroke-width: 6; }
+/* fills: the mark colour of a role at a low opacity, or the tint of a role that is a tint; the outline is a shape of its own */
+.dg-svg .dg-gfill { stroke: none; fill-opacity: 0.3; }
+.dg-svg .dg-gfill-tint { stroke: none; }
+/* points, ticks, arcs of angles, right angles and the arrows of parallels */
+.dg-svg .dg-gpt { fill: var(--text); stroke: var(--surface); stroke-width: 1.5; }
+.dg-svg .dg-gtick, .dg-svg .dg-gangle, .dg-svg .dg-gpar { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.dg-svg .dg-gtick.dg-gink, .dg-svg .dg-gangle.dg-gink, .dg-svg .dg-gpar.dg-gink { stroke: var(--text); }
+/* names and labels */
+.dg-label.dg-pname { font-style: italic; font-weight: 700; color: var(--text); }
+.dg-label.dg-gnote { color: var(--text); }
+.dg-label.dg-gshape { font-weight: 700; }
+.dg-label.dg-gangle-label { font-weight: 600; }
+
+@media (forced-colors: active) {
+  .dg-svg .dg-gline, .dg-svg .dg-gtick, .dg-svg .dg-gangle, .dg-svg .dg-gpar { stroke: CanvasText; }
+  .dg-svg .dg-gline.dg-glit { stroke: Highlight; }
+  .dg-svg .dg-gfill, .dg-svg .dg-gfill-tint { fill: Canvas; fill-opacity: 1; }
+  .dg-svg .dg-gpt { fill: CanvasText; stroke: Canvas; }
+}
+@media print {
+  .dg-svg .dg-gfill { fill-opacity: 0.22; }
+}

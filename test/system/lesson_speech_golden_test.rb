@@ -17,7 +17,7 @@ class LessonSpeechGoldenSystemTest < ApplicationSystemTestCase
   SOURCES = {
     "text" => [ :served, "text" ], "text_chemistry" => [ :served, "text_chemistry" ],
     "graph" => [ :gallery, "graph.md" ], "chart" => [ :gallery, "chart.md" ], "maps" => [ :gallery, "maps.md" ],
-    "docs" => [ :gallery, "docs-lesson.md" ], "computing" => [ :gallery, "computing.md" ]
+    "docs" => [ :gallery, "docs-lesson.md" ], "computing" => [ :gallery, "computing.md" ], "math" => [ :gallery, "math.md" ]
   }.freeze
 
   setup do

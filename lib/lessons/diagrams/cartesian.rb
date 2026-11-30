@@ -3,9 +3,11 @@
 module Lessons
   module Diagrams
     # The Cartesian plane: a window, lines in y = mx + q, x = k or ax + by = c with rational coefficients,
-    # points that lie exactly on the lines they name, segments.
+    # points that lie exactly on the lines they name, segments, and (D-414) functions of degree 2 at most between x bounds, drawn smooth, with
+    # points on them whose y is computed exactly, never written.
     module Cartesian
       TERM = /\A([+-]?)((?:0|[1-9][0-9]*)(?:,[0-9]+)?(?:\/[1-9][0-9]*)?)?([xy])?\z/
+      POLY_TERM = /\A([+-]?)((?:0|[1-9][0-9]*)(?:,[0-9]+)?(?:\/[1-9][0-9]*)?)?(x(?:\^2|\u00b2)?)?\z/
 
       module_function
 
@@ -41,6 +43,32 @@ module Lessons
           sums[(m[3] || "c").to_sym] += coef
         end
         sums
+      end
+
+      # {a:, b:, c:} Rationals for y = a x^2 + b x + c (degree 2 at most), or nil. "y = x^2 - 4x + 3", "-1/2x^2 + 2", "2x - 1", "x^2" (the "y =" may be left out).
+      def poly(text)
+        left, right, extra = text.to_s.delete(" ").tr("\u2212", "-").split("=", 3)
+        return nil if left.nil? || extra
+
+        expr = right.nil? ? left : (left == "y" ? right : nil)
+        return nil if expr.nil? || expr.empty?
+
+        pieces = expr.scan(/[+-]?[^+-]+/)
+        return nil unless pieces.join == expr
+
+        sums = { 2 => 0r, 1 => 0r, 0 => 0r }
+        pieces.each do |piece|
+          m = piece.match(POLY_TERM) or return nil
+          return nil if m[2].nil? && m[3].nil?
+
+          coef = m[2] ? Lessons::Num.parse(m[2]) : 1r
+          return nil if coef.nil?
+
+          coef = -coef if m[1] == "-"
+          degree = m[3].nil? ? 0 : (m[3].length > 1 ? 2 : 1)
+          sums[degree] += coef
+        end
+        { a: sums[2], b: sums[1], c: sums[0] }
       end
 
       def static(data, c)
@@ -92,6 +120,41 @@ module Lessons
           b = s["to"].map { |v| Diagrams.num(v) }
           c.diagram(at, "a segment has both ends inside the window", rule: "segment#{at}") unless inside.call(*a) && inside.call(*b)
           c.role("#{at}/role", s["role"]) if s["role"]
+        end
+        functions(eff, c, path, xs, ys, lines.keys)
+      end
+
+      # The functions of a state (D-414): a polynomial of degree 2 at most, its bounds, the points on it (x given, y computed exactly).
+      def functions(eff, c, path, xs, ys, line_ids)
+        ids = []
+        eff["functions"].to_a.each_with_index do |f, i|
+          at = "#{path}/functions/#{i}"
+          if ids.include?(f["id"]) || line_ids.include?(f["id"])
+            c.diagram("#{at}/id", "the id #{f['id']} is used twice", rule: "fn-id#{at}")
+          end
+          ids << f["id"]
+          p = poly(f["eq"])
+          if p.nil?
+            c.diagram("#{at}/eq", "eq is a polynomial of degree 2 at most with exact numbers, as y = x^2 - 4x + 3 (here #{f['eq'].inspect})", rule: "fn-eq#{at}")
+            next
+          end
+          lo = f["from"] ? Diagrams.num(f["from"]) : xs[0]
+          hi = f["to"] ? Diagrams.num(f["to"]) : xs[1]
+          c.diagram("#{at}/to", "from is smaller than to", rule: "fn-bounds#{at}") if lo >= hi
+          c.role("#{at}/role", f["role"]) if f["role"]
+          c.label("#{at}/label_it", f["label_it"])
+          f["points"].to_a.each_with_index do |pt, j|
+            pat = "#{at}/points/#{j}"
+            x = Diagrams.num(pt["x"])
+            y = p[:a] * x * x + p[:b] * x + p[:c]
+            if x < lo || x > hi
+              c.diagram("#{pat}/x", "the point lies outside the bounds of the function", rule: "fn-x#{pat}")
+            elsif x < xs[0] || x > xs[1] || y < ys[0] || y > ys[1]
+              c.diagram(pat, "the point (#{pt['x']}, #{Lessons::Num.to_s(y)}) is outside the window", rule: "fn-point#{pat}")
+            end
+            c.role("#{pat}/role", pt["role"]) if pt["role"]
+            c.label("#{pat}/label_it", pt["label_it"])
+          end
         end
       end
     end

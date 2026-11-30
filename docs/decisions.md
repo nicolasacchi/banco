@@ -416,6 +416,7 @@ Entry format: `## D-NNN · date · title`, then Design ref, Design said, We do, 
 | D-411 | 2026-11-28 | round 11a: grade files and unknown briefs, quoted acronyms and quotation digits, matching without a spare, `E-MATH-PARSE`, writing task cap, `noted` finding stance and noted findings in `review open` (20 points of wave 7) | implemented |
 | D-412 | 2026-11-28 | tooling round 11b, figures, renderer and data: a short timeline period keeps its marker and label inside the figure, the 0 to 10 number line labels every tick it needs, `cartesian` draws its axis names and takes `op_it`, the `italy` map takes 20 highlights, regional capitals, roles on places and points and named sides, `[[g:term|words]]` and a wrapping glossary term, a `\ce{}` that ends in a subscript needs no `\;`, item formulas are as small as lessons', a callout title has its own line, seven organic molecules, `W-TABLE-WIDTH` | implemented |
 | D-413 | 2026-11-30 | round 12a, the grader, validators and CLI (wave 7 to 9 reports, and a busy database answered 503 `E-BUSY` that the CLI retries): the spreadsheet formula option `formula: sheet` for typed answers (items and lesson checks), `accept` on `span_select` and `select` checks, the D-301 pair line in `item grade` (`pair_note_it`), the word counts always printed with their breakdown, standard acronyms in `caps_allowlist`, a generic `classify` label, 1-based `place` in findings, the help of `--ids`, eight blocks on the mistakes card, the revision in the names of the lesson shots | implemented |
+| D-414 | 2026-11-30 | round 12b: the figure `geometry` (family `math`: points by name, shapes and marks that name them, a drawing that cannot lie, one frame for every state), the `functions` of `cartesian` (degree 2 at most, smooth, points with a computed y) and the subject brief `lesson-math` (a proof as steps with states) | implemented |
 
 ## D-001 · 2026-10-02 · operator G · diagnosis grading is hybrid
 
@@ -5248,3 +5249,72 @@ coordinates, `AUT` with its shape): a student with devtools could read which sha
 - **Status:** implemented.
 - **Back-port:** `briefs/lesson.md` (10), `briefs/practice-item.md` (8), `briefs/review.md` (9), `briefs/lesson-review.md` (7), `briefs/lesson-chemistry.md` (3), `docs/api.md`, `docs/validation.md`, `config/banco/changelog.yml` (`answers-and-labels-round12a`), `contract/commands.json`, `config/banco/error_codes.yml` (version 49).
 - **Tests:** `test/validation/round12a_test.rb` (one test for each point), `test/validation/round12a_render_test.rb` (Chrome), `test/integration/round12a_api_test.rb`, `test/integration/round12a_practice_pair_note_test.rb`, `test/integration/lesson2_api_test.rb` (the dry run's `words` and `place`), the `formula-sheet-*` vectors of `test/fixtures/grading/vectors.json`, `test/models/brief_test.rb`, `cli/cmd_grade_test.go` (`--ids`), `cli/cmd_course_test.go` (the shots' names, `words` and `place` in a refusal), `test/integration/item_shots_api_test.rb` (no lock for a read, one job for two requests, the `E-BUSY` mapping with a stubbed `BusyException`, the registry and the contract), `test/lib/error_codes_test.rb`, `cli/busy_test.go` (the retry, the plain report at the fourth try, no retry of another 503, the backoff).
+
+## D-414 · 2026-11-30 · round 12b: the `geometry` figure, the `functions` of `cartesian` and the `lesson-math` brief
+
+- **Design ref:** D-262 to D-271 and `docs/lessons-wave2.md` (the wave-2 path: registry, contract, schema, Ruby checks, renderer, vectors, gallery, look gate), D-312 (`cell` and `nested`, the model of one recent type), D-412 (`cartesian` axis names), D-406 (the content agents' reports of waves 7 to 9: W9MathGeo, W9MathAlg and the proofs wave).
+- **Why:** there was no figure for plane geometry. Similar triangles and Talete were drawn with `cartesian` (at most 4 segments, 4 lines, 8 points, no circle), a sector with a `bar_model` of 360 degrees and Talete with a hand-made SVG in an item; a parabola was shown as points; `banco brief show lesson-math` was unknown.
+- **We do:**
+  1. **The type `geometry`**, release 1, batch w2-2, track T13, in a new family `math` (`lesson/diagrams/math/geometry.js`, `Lessons::Diagrams::Geometry`, `app/assets/stylesheets/lesson/math.css`, `config/locales/lesson_math.it.yml`, gallery `test/fixtures/lesson2/gallery/math.md`), drawn in the palette of math (`home_palette`), caps `lesson2.types.geometry` (24 points, 16 shapes, 24 marks, labels of 6 words). `available` in the commit of its look gate. No new colour role: a role is a stroke colour (`st-ROLE`), a fill is the role's mark colour at 30 % (a tint role is the tint), a lit piece is a thick outline and the `highlight` tint.
+  2. **The DSL**, small and readable: points by name, shapes that name points, marks that name sides and angles. A name is a capital letter with an optional digit or one or two primes (`A`, `H`, `B2`, `A'`); a side is two names (`AB`), a polygon several (`ABCD`), an angle three with the vertex in the middle (`ABC`).
+     - `points: [[A, 0, 0], [B, 4, 0]]`: name and two coordinates in a frame of the author's; a coordinate is an integer or exact text (`'2,5'`, `'5/2'`), never a float. `polar: [[B, O, 6, 60]]`: `B` at distance 6 and 60 degrees from `O` (circles, sectors, regular polygons, exact on the circle). `silent: [P]`: no dot, no name. A point is drawn (dot and name) when a shape or a mark of the state names it, unless it is silent.
+     - `shapes` (16), each one main key and `id?`, `role?`, `fill?`, `dashed?`, `label_it?`: `polygon: ABC` (3 to 8 vertices; the label goes inside), `segment: AB`, `line: AB` (a little longer than the segment, the label at its end), `circle: O` with `through: A` or `radius: 5`, `arc: AB` and `sector: AB` with `centre: O` (the shorter arc from A, `major: true` for the other), `chord: AB` (on a circle of the figure), `height: CH` with `base: AB` (dashed, the right angle at the foot, the base prolonged when the foot is beyond it).
+     - `marks` (24): `{side: AB, label_it?, ticks?: 1-3}` (a name, a length or both), `{angle: ABC, label_it?, arcs?: 1-3 | right: true}`, `{parallel: [AB, CD], arrows?: 1-2}`.
+     - `highlight: [ids]` and `states` (2 to 6; the keys `points`, `polar`, `silent`, `shapes`, `marks`, `highlight` and `op_it` overlay the top level): a proof as steps shows which piece is lit or moved.
+  3. **The drawing cannot lie** (`E-LESSON-DIAGRAM`, the first finding is the same in Ruby and in the browser): a point named twice, two points in one place, an unknown point, a figure (or a state) with no shape, a polygon that is flat, repeats a vertex or crosses itself, a circle with both or neither of `through` and `radius`, an arc or sector whose ends are not at one distance from its centre, a chord that is not a chord of a drawn circle, a height whose foot is off the line of its base or not at a right angle, a side or an angle that no shape draws («an angle mark on a non-vertex»), a flat angle, `right` on an angle that is not 90 degrees, `ticks` (or `arcs`) shared by sides (angles) that are not equal, parallel marks on sides that are not parallel or on one line, a polar point about an unknown point, a `highlight` or `silent` name that is not there, a field of another kind of shape, a label over 6 words, a role outside the palette. Ticks and arcs claim equality only when written: no `ticks`, no claim. A figure with states reports by its effective states (`/states/1/shapes/0/polygon`), as `cartesian` does.
+  4. **Layout.** One scale for every state: the frame is the union of the states' extents, so a proof never jumps; the margins grow until every label of every state is clear of the others and of the strokes (reusing `label`/`crosses` of `diagrams/common.js`: each label has a preferred place, then a fan of places, then a ring round its anchor; a label that is too wide wraps narrower and the margins are found again), else `E-DIAGRAM-LAYOUT`. Side labels stand outside the polygon, angle labels past their arc, names near their dots, shape labels inside at the point of the greatest clearance. Shapes with an `id` slide between steps (the renderer's keys). Alt text, `op_it` per state and `describe` (from the figure: «Il quadrato EFGH, con la scritta «c al quadrato»», a triangle called rettangolo, isoscele, equilatero, a quadrilateral quadrato, rettangolo, rombo, parallelogramma or trapezio) as for every type.
+  5. **Answer leaks (L4).** `printed(data, state)` is the names of the points a state draws, its labels and its `op_it`, so a label that prints a check's key on the same card is `W-CHECK-ANSWER-IN-DIAGRAM` as for the other types. No select targets (no select check over a geometry figure yet).
+  6. **`cartesian` `functions`**: `functions: [{id, eq, from?, to?, label_it?, role?, dashed?, points?: [{x, label_it?, role?}]}]` (at most 3 for each state, also in `states`): a polynomial of degree 2 at most with exact coefficients (`y = x^2 - 4x + 3`, `y = -1/2x^2 + 3`, `y = 2x - 1`, the `y =` optional) between x bounds (default: the window), drawn smooth (sampled, cut by bisection where it leaves the window); a point on it has its x written and its y computed exactly, so it cannot be off the curve, and it must lie inside the bounds and the window. Its ids are not those of `lines`. `x-banco-state-keys` gain `functions`.
+  7. **The brief `lesson-math` (version 1)** and `lesson` (version 10): the math addendum lists the roles, step verbs, icons and pieces of the subject, what to choose (`geometry`, `cartesian` with `functions`, `number_line`, `bar_model`, `balance`), the DSL with its limits, how a proof as steps is drawn with states (light a piece, show another arrangement, move a point) and the two examples below; `lesson` has the `geometry` row and the `functions` of `cartesian`. `banco brief show lesson-math` works (an integration test serves it; a test parses the brief's examples and checks them).
+  8. **Example 1: Pitagora by equivalence** (card 1 of the gallery). Two squares of side 7 hold the same four right triangles; in the first the rest is the square on the hypotenuse, in the second the squares on the legs. All points `silent`; the pieces keep their `id` and `role` between the steps, so they move.
+     ```
+     ::: diagram geometry
+     alt_it: "Due disegni dello stesso quadrato di lato 7. Nel primo ci sono quattro triangoli rettangoli e un quadrato inclinato sull'ipotenusa. Nel secondo gli stessi triangoli lasciano liberi due quadrati, uno su ogni cateto."
+     points: [[P, 0, 0], [Q, 7, 0], [R, 7, 7], [S, 0, 7], [E, 3, 0], [F, 7, 3], [G, 4, 7], [H, 0, 4], [T, 4, 0], [U, 7, 4], [V, 4, 4]]
+     silent: [P, Q, R, S, E, F, G, H, T, U, V]
+     states:
+       - op_it: "Quattro triangoli e il quadrato sull'ipotenusa"
+         shapes:
+           - {id: outer, polygon: PQRS}
+           - {id: t1, polygon: PEH, fill: true, role: left}
+           - {id: t2, polygon: QFE, fill: true, role: right}
+           - {id: t3, polygon: RGF, fill: true, role: left}
+           - {id: t4, polygon: SHG, fill: true, role: right}
+           - {id: c, polygon: EFGH, fill: true, role: highlight, label_it: '$c^2$'}
+         marks: [{side: PE, label_it: a}, {side: PH, label_it: b}, {side: EF, label_it: c}, {angle: HEF, right: true}]
+         highlight: [c]
+       - op_it: "Gli stessi triangoli e i quadrati sui cateti"
+         shapes:
+           - {id: outer, polygon: PQRS}
+           - {id: t1, polygon: TQU, fill: true, role: left}
+           - {id: t2, polygon: TUV, fill: true, role: right}
+           - {id: t3, polygon: HVG, fill: true, role: left}
+           - {id: t4, polygon: HGS, fill: true, role: right}
+           - {id: qb, polygon: PTVH, fill: true, role: unknown, label_it: '$b^2$'}
+           - {id: qa, polygon: VURG, fill: true, role: known, label_it: '$a^2$'}
+         marks: [{side: PT, label_it: b}, {side: TQ, label_it: a}]
+     :::
+     ```
+  9. **Example 2: a sector with its arc** (card 2). `polar` puts A and B exactly on the circle of radius 6; the circle is dashed, the sector filled, the arc drawn again over its edge in another role, the angle marked at the centre.
+     ```
+     ::: diagram geometry
+     alt_it: "Un cerchio tratteggiato di centro O e raggio 6. Un settore di 60 gradi è colorato, con l'arco in evidenza. I due raggi sono OA e OB."
+     points: [[O, 0, 0]]
+     polar: [[A, O, 6, 0], [B, O, 6, 60]]
+     shapes:
+       - {circle: O, through: A, dashed: true}
+       - {sector: AB, centre: O, fill: true, role: highlight, label_it: S}
+       - {arc: AB, centre: O, role: left, label_it: l}
+     marks:
+       - {side: OA, label_it: 'r = 6'}
+       - {side: OB, label_it: r}
+       - {angle: AOB, label_it: '60°'}
+     :::
+     ```
+  10. **The look gate.** The gallery `test/fixtures/lesson2/gallery/math.md` (nine cards: Pitagora, the sector, parallels with a transversal, the right isosceles triangle, the height of an obtuse triangle, the circle with a chord, Talete with a lit piece, a parabola with its points, a line and a parabola moved), the render check at every viewport (`test/validation/math_gallery_test.rb`) and the page in Chrome at 390 px (`test/system/geometry_figures_test.rb`: labels clear and inside, KaTeX, the frame still between steps, the description; the shots of every card in the cream and the dark theme, first and last step, looked at before the commit).
+- **Choices to confirm:** (1) a new family `math` rather than a place in `chart` (the registry says the family is the directory, the stylesheet, the texts and the gallery, and geometry is not a chart); the texts file has no key yet, `describe` writes its own Italian as `cartesian` does. (2) A coordinate may be an integer as well as exact text (`[A, 0, 0]`, not `['0', '0']`), because the figures are written by hand in YAML; a decimal point is refused by the schema. (3) The angle mark is always the angle smaller than 180 degrees between the two sides: a reflex angle has no mark. (4) A point that nothing names is not drawn (it is there for another state). (5) No new colour roles: the five of math and the common ones are enough for pieces that are also named by labels; a figure with many pieces uses `silent` and labels.
+- **Cost:** a figure with many long labels in a narrow box shrinks (the margins grow) or, past the limit, is refused with `E-DIAGRAM-LAYOUT`; a proof that moves pieces redraws each step (the 250 ms slide is the renderer's); an unreadable name (a lower-case point) is refused by the schema, so an author who wants `a` and `b` for points writes capitals.
+- **Rules version:** none changes (the cap `lesson2.types.geometry` is new for a new type; no stored lesson is re-validated). No schema version change (`banco.diagram/1` gains a type and an optional field).
+- **Status:** implemented.
+- **Back-port:** `briefs/lesson-math.md` (version 1), `briefs/lesson.md` (version 10), `config/banco/validation_rules.yml` (`lesson2.types.geometry`), `config/banco/changelog.yml` (`geometry-figures-round12b`), `docs/lessons-wave2.md`, `AGENTS.md`.
+- **Tests:** `test/content/geometry_type_test.rb`, `app/javascript/lesson/test/geometry.test.mjs`, the vectors `test/fixtures/diagrams/types/geometry.json` (61) and the `cartesian-function-*` ones of `test/fixtures/diagrams/vectors.json` (15), `test/models/brief_test.rb` (the brief's examples), `test/integration/briefs_api_test.rb` (`banco brief show lesson-math`), `test/lib/lesson_types_test.rb`, `test/validation/math_gallery_test.rb`, `test/system/geometry_figures_test.rb`.
