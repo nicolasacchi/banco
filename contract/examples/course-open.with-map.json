@@ -81,7 +81,7 @@
       "graph_revision_id": 1,
       "brief": {
         "name": "course",
-        "version": 1,
+        "version": 2,
         "sha256": "<sha256>"
       },
       "next": "edit the map (the latest one alone) and run banco course submit --subject math FILE --dry-run"

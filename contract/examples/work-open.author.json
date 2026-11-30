@@ -17,7 +17,7 @@
       "status": "validating",
       "brief": {
         "name": "diagnosis-item",
-        "version": 4,
+        "version": 5,
         "sha256": "<sha256>"
       },
       "files": {

@@ -18,7 +18,8 @@ class LessonCssTest < ActiveSupport::TestCase
 
   test "the not-equal sign is the character in our symbols face, not KaTeX's composed glyph" do
     assert(CSS.lines.any? { |l| l.include?(".katex .mord.text") && l.include?('"Banco Symbols"') && l.include?("font-weight: inherit") })
-    assert_not CSS.include?(".katex .rlap")
+    # No rule styles KaTeX's composed ≠ (.rlap); the one rlap rule is D-412's, which hides mhchem's transparent phantom.
+    assert_not CSS.lines.any? { |l| l.include?(".katex .rlap") && !l.include?("[style*=\"transparent\"]") }
     text = Rails.root.join("app/javascript/lesson/text.js").read
     assert_includes text, '\\char\\"2260'
     assert_match(/"\\\\neq": NOT_EQUAL, "\\\\ne": NOT_EQUAL/, text)
