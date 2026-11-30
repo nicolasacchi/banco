@@ -117,6 +117,37 @@ class Round12aTest < ActiveSupport::TestCase
     assert_includes Teacher::GradingVectors::BODY_FIELDS, "formula"
   end
 
+  # ---- 12. amounts in words ---------------------------------------------------------------------------------------
+
+  test "format amount_words: spaces around the slash and a leading or trailing euro are nothing; it is opt-in and the rest is graded as any text" do
+    item = { answer: "milletrecentodiciotto/00", format: "amount_words", subject: "business" }
+    [ "milletrecentodiciotto / 00", "milletrecentodiciotto/ 00", "euro milletrecentodiciotto/00", "milletrecentodiciotto/00euro", "Milletrecentodiciotto /00 Euro." ].each do |raw|
+      assert_equal "correct", grade_text(raw, **item).verdict, raw
+    end
+    assert_equal "wrong", grade_text("milletrecentodiciotto/50", **item).verdict
+    assert_equal "wrong", grade_text("mille euro trecentodiciotto/00", **item).verdict
+    assert_equal "wrong", grade_text("milletrecentodiciotto / 00", answer: "milletrecentodiciotto/00", subject: "business").verdict, "off unless asked"
+    assert_nil Grading::Spec.from_hash("component" => "normalized_text", "answer" => "x", "format" => "other").format
+    assert_nil Grading::Spec.from_hash("component" => "number", "answer" => "1", "format" => "amount_words").format
+    assert Grading::Closed::Text.same_answer?("a / 00 euro", "a/00", format: "amount_words")
+    assert_not Grading::Closed::Text.same_answer?("a / 00 euro", "a/00")
+  end
+
+  test "format amount_words in a lesson check and an item: graded, validated as the grader reads it, in the schemas, never served" do
+    check = { "component" => "normalized_text", "prompt_it" => "Scrivi l'importo in lettere.", "answer" => "duecento/00", "format" => "amount_words",
+              "errors" => [ { "answer" => "duecento / 50", "code" => "cents", "message_it" => "Sono 00 centesimi." } ] }
+    assert Lessons::Checks.grade(check, "euro duecento / 00", {}, subject: "business").right?
+    assert_equal "cents", Lessons::Checks.grade(check, "duecento/50 euro", {}, subject: "business").code
+    clash = check.merge("accept" => [ "duecento /50 euro" ])
+    assert_includes run_check(clash, subject: "business").map(&:first), "E-ACCEPT-IS-ERROR"
+    assert_not_includes run_check(clash.merge("format" => nil).compact, subject: "business").map(&:first), "E-ACCEPT-IS-ERROR"
+    assert_empty Lessons::Types.held_back_options(check)
+    assert_nil Lessons::StudentBody.block(check.merge("type" => "check", "n" => 1), "business", "s")["format"]
+    assert_equal [ "amount_words" ], JSON.parse(Rails.root.join("config/banco/schemas/item.json").read).dig("properties", "format", "enum")
+    assert_includes Validation::Units::SPEC_KEYS, "format"
+    assert_includes Teacher::GradingVectors::BODY_FIELDS, "format"
+  end
+
   # ---- 2. accept on span_select and select checks ----------------------------------------------------------------
 
   SPAN = { "component" => "span_select", "prompt_it" => "Tocca la frase temporale.", "text_it" => "Ti scrivo quando il film finisce",

@@ -164,6 +164,8 @@ class BriefTest < ActiveSupport::TestCase
     assert_includes practice, "`\"formula\": \"sheet\"`"
     assert_includes practice, "A string literal (between `\"` quotation marks) is exact"
     assert_includes practice, "Nothing is dropped at the end"
+    assert_includes lesson, "`format: amount_words`"
+    assert_includes practice, "`\"format\": \"amount_words\"`"
     assert_includes Brief.find("review").body, "`pair_note_it`"
     assert_includes Brief.find("lesson-review").body, "revREV-card-NN-ex2_390x844-cream.webp"
   end

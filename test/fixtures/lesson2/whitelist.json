@@ -486,7 +486,8 @@
     "reachable_ok_it",
     "profile",
     "contractions",
-    "formula"
+    "formula",
+    "format"
    ],
    "computed": [
     "accents (from the subject, as Items::Part)",

@@ -210,6 +210,10 @@
       "description": "normalized_text only (D-413). sheet: the typed answer is a spreadsheet formula. Spaces outside the string literals, the case outside them and a leading = are ignored (=SOMMA(A1:A3) is somma ( a1 : a3 ), =A2&\" \"&B2 is A2 & \" \" & B2); a string literal is exact, with its spaces and its case; a trailing ; or . is wrong. No accent, apostrophe, typo or contraction reading applies.",
       "enum": ["sheet"]
     },
+    "format": {
+      "description": "normalized_text only (D-413). amount_words: the typed answer is an amount in words as on a cheque («milletrecentodiciotto/00»). Spaces around the slash are nothing and a leading or trailing «euro» is dropped, glued or not; everything else is graded as any text.",
+      "enum": ["amount_words"]
+    },
     "words_min": {
       "description": "short_answer only, a writing task (D-407): the least number of words the student is asked for, shown to him. With words_max.",
       "type": "integer", "minimum": 1, "maximum": 600
@@ -1087,6 +1091,10 @@
         "formula": {
           "description": "normalized_text only (D-413): sheet reads this sub item's typed answer as a spreadsheet formula (see the item root's formula).",
           "enum": ["sheet"]
+        },
+        "format": {
+          "description": "normalized_text only (D-413): amount_words reads this sub item's typed answer as an amount in words (see the item root's format).",
+          "enum": ["amount_words"]
         }
       },
       "required": [

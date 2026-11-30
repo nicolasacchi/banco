@@ -365,6 +365,7 @@ fields are those of a practice item of the same component, plus:
   a dotted «P.I.L.» only if listed). In the text, put the acronym in parentheses after the words when it matters:
   «prodotto interno lordo (PIL)» (D-324).
   **A typed spreadsheet formula: `formula: sheet`** (D-413; `normalized_text` only). The answer is then read as a sheet reads it: spaces outside a string literal, the case outside the literals and a leading `=` are nothing (`=INDIRETTO ( C2 )`, `indiretto(c2)` and `INDIRETTO(C2)` are `=INDIRETTO(C2)`); a string literal between `"` is exact, with its spaces, its case and its accents (`"  "` is not `" "`); a trailing `;` or `.` is wrong, and nothing else is forgiven (no slip, no contraction, no comma twin). `answer`, `accept` and `errors` are read the same way, so one spacing is enough in `accept` and an error that differs from the key only by spaces is `E-LESSON-CHECK`. The page never sees the option.
+  **An amount in words: `format: amount_words`** (D-413; `normalized_text` only): the spaces around the slash of `milletrecentodiciotto/00` and a leading or trailing «euro», glued or not, are nothing, so one spelling is enough in `accept` (not 20); the rest is graded as any text. Opt-in per check; the page never sees it.
   A text in `accept` is never also an `answer` of an entry of `errors`: the grader tries `accept` first, so that wrong
   answer would be marked right (`E-ACCEPT-IS-ERROR`; the comparison ignores case, spaces, final punctuation and the
   direction of an accent, as the grader does).

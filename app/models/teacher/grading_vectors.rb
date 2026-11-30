@@ -9,7 +9,7 @@ module Teacher
   #   Teacher::GradingVectors.new(student).cases   # => [{ "id" => "resolved-practice-12", "component" => "normalized_text", "raw" => "...", ... }]
   class GradingVectors
     FILE = "test/fixtures/grading/vectors.json".freeze
-    BODY_FIELDS = %w[subject skill form form_skill accent_policy spelling_policy paradigm_forms unit allow_dot profile case_sensitive thousands contractions formula].freeze
+    BODY_FIELDS = %w[subject skill form form_skill accent_policy spelling_policy paradigm_forms unit allow_dot profile case_sensitive thousands contractions formula format].freeze
     STRUCTURED = %w[fraction ordering matching].freeze
     SKIPPED = %w[testlet short_answer].freeze
 

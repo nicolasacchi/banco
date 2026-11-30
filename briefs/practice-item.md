@@ -157,6 +157,12 @@ sentence: spaces and quotation marks count, a trailing `;` or `.` is dropped, an
 
 Write the key with the spacing a sheet shows, grade a few spacings with `banco item grade` before you submit, and say in `answer_format_it` that the formula starts with `=` only if you want the student to write it.
 
+### An amount in words: `"format": "amount_words"` (D-413)
+
+A `normalized_text` item whose answer is an amount written in words as on a cheque (`milletrecentodiciotto/00`) takes the item-level option `"format": "amount_words"` (item root or sub item). The grader then ignores
+the **spaces around the slash** (`/00`, ` /00`, `/ 00`, ` / 00` are one answer) and a **leading or trailing «euro»**, glued or not (`euro mille…`, `…/00 euro`, `…/00euro`), on the answer, the key, `accept` and the error values alike,
+so one spelling is enough in `accept` and `E-ACCEPT-IS-ERROR` compares them as the grader does. Everything else is graded as any text (case, a final full stop, accents, a different number word or other cents are as before); a «euro» in the middle is a word and stays wrong.
+
 ### Form material is not translated (`translate_material: false`)
 
 In an exercise that tests a **form** of the language (choose the right form, fill a gap with a form, judge a sentence right or wrong, put forms in order, match a form to its

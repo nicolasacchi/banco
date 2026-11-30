@@ -745,6 +745,12 @@
             "sheet"
           ],
           "description": "D-413: the typed answer is a spreadsheet formula. Spaces and the case outside the string literals and a leading = are ignored, a literal is exact, a trailing ; or . is wrong."
+        },
+        "format": {
+          "enum": [
+            "amount_words"
+          ],
+          "description": "D-413: the typed answer is an amount in words as on a cheque: spaces around the slash are nothing and a leading or trailing euro is dropped."
         }
       },
       "description": "check component normalized_text"
