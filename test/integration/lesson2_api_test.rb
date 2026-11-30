@@ -4,6 +4,7 @@ require_relative "../support/course_rows"
 require_relative "../support/lesson_md"
 require_relative "../support/lesson2_fixtures"
 require_relative "../support/reserved_piece"
+require_relative "../support/contract_examples"
 
 # banco.lesson/2 over the agent API (rich lessons R1): submit dispatches on the schema, open --schema 2 converts,
 # the switch lesson.accept_schema1. Invented content only.
@@ -216,5 +217,30 @@ class Lesson2ApiTest < ActionDispatch::IntegrationTest
     only_two = (1..8).map { |i| { "where" => "check", "n" => 1, "expression" => "#{i} + 1", "value" => (i + 1).to_s } }
     file_review(review2(revision, recomputed: only_two))
     assert_equal "E-LESSON-REVIEW-RECOMPUTED", json["code"]
+  end
+
+  # D-413: the word counts are always printed, with the card and block breakdown; a refusal says its place from 1 and keeps the pointer.
+  test "a lesson/2 dry run prints the word counts with every card, and a refused one the card said from 1" do
+    submit(md2, dry: true)
+    assert_response :ok, json.inspect
+    record_example "lesson submit", "dry-run-words"
+    words = json["words"]
+    assert_equal [ 500, 1000 ], [ words.dig("core", "max"), words.dig("extra", "max") ]
+    assert_equal words.dig("core", "words"), words["cards"].sum { |c| c["words"] }
+    assert_equal [ 90 ], words["cards"].map { |c| c["max"] }.uniq
+    assert words["cards"].first["blocks"].all? { |b| b["words"].positive? && b["type"].present? }
+    assert_includes words["counted"], "cases text_it"
+
+    long = md2 { |t| t.sub("I due membri sono i due piatti.", "I due membri sono i due piatti. #{(%w[parola] * 100).join(' ')}.") }
+    submit(long, dry: true)
+    assert_response :unprocessable_entity
+    record_example "lesson submit", "words-refused"
+    assert_equal "E-CARD-WORDS", json["code"]
+    assert_equal "/cards/0", json["field"], "the pointer stays 0-based"
+    assert_equal "card 1", json["place"]
+    assert_match(/\Acard 1: the card has \d+ words of prose \(at most 90\)/, json["message"])
+    assert_equal "card 1", json["findings"].find { |f| f["code"] == "E-CARD-WORDS" }["place"]
+    assert_operator json.dig("words", "cards", 0, "words"), :>, 90
+    assert_operator json.dig("words", "core", "words"), :>, words.dig("core", "words")
   end
 end

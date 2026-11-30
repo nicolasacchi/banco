@@ -5,7 +5,7 @@ module Grading
   # vectors use banco.item/1 field names).
   class Spec
     ATTRIBUTES = %i[component subject skill answer errors form form_skill accent_policy spelling_policy
-                    paradigm_forms accept unit allow_dot display profile case_sensitive thousands contractions
+                    paradigm_forms accept unit allow_dot display profile case_sensitive thousands contractions formula
                     prompt_stem item_texts].freeze
 
     attr_reader(*ATTRIBUTES)
@@ -20,7 +20,7 @@ module Grading
         accent_policy: h["accent_policy"], spelling_policy: h["spelling_policy"],
         paradigm_forms: h["paradigm_forms"], accept: h["accept"], unit: h["unit"],
         allow_dot: h["allow_dot"], display: h["display"], profile: h["profile"],
-        case_sensitive: h["case_sensitive"], thousands: h["thousands"], contractions: h["contractions"],
+        case_sensitive: h["case_sensitive"], thousands: h["thousands"], contractions: h["contractions"], formula: h["formula"],
         prompt_stem: Items::Text.stem(h["prompt"]),
         item_texts: item_texts_of(h)
       )
@@ -77,7 +77,7 @@ module Grading
 
     def initialize(component:, subject: nil, skill: nil, answer: nil, errors: nil, form: nil, form_skill: nil,
                    accent_policy: nil, spelling_policy: nil, paradigm_forms: nil, accept: nil, unit: nil,
-                   allow_dot: nil, display: nil, profile: nil, case_sensitive: nil, thousands: nil, contractions: nil, prompt_stem: nil, item_texts: nil)
+                   allow_dot: nil, display: nil, profile: nil, case_sensitive: nil, thousands: nil, contractions: nil, formula: nil, prompt_stem: nil, item_texts: nil)
       @component = component.to_s
       @subject = subject || skill.to_s.split(".").first
       @skill = skill
@@ -98,6 +98,9 @@ module Grading
       # normalized_text: "en" expands the contractions of english/contractions on both sides before the comparison. It is on for the
       # subject english whatever the author wrote (D-398), never for another subject unless the check says so.
       @contractions = @component == "normalized_text" ? Closed::Contractions.option(@subject, contractions) : contractions.presence
+      # normalized_text: "sheet" reads the answer as a spreadsheet formula (D-413, Closed::Text.formula): spaces outside the string literals,
+      # the case outside them and a leading `=` are ignored, the literals are exact, a trailing `;` is wrong.
+      @formula = @component == "normalized_text" && formula == "sheet" ? "sheet" : nil
       # The item's own stem (prompt.stem_it), shown above the instance's: the text a `___` blank may sit in (Grading::Frame).
       @prompt_stem = prompt_stem
       @item_texts = Array(item_texts)

@@ -113,8 +113,8 @@ module Api
                          next: "submit for real: a verifier then runs banco work open ITEM --role verifier", instances: result.instances.size, details: result.details }
         else
           first = result.findings.errors.first
-          refuse(first.code, first.field, first.message, "fix the files and run banco work submit DIR --dry-run again", 422,
-                 dry_run: true, status: "failed", codes: result.codes, findings: findings, instances: result.instances.size)
+          refuse(first.code, first.field, first.text, "fix the files and run banco work submit DIR --dry-run again", 422,
+                 **{ place: first.place, dry_run: true, status: "failed", codes: result.codes, findings: findings, instances: result.instances.size }.compact)
         end
       rescue Validation::ChromeRunner::Busy
         refuse("E-CHROME-BUSY", "chrome", "Chrome is busy", "retry in 30 s", 409)

@@ -11,7 +11,7 @@ class BriefTest < ActiveSupport::TestCase
     assert_equal NAMES, Brief.names
     NAMES.each do |name|
       brief = Brief.find(name)
-      assert_equal({ "review" => 8, "solve" => 5, "lesson" => 9, "lesson-review" => 6, "lesson-v1" => 2, "arbiter" => 3, "lesson-english" => 6, "lesson-spanish" => 6, "diagnosis-item" => 5, "practice-item" => 7, "topic" => 2, "course" => 2 }.fetch(name) { VERSION_2.include?(name) ? 2 : 1 }, brief.version, name)
+      assert_equal({ "review" => 9, "solve" => 5, "lesson" => 10, "lesson-review" => 7, "lesson-v1" => 2, "arbiter" => 3, "lesson-english" => 6, "lesson-spanish" => 6, "diagnosis-item" => 5, "practice-item" => 8, "topic" => 2, "course" => 2, "lesson-chemistry" => 3 }.fetch(name) { VERSION_2.include?(name) ? 2 : 1 }, brief.version, name)
       assert_equal name, brief.name
       assert_operator brief.body.size, :>, 800, name
     end
@@ -141,6 +141,31 @@ class BriefTest < ActiveSupport::TestCase
     squished = body.squish
     assert_includes squished, "At most #{Validation::Rules.get(:lesson, :max_words)} words"
     assert_includes squished, "at most #{(Validation::Rules.get(:lesson, :max_bold_ratio) * 100).to_i}% of the words"
+  end
+
+  # D-413 (round 12a): what the briefs tell an author about the options and counts that changed.
+  test "the briefs say the spreadsheet formula option, accept on a select, the word counts, --ids, the mistakes card, the places and the shots names" do
+    lesson = Brief.find("lesson").body.squish
+    assert_includes lesson, "`formula: sheet`"
+    assert_includes lesson, "a trailing `;` or `.` is wrong"
+    assert_includes lesson, "`accept: [[s1, s2, s3]]`"
+    assert_includes lesson, "`select` takes `accept`"
+    assert_includes lesson, "The dry run prints the counts, always"
+    assert_includes lesson, "Exactly these fields count"
+    assert_includes lesson, "the `text_it`, `condition_it` and `example_it` of each case of a `cases` block"
+    assert_includes lesson, "everything in «Prova tu» (the exercise text, its `why_it`, hints and solution: shortening it changes no count)"
+    assert_includes lesson, "the WORD `lesson` or `shown`, never a list"
+    assert_includes lesson, "--ids lesson --answer '{\"l1\":\"r1\",\"l2\":\"r2\"}'"
+    assert_includes lesson, "the `mistakes` card takes up to 8 blocks"
+    assert_includes lesson, "its `field` is the JSON pointer, which counts from 0"
+    assert_includes lesson, "`revREV-card-NN_...`"
+    assert_equal Validation::Rules.list(:lesson2, :mistakes).last, 8
+    practice = Brief.find("practice-item").body.squish
+    assert_includes practice, "`\"formula\": \"sheet\"`"
+    assert_includes practice, "A string literal (between `\"` quotation marks) is exact"
+    assert_includes practice, "Nothing is dropped at the end"
+    assert_includes Brief.find("review").body, "`pair_note_it`"
+    assert_includes Brief.find("lesson-review").body, "revREV-card-NN-ex2_390x844-cream.webp"
   end
 
   test "the lesson brief (version 2) states the numbers of the lesson2 block of the rules file" do

@@ -104,7 +104,7 @@ module Lessons
       def text(check, ctx)
         ctx.add("E-LESSON-CHECK", "answer", "the answer is empty") if check["answer"].to_s.strip.empty?
         bits(check, ctx) if check["input"] == "bits"
-        norm = ->(s) { s.to_s.strip.downcase }
+        norm = check["formula"] == "sheet" ? ->(s) { Grading::Closed::Text.normalize_formula(s.to_s) } : ->(s) { s.to_s.strip.downcase }
         check["errors"].to_a.each_with_index do |e, i|
           ctx.add("E-LESSON-CHECK", "errors/#{i}/answer", "an error answer equals the right answer") if norm.call(e["answer"]) == norm.call(check["answer"])
         end
@@ -118,7 +118,7 @@ module Lessons
           next unless text.is_a?(String)
 
           check["errors"].to_a.each_with_index do |e, j|
-            next unless e["answer"].is_a?(String) && Grading::Closed::Text.same_answer?(text, e["answer"], contractions: Grading::Closed::Contractions.option(ctx.subject, check["contractions"]))
+            next unless e["answer"].is_a?(String) && Grading::Closed::Text.same_answer?(text, e["answer"], contractions: Grading::Closed::Contractions.option(ctx.subject, check["contractions"]), formula: check["formula"])
 
             ctx.add("E-ACCEPT-IS-ERROR", "accept/#{i}", "the accepted text #{text.inspect} is also the error answer errors/#{j} (#{e['answer'].inspect}): the grader checks accept first, so that wrong answer would be graded right")
           end
@@ -194,6 +194,7 @@ module Lessons
             ctx.add("E-LESSON-CHECK", "errors/#{i}/answer", "an error answer equals the right answer")
           end
         end
+        accept_sets(check, ids, ctx, "a span")
       end
 
       # tiles (WAVE2 2.11): a sentence built from tiles; distractors are the tiles outside the answer.
@@ -277,7 +278,31 @@ module Lessons
             ctx.add("E-LESSON-CHECK", "errors/#{i}/answer", "an error answer equals the right answer")
           end
         end
+        accept_sets(check, ids, ctx, "a target of #{set}")
         Truth.select_figure(check, ids, ctx)
+      end
+
+      # `accept` of a span_select or select check (D-413): other right sets. Each names only existing ids once, differs from the answer and from the
+      # others, and is not a declared error answer (the grader tries the answer and accept before the errors, so that error would never fire).
+      def accept_sets(check, ids, ctx, what)
+        answer = check["answer"].to_a.map(&:to_s).sort
+        seen = [ answer ]
+        check["accept"].to_a.each_with_index do |entry, i|
+          set = entry.to_a.map(&:to_s)
+          unless set.any? && (set - ids).empty? && set.uniq.size == set.size
+            ctx.add("E-LESSON-CHECK", "accept/#{i}", "an accepted set is a list of #{what} that exists, each once")
+            next
+          end
+          if seen.include?(set.sort)
+            ctx.add("E-LESSON-CHECK", "accept/#{i}", "an accepted set equals the answer or another accepted set")
+          end
+          seen << set.sort
+          check["errors"].to_a.each_with_index do |e, j|
+            next unless e["answer"].is_a?(Array) && e["answer"].map(&:to_s).sort == set.sort
+
+            ctx.add("E-ACCEPT-IS-ERROR", "accept/#{i}", "the accepted set #{set.inspect} is also the error answer errors/#{j}: the grader checks accept first, so that wrong answer would be graded right")
+          end
+        end
       end
 
       # The text of the right answer, for a choice its option, else the answer string (nil when it is not a string).

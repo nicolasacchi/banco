@@ -739,6 +739,12 @@
           "enum": [
             "en"
           ]
+        },
+        "formula": {
+          "enum": [
+            "sheet"
+          ],
+          "description": "D-413: the typed answer is a spreadsheet formula. Spaces and the case outside the string literals and a leading = are ignored, a literal is exact, a trailing ; or . is wrong."
         }
       },
       "description": "check component normalized_text"
@@ -907,6 +913,24 @@
           "maxItems": 12,
           "uniqueItems": true,
           "description": "A set of span ids; graded as a set."
+        },
+        "accept": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8,
+              "pattern": "^s[0-9]{1,2}$"
+            },
+            "minItems": 1,
+            "maxItems": 12,
+            "uniqueItems": true
+          },
+          "minItems": 0,
+          "maxItems": 6,
+          "description": "D-413: other sets of span ids that are right too (the key span alone, or the whole clause that holds it); each is graded as a set, like the answer."
         },
         "listen": {
           "$ref": "#/$defs/listen"
@@ -2490,7 +2514,7 @@
             "$ref": "#/$defs/block"
           },
           "minItems": 1,
-          "maxItems": 6
+          "maxItems": 8
         }
       }
     },
@@ -3085,6 +3109,21 @@
           },
           "minItems": 1,
           "maxItems": 12
+        },
+        "accept": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/target_id"
+            },
+            "minItems": 1,
+            "maxItems": 12,
+            "uniqueItems": true
+          },
+          "minItems": 0,
+          "maxItems": 6,
+          "description": "D-413: other sets of targets that are right too (the part and the whole it belongs to); each is graded as a set, like the answer. With pick one, a set of one target is already right when it is a member of answer."
         }
       },
       "description": "check component select: tap zones of a drawing (WAVE2 2.11). pick one: any one member of answer is right; many: exactly the set answer."

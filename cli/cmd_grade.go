@@ -69,7 +69,7 @@ func runGrade(e *env, g gradeCommand, args []string) error {
 	draft := fs.String("file", "", g.draftHelp)
 	ids := new(string)
 	if g.ids {
-		fs.StringVar(ids, "ids", "", "which ids a tiles, ordering or matching answer is written in when the lesson's own ids look like the shown ones (l1, r1, e1): lesson or shown (default: the shown ids win); with --answers-file it applies to each entry that has no \"ids\" of its own")
+		fs.StringVar(ids, "ids", "", "the WORD lesson or shown, never a list of ids: which ids a tiles, ordering or matching answer is written in. lesson: the ids as lesson.md names them (a1, b2); shown: the ids of the preview's shuffle (e1, l1, r1: by place, counted from 1). Default: the shown ids win where both could be meant, else the lesson's own are read. A matching is graded with --ids lesson --answer '{\"l1\":\"r1\",\"l2\":\"r2\"}'; with --answers-file it applies to each entry that has no \"ids\" of its own")
 	}
 	fs.Bool("json", false, "JSON output (the default)")
 	pos, err := parseFlags(fs, args)
@@ -80,7 +80,7 @@ func runGrade(e *env, g gradeCommand, args []string) error {
 		return newErr(ExitUsage, "E-USAGE", g.flagName, "--"+g.flagName+" is given "+strconv.Itoa(target.count)+" times and every --answer is graded against one: run the command once per "+g.flagName+", or list the pairs in --answers-file", g.next)
 	}
 	if *ids != "" && *ids != "lesson" && *ids != "shown" {
-		return newErr(ExitUsage, "E-USAGE", "ids", "--ids is lesson or shown", g.next)
+		return newErr(ExitUsage, "E-USAGE", "ids", "--ids is the word lesson or shown, not a list of ids (lesson: the ids as lesson.md names them; shown: e1, l1, r1 of the preview's shuffle, by place from 1). A matching: --ids lesson --answer '{\"l1\":\"r1\",\"l2\":\"r2\"}'", g.next)
 	}
 	var files map[string]string
 	if *draft != "" {

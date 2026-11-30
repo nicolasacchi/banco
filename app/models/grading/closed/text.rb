@@ -21,6 +21,9 @@ module Grading
     # table's business, X-03); on items with spelling_policy near, an answer of 5+
     # characters one Damerau edit from an accepted answer (near_miss); else wrong.
     # Spelling is exact by default, English included.
+    #
+    # `formula: sheet` (D-413) reads the answer as a spreadsheet formula instead (`formula`, `normalize_formula`): a different, smaller
+    # pipeline with no accent, slip, contraction, frame or near-miss reading.
     module Text
       APOSTROPHES = /[\u2018\u2019\u201B\u02BC`\u00B4\u2032]/
       QUOTES = /[\u201C\u201D\u201E\u00AB\u00BB\u2033]/
@@ -42,6 +45,7 @@ module Grading
       def grade(spec, value)
         return Closed.invalid("unparseable") unless value.is_a?(String)
         return binary(spec, value) if spec.profile.is_a?(Hash) && spec.profile["name"] == "binary"
+        return formula(spec, value) if spec.formula
 
         answer = normalize(value, case_sensitive: spec.case_sensitive)
         return Closed.invalid("empty") if answer.empty?
@@ -85,6 +89,46 @@ module Grading
         return Closed.result("near_miss", normalized: answer, matched: near_of(spec, answer, accepted, entries)) if !other_word && near_miss?(spec, answer, accepted)
 
         Closed.result("wrong", normalized: answer)
+      end
+
+      # A spreadsheet formula (`formula: sheet`, D-413). Right when it equals the key or an accepted formula after `normalize_formula`; a declared
+      # error value that it equals is that typical error; else wrong. Nothing else is read: a different function name, a different reference, a
+      # trailing `;` or `.` are wrong, never a slip.
+      def formula(spec, value)
+        answer = normalize_formula(value)
+        return Closed.invalid("empty") if answer.empty?
+
+        entries = ([ spec.answer ] + spec.accept).map(&:to_s)
+        if (i = entries.index { |t| normalize_formula(t) == answer })
+          return Closed.result("correct", normalized: answer, matched: { kind: i.zero? ? "key" : "accept", value: entries[i] })
+        end
+
+        declared = spec.error_values.select { |_code, v| normalize_formula(v.to_s) == answer }
+        return Closed.result("wrong", normalized: answer) if declared.empty?
+
+        code, written = declared.first
+        Closed.result("typical_error", error_codes: declared.map(&:first).uniq, normalized: answer, matched: { kind: "error", value: written, code: code })
+      end
+
+      # A formula as the sheet reads it: invisible characters out, quotes and apostrophes unified, the leading `=` dropped, every space outside a
+      # string literal ("...") dropped, the case outside the literals folded. A literal is kept exactly as written (its spaces, its case, a doubled
+      # quote inside it); one that is never closed runs to the end. Nothing is stripped from the end: a trailing `;` or `.` stays.
+      def normalize_formula(text)
+        s = text.unicode_normalize(:nfc).gsub(INVISIBLE, "").gsub(APOSTROPHES, "'").gsub(QUOTES, '"')
+        s = s.sub(/\A[[:space:]]*=?/, "")
+        out = +""
+        in_literal = false
+        s.each_char do |ch|
+          if ch == '"'
+            in_literal = !in_literal
+            out << ch
+          elsif in_literal
+            out << ch
+          elsif !ch.match?(/[[:space:]]/)
+            out << ch.downcase
+          end
+        end
+        out
       end
 
       # [[code, value as written]] of the declared error values that the answer equals (or, with contractions on, reads as), in the order of the catalogue.
@@ -164,7 +208,9 @@ module Grading
       # then the direction of an accent, then (contractions "en") a reading of what was typed that the accepted text has, except the one
       # that is +b+ itself as a declared error value. Used to see that an accepted text and a declared error value are the same answer (the
       # accept list is tried first, so the error could never fire): an accept entry "'s got" does not swallow the error value "is got".
-      def same_answer?(a, b, case_sensitive: false, contractions: nil)
+      def same_answer?(a, b, case_sensitive: false, contractions: nil, formula: nil)
+        return normalize_formula(a.to_s) == normalize_formula(b.to_s) if formula == "sheet"
+
         x = normalize(a.to_s, case_sensitive: case_sensitive)
         y = normalize(b.to_s, case_sensitive: case_sensitive)
         x == y || fold_direction(x) == fold_direction(y) || (contractions == "en" && Contractions.accepts?(x, y, case_sensitive: case_sensitive, except: [ y ]))

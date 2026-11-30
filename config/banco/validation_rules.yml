@@ -13,6 +13,7 @@
 # lesson2.types, the per-type caps of the 26 new diagram types. No existing number changes.
 # v10: topics outside the programme (D-324): course.extra_source and the extra_topic pool numbers; an acronym alone in
 # parentheses («prodotto interno lordo (PIL)») passes the ALL-CAPS rule; ISO, RAW, LED, GPS, UTC, GIS, UNESCO join caps_allowlist.
+# D-413 (no bump, a list is not a number): caps_allowlist took the standard acronyms of the subjects (IUPAC, BCE, IRPEF, SQL, URSS …); lesson2.mistakes.last (8) is also the block cap of the mistakes card.
 # v11: course.official_programme_subjects (D-344): for a subject the seconda source does not cover (physical_education) the official
 # programme is its programme: its course skills, lessons and graph cite course.extra_source where the others cite seconda_source.
 # v12: practice.matching_rows_warn, matching_rows_max and judge_min_rows (D-370): W-MATCHING-ROWS above 4 rows of a practice matching, E-MATCHING-ROWS above 6,
@@ -69,7 +70,7 @@ readability:
   min_gulpease_words: 25
   passage_min_gulpease: 40    # W-PASSAGE-READABILITY
   # ALL-CAPS words of 3 or more letters are errors except these acronyms and one alone in parentheses: «(PIL)» (D-324).
-  caps_allowlist: [IVA, PIL, DNA, RNA, ATP, USA, UE, ONU, NATO, SPQR, HTML, CSS, CPU, RAM, ROM, URL, PDF, IBAN, SMS, OK, EUR, MCD, MCM, ISBN, MM, CM, KG, ATM, DDT, ASCII, RGB, USB, SSD, HDD, LAN, WAN, BIOS, CSV, ISO, RAW, LED, GPS, UTC, GIS, UNESCO]
+  caps_allowlist: [IVA, PIL, DNA, RNA, ATP, USA, UE, ONU, NATO, SPQR, HTML, CSS, CPU, RAM, ROM, URL, PDF, IBAN, SMS, OK, EUR, MCD, MCM, ISBN, MM, CM, KG, ATM, DDT, ASCII, RGB, USB, SSD, HDD, LAN, WAN, BIOS, CSV, ISO, RAW, LED, GPS, UTC, GIS, UNESCO, IUPAC, BCE, ADP, PCR, OGM, HIV, PVC, FMI, OMC, IRPEF, IRES, IRAP, INPS, INAIL, ISTAT, PMI, SRL, SPA, SAS, SNC, GDPR, CEDU, TFUE, TUE, PNRR, CCNL, TFR, IMU, ISEE, ROI, ROE, ROA, EBIT, SWOT, CRM, ERP, FIFO, LIFO, POS, PIN, SEPA, SWIFT, GPU, API, SQL, XML, JSON, HTTP, HTTPS, DNS, TCP, UDP, VPN, PNG, JPG, JPEG, GIF, PHP, SSH, FTP, SMTP, LCD, OLED, HDMI, AND, NOT, XOR, NAND, NOR, URSS, CEE, CECA, OCSE, OPEC, UNICEF, FAO, OMS, GMT, BRICS, ASEAN, NAFTA, CONI, FIFA, UEFA, IMC, BMI, DVD, BBC]
   banned_phrases:             # E-PHRASE: exam-gaming, self-certification, personalisation
     - la risposta che cercano
     - cosa scrivere

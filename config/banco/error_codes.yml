@@ -8,7 +8,7 @@
 #   reviewer and the teacher (W-).
 # stage: where the code is raised (schema, ruby, chrome, roundtrip, verify,
 #   blueprint, review, grading, api).
-version: 48
+version: 49
 
 validation:
   # Skill graph (synchronous).
@@ -276,6 +276,7 @@ api:
   E-VIEW-PATH: { http: 422, description: "The view link's path is not a teacher page (/teacher and below, never /teacher/preview, at most 300 characters) or its minutes are not a whole number from 5 to 1440; the field says which." }
   E-VIEW-LIMIT: { http: 429, description: "The token already has 20 active view links; revoke one (banco view-link revoke) or wait for one to expire." }
   E-RETRY-REFUSED: { http: 409, description: "A retry (`banco lesson render REV --retry`, `banco work retry REV`) is only for a render that failed on the server's time limits alone and for a validation that timed out or is stuck without a verdict; the latest row of this revision is neither (D-402)." }
+  E-BUSY: { http: 503, description: "The database was busy: another request held its write lock for longer than the busy timeout (5 s). Nothing was stored; the answer carries `retry_after` (seconds) and a Retry-After header, and the CLI asks again by itself up to three times (D-413)." }
 
 # What the grader says about one answer (attempt_gradings.verdict).
 verdicts:

@@ -1,6 +1,6 @@
 ---
 name: lesson-chemistry
-version: 2
+version: 3
 formats: banco.lesson/2
 ---
 
@@ -33,7 +33,7 @@ The `tag` of a step in a procedure, an example or a solution:
 - `subscript` (Leggi i pedici), icon `subscript`.
 - `coefficient` (Moltiplica per il coefficiente), icon `x`.
 - `count` (Conta gli atomi), icon `sigma`.
-- `classify` (Elemento o composto?), icon `boxes`.
+- `classify` (Classifica: elemento o composto, metallo o non metallo, whatever the card sorts), icon `boxes`.
 - `axes` (Leggi gli assi), icon `move-horizontal`.
 - `plateau` (Trova le soste), icon `thermometer`.
 - `read` (Leggi il valore), icon `scan-eye`.

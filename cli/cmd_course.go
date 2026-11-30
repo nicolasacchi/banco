@@ -213,12 +213,13 @@ func runLessonRender(e *env, args []string) error {
 }
 
 // lesson shots REV --dir D: the screenshots of the render check (D-249, A12.2), one WebP per card and viewport, so that
-// a multimodal reviewer looks at every card. Files are named card-NN_WIDTHxHEIGHT-theme.webp (card-00 is the cover, with the lesson's hero figure); a further
-// state of a card (D-311: another exercise of «Prova tu», the closed parts opened) is card-NN-STATE_WIDTHxHEIGHT-theme.webp.
+// a multimodal reviewer looks at every card. Files are named revREV-card-NN_WIDTHxHEIGHT-theme.webp (card-00 is the cover, with the lesson's hero figure); a further
+// state of a card (D-311: another exercise of «Prova tu», the closed parts opened) is revREV-card-NN-STATE_WIDTHxHEIGHT-theme.webp. The revision is in the name (D-413), so
+// the shots of two revisions in one folder never overwrite each other.
 func runLessonShots(e *env, args []string) error {
 	fs := flag.NewFlagSet("lesson shots", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
-	dir := fs.String("dir", "", "folder for the images (default $TMPDIR/banco-work/lesson-shots-REV)")
+	dir := fs.String("dir", "", "folder for the images (default $TMPDIR/banco-work/lesson-shots-REV); the files are named revREV-card-NN_..., so a folder may be shared by revisions")
 	fs.Bool("json", false, "JSON output (the default)")
 	pos, err := parseFlags(fs, args)
 	if err != nil {
@@ -263,13 +264,13 @@ func runLessonShots(e *env, args []string) error {
 		if err != nil {
 			return err
 		}
-		name := fmt.Sprintf("card-%02d_%s.webp", s.Card, s.Viewport)
+		name := fmt.Sprintf("rev%s-card-%02d_%s.webp", rev, s.Card, s.Viewport)
 		file := map[string]any{"card": s.Card, "viewport": s.Viewport}
 		if s.State != "" {
 			if !shotStateRe.MatchString(s.State) {
 				return newErr(ExitServer, "E-HTTP", "state", "the server named a shot state "+strconv.Quote(s.State)+" that is not exN, open, tr, exN-open or exN-tr", "banco health")
 			}
-			name = fmt.Sprintf("card-%02d-%s_%s.webp", s.Card, s.State, s.Viewport)
+			name = fmt.Sprintf("rev%s-card-%02d-%s_%s.webp", rev, s.Card, s.State, s.Viewport)
 			file["state"] = s.State
 		}
 		if err := writeFile(filepath.Join(target, name), data); err != nil {

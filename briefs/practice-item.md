@@ -1,6 +1,6 @@
 ---
 name: practice-item
-version: 7
+version: 8
 formats: banco.item/1
 ---
 
@@ -141,6 +141,21 @@ student text is written twice**, and both texts are yours to write: never leave 
 ### Contractions (D-398)
 
 The grader reads contractions both ways (D-398): `isn't` and `is not` are the same answer, so a contraction cannot be accepted when its full form is an error value (or the reverse); it is `E-ACCEPT-IS-ERROR`. Declare the contraction in `accept` only when its full form is also right.
+
+### A typed spreadsheet formula: `"formula": "sheet"` (D-413)
+
+A `normalized_text` item whose answer is a spreadsheet formula (`=A2&" "&B2`, `=INDIRETTO(C2)`, `=SE(A1>5;"Sì";"No")`) takes the item-level option `"formula": "sheet"` (item root or sub item). Without it the answer is graded as a
+sentence: spaces and quotation marks count, a trailing `;` or `.` is dropped, and you would have to list every spacing in `accept` (at most 20). With it the grader reads the formula as a sheet does:
+
+- **Spaces outside a string literal are nothing**: `=INDIRETTO ( C2 )`, `INDIRETTO(C2 )` and `=A2 & " " & B2` are the key `=INDIRETTO(C2)` and `=A2&" "&B2`.
+- **A string literal (between `"` quotation marks) is exact**: its spaces, its case, its accents. `"  "` (two spaces) is not `" "`; `"Sì"` is not `"sì"` or `"Si"`.
+- **The case outside the literals is nothing**: `=indiretto(c2)` is `=INDIRETTO(C2)`.
+- **A leading `=` is nothing**, in the answer and in `key` and `accept` alike: `INDIRETTO(C2)` is right for `=INDIRETTO(C2)`.
+- **Nothing is dropped at the end**: `=INDIRETTO(C2);` and `=INDIRETTO(C2).` are wrong. Argument marks (`;`) and the decimal comma are kept as typed.
+- No accent slip, typo («ci sei quasi» still reads the typed text), contraction or whole-sentence reading applies: a different function name or reference is wrong, or the declared error value it equals (an error value is read the same way, so
+  `E-ACCEPT-IS-ERROR` compares formulas as the grader does).
+
+Write the key with the spacing a sheet shows, grade a few spacings with `banco item grade` before you submit, and say in `answer_format_it` that the formula starts with `=` only if you want the student to write it.
 
 ### Form material is not translated (`translate_material: false`)
 

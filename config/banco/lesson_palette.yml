@@ -306,7 +306,7 @@ step_tags:
     subscript: {label_it: "Leggi i pedici", icon: subscript}
     coefficient: {label_it: "Moltiplica per il coefficiente", icon: x}
     count: {label_it: "Conta gli atomi", icon: sigma}
-    classify: {label_it: "Elemento o composto?", icon: boxes}
+    classify: {label_it: "Classifica", icon: boxes}
     axes: {label_it: "Leggi gli assi", icon: move-horizontal}
     plateau: {label_it: "Trova le soste", icon: thermometer}
     read: {label_it: "Leggi il valore", icon: scan-eye}

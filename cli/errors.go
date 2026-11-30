@@ -28,9 +28,15 @@ type CLIError struct {
 	Reason   string            `json:"reason,omitempty"`
 	Codes    []string          `json:"codes,omitempty"`
 	Findings []json.RawMessage `json:"findings,omitempty"`
-	DryRun   bool              `json:"dry_run,omitempty"`
-	exit     int
-	onStdout bool // the answer of a dry run: its JSON is the output, on stdout, whatever the exit code
+	// Place is the field's JSON pointer said with the numbers of the grade commands, counted from 1 («card 7, block 2», D-413); Words is the lesson's word count
+	// of a lesson submit that was refused, with its card and block breakdown.
+	Place string          `json:"place,omitempty"`
+	Words json.RawMessage `json:"words,omitempty"`
+	// RetryAfter is the seconds the server asks for with E-BUSY (its database was busy, nothing was stored).
+	RetryAfter int  `json:"retry_after,omitempty"`
+	DryRun     bool `json:"dry_run,omitempty"`
+	exit       int
+	onStdout   bool // the answer of a dry run: its JSON is the output, on stdout, whatever the exit code
 }
 
 func (e *CLIError) Error() string { return fmt.Sprintf("%s: %s", e.Code, e.Message) }

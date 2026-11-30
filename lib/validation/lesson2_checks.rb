@@ -414,6 +414,7 @@ module Validation
         blocks = card["blocks"]
         extra = card["level"] == "extra"
         lo, hi = rule(:blocks_per_card)
+        hi = [ hi, rule(:mistakes).last ].max if card["role"] == "mistakes" # D-413: the mistakes card holds as many mistake blocks as the lesson may have (3 to 8)
         add("E-CARD-BLOCKS", base, "the card has #{blocks.size} blocks (#{lo} to #{hi})", line: line) unless (lo..hi).cover?(blocks.size)
         # wave 2 (rules version 9): one source, one dialogue, one reveal with options or one oral per card
         blocks.filter_map { |b| Lessons::Blocks.single_kind(b) }.tally.each do |kind, n|

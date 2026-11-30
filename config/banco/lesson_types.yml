@@ -149,5 +149,7 @@ check_options:
   # available only while that table is written (a test holds this): without it the option would grade as if it were off. English typed answers have
   # it on whether or not the check says so; the option stays for a check that wants it written down.
   contractions: {field: contractions, applies_to: [normalized_text], status: available, schema: final, batch: w2-1, track: T1}
+  # formula: sheet (D-413) reads a typed answer as a spreadsheet formula (Grading::Closed::Text.formula); no vetted table behind it.
+  formula: {field: formula, applies_to: [normalized_text], status: available, schema: final, batch: w2-1, track: T1}
   thousands: {field: thousands, applies_to: [number], status: available, schema: final, batch: w2-1, track: T1}
   reachable_ok: {field: reachable_ok_it, applies_to: all, status: available, schema: final, batch: w2-1, track: T1}

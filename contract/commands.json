@@ -326,6 +326,9 @@
       "path": "/api/v1/lesson-revisions/:revision/shots",
       "args": ["revision"],
       "flags": ["--dir"],
+      "flag_help": {
+        "--dir": "the folder for the images; each file is named revREV-card-NN_WIDTHxHEIGHT-theme.webp (revREV-card-NN-STATE_... for a further state), so the shots of two revisions in one folder never overwrite each other; look only at the files this command lists"
+      },
       "error_codes": ["E-AUTH", "E-NOT-FOUND"]
     },
     {
@@ -335,7 +338,7 @@
       "path": "/api/v1/item-revisions/:revision/shots",
       "args": ["revision"],
       "flags": ["--dir", "--wait", "--force", "--timeout", "--progress"],
-      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-ITEM-NOT-PASSED", "E-CHROME-UNAVAILABLE"]
+      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-ITEM-NOT-PASSED", "E-CHROME-UNAVAILABLE", "E-BUSY"]
     },
     {
       "name": "item grade",
@@ -353,6 +356,10 @@
       "path": "/api/v1/lesson-revisions/:revision/grade",
       "args": ["revision"],
       "flags": ["--check", "--answer", "--answers-file", "--ids", "--file"],
+      "flag_help": {
+        "--ids": "the word lesson or shown, never a list of ids: it says which ids a tiles, ordering or matching answer is written in. lesson: the ids as lesson.md names them (a1, b2). shown: the ids of the preview's shuffle (e1.., l1.. and r1..: the place of a tile or a row as the student's page shows it, counted from 1). Without --ids an answer is read as shown ids when they fit, else as the lesson's own. A matching is graded with --ids lesson --answer '{\"l1\":\"r1\",\"l2\":\"r2\"}' (the object left id to right id); a tiles or ordering answer is the ids in the order built, a,b,c or a JSON list",
+        "--check": "CARD.BLOCK, CARD.BLOCK.stepN, CARD.BLOCK.exN or CARD.BLOCK.exN.P: the n of the card and of the block, counted from 1, as the `place` of a finding says them"
+      },
       "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND"]
     },
     {
