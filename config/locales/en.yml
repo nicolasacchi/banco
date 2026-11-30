@@ -128,7 +128,7 @@ en:
         - "When you have finished, press Send."
         - "If you don't know, press I don't know."
       number:
-        - "Write only the number."
+        - "Write only the number, in digits."
         - "For decimals use a comma, for example 0,75."
         - "For a negative number put the minus sign in front, for example -5."
       number_unit:
@@ -195,9 +195,9 @@ en:
         tiles: "Questions with words to put in a row"
         select: "Questions to tap on the picture"
   items:
-    number_scientific_label: "Write the number in scientific notation, for example 3,2 x 10^5 (x to multiply, ^ for the exponent). For decimals use a comma."
-    number_label: "Write the number. For decimals use a comma."
-    number_integer_label: "Write the whole number."
+    number_scientific_label: "Write the number in digits, in scientific notation, for example 3,2 x 10^5 (x to multiply, ^ for the exponent). For decimals use a comma."
+    number_label: "Write the number in digits. For decimals use a comma."
+    number_integer_label: "Write the whole number in digits."
     fraction_numerator: "Numerator"
     fraction_denominator: "Denominator"
     fraction_whole: "Whole part"

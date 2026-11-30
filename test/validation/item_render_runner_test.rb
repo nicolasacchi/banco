@@ -175,7 +175,7 @@ class ItemRenderRunnerTest < ActiveSupport::TestCase
     texts = [ whole, decimal, accepted ].map do |revision|
       Validation::ChromeRunner.session { |session| session.context { |ctx| open_host(ctx, revision).evaluate("document.body.innerText") } }
     end
-    assert_includes texts[0], "Scrivi il numero intero."
+    assert_includes texts[0], "Scrivi il numero intero con le cifre."
     refute_includes texts[0], "decimali"
     assert_includes texts[1], "Per i decimali usa la virgola."
     assert_includes texts[2], "Per i decimali usa la virgola.", "an accepted decimal form is a decimal answer"
