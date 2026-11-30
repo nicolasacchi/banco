@@ -8,6 +8,8 @@
 #     figure and whose blank asks the kind of a cell the figure labels only "Seconda cellula" (9); select over two cells, with no chips (10).
 #   `nested`: the levels of the body with the organelles inside the cell and a focus that moves out (11); select over the levels (12: the stem names
 #     the level, the boxes show only the examples, so the student must know that the brain is an organ).
+#   `cell`, D-415: the lysosomes, the cytoskeleton and the rough and the smooth reticulum of an animal cell, one state each (13), a plant cell with the
+#     split reticulum and the cytoskeleton, named on a tap (14), select over the parts that tell the smooth reticulum from the rough one (15).
 schema: banco.lesson/2
 key: ripasso.biology.gallery-science
 kind: ripasso
@@ -254,4 +256,55 @@ errors:
   - {answer: ['tissue'], message_it: "Tante cellule nervose vicine sono un tessuto. Un organo è fatto di più tessuti, come il cervello."}
   - {answer: ['system'], message_it: "Il sistema nervoso è un apparato: più organi che lavorano insieme. Uno di quegli organi è il cervello."}
 explain_it: "L'organo è il cervello: è fatto di più tessuti."
+:::
+
+# Altre parti della cellula
+
+## Gli organuli che lavorano {idea icon=scan-eye id=organelli}
+
+Il **citoscheletro** tiene la forma. I **lisosomi** digeriscono. Il reticolo **rugoso** ha i ribosomi attaccati, quello **liscio** no.
+
+::: diagram cell
+alt_it: "Una cellula animale con il nucleo, i mitocondri, il reticolo rugoso con dei puntini sopra, il reticolo liscio fatto di tubi, l'apparato di Golgi, le vescicole, i lisosomi e il citoscheletro, dei fili lunghi nel citoplasma."
+labels: all
+cells:
+  - {kind: animal, parts: [membrane, cytoplasm, nucleus, ribosomes, mitochondria, er_rough, er_smooth, golgi, vesicles, lysosome, cytoskeleton]}
+states:
+  - {op_it: "Tutti gli organuli"}
+  - {op_it: "I lisosomi", highlight: [lysosome]}
+  - {op_it: "Il citoscheletro", highlight: [cytoskeleton]}
+  - {op_it: "Il reticolo rugoso", highlight: [er_rough]}
+  - {op_it: "Il reticolo liscio", highlight: [er_smooth], paths: [{from: er_rough, to: golgi, label_it: "proteine in viaggio"}]}
+:::
+
+## Il reticolo della pianta {idea icon=leaf id=reticolo-pianta}
+
+Anche la cellula vegetale ha il reticolo rugoso e quello liscio, e il citoscheletro. **Non** ha i lisosomi.
+
+::: diagram cell
+alt_it: "Una cellula vegetale: la parete, il vacuolo, i cloroplasti, il reticolo rugoso con dei puntini sopra, il reticolo liscio fatto di tubi e il citoscheletro, dei fili lunghi nel citoplasma."
+labels: tap
+cells:
+  - {kind: plant, parts: [wall, membrane, cytoplasm, nucleus, ribosomes, mitochondria, chloroplasts, vacuole, er_rough, er_smooth, golgi, vesicles, cytoskeleton]}
+notes:
+  - {part: er_smooth, text_it: "Qui non ci sono ribosomi: i lipidi nascono nei tubi."}
+:::
+
+## Trova il reticolo liscio {idea icon=eye id=trova-liscio}
+
+::: check select
+prompt_it: "Tocca il reticolo che non ha i ribosomi attaccati."
+diagram:
+  type: cell
+  alt_it: "Una cellula animale senza scritte: delle pieghe con dei puntini sopra, dei tubi che si incrociano, dei cerchi con dei grani dentro e dei fili lunghi."
+  labels: none
+  cells:
+    - {kind: animal, parts: [membrane, cytoplasm, nucleus, ribosomes, er_rough, er_smooth, lysosome, cytoskeleton]}
+targets: parts
+pick: one
+answer: ['c1.er_smooth']
+errors:
+  - {answer: ['c1.er_rough'], message_it: "Quello è il reticolo rugoso: ha i ribosomi attaccati, i puntini. Cerca i tubi senza puntini."}
+  - {answer: ['c1.cytoskeleton'], message_it: "Quelli sono i fili del citoscheletro: non sono un reticolo di membrane."}
+explain_it: "Il reticolo liscio è fatto di tubi di membrana, senza ribosomi attaccati."
 :::

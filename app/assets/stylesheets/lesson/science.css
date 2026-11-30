@@ -132,9 +132,13 @@
   --cp-chloroplasts-fill: #cde8c0; --cp-chloroplasts-line: #2b7330;
   --cp-vacuole-fill: #d8e9fa; --cp-vacuole-line: #2a5ca6;
   --cp-er-fill: #d5edef; --cp-er-line: #1f6c7a;
+  --cp-er_rough-fill: #d5edef; --cp-er_rough-line: #1f6c7a;
+  --cp-er_smooth-fill: #d3efe0; --cp-er_smooth-line: #1d7a4e;
   --cp-golgi-fill: #f4e8bf; --cp-golgi-line: #7c6000;
   --cp-vesicles-fill: #f4e8bf; --cp-vesicles-line: #7c6000;
   --cp-flagellum-fill: #e8e2d4; --cp-flagellum-line: #5a5344;
+  --cp-lysosome-fill: #f8dcec; --cp-lysosome-line: #a3246f;
+  --cp-cytoskeleton-fill: #e0e3f7; --cp-cytoskeleton-line: #3b45a8;
 }
 @media not print {
   :root[data-theme="dark"], .l2-box[data-theme="dark"] {
@@ -149,9 +153,13 @@
     --cp-chloroplasts-fill: #2c4530; --cp-chloroplasts-line: #93d38d;
     --cp-vacuole-fill: #26364b; --cp-vacuole-line: #94bbf0;
     --cp-er-fill: #223c40; --cp-er-line: #80cad4;
+    --cp-er_rough-fill: #223c40; --cp-er_rough-line: #80cad4;
+    --cp-er_smooth-fill: #1f4030; --cp-er_smooth-line: #7fd6a6;
     --cp-golgi-fill: #423b21; --cp-golgi-line: #e1c75e;
     --cp-vesicles-fill: #423b21; --cp-vesicles-line: #e1c75e;
     --cp-flagellum-fill: #3a372f; --cp-flagellum-line: #d3cbb6;
+    --cp-lysosome-fill: #4a2a3c; --cp-lysosome-line: #f08cc6;
+    --cp-cytoskeleton-fill: #2c3050; --cp-cytoskeleton-line: #a3acf2;
   }
 }
 .dg-cell .dg-svg { margin: 0 auto; }
@@ -167,9 +175,18 @@
 .dg-cp-chloroplasts { fill: var(--cp-chloroplasts-fill); stroke: var(--cp-chloroplasts-line); }
 .dg-cp-vacuole { fill: var(--cp-vacuole-fill); stroke: var(--cp-vacuole-line); }
 .dg-cp-er { fill: var(--cp-er-fill); stroke: var(--cp-er-line); stroke-width: 2; }
+.dg-cp-er_rough { fill: var(--cp-er_rough-fill); stroke: var(--cp-er_rough-line); stroke-width: 2; }
+.dg-cp-er_smooth { fill: var(--cp-er_smooth-fill); stroke: var(--cp-er_smooth-line); stroke-width: 2; }
 .dg-cp-golgi { fill: var(--cp-golgi-fill); stroke: var(--cp-golgi-line); stroke-width: 2; }
 .dg-cp-vesicles { fill: var(--cp-vesicles-fill); stroke: var(--cp-vesicles-line); stroke-width: 2; }
+.dg-cp-lysosome { fill: var(--cp-lysosome-fill); stroke: var(--cp-lysosome-line); stroke-width: 2; }
+.dg-cp-cytoskeleton { fill: none; stroke: var(--cp-cytoskeleton-line); stroke-width: 1.8; }
 .dg-cp-flagellum { fill: none; stroke: var(--cp-flagellum-line); stroke-width: 3; }
+/* the rough reticulum carries ribosomes on it; the smooth one is hollow tubes (a line and a lighter core); a lysosome holds grains of enzymes; the cytoskeleton is fibres (D-415) */
+.dg-cp-er_rough.dg-cp-dot { fill: var(--cp-ribosomes-fill); stroke: var(--cp-ribosomes-line); stroke-width: 1; }
+.dg-cp.dg-cp-tube { fill: none; stroke-width: 7; }
+.dg-cp.dg-cp-tubecore { fill: none; stroke: var(--cp-er_smooth-fill); stroke-width: 3.5; }
+.dg-cp.dg-cp-grain { fill: var(--cp-lysosome-line); stroke: none; }
 .dg-cp.dg-cp-ink { fill: none; }
 .dg-cp.dg-cp-edge { stroke-width: 3.5; }
 .dg-cp.dg-cp-thin { stroke-width: 1.2; }
@@ -180,13 +197,22 @@
 .dg-cp.is-lit { stroke-width: 4; }
 .dg-cp.is-lit.dg-cp-edge, .dg-cp.is-lit.dg-cp-tail { stroke-width: 5; }
 .dg-cp.is-lit.dg-cp-dot { stroke-width: 1.5; }
+.dg-cp.is-lit.dg-cp-tube { stroke-width: 8; }
+.dg-cp.is-lit.dg-cp-tubecore { stroke-width: 3.5; }
+.dg-cp.is-lit.dg-cp-fibre { stroke-width: 3.2; }
 .dg-cp-cytoplasm.is-lit { fill: color-mix(in srgb, var(--r-common-highlight-tint, #fff1a8) 55%, var(--cp-cytoplasm-fill)); }
 .dg-cp-halo { fill: none; stroke: var(--r-common-highlight-tint, #fff1a8); stroke-width: 11; stroke-linejoin: round; stroke-linecap: round; }
 .dg-cp-halo.dg-cp-halo-dot { stroke-width: 6; }
+.dg-cp-halo.dg-cp-halo-tube { stroke-width: 15; }
+.dg-cp-halo.dg-cp-halo-fibre { stroke-width: 8; }
 /* select mode (L3): every part in one neutral line style, no part name in a class */
 .dg-cp.dg-cp-neutral { fill: color-mix(in srgb, var(--text) 5%, var(--surface)); stroke: var(--text); stroke-width: 2; }
 .dg-cp.dg-cp-neutral.dg-cp-ink { fill: none; }
 .dg-cp.dg-cp-neutral.dg-cp-dot { fill: var(--text); stroke-width: 1; }
+.dg-cp.dg-cp-neutral.dg-cp-tube { fill: none; stroke-width: 6; }
+.dg-cp.dg-cp-neutral.dg-cp-tubecore { fill: none; stroke: var(--surface); stroke-width: 2.4; }
+.dg-cp.dg-cp-neutral.dg-cp-grain { fill: var(--text); stroke: none; }
+.dg-cp.dg-cp-neutral.dg-cp-fibre { stroke-width: 1.4; }
 .dg-cp.dg-cp-neutral.dg-cp-zonefill { fill: none; stroke: none; }
 .dg-cp.dg-cp-neutral.dg-cp-nucleolus { fill: var(--text); stroke: none; }
 .dg-cp.dg-cp-neutral.dg-cp-thread { stroke-width: 1.4; } /* the tangle of DNA under its target: lighter than the target's outline */
@@ -218,8 +244,9 @@
 }
 @media (forced-colors: active) {
   .dg-cp, .dg-cp.dg-cp-neutral { fill: Canvas; stroke: CanvasText; }
-  .dg-cp.dg-cp-ink, .dg-cp.dg-cp-zonefill { fill: none; }
-  .dg-cp.dg-cp-dot, .dg-cp.dg-cp-nucleolus { fill: CanvasText; }
+  .dg-cp.dg-cp-ink, .dg-cp.dg-cp-zonefill, .dg-cp.dg-cp-tube, .dg-cp.dg-cp-tubecore { fill: none; }
+  .dg-cp.dg-cp-tubecore { stroke: Canvas; }
+  .dg-cp.dg-cp-dot, .dg-cp.dg-cp-nucleolus, .dg-cp.dg-cp-grain { fill: CanvasText; }
   .dg-cp.is-dim { opacity: 1; stroke: GrayText; }
   .dg-cp-halo { stroke: Highlight; }
   .dg-cleader, .dg-cpath { stroke: CanvasText; }

@@ -417,3 +417,91 @@ test("nested: the page's select figure (positional ids, one neutral label: the s
     assert.match(mods.nested.describe(v.data, { mode: "select" }), /Gli esempi, dal più grande al più piccolo: corpo umano, apparato circolatorio/)
   }
 })
+
+// ---- D-415: the lysosomes, the cytoskeleton and the two kinds of reticulum ----------------------------------------------------------------
+
+const classes = (scene, part) => scene.shapes.filter((s) => new RegExp(`^dg-cp dg-cp-${part}\\b`).test(s.cls ?? ""))
+const numbersOf = (d) => [...d.matchAll(/-?\d+(?:\.\d+)?/g)].map((m) => Number(m[0]))
+const boxOf = (shapes) => {
+  const pts = shapes.flatMap((s) => { const n = numbersOf(s.d); return n.filter((_, i) => i % 2 === 0).map((x, i) => [x, n[2 * i + 1]]) })
+  return { x0: Math.min(...pts.map((p) => p[0])), x1: Math.max(...pts.map((p) => p[0])), y0: Math.min(...pts.map((p) => p[1])), y1: Math.max(...pts.map((p) => p[1])) }
+}
+
+test("cell D-415: the animal cell draws two lysosomes with grains, six fibres under the organelles, the rough reticulum with its ribosomes and the smooth one as three tubes", () => {
+  const data = named("cell", "cell-animal-organelles")
+  for (const width of [360, 738, 1250]) {
+    const scene = lay(data, { width })
+    assert.equal(scene.error, undefined)
+    const lysosomes = classes(scene, "lysosome")
+    assert.equal(lysosomes.filter((s) => !s.cls.includes("dg-cp-grain")).length, 2, `${width}: two sacs`)
+    assert.equal(lysosomes.filter((s) => s.cls.includes("dg-cp-grain")).length, 6, `${width}: three grains in each`)
+    const fibres = classes(scene, "cytoskeleton").filter((s) => s.cls.includes("dg-cp-fibre"))
+    assert.equal(fibres.length, 6)
+    const order = scene.shapes.map((s) => s.cls ?? "")
+    const firstOrganelle = order.findIndex((c) => /dg-cp-(nucleus|mitochondria|er_rough|golgi|lysosome) /.test(`${c} `))
+    assert.ok(order.lastIndexOf(fibres.at(-1).cls) >= 0 && scene.shapes.lastIndexOf(fibres.at(-1)) < firstOrganelle, `${width}: the fibres are drawn before every organelle`)
+    assert.equal(classes(scene, "er_rough").filter((s) => s.cls.includes("dg-cp-dot")).length >= 5, true, "the rough reticulum has ribosomes on it")
+    assert.equal(classes(scene, "er_rough").filter((s) => !s.cls.includes("dg-cp-dot") && s.kind === "path").length, 3, "three folds")
+    assert.equal(classes(scene, "er").length, 0, "er is the whole reticulum: not drawn beside the two")
+    const tubes = classes(scene, "er_smooth").filter((s) => s.cls.includes("dg-cp-tube ") || s.cls.endsWith("dg-cp-tube"))
+    assert.equal(tubes.length, 3)
+    assert.equal(classes(scene, "er_smooth").filter((s) => s.cls.includes("dg-cp-tubecore")).length, 3)
+    // no ribosome of the cytoplasm lies in the room of the smooth reticulum, nor on its tubes
+    const room = boxOf(tubes)
+    const inside = classes(scene, "ribosomes").filter((s) => s.cls.includes("dg-cp-dot") && s.cx > room.x0 && s.cx < room.x1 && s.cy > room.y0 && s.cy < room.y1)
+    assert.equal(inside.length, 0, `${width}: a ribosome on the smooth reticulum`)
+  }
+})
+
+test("cell D-415: the plant cell has the split reticulum and the fibres, no lysosome; the bacterium refuses the cytoskeleton and the reticulum", () => {
+  const scene = lay(named("cell", "cell-plant-split-er"), { width: 360 })
+  assert.equal(scene.error, undefined)
+  assert.equal(classes(scene, "lysosome").length, 0)
+  assert.equal(classes(scene, "cytoskeleton").filter((s) => s.cls.includes("dg-cp-fibre")).length, 6)
+  assert.equal(classes(scene, "er_smooth").filter((s) => s.cls.includes("dg-cp-tube ") || s.cls.endsWith("dg-cp-tube")).length, 3)
+  // with the vacuole low the fibres move with the rest of the cell (they are drawn from the same fractions)
+  const low = lay({ ...named("cell", "cell-plant-split-er"), states: [{ op_it: "Tanta acqua" }, { op_it: "Poca acqua", fill: { vacuole: "low" } }] }, { width: 360, state: 1 })
+  assert.equal(low.error, undefined)
+  const sameFibre = (a, b) => a.d !== b.d
+  assert.ok(sameFibre(classes(scene, "cytoskeleton")[0], classes(low, "cytoskeleton")[0]))
+  assert.match(lay(named("cell", "cell-plant-with-lysosome")).error.message, /no lysosomes \(only some plant cells have them\)/)
+  assert.match(lay(named("cell", "cell-bacterium-with-cytoskeleton")).error.message, /eukaryotic cells only/)
+  assert.match(lay(named("cell", "cell-bacterium-with-er-rough")).error.message, /no organelles closed by a membrane/)
+  for (const name of ["cell-er-with-rough", "cell-smooth-then-er"]) {
+    const out = lay(named("cell", name))
+    assert.match(out.error.message, /er is the whole reticulum: list er, or er_rough and er_smooth, not both/)
+    assert.equal(out.error.path, "/cells/0/parts/5", name)
+  }
+})
+
+test("cell D-415: the zones of the new parts stand at least 0.1 of the width from every other zone of their kind (the select targets are 28 px wide at 290 px)", () => {
+  const alias = new Set(["er|er_rough", "er|er_smooth"]) // a cell lists the whole reticulum or its two kinds, never both: they may share a place
+  for (const [kind, zones] of Object.entries(mods.cell.ZONES)) {
+    const names = Object.keys(zones)
+    for (let a = 0; a < names.length; a++) for (let b = a + 1; b < names.length; b++) {
+      if (alias.has(`${names[a]}|${names[b]}`)) continue
+      const d = Math.max(Math.abs(zones[names[a]][0] - zones[names[b]][0]), Math.abs(zones[names[a]][1] - zones[names[b]][1]))
+      assert.ok(d >= 0.1 - 1e-9, `${kind}: ${names[a]} and ${names[b]} are ${d.toFixed(3)} apart`)
+    }
+  }
+  for (const part of ["lysosome", "cytoskeleton", "er_rough", "er_smooth"]) {
+    assert.ok(mods.cell.ZONES.animal[part], `animal has a zone for ${part}`)
+    assert.equal(Boolean(mods.cell.ZONES.plant[part]), part !== "lysosome", `plant ${part}`)
+    assert.equal(mods.cell.ZONES.bacterium[part], undefined)
+  }
+})
+
+test("cell D-415: a figure with labels none says the shapes of the new parts, never their names; a tap names them with their jobs", () => {
+  const data = named("cell", "cell-labels-none-organelles")
+  const said = mods.cell.describe(data, {})
+  assert.match(said, /dei tubi che si incrociano/)
+  assert.match(said, /dei fili lunghi che attraversano la cellula/)
+  assert.match(said, /dei cerchi con dei grani dentro/)
+  assert.doesNotMatch(said, /lisosom|citoschel|reticolo|rugos|liscio/i)
+  const all = lay(named("cell", "cell-animal-organelles"), { width: 738 })
+  const jobs = Object.fromEntries(all.hits.map((h) => [h.id, h.note_it]))
+  assert.equal(jobs["c1.lysosome"], "Digeriscono le sostanze e riciclano gli organuli vecchi.")
+  assert.equal(jobs["c1.er_smooth"], "Una rete di tubi senza ribosomi: produce i lipidi.")
+  assert.match(all.hits.find((h) => h.id === "c1.er_rough").name, /^Reticolo endoplasmatico rugoso$/)
+  assert.ok(all.hits.every((h) => h.w >= 24 && h.h >= 24))
+})

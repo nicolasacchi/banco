@@ -42,7 +42,8 @@ const KIND_EN = { bacterium: "bacterium", animal: "animal cell", plant: "plant c
 const SHAPE_IT = {
   wall: "un bordo spesso", membrane: "un bordo sottile", cytoplasm: "l'interno", nucleoid: "un groviglio di filo", nucleus: "un cerchio grande con dei fili dentro",
   dna: "dei fili", ribosomes: "tanti puntini", mitochondria: "dei fagioli con delle pieghe dentro", chloroplasts: "dei fagioli con delle pile di dischi",
-  vacuole: "una grande sacca", er: "delle pieghe intorno al cerchio grande", golgi: "una pila di sacchetti curvi", vesicles: "delle piccole bolle",
+  vacuole: "una grande sacca", er: "delle pieghe intorno al cerchio grande", er_rough: "delle pieghe intorno al cerchio grande con dei puntini sopra", er_smooth: "dei tubi che si incrociano",
+  golgi: "una pila di sacchetti curvi", vesicles: "delle piccole bolle", lysosome: "dei cerchi con dei grani dentro", cytoskeleton: "dei fili lunghi che attraversano la cellula",
   flagellum: "una coda ondulata"
 }
 const FILL_IT = { low: "quasi vuoto: la membrana si stacca dalla parete", mid: "pieno a metà", high: "pieno d'acqua" }
@@ -66,7 +67,9 @@ const SPECIAL = {
   "animal:nucleoid": "a eukaryotic cell keeps its DNA in the nucleus: list nucleus, not nucleoid",
   "plant:nucleoid": "a eukaryotic cell keeps its DNA in the nucleus: list nucleus, not nucleoid",
   "animal:flagellum": "the figure draws a typical animal cell: it has no flagellum",
-  "plant:flagellum": "the figure draws a typical plant cell: it has no flagellum"
+  "plant:flagellum": "the figure draws a typical plant cell: it has no flagellum",
+  "plant:lysosome": "the figure draws a typical plant cell: it has no lysosomes (only some plant cells have them)",
+  "bacterium:cytoskeleton": "the figure draws the cytoskeleton of the eukaryotic cells only: draw it in an animal or a plant cell"
 }
 
 export function partProblem(kind, part) {
@@ -90,6 +93,10 @@ function staticProblem(data) {
       if (bad) return { path: `${at}/parts/${j}`, message: bad }
       if (cell.parts.indexOf(cell.parts[j]) !== j) return { path: `${at}/parts/${j}`, message: `${cell.parts[j]} is listed twice` }
     }
+    // the reticulum is one part (er) or two (er_rough, er_smooth), never both
+    const whole = cell.parts.indexOf("er")
+    const split = [cell.parts.indexOf("er_rough"), cell.parts.indexOf("er_smooth")].filter((x) => x >= 0)
+    if (whole >= 0 && split.length) return { path: `${at}/parts/${Math.max(whole, Math.min(...split))}`, message: "er is the whole reticulum: list er, or er_rough and er_smooth, not both" }
     const missing = [...SHARED.filter((p) => !cell.parts.includes(p)), ...(has(cell, "dna") ? [] : [cell.kind === "bacterium" ? "nucleoid" : "nucleus"])]
     if (missing.length) return { path: `${at}/parts`, message: `every cell has a membrane, cytoplasm, DNA and ribosomes: add ${missing.join(", ")}` }
     if (cell.label_it !== undefined && words(cell.label_it) > LABEL_WORDS) return { path: `${at}/label_it`, message: `a label has ${words(cell.label_it)} words (at most ${LABEL_WORDS})` }
@@ -229,6 +236,19 @@ function thread(cx, cy, r, seed) {
   return pathOf(pts, false)
 }
 
+// The smooth reticulum: three hollow tubes that cross and branch, wandering inside a box (centre cx, cy, half sizes rx, ry), as lists of points.
+function tubes(cx, cy, rx, ry) {
+  const wave = (x0, y0, x1, y1, amp, cycles, phase) => Array.from({ length: 25 }, (_, k) => {
+    const t = k / 24
+    const dx = x1 - x0
+    const dy = y1 - y0
+    const len = Math.hypot(dx, dy) || 1
+    const bend = amp * Math.sin(2 * Math.PI * cycles * t + phase)
+    return [cx + rx * (x0 + dx * t - (dy / len) * bend), cy + ry * (y0 + dy * t + (dx / len) * bend)]
+  })
+  return [wave(-1, -0.45, 1, 0.1, 0.35, 1.25, 0), wave(-1, 0.5, 1, -0.2, 0.35, 1.25, Math.PI), wave(0.05, -0.95, 0.3, 0.95, 0.18, 1, 0)]
+}
+
 // The fixed places of each kind, as fractions of the box width (x and y alike). `zones` are where a part's tap target, number and leader end sit; any two
 // zones of a kind are at least 0.115 of the width apart on one axis, so at the narrowest drawing (240 px) they never touch. `side` is the column of its
 // name in the two-column layout. `dots` are the ribosomes (a small cluster under the zone and a few more).
@@ -242,22 +262,27 @@ const PLACES = {
     nucleus: [0.43, 0.38, 0.125],
     mito: [[0.24, 0.2, -25], [0.66, 0.15, 12], [0.48, 0.64, 4]],
     er: [0.43, 0.38, 0.155, 0.235, 120, 205],
+    smooth: [0.235, 0.595, 0.085, 0.045],
+    lyso: [[0.87, 0.36], [0.585, 0.47]],
+    fibres: [[0.396, 0.286, 0.404, 0.222, 0.332, 0.112], [0.48, 0.293, 0.547, 0.237, 0.596, 0.092], [0.53, 0.389, 0.688, 0.433, 0.904, 0.421], [0.48, 0.467, 0.507, 0.573, 0.617, 0.703], [0.404, 0.477, 0.355, 0.544, 0.346, 0.693], [0.33, 0.371, 0.251, 0.334, 0.1, 0.351]],
     golgi: [0.95, 0.42, [0.15, 0.18, 0.21, 0.24], 152, 208],
     ves: [[0.79, 0.6], [0.665, 0.5], [0.69, 0.29]],
     dots: [[0.62, 0.6], [0.67, 0.64], [0.63, 0.66], [0.69, 0.59], [0.66, 0.57], [0.14, 0.4], [0.12, 0.5], [0.84, 0.25], [0.8, 0.2], [0.36, 0.11], [0.22, 0.32], [0.86, 0.5], [0.3, 0.6]],
-    zones: { membrane: [0.13, 0.16], cytoplasm: [0.33, 0.66], nucleus: [0.424, 0.302], dna: [0.424, 0.43], ribosomes: [0.65, 0.62], mitochondria: [0.66, 0.15], er: [0.247, 0.45], golgi: [0.74, 0.42], vesicles: [0.69, 0.29] },
-    side: { membrane: "left", cytoplasm: "left", nucleus: "left", dna: "left", ribosomes: "right", er: "left", mitochondria: "right", golgi: "right", vesicles: "right" }
+    zones: { membrane: [0.13, 0.16], cytoplasm: [0.33, 0.66], nucleus: [0.424, 0.302], dna: [0.424, 0.43], ribosomes: [0.65, 0.62], mitochondria: [0.66, 0.15], er: [0.247, 0.45], er_rough: [0.247, 0.45], er_smooth: [0.2, 0.59], golgi: [0.74, 0.42], vesicles: [0.69, 0.29], lysosome: [0.87, 0.36], cytoskeleton: [0.13, 0.35] },
+    side: { membrane: "left", cytoplasm: "left", nucleus: "left", dna: "left", ribosomes: "right", er: "left", er_rough: "left", er_smooth: "left", mitochondria: "right", golgi: "right", vesicles: "right", lysosome: "right", cytoskeleton: "left" }
   },
   plant: {
     nucleus: [0.18, 0.22, 0.11],
     mito: [[0.11, 0.5, 80], [0.88, 0.63, 90]],
     er: [0.18, 0.22, 0.135, 0.185, 20, 110],
+    smooth: [0.36, 0.655, 0.06, 0.03],
+    fibres: [[0.13, 0.31, 0.1, 0.46, 0.082, 0.66], [0.22, 0.33, 0.2, 0.5, 0.28, 0.68], [0.3, 0.3, 0.36, 0.45, 0.39, 0.68], [0.29, 0.15, 0.4, 0.09, 0.56, 0.075], [0.46, 0.62, 0.62, 0.665, 0.8, 0.67], [0.84, 0.28, 0.88, 0.42, 0.9, 0.58]],
     golgi: [0.2, 0.85, [0.19, 0.215, 0.24], 247, 293],
     ves: [[0.33, 0.52], [0.36, 0.58]],
     chloro: [[0.42, 0.105, 0], [0.66, 0.105, 0], [0.905, 0.3, 90], [0.905, 0.47, 90], [0.5, 0.66, 0], [0.73, 0.66, 0]],
     dots: [[0.8, 0.09], [0.84, 0.125], [0.865, 0.085], [0.81, 0.14], [0.29, 0.085], [0.33, 0.135], [0.07, 0.41], [0.42, 0.62], [0.6, 0.62]],
-    zones: { wall: [0.036, 0.38], membrane: [0.61, 0.708], cytoplasm: [0.54, 0.11], nucleus: [0.098, 0.248], dna: [0.228, 0.187], ribosomes: [0.83, 0.11], mitochondria: [0.11, 0.5], chloroplasts: [0.905, 0.3], vacuole: [0.57, 0.38], er: [0.235, 0.37], golgi: [0.2, 0.635], vesicles: [0.36, 0.58] },
-    side: { wall: "left", membrane: "right", cytoplasm: "right", nucleus: "left", dna: "left", er: "left", mitochondria: "left", vesicles: "left", golgi: "left", vacuole: "right", chloroplasts: "right", ribosomes: "right" }
+    zones: { wall: [0.036, 0.38], membrane: [0.61, 0.708], cytoplasm: [0.54, 0.11], nucleus: [0.098, 0.248], dna: [0.228, 0.187], ribosomes: [0.83, 0.11], mitochondria: [0.11, 0.5], chloroplasts: [0.905, 0.3], vacuole: [0.57, 0.38], er: [0.235, 0.37], er_rough: [0.235, 0.37], er_smooth: [0.37, 0.655], golgi: [0.2, 0.635], vesicles: [0.335, 0.52], cytoskeleton: [0.086, 0.62] },
+    side: { wall: "left", membrane: "right", cytoplasm: "right", nucleus: "left", dna: "left", er: "left", er_rough: "left", er_smooth: "left", mitochondria: "left", vesicles: "left", golgi: "left", vacuole: "right", chloroplasts: "right", ribosomes: "right", cytoskeleton: "left" }
   }
 }
 
@@ -298,13 +323,29 @@ function geometry(kind, x0, y0, w, cell, eff, opts = {}) {
   const s = (f) => f * w * k
   const zones = {}
   for (const [part, [fx, fy]] of Object.entries({ ...place.zones, ...(select ? SELECT_ZONES[kind] : {}) })) zones[part] = P(fx, fy)
+  // the smooth reticulum's room; no ribosome's dot lies in it (a smooth reticulum has none on it)
+  const smooth = parts.has("er_smooth") ? { centre: P(place.smooth[0], place.smooth[1]), rx: s(place.smooth[2]), ry: s(place.smooth[3]) } : null
+  const inSmooth = (x, y) => !!smooth && ((x - smooth.centre[0]) / (smooth.rx * 1.3)) ** 2 + ((y - smooth.centre[1]) / (smooth.ry * 1.6)) ** 2 < 1
+  // the cytoskeleton: a few long thin fibres from the nucleus to the membrane, drawn under every organelle (a curve each, as fractions)
+  const fibres = () => {
+    if (!parts.has("cytoskeleton")) return
+    for (const [ax, ay, bx, by, ex, ey] of place.fibres) {
+      const q = ([fx, fy]) => P(fx, fy).map(r1).join(" ")
+      const d = `M${q([ax, ay])} Q${q([bx, by])} ${q([ex, ey])}`
+      add("cytoskeleton", { kind: "path", d, cls: "dg-cp-ink dg-cp-fibre" })
+      pad("cytoskeleton", { kind: "path", d, cls: "dg-cp-pad dg-cp-pad-line" })
+    }
+  }
   const dot = (cx, cy) => {
     const r = Math.max(2.5, w * 0.009)
     pad("ribosomes", { kind: "circle", cx, cy, r: Math.max(7, r * 2.5), cls: "dg-cp-pad" })
     add("ribosomes", { kind: "circle", cx, cy, r, cls: "dg-cp-dot" })
   }
   const dots = () => {
-    for (const [fx, fy] of place.dots) dot(...P(fx, fy))
+    for (const [fx, fy] of place.dots) {
+      const [px, py] = P(fx, fy)
+      if (!inSmooth(px, py)) dot(px, py)
+    }
     ports.ribosomes = { cx: zones.ribosomes[0], cy: zones.ribosomes[1], rx: s(0.045), ry: s(0.045) }
   }
   if (kind === "bacterium") {
@@ -357,6 +398,7 @@ function geometry(kind, x0, y0, w, cell, eff, opts = {}) {
     add("cytoplasm", { kind: "path", d: outline, cls: "" })
     add("membrane", { kind: "path", d: outline, cls: "dg-cp-ink dg-cp-edge" })
     pad("membrane", { kind: "path", d: `${blob(cx, cy, s(0.46) + pw / 2, s(0.36) + pw / 2, WOB)} ${blob(cx, cy, s(0.46) - pw / 2, s(0.36) - pw / 2, WOB)}`, cls: "dg-cp-pad", fillRule: "evenodd" })
+    fibres()
   } else {
     const t = Math.max(6, Math.round(w * 0.032))
     const [bx, by] = [x0 + w * 0.02, y0 + w * 0.02]
@@ -381,6 +423,7 @@ function geometry(kind, x0, y0, w, cell, eff, opts = {}) {
     add("cytoplasm", { kind: "path", d: inner, cls: "" })
     add("membrane", { kind: "path", d: inner, cls: "dg-cp-ink dg-cp-edge" })
     pad("membrane", { kind: "path", d: `${inner} ${roundRect(ix + pw, iy + pw, iw - 2 * pw, ih - 2 * pw, Math.max(1, ir - pw))}`, cls: "dg-cp-pad", fillRule: "evenodd" })
+    fibres()
     zones.wall = [x0 + w * place.zones.wall[0], y0 + w * place.zones.wall[1]] // the wall does not move
     zones.membrane = [zones.membrane[0], iy + (bh - 2 * t) * k]
     if (parts.has("vacuole")) {
@@ -400,11 +443,30 @@ function geometry(kind, x0, y0, w, cell, eff, opts = {}) {
   const [nfx, nfy, nfr] = place.nucleus
   const [nx, ny] = P(nfx, nfy)
   const nr = s(nfr)
-  if (parts.has("er")) {
+  const erPart = parts.has("er") ? "er" : parts.has("er_rough") ? "er_rough" : null
+  if (erPart) {
     const [ex, ey, ra, rb, a0, a1] = place.er
     const [cx, cy] = P(ex, ey)
-    pad("er", { kind: "path", d: sector(cx, cy, s(ra) - 2, s(rb + 0.016) + 2, a0, a1), cls: "dg-cp-pad" }) // the folds and the room between them
-    for (let j = 0; j < 3; j++) add("er", { kind: "path", d: sector(cx, cy, s(ra + ((rb - ra) * j) / 2), s(ra + ((rb - ra) * j) / 2 + 0.016), a0, a1), cls: "" })
+    pad(erPart, { kind: "path", d: sector(cx, cy, s(ra) - 2, s(rb + 0.016) + 2, a0, a1), cls: "dg-cp-pad" }) // the folds and the room between them
+    for (let j = 0; j < 3; j++) add(erPart, { kind: "path", d: sector(cx, cy, s(ra + ((rb - ra) * j) / 2), s(ra + ((rb - ra) * j) / 2 + 0.016), a0, a1), cls: "" })
+    if (erPart === "er_rough") {
+      // the rough reticulum is the one with ribosomes on it: a row of dots just outside its outer fold
+      const at = s(rb + 0.03)
+      const n = Math.max(4, Math.round((((a1 - a0) * Math.PI) / 180 * at) / (0.045 * w)))
+      for (let j = 0; j < n; j++) {
+        const a = ((a0 + ((a1 - a0) * (j + 0.5)) / n) * Math.PI) / 180
+        add("er_rough", { kind: "circle", cx: cx + at * Math.cos(a), cy: cy + at * Math.sin(a), r: Math.max(2.2, w * 0.008), cls: "dg-cp-dot" })
+      }
+    }
+  }
+  if (smooth) {
+    // the smooth reticulum is hollow tubes that cross and branch, with no dots on them: all the outlines, then all the cores (a junction reads as one)
+    const lines = tubes(...smooth.centre, smooth.rx, smooth.ry)
+    for (const line of lines) {
+      add("er_smooth", { kind: "path", d: pathOf(line, false), cls: "dg-cp-tube" })
+      pad("er_smooth", { kind: "path", d: pathOf(line, false), cls: "dg-cp-pad dg-cp-pad-line" })
+    }
+    for (const line of lines) add("er_smooth", { kind: "path", d: pathOf(line, false), cls: "dg-cp-tubecore" })
   }
   if (parts.has("nucleus")) {
     add("nucleus", { kind: "circle", cx: nx, cy: ny, r: nr, cls: "" })
@@ -433,6 +495,16 @@ function geometry(kind, x0, y0, w, cell, eff, opts = {}) {
       const r = Math.max(3, s(0.018))
       pad("vesicles", { kind: "circle", cx, cy, r: Math.max(7, r + 2), cls: "dg-cp-pad" })
       add("vesicles", { kind: "circle", cx, cy, r, cls: "" })
+    }
+  }
+  if (parts.has("lysosome")) {
+    // a lysosome is a rounded sac a little bigger than a vesicle, with grains of enzymes in it
+    for (const [fx, fy] of place.lyso) {
+      const [cx, cy] = P(fx, fy)
+      const r = Math.max(5.5, s(0.034))
+      pad("lysosome", { kind: "circle", cx, cy, r: r + 4, cls: "dg-cp-pad" })
+      add("lysosome", { kind: "circle", cx, cy, r, cls: "" })
+      for (const [gx, gy] of [[-0.42, -0.28], [0.32, -0.34], [0.04, 0.42]]) add("lysosome", { kind: "circle", cx: cx + gx * r, cy: cy + gy * r, r: Math.max(1.3, r * 0.17), cls: "dg-cp-grain" })
     }
   }
   dots()
@@ -526,8 +598,10 @@ function zoneSize(zones, F, W, cw) {
 function haloed(part, cls) {
   if (part === "cytoplasm") return false
   if (cls === "" || cls === "dg-cp-dot" || cls === "dg-cp-band") return true
-  return /dg-cp-(edge|thread|tail)/.test(cls)
+  return /dg-cp-(edge|thread|tail|tube|fibre)\b/.test(cls)
 }
+// The halo behind a lit thick shape is as wide as the shape asks.
+const HALO_OF = { "dg-cp-dot": " dg-cp-halo-dot", "dg-cp-tube": " dg-cp-halo-tube", "dg-cp-fibre": " dg-cp-halo-fibre" }
 
 function arrowhead(ctx, x, y, angle, cls) {
   const s = Math.round(ctx.fontPx * 0.6)
@@ -609,18 +683,18 @@ function build(data, ctx) {
     // membrane's of a walled cell keep to their own band (edgeBox)
     const Z = Math.max(z, SELECT_MIN)
     const boxes = select ? ORDER.filter((p) => cell.parts.includes(p)).map((part) => [part, g.edges[part] ? edgeBox(g.edges[part], Z) : zoneBox(...g.zones[part], Z)]) : []
-    // a ribosome's dot under another part's target is left out of a select figure: with a dot in it, that target would look like the ribosomes'
-    const underOther = (s) => boxes.some(([part, b]) => part !== "ribosomes" && s.cx + s.r + 2 > b.x && s.cx - s.r - 2 < b.x + b.w && s.cy + s.r + 2 > b.y && s.cy - s.r - 2 < b.y + b.h)
+    // a dot under a target is left out of a select figure: with a dot in it, that target would look like the ribosomes' (the ribosomes' own target keeps its cluster)
+    const underOther = (own, s) => boxes.some(([part, b]) => (own !== "ribosomes" || part !== "ribosomes") && s.cx + s.r + 2 > b.x && s.cx - s.r - 2 < b.x + b.w && s.cy + s.r + 2 > b.y && s.cy - s.r - 2 < b.y + b.h)
     // the shapes, part by part, with the halo of a lit part behind it
     for (const { part, s, pad } of g.shapes) {
       if (pad) {
         if (tappable) shape(ctx, s.kind, { ...s, hitFor: hitOf(part) })
         continue
       }
-      if (select && s.cls === "dg-cp-dot" && underOther(s)) continue
+      if (select && s.cls === "dg-cp-dot" && underOther(part, s)) continue
       const own = part === "dna" ? (drawnLit("dna") ? "is-lit" : anyLit ? "is-dim" : "") : drawnLit(part) ? "is-lit" : anyLit ? "is-dim" : ""
       const cls = select ? `dg-cp dg-cp-neutral ${s.cls}`.trim() : `dg-cp dg-cp-${part} ${s.cls} ${own}`.replace(/\s+/g, " ").trim()
-      if (!select && own === "is-lit" && haloed(part, s.cls)) shape(ctx, s.kind, { ...s, cls: `dg-cp-halo${s.cls === "dg-cp-dot" ? " dg-cp-halo-dot" : ""}`, hitFor: hitOf(part) })
+      if (!select && own === "is-lit" && haloed(part, s.cls)) shape(ctx, s.kind, { ...s, cls: `dg-cp-halo${HALO_OF[s.cls.split(" ").find((c) => HALO_OF[c]) ?? ""] ?? ""}`, hitFor: hitOf(part) })
       shape(ctx, s.kind, { ...s, cls, hitFor: hitOf(part) })
     }
     for (const [, b] of boxes) {

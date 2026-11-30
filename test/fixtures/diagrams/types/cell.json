@@ -1940,6 +1940,547 @@
    "layout": "error"
   },
   {
+   "name": "cell-animal-organelles",
+   "subject": "biology",
+   "schema": "valid",
+   "data": {
+    "type": "cell",
+    "alt_it": "Una cellula animale con il nucleo, i mitocondri, il reticolo rugoso e quello liscio, il Golgi, le vescicole, i lisosomi e il citoscheletro.",
+    "cells": [
+     {
+      "kind": "animal",
+      "parts": [
+       "membrane",
+       "cytoplasm",
+       "nucleus",
+       "ribosomes",
+       "mitochondria",
+       "er_rough",
+       "er_smooth",
+       "golgi",
+       "vesicles",
+       "lysosome",
+       "cytoskeleton"
+      ]
+     }
+    ],
+    "labels": "all"
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "Contiene il DNA, chiuso da una membrana doppia.",
+    "Costruiscono le proteine.",
+    "Digeriscono le sostanze e riciclano gli organuli vecchi.",
+    "Il confine della cellula: decide che cosa entra e che cosa esce.",
+    "Il liquido denso che riempie la cellula: qui avvengono molte reazioni.",
+    "Piccole bolle che portano sostanze da una parte all'altra della cellula.",
+    "Ricavano energia dal cibo: è la respirazione cellulare.",
+    "Smista e impacchetta proteine e lipidi, poi li spedisce.",
+    "Tocca una parte per leggere che cosa fa.",
+    "Una rete di fibre: dà la forma alla cellula e tiene a posto gli organuli.",
+    "Una rete di membrane con i ribosomi attaccati: lavora le proteine.",
+    "Una rete di tubi senza ribosomi: produce i lipidi.",
+    "apparato di Golgi",
+    "citoplasma",
+    "citoscheletro",
+    "lisosomi",
+    "membrana",
+    "mitocondri",
+    "nucleo",
+    "reticolo endoplasmatico liscio",
+    "reticolo endoplasmatico rugoso",
+    "ribosomi",
+    "vescicole"
+   ],
+   "targets": {
+    "parts": [
+     "c1.membrane",
+     "c1.cytoplasm",
+     "c1.nucleus",
+     "c1.ribosomes",
+     "c1.mitochondria",
+     "c1.er_rough",
+     "c1.er_smooth",
+     "c1.golgi",
+     "c1.vesicles",
+     "c1.lysosome",
+     "c1.cytoskeleton"
+    ]
+   }
+  },
+  {
+   "name": "cell-plant-split-er",
+   "subject": "biology",
+   "schema": "valid",
+   "data": {
+    "type": "cell",
+    "alt_it": "Una cellula vegetale con il reticolo rugoso e quello liscio, il citoscheletro e le altre parti.",
+    "cells": [
+     {
+      "kind": "plant",
+      "parts": [
+       "wall",
+       "membrane",
+       "cytoplasm",
+       "nucleus",
+       "ribosomes",
+       "mitochondria",
+       "chloroplasts",
+       "vacuole",
+       "er_rough",
+       "er_smooth",
+       "golgi",
+       "vesicles",
+       "cytoskeleton"
+      ]
+     }
+    ],
+    "labels": "tap",
+    "notes": [
+     {
+      "part": "er_smooth",
+      "text_it": "Qui non ci sono ribosomi."
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "Contiene il DNA, chiuso da una membrana doppia.",
+    "Costruiscono le proteine.",
+    "Fanno la fotosintesi: con la luce producono zuccheri.",
+    "Il confine della cellula: decide che cosa entra e che cosa esce.",
+    "Il liquido denso che riempie la cellula: qui avvengono molte reazioni.",
+    "Piccole bolle che portano sostanze da una parte all'altra della cellula.",
+    "Qui non ci sono ribosomi.",
+    "Ricavano energia dal cibo: è la respirazione cellulare.",
+    "Smista e impacchetta proteine e lipidi, poi li spedisce.",
+    "Tocca una parte per leggere il suo nome e che cosa fa.",
+    "Una grande sacca piena d'acqua: tiene tesa la cellula.",
+    "Una rete di fibre: dà la forma alla cellula e tiene a posto gli organuli.",
+    "Una rete di membrane con i ribosomi attaccati: lavora le proteine.",
+    "Uno strato rigido fuori dalla membrana: protegge la cellula e le dà la forma.",
+    "apparato di Golgi",
+    "citoplasma",
+    "citoscheletro",
+    "cloroplasti",
+    "membrana",
+    "mitocondri",
+    "nucleo",
+    "parete cellulare",
+    "reticolo endoplasmatico liscio",
+    "reticolo endoplasmatico rugoso",
+    "ribosomi",
+    "vacuolo",
+    "vescicole"
+   ],
+   "targets": {
+    "parts": [
+     "c1.wall",
+     "c1.membrane",
+     "c1.cytoplasm",
+     "c1.nucleus",
+     "c1.ribosomes",
+     "c1.mitochondria",
+     "c1.chloroplasts",
+     "c1.vacuole",
+     "c1.er_rough",
+     "c1.er_smooth",
+     "c1.golgi",
+     "c1.vesicles",
+     "c1.cytoskeleton"
+    ]
+   },
+   "select_apart": [
+    [
+     "c1.wall",
+     "c1.membrane"
+    ]
+   ]
+  },
+  {
+   "name": "cell-animal-states-organelles",
+   "subject": "biology",
+   "schema": "valid",
+   "data": {
+    "type": "cell",
+    "alt_it": "Una cellula animale: si accendono, uno per volta, i lisosomi, il citoscheletro e le due parti del reticolo.",
+    "cells": [
+     {
+      "kind": "animal",
+      "parts": [
+       "membrane",
+       "cytoplasm",
+       "nucleus",
+       "ribosomes",
+       "mitochondria",
+       "er_rough",
+       "er_smooth",
+       "golgi",
+       "vesicles",
+       "lysosome",
+       "cytoskeleton"
+      ]
+     }
+    ],
+    "labels": "all",
+    "states": [
+     {
+      "op_it": "I lisosomi",
+      "highlight": [
+       "lysosome"
+      ]
+     },
+     {
+      "op_it": "Il citoscheletro",
+      "highlight": [
+       "cytoskeleton"
+      ]
+     },
+     {
+      "op_it": "Il reticolo rugoso",
+      "highlight": [
+       "er_rough"
+      ]
+     },
+     {
+      "op_it": "Il reticolo liscio",
+      "highlight": [
+       "er_smooth"
+      ],
+      "paths": [
+       {
+        "from": "er_rough",
+        "to": "golgi",
+        "label_it": "proteine in viaggio"
+       }
+      ]
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "Contiene il DNA, chiuso da una membrana doppia.",
+    "Costruiscono le proteine.",
+    "Digeriscono le sostanze e riciclano gli organuli vecchi.",
+    "I lisosomi",
+    "Il confine della cellula: decide che cosa entra e che cosa esce.",
+    "Il liquido denso che riempie la cellula: qui avvengono molte reazioni.",
+    "Piccole bolle che portano sostanze da una parte all'altra della cellula.",
+    "Ricavano energia dal cibo: è la respirazione cellulare.",
+    "Smista e impacchetta proteine e lipidi, poi li spedisce.",
+    "Tocca una parte per leggere che cosa fa.",
+    "Una rete di fibre: dà la forma alla cellula e tiene a posto gli organuli.",
+    "Una rete di membrane con i ribosomi attaccati: lavora le proteine.",
+    "Una rete di tubi senza ribosomi: produce i lipidi.",
+    "apparato di Golgi",
+    "citoplasma",
+    "citoscheletro",
+    "lisosomi",
+    "membrana",
+    "mitocondri",
+    "nucleo",
+    "reticolo endoplasmatico liscio",
+    "reticolo endoplasmatico rugoso",
+    "ribosomi",
+    "vescicole"
+   ],
+   "printed_last": [
+    "Contiene il DNA, chiuso da una membrana doppia.",
+    "Costruiscono le proteine.",
+    "Digeriscono le sostanze e riciclano gli organuli vecchi.",
+    "Il confine della cellula: decide che cosa entra e che cosa esce.",
+    "Il liquido denso che riempie la cellula: qui avvengono molte reazioni.",
+    "Il reticolo liscio",
+    "Piccole bolle che portano sostanze da una parte all'altra della cellula.",
+    "Ricavano energia dal cibo: è la respirazione cellulare.",
+    "Smista e impacchetta proteine e lipidi, poi li spedisce.",
+    "Tocca una parte per leggere che cosa fa.",
+    "Una rete di fibre: dà la forma alla cellula e tiene a posto gli organuli.",
+    "Una rete di membrane con i ribosomi attaccati: lavora le proteine.",
+    "Una rete di tubi senza ribosomi: produce i lipidi.",
+    "apparato di Golgi",
+    "citoplasma",
+    "citoscheletro",
+    "lisosomi",
+    "membrana",
+    "mitocondri",
+    "nucleo",
+    "proteine in viaggio",
+    "reticolo endoplasmatico liscio",
+    "reticolo endoplasmatico rugoso",
+    "ribosomi",
+    "vescicole"
+   ],
+   "targets": {
+    "parts": [
+     "c1.membrane",
+     "c1.cytoplasm",
+     "c1.nucleus",
+     "c1.ribosomes",
+     "c1.mitochondria",
+     "c1.er_rough",
+     "c1.er_smooth",
+     "c1.golgi",
+     "c1.vesicles",
+     "c1.lysosome",
+     "c1.cytoskeleton"
+    ]
+   }
+  },
+  {
+   "name": "cell-compare-organelles",
+   "subject": "biology",
+   "schema": "valid",
+   "data": {
+    "type": "cell",
+    "alt_it": "A sinistra una cellula animale con i lisosomi, a destra una cellula vegetale con la parete, i cloroplasti e il vacuolo. Tutte e due hanno il citoscheletro.",
+    "cells": [
+     {
+      "kind": "animal",
+      "label_it": "Cellula animale",
+      "parts": [
+       "membrane",
+       "cytoplasm",
+       "nucleus",
+       "ribosomes",
+       "lysosome",
+       "cytoskeleton"
+      ]
+     },
+     {
+      "kind": "plant",
+      "label_it": "Cellula vegetale",
+      "parts": [
+       "wall",
+       "membrane",
+       "cytoplasm",
+       "nucleus",
+       "ribosomes",
+       "vacuole",
+       "cytoskeleton"
+      ]
+     }
+    ],
+    "labels": "all"
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "Cellula animale",
+    "Cellula vegetale",
+    "Contiene il DNA, chiuso da una membrana doppia.",
+    "Costruiscono le proteine.",
+    "Digeriscono le sostanze e riciclano gli organuli vecchi.",
+    "Il confine della cellula: decide che cosa entra e che cosa esce.",
+    "Il liquido denso che riempie la cellula: qui avvengono molte reazioni.",
+    "Tocca una parte per leggere che cosa fa.",
+    "Una grande sacca piena d'acqua: tiene tesa la cellula.",
+    "Una rete di fibre: dà la forma alla cellula e tiene a posto gli organuli.",
+    "Uno strato rigido fuori dalla membrana: protegge la cellula e le dà la forma.",
+    "citoplasma",
+    "citoscheletro",
+    "lisosomi",
+    "membrana",
+    "nucleo",
+    "parete cellulare",
+    "ribosomi",
+    "vacuolo"
+   ],
+   "targets": {
+    "parts": [
+     "c1.membrane",
+     "c1.cytoplasm",
+     "c1.nucleus",
+     "c1.ribosomes",
+     "c1.lysosome",
+     "c1.cytoskeleton",
+     "c2.wall",
+     "c2.membrane",
+     "c2.cytoplasm",
+     "c2.nucleus",
+     "c2.ribosomes",
+     "c2.vacuole",
+     "c2.cytoskeleton"
+    ]
+   }
+  },
+  {
+   "name": "cell-labels-none-organelles",
+   "subject": "biology",
+   "schema": "valid",
+   "data": {
+    "type": "cell",
+    "alt_it": "Una cellula animale senza scritte: dei cerchi con dei grani dentro, dei fili lunghi, delle pieghe con dei puntini e dei tubi che si incrociano.",
+    "cells": [
+     {
+      "kind": "animal",
+      "parts": [
+       "membrane",
+       "cytoplasm",
+       "nucleus",
+       "ribosomes",
+       "er_rough",
+       "er_smooth",
+       "lysosome",
+       "cytoskeleton"
+      ]
+     }
+    ],
+    "labels": "none"
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [],
+   "targets": {
+    "parts": [
+     "c1.membrane",
+     "c1.cytoplasm",
+     "c1.nucleus",
+     "c1.ribosomes",
+     "c1.er_rough",
+     "c1.er_smooth",
+     "c1.lysosome",
+     "c1.cytoskeleton"
+    ]
+   }
+  },
+  {
+   "name": "cell-er-with-rough",
+   "subject": "biology",
+   "schema": "valid",
+   "data": {
+    "type": "cell",
+    "alt_it": "Una cellula animale con il reticolo intero e quello rugoso.",
+    "cells": [
+     {
+      "kind": "animal",
+      "parts": [
+       "membrane",
+       "cytoplasm",
+       "nucleus",
+       "ribosomes",
+       "er",
+       "er_rough"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/cells/0/parts/5"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "cell-smooth-then-er",
+   "subject": "biology",
+   "schema": "valid",
+   "data": {
+    "type": "cell",
+    "alt_it": "Una cellula animale con il reticolo liscio e poi quello intero.",
+    "cells": [
+     {
+      "kind": "animal",
+      "parts": [
+       "membrane",
+       "cytoplasm",
+       "nucleus",
+       "ribosomes",
+       "er_smooth",
+       "er"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/cells/0/parts/5"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "cell-plant-with-lysosome",
+   "subject": "biology",
+   "schema": "valid",
+   "data": {
+    "type": "cell",
+    "alt_it": "Una cellula vegetale con i lisosomi, che la figura non disegna.",
+    "cells": [
+     {
+      "kind": "plant",
+      "parts": [
+       "wall",
+       "membrane",
+       "cytoplasm",
+       "nucleus",
+       "ribosomes",
+       "lysosome"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/cells/0/parts/5"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "cell-bacterium-with-cytoskeleton",
+   "subject": "biology",
+   "schema": "valid",
+   "data": {
+    "type": "cell",
+    "alt_it": "Un batterio con il citoscheletro, che la figura non disegna.",
+    "cells": [
+     {
+      "kind": "bacterium",
+      "parts": [
+       "membrane",
+       "cytoplasm",
+       "nucleoid",
+       "ribosomes",
+       "cytoskeleton"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/cells/0/parts/4"
+   },
+   "layout": "error"
+  },
+  {
+   "name": "cell-bacterium-with-er-rough",
+   "subject": "biology",
+   "schema": "valid",
+   "data": {
+    "type": "cell",
+    "alt_it": "Un batterio con il reticolo rugoso, che non ha.",
+    "cells": [
+     {
+      "kind": "bacterium",
+      "parts": [
+       "membrane",
+       "cytoplasm",
+       "nucleoid",
+       "ribosomes",
+       "er_rough"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/cells/0/parts/4"
+   },
+   "layout": "error"
+  },
+  {
    "name": "cell-three-cells",
    "subject": "biology",
    "schema": "invalid",
