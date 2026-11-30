@@ -130,6 +130,9 @@ colours are repeated in `lesson/science.css` and held equal to the table by `tes
 `bio/sizes` exists, and `scale` stays a draft for the same reason. `nested` draws "is made of" as boxes inside boxes, the same picture at every width;
 its select figure reaches the page with positional ids and one neutral label on every level (`Nested.served`), so the source names no candidate either.
 The gallery is `test/fixtures/lesson2/gallery/science-biology.md` (`nested` also has a card in `graph.md`).
+D-415 adds four parts to `cell`: `lysosome` and `cytoskeleton` (the eukaryotic cells; lysosomes in the animal cell only, since the figure draws the typical plant cell), and `er_rough`
+and `er_smooth`, the two kinds of the reticulum (`er` stays for the whole; a cell lists `er` or the two, never both). The rough reticulum is the folds of `er` with ribosome dots on
+them, the smooth one is hollow tubes, the cytoskeleton is a few thin fibres under every organelle, the lysosomes are sacs with grains; cards 13 to 15 of the gallery show them.
 
 ## The text layer and "Ascolta" (T2, D-282, D-283)
 

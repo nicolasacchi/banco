@@ -13,6 +13,42 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: cell-parts-round12c
+    date: 2026-11-30
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-415]
+    title_it: "Più parti nel disegno della cellula"
+    body_it: "Il disegno della cellula animale mostra ora anche i lisosomi e il citoscheletro, e distingue il reticolo endoplasmatico rugoso, con i ribosomi attaccati, da quello liscio, fatto di tubi. Tocca una parte per leggere che cosa fa."
+    title_en: "More parts in the drawing of the cell"
+    body_en: "The drawing of the animal cell now also shows the lysosomes and the cytoskeleton, and tells the rough endoplasmic reticulum, with ribosomes on it, from the smooth one, made of tubes. Tap a part to read what it does."
+  - id: number-field-label-round12c
+    date: 2026-11-30
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-415]
+    title_it: "Scrivi il numero con le cifre"
+    body_it: "Sopra la casella di una risposta numerica trovi ora scritto «Scrivi il numero con le cifre». Se scrivi un numero a parole, come «tre», la risposta non si controlla: scrivi 3."
+    title_en: "Write the number in digits"
+    body_en: "Above the box of a numeric answer you now read «Write the number in digits». If you write a number in words, such as «three», the answer is not checked: write 3."
+  - id: table-after-sentence-round12c
+    date: 2026-11-30
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-415]
+    title_it: "La tabella dopo la sua frase"
+    body_it: "In una scheda con una frase e una tabella, la frase sta ora sopra la tabella, come l'ha scritta l'autore. I disegni restano sopra il testo."
+    title_en: "The table after its sentence"
+    body_en: "In a card with a sentence and a table, the sentence now stands above the table, as the author wrote it. Drawings still stand above the text."
+  - id: legal-source-wrap-round12c
+    date: 2026-11-30
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-415]
+    title_it: "Le parole evidenziate di una legge vanno a capo"
+    body_it: "Nel testo di una legge, le parole evidenziate lunghe vanno ora a capo dentro la scheda, anche sul telefono."
+    title_en: "Highlighted words of a law wrap"
+    body_en: "In the text of a law, long highlighted words now wrap inside the card, on a phone too."
   - id: decimal-comma-round11
     date: 2026-11-28
     audience: [student, teacher]
