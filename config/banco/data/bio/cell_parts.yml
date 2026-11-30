@@ -5,16 +5,24 @@
 #   kinds   OpenStax, Biology 2e (Clark, Douglas, Choi; CC BY 4.0), 4.2 Prokaryotic Cells ("All cells share four common components: a plasma
 #           membrane, cytoplasm, DNA, ribosomes"; "Prokaryotic DNA is in the cell's central part: the nucleoid"; "Most bacteria have a
 #           peptidoglycan cell wall"; "Some prokaryotes have flagella") and 4.5, Table 4.1 Components of Prokaryotic and Eukaryotic Cells
-#           (present in prokaryotes, animal cells, plant cells); 4.3 for the large central vacuole of plant cells. Accessed 2026-10-18.
+#           (present in prokaryotes, animal cells, plant cells); 4.3 for the large central vacuole of plant cells; 4.4 The Endomembrane System
+#           and Proteins for the rough ER ("the ribosomes attached to its cytoplasmic surface give it a studded appearance"), the smooth ER
+#           ("continuous with the RER but has few or no ribosomes ... synthesis of carbohydrates, lipids and steroid hormones") and the lysosomes
+#           ("the digestive component and organelle-recycling facility of animal cells"); 4.5 The Cytoskeleton for the network of protein fibers.
+#           Table 4.1: lysosomes are present in animal cells and in some plant cells; the cytoskeleton in all three. Accessed 2026-11-30 (D-415).
 #   names   Vocabolario Treccani on line, "nucleoide" ("zona compatta del citoplasma dei procarioti in cui risiede il DNA"); it.wikipedia
-#           "Organulo" and "Procarioti" for the Italian names of the organelles. Accessed 2026-10-18.
+#           "Organulo", "Procarioti", "Reticolo endoplasmatico" (rugoso, liscio), "Lisosoma" and "Citoscheletro" for the Italian names. Accessed 2026-10-18
+#           (the last three 2026-11-30).
 #   jobs    the Function column of the same Table 4.1, said in plain Italian for the student.
 # The second table is bio/cell_parts_expected (another route: it.wikipedia and Treccani, the presence per kind and the word of each name);
 # test/lib/cell_parts_data_test.rb compares the two and checks the colours. Changed only by a D entry.
 #
 # What a kind lists is what the figure may draw for it: a part that is not listed is refused (a bacterium with a nucleus, an animal cell with a
 # wall). Every kind has the four shared parts (membrane, cytoplasm, DNA in a nucleoid or a nucleus, ribosomes). The figure draws the typical
-# cell: the flagellum of a sperm cell, the lysosomes, the centrosome, the peroxisomes, the cytoskeleton and the nucleolus are not drawn.
+# cell: the flagellum of a sperm cell, the centrosome, the peroxisomes and the nucleolus are not drawn. D-415 adds the lysosomes (animal cell
+# only: the figure draws the typical plant cell without them), the cytoskeleton (a few fibres, in the eukaryotic cells) and the split of the
+# reticulum: `er` is the reticulum as a whole (old lessons), `er_rough` (with ribosomes on it) and `er_smooth` (tubes, none) are its two
+# kinds; a cell lists `er` or the two, never both (the figure's semantic check).
 # `vacuole` is the large central vacuole of a plant cell (animal cells have small vesicles and vacuoles: `vesicles`). `dna` is listed by no
 # kind: it is drawn inside the nucleoid or the nucleus, and a figure's highlight, paths and notes may name it.
 #
@@ -22,11 +30,11 @@
 # cytoplasm and the part's own fill; the ribosomes' fill against the cytoplasm too (test/lib/cell_parts_data_test.rb). The shape and the name
 # carry the identity of a part; colour only reinforces it (A4). app/assets/stylesheets/lesson/science.css repeats them (the test holds it equal).
 version: 1
-source: 'OpenStax Biology 2e (CC BY 4.0) 4.2, 4.3 and 4.5 Table 4.1; Vocabolario Treccani "nucleoide"; it.wikipedia "Organulo" and "Procarioti"; accessed 2026-10-18'
+source: 'OpenStax Biology 2e (CC BY 4.0) 4.2 to 4.5 and Table 4.1; Vocabolario Treccani "nucleoide"; it.wikipedia "Organulo", "Procarioti", "Reticolo endoplasmatico", "Lisosoma", "Citoscheletro"; accessed 2026-10-18 and 2026-11-30'
 kinds:
   bacterium: [wall, membrane, cytoplasm, nucleoid, ribosomes, flagellum]
-  animal: [membrane, cytoplasm, nucleus, ribosomes, mitochondria, er, golgi, vesicles]
-  plant: [wall, membrane, cytoplasm, nucleus, ribosomes, mitochondria, chloroplasts, vacuole, er, golgi, vesicles]
+  animal: [membrane, cytoplasm, nucleus, ribosomes, mitochondria, er, er_rough, er_smooth, golgi, vesicles, lysosome, cytoskeleton]
+  plant: [wall, membrane, cytoplasm, nucleus, ribosomes, mitochondria, chloroplasts, vacuole, er, er_rough, er_smooth, golgi, vesicles, cytoskeleton]
 parts:
   wall:
     name_it: parete cellulare
@@ -83,6 +91,16 @@ parts:
     job_it: "Una rete di membrane: lavora le proteine e produce i lipidi."
     fill: {cream: '#d5edef', dark: '#223c40'}
     outline: {cream: '#1f6c7a', dark: '#80cad4'}
+  er_rough:
+    name_it: reticolo endoplasmatico rugoso
+    job_it: "Una rete di membrane con i ribosomi attaccati: lavora le proteine."
+    fill: {cream: '#d5edef', dark: '#223c40'}
+    outline: {cream: '#1f6c7a', dark: '#80cad4'}
+  er_smooth:
+    name_it: reticolo endoplasmatico liscio
+    job_it: "Una rete di tubi senza ribosomi: produce i lipidi."
+    fill: {cream: '#d3efe0', dark: '#1f4030'}
+    outline: {cream: '#1d7a4e', dark: '#7fd6a6'}
   golgi:
     name_it: apparato di Golgi
     job_it: "Smista e impacchetta proteine e lipidi, poi li spedisce."
@@ -93,6 +111,16 @@ parts:
     job_it: "Piccole bolle che portano sostanze da una parte all'altra della cellula."
     fill: {cream: '#f4e8bf', dark: '#423b21'}
     outline: {cream: '#7c6000', dark: '#e1c75e'}
+  lysosome:
+    name_it: lisosomi
+    job_it: "Digeriscono le sostanze e riciclano gli organuli vecchi."
+    fill: {cream: '#f8dcec', dark: '#4a2a3c'}
+    outline: {cream: '#a3246f', dark: '#f08cc6'}
+  cytoskeleton:
+    name_it: citoscheletro
+    job_it: "Una rete di fibre: dà la forma alla cellula e tiene a posto gli organuli."
+    fill: {cream: '#e0e3f7', dark: '#2c3050'}
+    outline: {cream: '#3b45a8', dark: '#a3acf2'}
   flagellum:
     name_it: flagello
     job_it: "Una coda che gira e fa muovere la cellula."

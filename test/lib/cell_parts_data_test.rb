@@ -87,9 +87,42 @@ class CellPartsDataTest < ActiveSupport::TestCase
     { "cream" => /:root, \.l2-box\[data-theme="cream"\] \{([^}]*--cp-[^}]*)\}/m, "dark" => /:root\[data-theme="dark"\], \.l2-box\[data-theme="dark"\] \{([^}]*--cp-[^}]*)\}/m }.each do |theme, pattern|
       block = CSS[pattern, 1]
       assert block, "science.css has the #{theme} block of the cell parts"
-      css = block.scan(/--cp-([a-z]+)-(fill|line): (#[0-9a-f]{6})/).to_h { |part, what, hex| [ "#{part}.#{what}", hex ] }
+      css = block.scan(/--cp-([a-z_]+)-(fill|line): (#[0-9a-f]{6})/).to_h { |part, what, hex| [ "#{part}.#{what}", hex ] }
       want = TABLE["parts"].flat_map { |part, row| [ [ "#{part}.fill", row.dig("fill", theme) ], [ "#{part}.line", row.dig("outline", theme) ] ] }.to_h
       assert_equal want, css, theme
+    end
+  end
+  # D-415: the parts the programme names and the figure could not draw.
+  NEW_PARTS = %w[lysosome cytoskeleton er_rough er_smooth].freeze
+
+  test "D-415: the animal cell has the four new parts, the plant cell all but the lysosomes, the bacterium none; er stays for the old lessons" do
+    kinds = TABLE["kinds"]
+    assert_empty NEW_PARTS - kinds["animal"]
+    assert_equal %w[cytoskeleton er_rough er_smooth], NEW_PARTS & kinds["plant"], "the figure draws the typical plant cell: no lysosomes (OpenStax Table 4.1: some plant cells)"
+    assert_empty NEW_PARTS & kinds["bacterium"]
+    assert_includes kinds["animal"], "er"
+    assert_includes kinds["plant"], "er"
+    assert_equal "reticolo endoplasmatico", TABLE.dig("parts", "er", "name_it"), "the whole reticulum, as the old lessons drew it"
+    assert_equal "reticolo endoplasmatico rugoso", TABLE.dig("parts", "er_rough", "name_it")
+    assert_equal "reticolo endoplasmatico liscio", TABLE.dig("parts", "er_smooth", "name_it")
+    assert_equal "lisosomi", TABLE.dig("parts", "lysosome", "name_it")
+    assert_equal "citoscheletro", TABLE.dig("parts", "cytoskeleton", "name_it")
+  end
+
+  test "D-415: the second table says the same of the new parts, each with its quotation, and the two kinds of reticulum have colours of their own" do
+    NEW_PARTS.each do |part|
+      assert_equal %w[animal bacterium plant], EXPECTED["kinds"].keys.select { |kind| EXPECTED["kinds"][kind].key?(part) }.sort, part
+      EXPECTED["kinds"].each_value { |rows| assert_match(/"[^"]+"/, rows.fetch(part)["source"], "#{part}: the quotation of the Italian page") }
+    end
+    assert_equal "never", EXPECTED.dig("kinds", "bacterium", "lysosome", "present")
+    assert_equal "some", EXPECTED.dig("kinds", "plant", "lysosome", "present"), "OpenStax Table 4.1 and the Italian page: not every plant cell"
+    assert_equal "always", EXPECTED.dig("kinds", "animal", "lysosome", "present")
+    %w[animal plant].each { |kind| assert_equal "always", EXPECTED.dig("kinds", kind, "cytoskeleton", "present") }
+    assert_equal({ "er_rough" => "rugoso", "er_smooth" => "liscio" }, EXPECTED["words"].slice("er_rough", "er_smooth"))
+    %w[cream dark].each do |theme|
+      lines = %w[er_rough er_smooth lysosome cytoskeleton].map { |part| TABLE.dig("parts", part, "outline", theme) }
+      assert_equal lines.uniq, lines, "the four new parts have four colours (#{theme})"
+      assert_not_equal TABLE.dig("parts", "er_rough", "outline", theme), TABLE.dig("parts", "er_smooth", "outline", theme)
     end
   end
 end

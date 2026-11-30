@@ -1,13 +1,14 @@
 # bio/cell_parts_expected: the second table of bio/cell_parts (WAVE2 1.9; T7, D-312). The same facts by another route, the Italian pages instead of
 # OpenStax: it.wikipedia "Procarioti" (section "La cellula dei procarioti" and "Struttura"), it.wikipedia "Organulo" (the lists of the typical animal
-# and plant cell), it.wikipedia "Vescicola (biologia)" and the Vocabolario Treccani "nucleoide", all accessed 2026-10-18.
+# and plant cell), it.wikipedia "Vescicola (biologia)" and the Vocabolario Treccani "nucleoide", all accessed 2026-10-18; it.wikipedia "Reticolo
+# endoplasmatico", "Lisosoma" and "Citoscheletro" (the parts D-415 added), accessed 2026-11-30.
 #   present  always: the page says the cell has it; some: the page says most or some have it (a figure may draw it); never: the page says the cell lacks
 #            it (a figure must refuse it). test/lib/cell_parts_data_test.rb: an `always` part is in the kind of bio/cell_parts, a `never` part is not,
 #            a `some` part may be either way.
 #   words    the stem of the Italian name as these pages write it ("vescicol" for vescicola and vescicole): the name in bio/cell_parts contains it.
 # Typed separately from bio/cell_parts (another route), by the same session: a model of another family still reviews both (D-312).
 version: 1
-source: 'it.wikipedia Procarioti, Organulo, Vescicola (biologia); Vocabolario Treccani nucleoide; accessed 2026-10-18'
+source: 'it.wikipedia Procarioti, Organulo, Vescicola (biologia), Reticolo endoplasmatico, Lisosoma, Citoscheletro; Vocabolario Treccani nucleoide; accessed 2026-10-18 and 2026-11-30'
 kinds:
   bacterium:
     membrane: {present: always, source: 'Procarioti: "a ridosso della membrana citoplasmatica o plasmalemma"'}
@@ -23,6 +24,10 @@ kinds:
     er: {present: never, source: 'Procarioti: "mancano ... il reticolo endoplasmatico"'}
     golgi: {present: never, source: 'Procarioti: "mancano ... l''apparato di Golgi"'}
     vesicles: {present: never, source: 'Procarioti: "non abbiano strutture interne limitate da membrane"'}
+    er_rough: {present: never, source: 'Reticolo endoplasmatico: "tipico delle cellule eucariote"; Procarioti: "mancano ... il reticolo endoplasmatico"'}
+    er_smooth: {present: never, source: 'Reticolo endoplasmatico: "tipico delle cellule eucariote"; Procarioti: "mancano ... il reticolo endoplasmatico"'}
+    lysosome: {present: never, source: 'Lisosoma: "presente in numerose copie in cellule eucariotiche"; Procarioti: "non abbiano strutture interne limitate da membrane"'}
+    cytoskeleton: {present: some, source: 'Citoscheletro: "presente nel citoplasma di tutte le cellule"; "Il citoscheletro procariote" (FtsZ, MreB): the figure draws the eukaryotic one only'}
   animal:
     membrane: {present: always, source: 'Organulo: membrana plasmatica nella cellula animale tipica'}
     cytoplasm: {present: always, source: 'Organulo: gli organuli, con il citosol, formano il citoplasma'}
@@ -32,6 +37,10 @@ kinds:
     er: {present: always, source: 'Organulo: il reticolo endoplasmatico "è presente in tutte le cellule eucariote"'}
     golgi: {present: always, source: 'Organulo: apparato di Golgi nella cellula animale tipica'}
     vesicles: {present: always, source: 'Vescicola (biologia): si generano per gemmazione dalla membrana dell''apparato del Golgi'}
+    er_rough: {present: always, source: 'Reticolo endoplasmatico: "reticolo endoplasmatico rugoso ... che presenta ribosomi attaccati sulla sua superficie esterna"'}
+    er_smooth: {present: always, source: 'Reticolo endoplasmatico: "il reticolo endoplasmatico liscio (REL) ... è privo di ribosomi"'}
+    lysosome: {present: always, source: 'Lisosoma: "presente in numerose copie in cellule eucariotiche"; Organulo: "Lisosomi ... vescicole contenenti numerosi enzimi litici"'}
+    cytoskeleton: {present: always, source: 'Citoscheletro: "presente nel citoplasma di tutte le cellule"'}
     flagellum: {present: some, source: 'Organulo: flagelli "(solo nei gameti)"'}
     wall: {present: never, source: 'Organulo: la parete cellulare solo nella lista della cellula vegetale'}
     chloroplasts: {present: never, source: 'Organulo: "Nelle piante verdi, i cloroplasti"'}
@@ -49,6 +58,10 @@ kinds:
     er: {present: always, source: 'Organulo: il reticolo endoplasmatico "è presente in tutte le cellule eucariote"'}
     golgi: {present: always, source: 'Organulo: apparato di Golgi nella cellula vegetale tipica'}
     vesicles: {present: always, source: 'Vescicola (biologia): si generano per gemmazione dalla membrana dell''apparato del Golgi'}
+    er_rough: {present: always, source: 'Reticolo endoplasmatico: "reticolo endoplasmatico rugoso ... che presenta ribosomi attaccati sulla sua superficie esterna"'}
+    er_smooth: {present: always, source: 'Reticolo endoplasmatico: "il reticolo endoplasmatico liscio (REL) ... è privo di ribosomi"'}
+    lysosome: {present: some, source: 'Lisosoma: "presente in numerose copie in cellule eucariotiche"; the page does not say the plant cell has them (OpenStax Table 4.1: some)'}
+    cytoskeleton: {present: always, source: 'Citoscheletro: "presente nel citoplasma di tutte le cellule"'}
     flagellum: {present: some, source: 'Organulo: flagelli "(solo nei gameti)"'}
     nucleoid: {present: never, source: 'Treccani nucleoide: "zona compatta del citoplasma dei procarioti"'}
 words:
@@ -63,6 +76,10 @@ words:
   chloroplasts: cloroplasti
   vacuole: vacuolo
   er: reticolo endoplasmatico
+  er_rough: rugoso
+  er_smooth: liscio
   golgi: Golgi
   vesicles: vescicol
+  lysosome: lisosomi
+  cytoskeleton: citoscheletro
   flagellum: flagell

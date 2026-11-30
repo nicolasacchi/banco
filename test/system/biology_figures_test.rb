@@ -7,6 +7,8 @@ require_relative "../support/student_session"
 # cell's parts (one cell and two, never with chips; the wall's and the membrane's buttons each on its own band) and the levels (neither the drawing nor
 # the page source names a candidate), an example that moves its linked cell and asks the kind of a cell only its label names, the focus moving out
 # through the levels, and reduced motion. The gallery test/fixtures/lesson2/gallery/science-biology.md is the lesson.
+# D-415: the lysosomes, the cytoskeleton (fibres) and the rough and the smooth reticulum (cards 13 to 15 of the gallery) at 390 px: drawn, named, read on a tap
+# of the part's own shape, lit one at a time, apart from the ribosomes' dots, and the select over them.
 # Screenshots in BANCO_SHOT_DIR: the look gate, every card at 390 and 1280 px in the cream and the dark theme.
 class BiologyFiguresTest < ApplicationSystemTestCase
   include LessonEventsWorld
@@ -14,7 +16,7 @@ class BiologyFiguresTest < ApplicationSystemTestCase
 
   TRIAL_HEADERS = { "Remote-User" => "trial-x", "Remote-Groups" => "banco-student" }.freeze
   SHOT_DIR = ENV.fetch("BANCO_SHOT_DIR", File.join(Dir.tmpdir, "banco-shots"))
-  PART_NAMES = %w[wall membrane cytoplasm nucleoid nucleus dna ribosomes mitochondria chloroplasts vacuole er golgi vesicles flagellum].freeze
+  PART_NAMES = %w[wall membrane cytoplasm nucleoid nucleus dna ribosomes mitochondria chloroplasts vacuole er er_rough er_smooth golgi vesicles lysosome cytoskeleton flagellum].freeze
 
   def lesson_body
     @gallery_body ||= Lessons::Parser2.call(Rails.root.join("test/fixtures/lesson2/gallery/science-biology.md").read, Validation::Findings.new).body.merge("key" => TOPIC)
@@ -285,6 +287,115 @@ class BiologyFiguresTest < ApplicationSystemTestCase
           page.execute_script("document.querySelectorAll('.l2-bar').forEach((n) => { n.style.position = 'static' }); window.scrollTo(0, 0)")
           wait_for_lesson_ready
           sleep 0.5 # the moves of a new state (250 ms) are over before the shot
+          shot("#{w}-#{theme}-card#{n}")
+        end
+      end
+    end
+  end
+  # D-415: the four parts the programme names and the figure did not draw.
+  test "organelles at 390 px: lysosomes, fibres, the rough reticulum with its ribosomes, the smooth one as tubes; named in the key, read on a tap, lit one at a time" do
+    open_card(13, size: [ 390, 844 ])
+    within("#scheda-13") do
+      assert_selector ".dg-cp-lysosome:not(.dg-cp-grain)", count: 2
+      assert_selector ".dg-cp-lysosome.dg-cp-grain", count: 6
+      assert_selector ".dg-cp-cytoskeleton.dg-cp-fibre", count: 6
+      assert_selector ".dg-cp-er_smooth.dg-cp-tube", count: 3
+      assert_selector ".dg-cp-er_smooth.dg-cp-tubecore", count: 3
+      assert_selector ".dg-cp-er_rough:not(.dg-cp-dot)", count: 3
+      assert_operator all(".dg-cp-er_rough.dg-cp-dot").size, :>=, 5, "the rough reticulum has ribosomes on it"
+      # the smooth one has none: no dot of the ribosomes lies on its tubes
+      assert_equal 0, page.evaluate_script(<<~JS)
+        (() => {
+          const tubes = [...document.querySelectorAll("#scheda-13 .dg-cp-tube")].map((t) => t.getBoundingClientRect())
+          const left = Math.min(...tubes.map((r) => r.left)), right = Math.max(...tubes.map((r) => r.right)), top = Math.min(...tubes.map((r) => r.top)), bottom = Math.max(...tubes.map((r) => r.bottom))
+          return [...document.querySelectorAll("#scheda-13 .dg-cp-ribosomes.dg-cp-dot")].filter((d) => { const r = d.getBoundingClientRect(); return r.left > left && r.right < right && r.top > top && r.bottom < bottom }).length
+        })()
+      JS
+      # on a phone the names are numbers and one key; the four parts are in it with their Italian names
+      %w[lisosomi citoscheletro].each { |name| assert_selector ".dg-ckey", text: name }
+      assert_selector ".dg-ckey", text: "reticolo endoplasmatico rugoso"
+      assert_selector ".dg-ckey", text: "reticolo endoplasmatico liscio"
+    end
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth"), :<=, 0
+    # a tap on the shape itself reads the part, as the buttons do
+    page.execute_script("document.querySelector('#scheda-13 .dg svg').scrollIntoView({ block: 'start' }); window.scrollBy(0, -110)") # under the page's top bar
+    # where along its shape to tap: the fibres lie under the organelles, so the last fibre is tapped near the membrane, clear of them
+    {
+      "lysosome" => [ "circle.dg-cp-lysosome:not(.dg-cp-grain)", 0.5 ], "cytoskeleton" => [ "path.dg-cp-fibre", 0.93 ], "er_smooth" => [ "path.dg-cp-tube", 0.5 ],
+      "er_rough" => [ "path.dg-cp-er_rough:not(.dg-cp-dot)", 0.5 ]
+    }.each do |part, (selector, along)|
+      point = page.evaluate_script(<<~JS)
+        (() => {
+          const el = [...document.querySelectorAll("#scheda-13 #{selector}")].at(-1) // the last one: the first lysosome lies under its own number
+          const len = el.getTotalLength ? el.getTotalLength() : 0
+          const p = len ? el.getPointAtLength(len * #{along}) : new DOMPoint(Number(el.getAttribute("cx")), Number(el.getAttribute("cy")))
+          const m = el.getScreenCTM()
+          return [m.a * p.x + m.c * p.y + m.e, m.b * p.x + m.d * p.y + m.f]
+        })()
+      JS
+      tap_at(*point)
+      name = { "lysosome" => "Lisosomi: Digeriscono", "cytoskeleton" => "Citoscheletro: Una rete di fibre", "er_smooth" => "Reticolo endoplasmatico liscio: Una rete di tubi senza ribosomi", "er_rough" => "Reticolo endoplasmatico rugoso: Una rete di membrane con i ribosomi" }[part]
+      assert_selector "#scheda-13 .dg-question", text: name, wait: 3
+    end
+    # the states light one part each, with a halo, and dim the others
+    { 1 => "lysosome", 2 => "cytoskeleton", 3 => "er_rough", 4 => "er_smooth" }.each do |state, part|
+      click_button "Passo avanti"
+      assert_selector "#scheda-13 .dg-op", text: [ "", "I lisosomi", "Il citoscheletro", "Il reticolo rugoso", "Il reticolo liscio" ][state]
+      assert_selector "#scheda-13 .dg-cp-#{part}.is-lit", minimum: 1
+      assert_selector "#scheda-13 .dg-cp-halo", minimum: 1
+      assert_selector "#scheda-13 .dg-cp-mitochondria.is-dim", minimum: 1
+    end
+    assert_selector "#scheda-13 .dg-cp-er_smooth.dg-cp-tube.is-lit", count: 3
+    assert_selector "#scheda-13 .dg-cpath", count: 1
+    shot "organelles-390"
+  end
+
+  test "organelles: a plant cell has the split reticulum and the fibres but no lysosomes; the smooth reticulum's note reads on a tap" do
+    open_card(14, size: [ 390, 844 ])
+    within("#scheda-14") do
+      assert_no_selector ".dg-cp-lysosome"
+      assert_selector ".dg-cp-cytoskeleton.dg-cp-fibre", count: 6
+      assert_selector ".dg-cp-er_smooth.dg-cp-tube", count: 3
+      assert_selector ".dg-cp-er_rough.dg-cp-dot", minimum: 4
+    end
+    find("#scheda-14 .dg-hit[aria-label^='Reticolo endoplasmatico liscio']").click
+    assert_selector "#scheda-14 .dg-question", text: "Reticolo endoplasmatico liscio: Qui non ci sono ribosomi: i lipidi nascono nei tubi."
+    find("#scheda-14 .dg-hit[aria-label^='Citoscheletro']").click
+    assert_selector "#scheda-14 .dg-question", text: "Citoscheletro: Una rete di fibre"
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth"), :<=, 0
+  end
+
+  test "organelles: select over the rough and the smooth reticulum, the lysosomes and the fibres; no part named, the answer graded" do
+    open_card(15, size: [ 390, 844 ])
+    assert_selector "#scheda-15 .dg-target", count: 8
+    html = find("#scheda-15 .dg")["outerHTML"]
+    PART_NAMES.each { |p| assert_no_match(/dg-cp-#{p}\b|:#{p}\b/, html, "the select figure names #{p}") }
+    assert_no_match(/lisosom|citoschel|reticolo|rugoso|liscio/i, html)
+    find("#scheda-15 .dg-target[data-target='t5']").click # the rough one
+    click_button "Controlla"
+    assert_selector "#scheda-15 .verdict-wrong", wait: 5
+    assert_text "Quello è il reticolo rugoso"
+    find("#scheda-15 .dg-target[data-target='t6']").click
+    click_button "Controlla"
+    assert_selector "#scheda-15 .verdict-right", wait: 5
+    shot "organelles-select-390"
+  end
+
+  # The look gate of D-415 (cards 13 to 15): both sizes, both themes, no overflow; one test each, as the twelve cards above.
+  [ [ 390, 844 ], [ 1280, 900 ] ].each do |w, h|
+    %w[cream dark].each do |theme|
+      test "screenshots for the look gate: the organelle cards at #{w} px in the #{theme} theme, with no overflow" do
+        (13..15).each do |n|
+          open_card(n, size: [ w, h ])
+          page.execute_script("document.documentElement.dataset.theme = '#{theme}'")
+          if n == 13
+            page.evaluate_script("Number(document.querySelector('#scheda-13 .dg').dataset.states)").pred.times { find("#scheda-13 button", text: "Passo avanti").click }
+          end
+          assert_operator page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth"), :<=, 0, "card #{n} at #{w} in #{theme} scrolls sideways"
+          assert_no_selector "#scheda-#{n} .dg-failed"
+          page.execute_script("document.querySelectorAll('.l2-bar').forEach((n) => { n.style.position = 'static' }); window.scrollTo(0, 0)")
+          wait_for_lesson_ready
+          sleep 0.5
           shot("#{w}-#{theme}-card#{n}")
         end
       end

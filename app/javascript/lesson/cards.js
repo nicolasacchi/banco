@@ -82,9 +82,13 @@ export const iconOf = (card) => card.icon || DEFAULT_ICON[card.role] || "lightbu
 
 const VISUAL = new Set(["diagram", "schema"])
 
+// A picture is a figure block that draws a picture: the `table` figure is text in rows, read in the order it was written (D-415: a table
+// written after its introductory sentence was drawn above it, when the card was a text and a figure).
+export const isPicture = (block) => VISUAL.has(block.type) && (block.diagram ?? block.schema)?.type !== "table"
+
 // The picture comes first and is the card's main thing: a callout written before it moves to just after it.
 export function visualFirst(blocks) {
-  const first = blocks.findIndex((b) => VISUAL.has(b.type))
+  const first = blocks.findIndex(isPicture)
   if (first <= 0) return blocks
   const lead = blocks.slice(0, first)
   if (!lead.every((b) => b.type === "callout")) return blocks
@@ -95,7 +99,7 @@ export function visualFirst(blocks) {
 // at every width, whatever the order written; the brief tells the author to write the text so that it reads after the picture.
 export function isSplit(blocks) {
   const types = blocks.map((b) => b.type)
-  return types.length === 2 && types.includes("text") && types.some((t) => VISUAL.has(t))
+  return types.length === 2 && types.includes("text") && blocks.some(isPicture)
 }
 
 // A chain of equations that starts from the equation the balance above it already shows does not say it twice: the

@@ -27,7 +27,9 @@ module Lessons
         "animal:nucleoid" => "a eukaryotic cell keeps its DNA in the nucleus: list nucleus, not nucleoid",
         "plant:nucleoid" => "a eukaryotic cell keeps its DNA in the nucleus: list nucleus, not nucleoid",
         "animal:flagellum" => "the figure draws a typical animal cell: it has no flagellum",
-        "plant:flagellum" => "the figure draws a typical plant cell: it has no flagellum"
+        "plant:flagellum" => "the figure draws a typical plant cell: it has no flagellum",
+        "plant:lysosome" => "the figure draws a typical plant cell: it has no lysosomes (only some plant cells have them)",
+        "bacterium:cytoskeleton" => "the figure draws the cytoskeleton of the eukaryotic cells only: draw it in an animal or a plant cell"
       }.freeze
 
       class << self
@@ -75,6 +77,11 @@ module Lessons
               return c.diagram("#{at}/parts/#{j}", bad, rule: "part#{at}/#{j}") if bad
               return c.diagram("#{at}/parts/#{j}", "#{part} is listed twice", rule: "twice#{at}/#{j}") if cell["parts"].index(part) != j
             end
+            # the reticulum is one part (er) or two (er_rough, er_smooth), never both
+            whole = cell["parts"].index("er")
+            split = %w[er_rough er_smooth].filter_map { |p| cell["parts"].index(p) }
+            return c.diagram("#{at}/parts/#{[ whole, split.min ].max}", "er is the whole reticulum: list er, or er_rough and er_smooth, not both", rule: "er-split#{at}") if whole && split.any?
+
             missing = SHARED.reject { |p| cell["parts"].include?(p) } + (has?(cell, "dna") ? [] : [ cell["kind"] == "bacterium" ? "nucleoid" : "nucleus" ])
             return c.diagram("#{at}/parts", "every cell has a membrane, cytoplasm, DNA and ribosomes: add #{missing.join(', ')}", rule: "shared#{at}") if missing.any?
 

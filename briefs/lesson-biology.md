@@ -1,6 +1,6 @@
 ---
 name: lesson-biology
-version: 1
+version: 2
 formats: banco.lesson/2
 ---
 
@@ -93,11 +93,17 @@ states:
 
 - **Kinds and their parts** (the vetted table `bio/cell_parts`; the names and jobs the student reads come from it):
   `bacterium`: `wall`, `membrane`, `cytoplasm`, `nucleoid`, `ribosomes`, `flagellum`.
-  `animal`: `membrane`, `cytoplasm`, `nucleus`, `ribosomes`, `mitochondria`, `er`, `golgi`, `vesicles`.
-  `plant`: `wall`, `membrane`, `cytoplasm`, `nucleus`, `ribosomes`, `mitochondria`, `chloroplasts`, `vacuole`, `er`, `golgi`, `vesicles`.
+  `animal`: `membrane`, `cytoplasm`, `nucleus`, `ribosomes`, `mitochondria`, `er` (or `er_rough` and `er_smooth`), `golgi`, `vesicles`, `lysosome`, `cytoskeleton`.
+  `plant`: `wall`, `membrane`, `cytoplasm`, `nucleus`, `ribosomes`, `mitochondria`, `chloroplasts`, `vacuole`, `er` (or `er_rough` and `er_smooth`), `golgi`, `vesicles`, `cytoskeleton`.
   A part the kind does not have is refused (`E-LESSON-DIAGRAM`): a bacterium with a nucleus or mitochondria, an animal cell with a wall, chloroplasts or
-  the large vacuole, a nucleoid in a eukaryotic cell. Every cell lists `membrane`, `cytoplasm`, `ribosomes` and its DNA (`nucleoid` or `nucleus`).
+  the large vacuole, a nucleoid in a eukaryotic cell, lysosomes in a plant cell (the figure draws the typical one, and only some plant cells have them), a cytoskeleton in
+  a bacterium. Every cell lists `membrane`, `cytoplasm`, `ribosomes` and its DNA (`nucleoid` or `nucleus`).
   Leave out what the card does not need (a bacterium without `flagellum`), never a shared part.
+- **The reticulum, the lysosomes and the cytoskeleton** (D-415). `er` is the reticulum as a whole, drawn as folds round the nucleus. To tell the two kinds apart list
+  `er_rough` (the same folds with ribosomes on them: its name is «reticolo endoplasmatico rugoso») and `er_smooth` (hollow tubes with no ribosomes, «reticolo
+  endoplasmatico liscio») instead of `er`: a cell lists `er` or the two, never both (`E-LESSON-DIAGRAM`). `lysosome` is drawn as a few rounded sacs with grains of
+  enzymes in them, `cytoskeleton` as a few long thin fibres from the nucleus to the membrane, drawn under every organelle. A `select` check over them has an alt text
+  that says what is seen («dei tubi che si incrociano», «dei fili lunghi»), never their names.
 - **`dna`** is never listed: `highlight`, `paths` and `notes` may name it, and it lights the nucleoid of a bacterium or the threads inside a nucleus (a
   eukaryotic cell then gets a label "DNA" inside its nucleus, in every state).
 - **`highlight`** lights parts (a halo, a thicker outline, the rest dimmed). **`paths`** are arrows between two parts of one cell, at most 3 per state,
