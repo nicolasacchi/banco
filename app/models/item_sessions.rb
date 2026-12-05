@@ -37,6 +37,14 @@ class ItemSessions
     end
   end
 
+  # The ids of the revisions of the item on which +session_id+ filed a review or a blind solve (D-416: a refusal names them, so a session told that it
+  # «already worked» on an item can see where).
+  def worked_revisions(session_id, role)
+    klass = { "reviewer" => ItemReview, "solver" => BlindSolve }[role.to_s] or return []
+
+    klass.where(item_revision_id: revision_ids, agent_session_id: session_id).distinct.order(:item_revision_id).pluck(:item_revision_id)
+  end
+
   # The roles other than +role+ that the session already holds on the item.
   def conflicts(session_id, role)
     (%w[author verifier reviewer solver arbiter] - [ role.to_s ]).select { |r| ids(r).include?(session_id) }
