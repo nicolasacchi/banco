@@ -810,3 +810,39 @@ entries:
     body_it: "Nell'elenco degli esercizi, uno che hai solo aperto, senza risposte né scritto niente, ora dice «Aperto» e non più «Saltato»: non hai saltato niente. Un tocco e riprendi da dove eri."
     title_en: "An exercise you only opened says «Opened»"
     body_en: "In the exercise list, one you only opened, with no answers and nothing typed, now says «Opened» instead of «Skipped»: you skipped nothing. One tap and you pick up where you were."
+  - id: map-bubbles-round13b
+    date: 2026-12-05
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-417]
+    title_it: "I numeri sulle carte, sul telefono"
+    body_it: "Su una carta con tanti luoghi, sul telefono, ogni numero sta ora dalla parte del suo luogo e una linea lo unisce a quel luogo. I numeri non coprono il percorso né si coprono tra loro."
+    title_en: "Numbers on maps, on a phone"
+    body_en: "On a map with many places, on a phone, each number now stays on the side of its place and a line joins it to that place. The numbers cover neither the route nor each other."
+  - id: map-costantinopoli-round13b
+    date: 2026-12-05
+    audience: [student, teacher]
+    kind: content
+    decisions: [D-417]
+    title_it: "Costantinopoli sulle carte di storia"
+    body_it: "Le carte del Medioevo possono ora scrivere «Costantinopoli», e non più «Bisanzio (poi Costantinopoli)»: la città è la stessa, il nome cambia con l'epoca."
+    title_en: "Constantinople on history maps"
+    body_en: "Maps of the Middle Ages can now say «Costantinopoli», and no longer «Bisanzio (poi Costantinopoli)»: the city is the same, the name changes with the age."
+  - id: molecules-round13b
+    date: 2026-12-05
+    audience: [student, teacher]
+    kind: content
+    decisions: [D-417]
+    title_it: "Molecole con rami e anelli"
+    body_it: "Nelle lezioni di chimica si possono ora disegnare il butano, l'isobutano, il cicloesano e il benzene, con tutti i loro atomi e legami. Nel benzene i legami doppi sono disegnati a turno, come nella struttura di Kekulé."
+    title_en: "Molecules with branches and rings"
+    body_en: "Chemistry lessons can now draw butane, isobutane, cyclohexane and benzene, with all their atoms and bonds. In benzene the double bonds are drawn in turn, as in the Kekulé structure."
+  - id: ring-long-words-round13b
+    date: 2026-12-05
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-417]
+    title_it: "Parole lunghe nei giri di fasi"
+    body_it: "Nei giri di fasi, come investimento e disinvestimento, il riquadro si allarga se una parola è più lunga dello spazio: la parola non esce più dal riquadro."
+    title_en: "Long words in cycles of steps"
+    body_en: "In cycles of steps, such as investment and divestment, the box now grows when a word is longer than its room: the word no longer runs out of the box."
