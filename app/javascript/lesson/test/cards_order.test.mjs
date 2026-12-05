@@ -51,6 +51,16 @@ test("a table figure written after its sentence stays after it: such a card is n
   assert.equal(isPicture(text), false)
 })
 
+// Round 13b (D-417), lesson 1237 card 4 (balance-sheet): the card as the lesson stores it, a text and then a `schema table` with its header and rows, is drawn text first
+// at every width: it is not split, whatever else the figure carries. (The reviewer's shot of it was made before D-415; the current renderer draws it in the written order.)
+test("a text followed by a schema table, as a lesson stores it, is not split", () => {
+  const text = { n: 1, type: "text", text_it: "Ogni tipo di dato nasce da un documento.", line: 12 }
+  const table = { n: 2, type: "schema", schema: { type: "table", alt_it: "Tabella con tre righe.", caption_it: "Il documento di origine di ogni dato.", header: ["Dato", "Dove lo trovi"], rows: [["Vendite", "Fatture"]] }, line: 14 }
+  assert.equal(isSplit([text, table]), false)
+  assert.equal(isSplit([table, text]), false)
+  assert.deepEqual(visualFirst([text, table]), [text, table])
+})
+
 test("the problem of an example: the lead word and the equation", () => {
   assert.deepEqual(splitProblem("Risolvi $(x - 1)^2 = x^2 + 5$."), { lead: "Risolvi", tex: "(x - 1)^2 = x^2 + 5" })
   assert.deepEqual(splitProblem("$3x = 6$"), { lead: "", tex: "3x = 6" })

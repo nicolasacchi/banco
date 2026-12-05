@@ -11,6 +11,7 @@
 #     card on a tap, the list by group below 600 px; select targets: cells (mode `select`). Cards 11 to 14.
 #   `strand` (diagram): a nucleotide, a strand and a double strand, horizontal or (on a phone) vertical, hidden bases, highlight with its count, the unzip,
 #     a tap on a base lights its partner; select targets: bases, backbone, rungs (mode `select`). Cards 15 to 19.
+#   the molecules with a branch or a ring (D-417): two butanes, cyclohexane and benzene. Cards 20 and 21.
 # `cell` (w2-2, D-312) has its own gallery, a biology lesson: science-biology.md.
 # Still to come, in this file when each is built:
 #   `particles` (diagram; draft, schema draft, batch w2-2, track T7)
@@ -280,4 +281,30 @@ answer: ['r1', 'r4']
 errors:
   - {answer: ['r2'], code: two_lines, message_it: "Quel piolo ha due linee: A e T."}
 explain_it: "C e G si tengono con tre linee, A e T con due."
+:::
+
+# Catene e anelli
+
+## Due butani {idea icon=git-branch id=butani}
+
+Stessi atomi, **forma diversa**: il butano è una catena dritta, l'isobutano ha un ramo.
+
+::: diagram molecule
+alt_it: "Due molecole con quattro carboni e dieci idrogeni: il butano, una catena dritta, e l'isobutano, con un carbonio attaccato in mezzo."
+items:
+  - {formula: 'CH3CH2CH2CH3', label_it: "butano"}
+  - {formula: 'CH(CH3)3', label_it: "isobutano"}
+style: balls
+show: [symbols]
+:::
+
+## Due anelli {idea icon=circle id=anelli}
+
+::: diagram molecule
+alt_it: "Due molecole con sei carboni uniti in un anello: il cicloesano, con soli legami semplici, e il benzene, con legami semplici e doppi che si alternano."
+items:
+  - {formula: 'C6H12'}
+  - {formula: 'C6H6'}
+style: balls
+show: [symbols]
 :::

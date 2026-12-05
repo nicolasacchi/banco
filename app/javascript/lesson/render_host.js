@@ -170,6 +170,7 @@ function overflowFindings(card, out, scope = card) {
   const wide = []
   for (const node of nodes) {
     if (node.closest(".sr-only") || node.namespaceURI !== "http://www.w3.org/1999/xhtml") continue
+    if (node.closest(".dg-measure")) continue // the figure's hidden measuring probe holds the last string it measured, at the width it was asked: a word wider than that overflows it, and nobody sees it (D-417: lessons 975 and 616)
     if (node.closest(".code-box, .code-screen")) continue // a program is a box that scrolls sideways on purpose (D-329): the page itself must not
     if (node.matches(".dg-scroll")) continue // a kept table's box scrolls sideways on purpose (D-335): the page itself must not
     if (node.closest("thead")?.clientWidth <= 2) continue // a stacked table's head is visually hidden (1 px, clipped): its cells overflow nothing the student sees
