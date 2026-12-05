@@ -81,6 +81,10 @@ it:
       missing: "L'agente non ha ancora composto questo argomento."
       summary: "Argomento versione %{seq}, lezione versione %{lesson_seq}."
       schema_link: "Schema di questo argomento, come lo vede lo studente"
+      # W-CHECK-ANSWER-IN-CARD (D-416): the checks whose key the card prints before them; a warning, it never blocks the approval.
+      copyable:
+        title: "Domande che si risolvono copiando dalla scheda:"
+        place: "scheda %{card}, blocco %{block}"
       is_approved: "Hai approvato questa versione."
       attested: "Approvato da console, senza aprire la pagina di revisione: «%{words}»"
       approved_older: "Hai approvato la versione %{seq}. Questa è più nuova."

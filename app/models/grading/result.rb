@@ -6,16 +6,22 @@ module Grading
     # The sentence for an answer that cannot be read (config/locales/grading.*.yml, D-356): in the language of the page that asks, Italian
     # for the teacher; a code with no sentence says «unparseable».
     # detail: the word a message names (extra_word: «Scrivi solo il numero, senza «metri».», D-386).
-    def self.message(code, detail: nil) = I18n.t("grading.messages.#{code}", word: detail, default: :"grading.messages.unparseable")
+    # D-416: no message carries a fixed example (it could be the item's key); thousands_separator shows the student's own number without the separators
+    # (detail), when the grader has it.
+    def self.message(code, detail: nil)
+      code = "thousands_separator_written" if code == "thousands_separator" && detail
+      I18n.t("grading.messages.#{code}", word: detail, default: :"grading.messages.unparseable")
+    end
 
     # matched, observation and answer_part are NOT stored columns (to_attributes stays columns only). matched {kind:, value:, code?} says what the answer
     # matched, for the read-only grade commands (`banco item grade`): kind "key", "accept" (an accept entry), "error" (a declared error value, with its code) or
     # "slip" (the key or accept entry an accent, apostrophe or typo slip is of); only a normalized_text grading sets it, the others are read from the key and the errors.
     # "full_sentence" says the
     # student wrote the whole sentence around a `___` blank (D-339) and answer_part is the words she wrote in place of
-    # the blank, as typed; the stored `normalized` is then the normalized part, which is what was graded.
+    # the blank, as typed; the stored `normalized` is then the normalized part, which is what was graded. frame_accent_ignored says that a diacritic
+    # outside the blank, in the words of the frame, differed from the frame's and was not held against her (D-416).
     attr_reader :verdict, :error_codes, :form_violations, :normalized, :grading_method, :grader,
-                :checker_version, :ce_version, :invalid_code, :reason, :observation, :answer_part, :invalid_detail, :matched
+                :checker_version, :ce_version, :invalid_code, :reason, :observation, :answer_part, :invalid_detail, :matched, :frame_accent_ignored
 
     def initialize(verdict:, grader:, error_codes: [], form_violations: [], normalized: nil, grading_method: nil,
                    checker_version: nil, ce_version: nil, invalid_code: nil, reason: nil, observation: nil, answer_part: nil, invalid_detail: nil, matched: nil)
@@ -33,6 +39,7 @@ module Grading
       @answer_part = answer_part
       @invalid_detail = invalid_detail
       @matched = matched
+      @frame_accent_ignored = false
     end
 
     def self.invalid(code, grader:, reason: nil, detail: nil)
@@ -68,16 +75,17 @@ module Grading
     end
 
     # The same result for a whole sentence written around a blank: +part+ is what she wrote in place of the blank.
-    def full_sentence(part)
+    def full_sentence(part, accent_ignored: false)
       dup.tap do |copy|
         copy.instance_variable_set(:@observation, "full_sentence")
         copy.instance_variable_set(:@answer_part, part)
+        copy.instance_variable_set(:@frame_accent_ignored, accent_ignored)
       end
     end
 
     def ==(other)
       other.is_a?(Result) && to_attributes == other.to_attributes && invalid_code == other.invalid_code &&
-        observation == other.observation && answer_part == other.answer_part
+        observation == other.observation && answer_part == other.answer_part && frame_accent_ignored == other.frame_accent_ignored
     end
   end
 end

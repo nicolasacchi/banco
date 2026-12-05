@@ -13,6 +13,15 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: whole-sentence-accents-round13a
+    date: 2026-12-05
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-416]
+    title_it: "Frase intera: gli accenti fuori dallo spazio non contano"
+    body_it: "Se scrivi tutta la frase, un accento sbagliato nelle parole attorno allo spazio non è più un errore: conta la parola nello spazio. Nelle risposte numeriche puoi scrivere «50°» o «50 gradi» e «€ 273,00». Se un numero non si legge, il messaggio non ti mostra più la soluzione."
+    title_en: "Whole sentence: accents outside the blank do not count"
+    body_en: "If you write the whole sentence, a wrong accent in the words round the blank is no longer a mistake: the word in the blank counts. In number answers you can write «50°» or «50 gradi» and «€ 273,00». If a number cannot be read, the message no longer shows you the solution."
   - id: answers-and-labels-round12a
     date: 2026-11-30
     audience: [student, teacher]

@@ -7,7 +7,8 @@ module Grading
   # last colon that comes ahead of the blank («Negativa con will: She ___ the test.» is «She ___ the test.»). The prefix is the words before
   # the blank, the suffix the words after it. A bracketed cue right after the blank («___ (get)») is not a word of the
   # sentence. Words compare case-insensitively, without the punctuation around them, with the apostrophes made one mark
-  # and the direction of an accent ignored (D-296). A line that is the instruction itself («… al posto di ___») is not a sentence
+  # and the direction of an accent ignored (D-296). Outside the blank a wrong or missing accent is no error either (D-416): the words round the
+  # blank compare with their diacritics folded (periodico for periódico), the blank keeps its own comparison. A line that is the instruction itself («… al posto di ___») is not a sentence
   # and does not count as a blank.
   #
   #   frame = Grading::Frame.from_stem("«La mia scuola non ha una biblioteca.» → My school ___ a library.")
@@ -68,6 +69,9 @@ module Grading
         text.to_s.split(/[[:space:]]+/).map { |t| key(t) }.reject(&:empty?)
       end
 
+      # A word key with its diacritics folded (D-416), the form the words outside the blank are compared in.
+      def folded(key) = Closed::Text.fold_diacritics(key)
+
       def key(token, case_sensitive: false)
         t = Closed::Text.normalize(token.to_s, case_sensitive: case_sensitive).gsub(EDGE_PUNCTUATION, "")
         Closed::Text.fold_direction(t)
@@ -85,34 +89,48 @@ module Grading
     def initialize(prefix, suffix, before: "", after: "")
       @prefix = prefix.freeze
       @suffix = suffix.freeze
+      @folded_prefix = prefix.map { |w| self.class.folded(w) }.freeze
+      @folded_suffix = suffix.map { |w| self.class.folded(w) }.freeze
       @before = before.to_s.freeze
       @after = after.to_s.freeze
     end
 
     # The whole sentence with +filler+ in the blank, as text. A filler that opens with an apostrophe ('s got) joins the word before it.
     def fill(filler)
-      filler = filler.to_s.strip
-      head = before.empty? ? "" : (filler.match?(OPENING_APOSTROPHE) ? before : "#{before} ")
-      tail = after.empty? || after.match?(/\A[[:punct:]]/) ? after : " #{after}"
+      head, filler, tail = around(filler)
       "#{head}#{filler}#{tail}"
     end
 
+    # [text before the blank, the filler, text after it], the pieces of #fill.
+    def around(filler)
+      filler = filler.to_s.strip
+      head = before.empty? ? "" : (filler.match?(OPENING_APOSTROPHE) ? before : "#{before} ")
+      tail = after.empty? || after.match?(/\A[[:punct:]]/) ? after : " #{after}"
+      [ head, filler, tail ]
+    end
+
     # The words the student typed between the frame's prefix and suffix, as typed, when she wrote the whole sentence
-    # (at least one word between); else nil.
-    def part(answer)
+    # (at least one word between); else nil. The frame's words compare with their diacritics folded (D-416) unless +strict+.
+    def part(answer, strict: false)
       tokens = tokens_of(answer)
       return nil if tokens.size < prefix.size + suffix.size + 1
-      return nil unless tokens.first(prefix.size).map(&:last) == prefix
-      return nil unless suffix.empty? || tokens.last(suffix.size).map(&:last) == suffix
+
+      keys = strict ? tokens.map(&:last) : tokens.map { |t| self.class.folded(t.last) }
+      want_prefix, want_suffix = strict ? [ prefix, suffix ] : [ @folded_prefix, @folded_suffix ]
+      return nil unless keys.first(prefix.size) == want_prefix
+      return nil unless suffix.empty? || keys.last(suffix.size) == want_suffix
 
       between = tokens[prefix.size...(tokens.size - suffix.size)]
       answer[between.first.first.begin...between.last.first.end]
     end
 
-    # How many different words of the frame (outside the blank) the answer holds, a word one letter off included.
+    # Did the answer count as the whole sentence only because a diacritic outside the blank was folded (D-416)?
+    def accent_ignored?(answer) = !part(answer).nil? && part(answer, strict: true).nil?
+
+    # How many different words of the frame (outside the blank) the answer holds, a word one letter off included, diacritics folded.
     def shared_words(answer)
-      mine = self.class.words(answer).uniq
-      (prefix + suffix).uniq.count { |w| mine.any? { |m| close?(m, w) } }
+      mine = self.class.words(answer).map { |w| self.class.folded(w) }.uniq
+      (@folded_prefix + @folded_suffix).uniq.count { |w| mine.any? { |m| close?(m, w) } }
     end
 
     private

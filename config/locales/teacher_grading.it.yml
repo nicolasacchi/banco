@@ -69,6 +69,7 @@ it:
         diagnosis: "Test d'ingresso"
       signal:
         full_sentence: "frase intera con le parole della chiave"
+        frame_accent_ignored: "accento ignorato fuori dallo spazio da riempire"
         near_text:
           one: "a una lettera dalla chiave"
           other: "a %{count} lettere dalla chiave"

@@ -117,7 +117,7 @@ class PracticeAnswerRecorderTest < ActiveSupport::TestCase
     c = serve!
     result = answer!(c, "3,5,5")
     assert_equal "invalid", result.body[:status]
-    assert_equal "Scrivi solo il numero, per esempio −3 oppure 2,5.", result.body[:message_it]
+    assert_equal "Scrivi solo il numero, con la virgola per i decimali.", result.body[:message_it]
     assert_equal 0, PracticeAttempt.count
     event = AppEvent.where(kind: "practice_invalid_input").last
     assert_equal({ "serve_id" => c.serve.id, "code" => "unreadable_number", "text" => "3,5,5" }, JSON.parse(event.payload_json))

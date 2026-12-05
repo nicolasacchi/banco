@@ -49,6 +49,15 @@ module Teacher
 
     def needs_reason? = Approval::TopicGate.findings_need_reason?(latest)
 
+    # The checks of the current lesson revision that carry W-CHECK-ANSWER-IN-CARD (D-416), read from the validation results stored with it:
+    # [{card:, block:, key:}] with the numbers the author reads (card 3, block 2), in the lesson's order. A warning, never a block.
+    def copyable_checks
+      @copyable_checks ||= (lesson_revision&.warnings || []).select { |w| w["code"] == Lessons::Blocks::CardCopy::CODE }.filter_map do |w|
+        card, block = w["field"].to_s.match(%r{\A/cards/(\d+)/blocks/(\d+)})&.captures&.map { |n| n.to_i + 1 }
+        { card: card, block: block, key: w.dig("detail", "key") } if card
+      end
+    end
+
     # The free pages the lesson revision pins (D-290): one "Ho provato ..." box each in the approval form.
     def pages = @pages ||= latest ? Approval::TopicGate.page_revisions(latest) : []
     def intro_it = latest&.body&.dig("intro_it")

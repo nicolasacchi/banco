@@ -18,6 +18,8 @@ module Teacher
   # revision. Signals of a not-right try:
   #
   #   full_sentence   a whole sentence that holds all the words of the key (or an accepted form) in order, with other words round them
+  #   frame_accent_ignored  a whole sentence in which a diacritic of the frame's own words (outside the blank) was not held against him (D-416): the grader
+  #                   called the sentence a sentence only because of it; the try is not right for another reason (the blank)
   #   near_text       the whole answer is one or two edits from the key or an accepted form (Damerau, forms of NEAR_MIN_LETTERS letters or more)
   #   resend          the same answer, as the grader reads it, was already sent for this exercise (practice only; since D-339 the app refuses
   #                   it and stores nothing, so only older tries and a redo of the same exercise show it)
@@ -34,7 +36,7 @@ module Teacher
   # `answer` is what the student typed: his own words, for the teacher's token and page; `to_h(answers: false)` leaves it out for a reader that never sees it.
   class GradingReview
     PRACTICE_RIGHT = %w[correct correct_aided].freeze
-    SIGNALS = %w[full_sentence near_text resend contested comment resolved_right].freeze
+    SIGNALS = %w[full_sentence frame_accent_ignored near_text resend contested comment resolved_right].freeze
     FLAG_MIN_TRIES = 5
     FLAG_NOT_RIGHT_ABOVE = 0.5
     NEAR_DISTANCE = 2
@@ -160,6 +162,7 @@ module Teacher
       found = []
       if try[:written]
         found << "full_sentence" if whole_sentence?(spec, try[:answer])
+        found << "frame_accent_ignored" if Grading::Frame.for_spec(spec)&.accent_ignored?(try[:answer].to_s)
         distance = near_distance(spec, try[:answer])
         if distance
           try[:near_distance] = distance

@@ -16,7 +16,8 @@ module IndependentRoles
     end
     return true unless sessions.ids(role).include?(session.id)
 
-    refuse("E-SESSION-NOT-INDEPENDENT", "X-Banco-Session", "session #{session.id} has already worked as #{role} on #{item.key}: a second round needs a session that did not see the first",
+    on = sessions.worked_revisions(session.id, role).map { |id| "revision #{id}" }.to_sentence
+    refuse("E-SESSION-NOT-INDEPENDENT", "X-Banco-Session", "session #{session.id} has already worked as #{role} on #{item.key}#{" (#{on})" if on.present?}: a second round needs a session that did not see the first",
            "banco session new --role #{role} --agent NAME --model MODEL", 422)
     false
   end

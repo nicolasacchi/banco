@@ -8,7 +8,7 @@
 #   reviewer and the teacher (W-).
 # stage: where the code is raised (schema, ruby, chrome, roundtrip, verify,
 #   blueprint, review, grading, api).
-version: 49
+version: 50
 
 validation:
   # Skill graph (synchronous).
@@ -156,6 +156,7 @@ validation:
   E-LESSON-DATA: { stage: ruby, severity: error, description: "A reference to a vetted data table (config/banco/data) that names no row, or a value that disagrees with its table (a station, a size, an element, a verb)." }
   E-LESSON-VERIFY: { stage: ruby, severity: error, description: "A check's verify function disagrees with its answer, or a coded wrong answer equals no mutant of the function (program.* functions are checked at the render check)." }
   E-CHECK-ANSWER-IN-ALT: { stage: ruby, severity: error, description: "The alt_it or caption_it of a select check's own figure names a target that is the answer." }
+  W-CHECK-ANSWER-IN-CARD: { stage: ruby, severity: warning, description: "A choice, typed or tiles check whose key (the right option, the answer or an accepted value, the tiles in order), a phrase of at least 4 words, is printed in the same card before the check: in a text, a cell of a table, a figure's node or the card's title. The student can copy it (D-416)." }
   W-CHECK-ANSWER-IN-DIAGRAM: { stage: ruby, severity: warning, description: "A text-answer check whose answer equals a string that a figure of the same card prints in any of its states, describe() included." }
   W-MATH-LAST-NOTE: { stage: ruby, severity: warning, description: "The last line of a math block has a note_it: the page draws the note of a line between it and the next line (how to go from one to the other), so the note of the last line is never shown. Put the reason of a line on the line before it." }
   W-MATH-SPACE-PUNCT: { stage: ruby, severity: warning, description: "An inline formula (a lesson text, or an item's display, solution or hint) whose TeX ends with a spacing command (\\;, \\,, \\:, \\ , \\quad) is followed right after the closing dollar sign by a punctuation mark ($C_3H_6\\;$.): the page shows a gap before the mark. Drop the spacing; the renderer already keeps a mark glued to its formula (D-335)." }
