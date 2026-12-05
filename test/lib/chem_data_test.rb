@@ -12,8 +12,8 @@ class ChemDataTest < ActiveSupport::TestCase
   MOLECULES_EXPECTED = V.table("chem/molecules_expected").fetch("expected")
   TERMS = V.table("chem/terms")
 
-  # CCCBDB lists no Cartesians for these two (D-412): their rows have bond lengths and angles from its internal coordinates and no `xyz`
-  NO_CARTESIANS = %w[CH3COOH CH3NH2].freeze
+  # CCCBDB lists no Cartesians for these three (D-412, D-417): their rows have bond lengths and angles from its internal coordinates and no `xyz`
+  NO_CARTESIANS = %w[CH3COOH CH3NH2 CH3CH2CH2CH3].freeze
 
   def num(text) = Lessons::Num.parse(text)
 
@@ -100,7 +100,7 @@ class ChemDataTest < ActiveSupport::TestCase
       assert_nil row["angle"], key unless row["kind"] == "molecular"
       row["atoms"].each { |a| NO_CARTESIANS.include?(key) ? assert_nil(a["xyz"], key) : assert_equal(3, a["xyz"].size, key) } if row["kind"] == "molecular"
     end
-    assert_equal %w[C2H2 C2H4 C2H5OH C2H6 C3H8 CH3COOH CH3NH2 CH4 CO CO2 Cl2 H2 H2O H2O2 N2 NH3 O2 O3], MOLECULES.select { |_, r| r["kind"] == "molecular" }.keys.sort
+    assert_equal %w[C2H2 C2H4 C2H5OH C2H6 C3H8 C6H12 C6H6 CH(CH3)3 CH3CH2CH2CH3 CH3COOH CH3NH2 CH4 CO CO2 Cl2 H2 H2O H2O2 N2 NH3 O2 O3], MOLECULES.select { |_, r| r["kind"] == "molecular" }.keys.sort
     assert_equal %w[Ca(NO3)2 Ca(OH)2 NaCl NaHCO3], MOLECULES.select { |_, r| r["kind"] == "ionic" }.keys.sort
     assert_equal %w[Co Fe], MOLECULES.select { |_, r| r["kind"] == "metal" }.keys.sort
   end
@@ -152,10 +152,13 @@ class ChemDataTest < ActiveSupport::TestCase
   # D-412: the organic molecules. The valence of each atom (C 4, N 3, O 2, H 1) is the sum of its bond orders, the atoms are those of the formula, and the drawing
   # keeps the measured bond lengths (the xyz of CCCBDB where it has them, its internal coordinates for the two that have no Cartesians).
   ORGANIC = { "C2H6" => { "C" => 2, "H" => 6 }, "C2H4" => { "C" => 2, "H" => 4 }, "C2H2" => { "C" => 2, "H" => 2 }, "C3H8" => { "C" => 3, "H" => 8 },
-              "C2H5OH" => { "C" => 2, "H" => 6, "O" => 1 }, "CH3COOH" => { "C" => 2, "H" => 4, "O" => 2 }, "CH3NH2" => { "C" => 1, "H" => 5, "N" => 1 } }.freeze
+              "C2H5OH" => { "C" => 2, "H" => 6, "O" => 1 }, "CH3COOH" => { "C" => 2, "H" => 4, "O" => 2 }, "CH3NH2" => { "C" => 1, "H" => 5, "N" => 1 },
+              # D-417: the isomers of C4H10 have each their own key, and the two rings
+              "CH3CH2CH2CH3" => { "C" => 4, "H" => 10 }, "CH(CH3)3" => { "C" => 4, "H" => 10 }, "C6H12" => { "C" => 6, "H" => 12 }, "C6H6" => { "C" => 6, "H" => 6 } }.freeze
   VALENCE = { "C" => 4, "N" => 3, "O" => 2, "H" => 1 }.freeze
-  # bond length (angstrom) by [symbol, symbol] for the two rows without Cartesians: CCCBDB's rCC, rCO (C=O, C-O), rCH, rOH (ethanol's), rCN, rNH
-  INTERNAL = { "CH3COOH" => { [ "C", "C" ] => 1.517, [ "C", "H" ] => 1.100, [ "H", "O" ] => 0.971 }, "CH3NH2" => { [ "C", "N" ] => 1.471, [ "C", "H" ] => 1.093, [ "H", "N" ] => 1.018 } }.freeze
+  # bond length (angstrom) by [symbol, symbol] for the rows without Cartesians: CCCBDB's rCC, rCO (C=O, C-O), rCH, rOH (ethanol's), rCN, rNH
+  INTERNAL = { "CH3COOH" => { [ "C", "C" ] => 1.517, [ "C", "H" ] => 1.100, [ "H", "O" ] => 0.971 }, "CH3NH2" => { [ "C", "N" ] => 1.471, [ "C", "H" ] => 1.093, [ "H", "N" ] => 1.018 },
+              "CH3CH2CH2CH3" => { [ "C", "C" ] => 1.531, [ "C", "H" ] => 1.117 } }.freeze
 
   test "the organic molecules: the atoms of the formula, every atom at its valence, a bond drawn as long as the experiment says" do
     assert_equal ORGANIC.keys.sort, MOLECULES.keys.select { |k| ORGANIC.key?(k) }.sort
@@ -179,6 +182,27 @@ class ChemDataTest < ActiveSupport::TestCase
         assert measured, "#{key}: no measured length for #{pair.inspect}"
         assert_in_delta measured, drawn, 0.02, "#{key}: the bond #{pair.join('-')} is drawn #{drawn.round(3)} long, measured #{measured.round(3)}"
       end
+    end
+  end
+
+  # D-417: the rings. Cyclohexane is a ring of six single bonds (a flat hexagon of the measured chair), benzene a ring of alternating single and double bonds (the
+  # Kekule structure: PubChem's 2D record draws three of each), and both drawn rings are regular: the six carbons on one circle, the bonds all the same length.
+  test "the rings are closed hexagons of six carbons, and benzene alternates double and single bonds" do
+    { "C6H12" => [ 1 ] * 6, "C6H6" => [ 2, 1, 2, 1, 2, 1 ] }.each do |key, orders|
+      row = MOLECULES.fetch(key)
+      carbons = row["atoms"].each_index.select { |i| row["atoms"][i]["symbol"] == "C" }
+      ring = row["bonds"].select { |a, b, _| carbons.include?(a) && carbons.include?(b) }
+      assert_equal 6, ring.size, "#{key}: six bonds between its carbons close the ring"
+      assert(carbons.all? { |c| ring.count { |a, b, _| a == c || b == c } == 2 }, "#{key}: each carbon has two ring bonds")
+      assert_equal orders.sort, ring.map(&:last).sort, key
+      walk = [ ring.first[0] ]
+      5.times { walk << ring.flat_map { |a, b, _| a == walk.last ? [ b ] : (b == walk.last ? [ a ] : []) }.find { |n| !walk.include?(n) } }
+      along = walk.each_with_index.map { |c, i| ring.find { |a, b, _| [ a, b ].sort == [ c, walk[(i + 1) % 6] ].sort }.last }
+      assert(along.each_index.all? { |i| along[i] != along[(i + 1) % 6] }, "#{key}: the orders alternate round the ring") if key == "C6H6"
+      pts = walk.map { |c| row["atoms"][c]["xy"].map { |v| num(v).to_f } }
+      centre = pts.transpose.map { |v| v.sum / 6 }
+      radii = pts.map { |p| Math.hypot(p[0] - centre[0], p[1] - centre[1]) }
+      assert_in_delta radii.min, radii.max, 0.01, "#{key}: the carbons are on one circle"
     end
   end
 

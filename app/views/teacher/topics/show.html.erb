@@ -55,6 +55,10 @@
       <details id="step-lesson" class="review-step card" data-action="toggle->topic-review#opened" <%= "open" if !done[:lesson] %> data-step="lesson" data-topic-review-target="step" data-done="<%= done[:lesson] %>">
         <summary class="step-summary"><h2><span class="step-dot">1</span> <%= t("teacher.review.step.lesson") %> <span class="badge pill" data-step-state><%= done[:lesson] ? t("teacher.review.done") : t("teacher.review.todo") %></span></h2></summary>
         <p class="hint"><%= t("teacher.review.lesson_intro") %></p>
+        <% if review.copyable_checks.any? %>
+          <p class="notice" id="copyable-checks" data-copyable="<%= review.copyable_checks.size %>"><%= t("teacher.topic.copyable.title") %>
+            <%= safe_join(review.copyable_checks.map { |c| t("teacher.topic.copyable.place", card: c[:card], block: c[:block]) }, "; ") %>.</p>
+        <% end %>
         <div class="step-grid">
           <div class="lesson as-student" id="topic-lesson">
             <p class="hint">

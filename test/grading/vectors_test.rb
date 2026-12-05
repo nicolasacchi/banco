@@ -37,6 +37,7 @@ class GradingVectorsTest < ActiveSupport::TestCase
       if expect.key?("answer_part")
         expect["answer_part"] ? assert_equal(expect["answer_part"], result.answer_part, "#{vector['id']}: answer_part") : assert_nil(result.answer_part, "#{vector['id']}: answer_part")
       end
+      assert_equal expect["frame_accent_ignored"], result.frame_accent_ignored, "#{vector['id']}: frame_accent_ignored" if expect.key?("frame_accent_ignored")
       assert result.message_it.present? if result.invalid?
     end
   end

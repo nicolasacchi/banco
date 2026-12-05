@@ -1,6 +1,6 @@
 ---
 name: lesson-history
-version: 2
+version: 3
 formats: banco.lesson/2
 ---
 
@@ -69,6 +69,9 @@ Only `available` pieces can be used; `banco lesson submit --dry-run` says what i
 - Classification conventions vary (is a statue an iconographic or a material source?): checks use only unambiguous cases.
 - Counterfactuals are always marked as hypotheses (`reveal` with options, "Togli una causa"); a check never asks "what would have happened".
 - Maps: ids only, simplifications said in the caption. Images only if the operator allows them, with author, licence and link.
+- Maps, a city that changed its name: the legend prints the name of the place's id, so the id is chosen by the period of the map. `bisanzio` (legend «Bisanzio (poi Costantinopoli)») for a map before 330,
+  `costantinopoli` (legend «Costantinopoli», the same point) for a map from 330 to 1453, the fall of the city; `istanbul` is a city of the modern bases and not of
+  the ancient one, so a map after 1453 that needs the name is a modern map. A medieval map, the crusades included, takes `costantinopoli`, so that its legend says what the text says.
 
 ## Public repository
 

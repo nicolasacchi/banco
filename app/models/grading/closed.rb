@@ -10,6 +10,8 @@ module Grading
     # Never with fewer right options than this (D-314): in a right/wrong judge (two options) one option for every row
     # can be all right but one. Nor when the answer gives one right option to every left row.
     NEARLY_CORRECT_MIN_RIGHT = 3
+    # Stands for the blank while the sentence round it is compared (D-416); a private-use character no answer holds.
+    BLANK_MARK = "\uE000".freeze
 
     class << self
       def grade(spec, value, id_map: nil)
@@ -50,16 +52,17 @@ module Grading
         return plain if plain.verdict == "correct"
 
         part = frame.part(value)
+        folded = frame.accent_ignored?(value)
         graded = part && with_pronoun(spec, part, frame)
-        return graded.full_sentence(part) if graded&.verdict == "correct"
+        return graded.full_sentence(part, accent_ignored: folded) if graded&.verdict == "correct"
 
-        filler = whole_sentence_filler(spec, frame, value)
+        filler, aligned = whole_sentence_filler(spec, frame, value)
         if filler
           matched = { kind: filler == spec.answer.to_s ? "key" : "accept", value: filler }
-          return result("correct", normalized: Text.normalize(filler, case_sensitive: spec.case_sensitive), matched: matched).full_sentence(part || filler)
+          return result("correct", normalized: Text.normalize(filler, case_sensitive: spec.case_sensitive), matched: matched).full_sentence(part || filler, accent_ignored: aligned)
         end
 
-        return graded.invalid? ? graded : graded.full_sentence(part) if graded
+        return graded.invalid? ? graded : graded.full_sentence(part, accent_ignored: folded) if graded
         return invalid("not_in_frame") if longer_than_a_blank_answer?(spec, frame, value)
 
         plain
@@ -81,17 +84,34 @@ module Grading
       end
 
       # The key or accepted value whose frame, filled, is the answer (D-352); nil when none is. Compared with the grader's
-      # normalisation, the case, the punctuation .,!?;: … and the quotes ignored, the spaces collapsed, the direction of an accent ignored.
+      # normalisation, the case, the punctuation .,!?;: … and the quotes ignored, the spaces collapsed, the direction of an accent ignored; outside the
+      # blank the diacritics are ignored altogether (D-416). Returns [filler, whether a diacritic outside the blank was folded], or nil.
       def whole_sentence_filler(spec, frame, value)
         given = sentence_key(value, spec)
         fillers = ([ spec.answer ] + spec.accept).map(&:to_s)
         filled = ->(filler) { sentence_key(frame.fill(filler), spec) }
-        # the filler that is written exactly first, then (contractions en) the one the answer reads as
-        exact = fillers.find { |filler| filled.(filler) == given }
-        return exact if exact || spec.contractions != "en"
+        # the filler that is written exactly first, then (contractions en) the one the answer reads as; the given sentence is read with the frame's own words
+        # in the place of its words outside the blank when they differ only by their diacritics
+        aligned = ->(filler) { align_outside(spec, frame, filler, given) }
+        exact = fillers.find { |filler| filled.(filler) == aligned.(filler) }
+        return [ exact, aligned.(exact) != given ] if exact
+        return nil if spec.contractions != "en"
 
         errors = spec.error_values.map { |_code, v| sentence_key(frame.fill(v.to_s), spec) }
-        fillers.find { |filler| Contractions.accepts?(filled.(filler), given, case_sensitive: spec.case_sensitive, except: errors, fragment: frame.prefix.any?) }
+        found = fillers.find { |filler| Contractions.accepts?(filled.(filler), aligned.(filler), case_sensitive: spec.case_sensitive, except: errors, fragment: frame.prefix.any?) }
+        found && [ found, aligned.(found) != given ]
+      end
+
+      # +given+ (a sentence key) with the text before and after the blank replaced by the frame's own when they differ from it only in their
+      # diacritics; +given+ itself when they do not, or when the lengths cannot be told apart. The blank's own part is never touched.
+      def align_outside(spec, frame, filler, given)
+        head, _filler, tail = frame.around(filler)
+        pre, post = sentence_key("#{head}#{BLANK_MARK}#{tail}", spec).split(BLANK_MARK, 2)
+        return given if pre.nil? || given.length < pre.length + post.to_s.length
+
+        middle = given[pre.length, given.length - pre.length - post.length]
+        same = ->(a, b) { Text.fold_diacritics(a) == Text.fold_diacritics(b) }
+        same.(given[0, pre.length], pre) && same.(given[given.length - post.length, post.length], post) ? "#{pre}#{middle}#{post}" : given
       end
 
       def sentence_key(text, spec)

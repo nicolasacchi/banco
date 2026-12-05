@@ -198,9 +198,15 @@ class MapsBasesTest < ActiveSupport::TestCase
     assert_operator c.count { |_, r| r["area_km2"] }, :>, 180
   end
 
-  test "history/places: every place has its Pleiades id, source and licence; ids are unique; about sixty places" do
+  # Pleiades keeps one record for a city that changed its name (D-417): Byzantium is also Constantinopolis, so the two ids of the gazetteer share its number
+  # and the one point; the legend names the period the author chose (`bisanzio` before 330, `costantinopoli` from 330 to 1453, briefs/lesson-history.md).
+  RENAMED = { "costantinopoli" => "bisanzio" }.freeze
+
+  test "history/places: every place has its Pleiades id, source and licence; ids are unique but for a renamed city; about sixty places" do
     assert_operator PLACES.size, :>=, 60
-    assert_equal PLACES.values.map { |p| p["pleiades"] }.uniq.size, PLACES.size
+    assert_equal PLACES.values.map { |p| p["pleiades"] }.uniq.size, PLACES.size - RENAMED.size
+    RENAMED.each { |later, earlier| assert_equal PLACES.fetch(earlier).slice("pleiades", "pleiades_title", "lat", "lon"), PLACES.fetch(later).slice("pleiades", "pleiades_title", "lat", "lon"), later }
+    assert_equal "Costantinopoli", PLACES.fetch("costantinopoli")["name_it"]
     PLACES.each do |id, p|
       assert_includes p["source"], "pleiades.stoa.org/places/#{p['pleiades']}", id
       assert_includes p["source"], "CC BY 3.0", id

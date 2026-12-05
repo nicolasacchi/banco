@@ -32,7 +32,7 @@ class PublicApiGradingReviewTest < ActionDispatch::IntegrationTest
 
     assert_equal({ "tries" => 17, "not_right" => 13, "written_tries" => 11, "written_not_right" => 10, "written_not_right_rate" => 0.909, "manual_corrections" => 2, "resends" => 1,
                    "contested" => 1, "lesson_contested" => 1, "items" => 4, "flagged_items" => 3, "superseded" => 1,
-                   "signals" => { "full_sentence" => 2, "near_text" => 1, "resend" => 1, "contested" => 1, "comment" => 4, "resolved_right" => 2 } }, json["totals"])
+                   "signals" => { "full_sentence" => 2, "frame_accent_ignored" => 0, "near_text" => 1, "resend" => 1, "contested" => 1, "comment" => 4, "resolved_right" => 2 } }, json["totals"])
     word = json["items"].find { |i| i["item"] == WORD }
     assert_equal [ 5, 5, 1.0, true, [ "many_not_right" ] ], word.values_at("tries", "not_right", "not_right_rate", "flagged", "flag_reasons")
     assert_equal 13, json["tries"].size

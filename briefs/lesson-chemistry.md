@@ -1,6 +1,6 @@
 ---
 name: lesson-chemistry
-version: 3
+version: 4
 formats: banco.lesson/2
 ---
 
@@ -67,6 +67,11 @@ Only `available` pieces can be used; `banco lesson submit --dry-run` says what i
 - Every idea about matter uses `particles` with `rows: [macro, particles, formula]`, unless it is about one formula.
 - Formulas only in `\ce{}`. Never type a count, a melting point, a boiling point or a curve point: the components compute them, quote `describe`.
 - Ionic compounds and metals have "unità", not molecules.
+- Organic molecules of the `molecule` figure: `C2H6` etano, `C2H4` etene, `C2H2` etino, `C3H8` propano, `C2H5OH` etanolo, `CH3COOH` acido acetico, `CH3NH2` metilammina, and from D-417 the
+  branched and ring ones: `CH3CH2CH2CH3` n-butano, `CH(CH3)3` isobutano (2-metilpropano), `C6H12` cicloesano, `C6H6` benzene. The key is the condensed formula as a school book writes it, so an isomer has
+  its own key: `C4H10` and `C2H6O` are not keys, because each names two molecules. A ring is drawn flat (cyclohexane is a hexagon of single bonds, whatever its real chair); benzene is the Kekulé structure,
+  three double bonds in turn with three single ones, and its caption says so: the real bonds are all equal, and a lesson never says that benzene "has" double bonds that move. Glucose is not in the library
+  (no vetted geometry, and its ring of 24 atoms is not drawn clearly on a phone): draw it as a `table` or a `chain` of its parts, never as a `molecule`.
 - Only the seven names of the changes of state in `chem/terms`.
 - A pictogram row, never an invented description of what the student would see in a laboratory.
 - Warm and cool colours (`heat_in`, `heat_out`) are a convention of heat, not of right and wrong.

@@ -1,6 +1,6 @@
 ---
 name: practice-item
-version: 8
+version: 9
 formats: banco.item/1
 ---
 
@@ -162,6 +162,18 @@ Write the key with the spacing a sheet shows, grade a few spacings with `banco i
 A `normalized_text` item whose answer is an amount written in words as on a cheque (`milletrecentodiciotto/00`) takes the item-level option `"format": "amount_words"` (item root or sub item). The grader then ignores
 the **spaces around the slash** (`/00`, ` /00`, `/ 00`, ` / 00` are one answer) and a **leading or trailing «euro»**, glued or not (`euro mille…`, `…/00 euro`, `…/00euro`), on the answer, the key, `accept` and the error values alike,
 so one spelling is enough in `accept` and `E-ACCEPT-IS-ERROR` compares them as the grader does. Everything else is graded as any text (case, a final full stop, accents, a different number word or other cents are as before); a «euro» in the middle is a word and stays wrong.
+
+### A number with its unit: `"unit"` (D-416)
+
+When the student may write the unit after the number («25 anni», «116 anni», «50 °C», «273,00 €»), declare it: `"unit": "anni"` on the item root (or in an instance's `display`, or in a sub item). The grader then drops the unit at the end of the answer, glued or after a space
+(`25anni`, `25 anni`; `cm3` and `cm³` are one unit) and grades the number alone. Without a `unit`, a word after the number is accepted only when the stem or the `answer_format_it` itself uses it as a unit word; any other is `invalid` (`extra_word`), and the student reads «Scrivi solo il numero, senza «anni».».
+A declared `°C` also takes `°`, `° C`, `gradi` and `gradi centigradi`; a declared `°` (a latitude) takes `gradi`; a declared `€` also takes the sign first (`€ 273,00`, `€273`). Write the key as the number alone (`"answer": 25`), never with the unit, and put the unit in `answer_format_it` («Scrivi il numero di anni.»).
+
+```json
+{"component": "number", "unit": "anni", "answer": 25, "prompt": {"stem_it": "Quanti anni passano tra il 1970 e il 1995?", "answer_format_it": "Scrivi il numero di anni."}}
+```
+
+Grade «25», «25 anni» and «25anni» with `banco item grade` before you submit.
 
 ### Form material is not translated (`translate_material: false`)
 

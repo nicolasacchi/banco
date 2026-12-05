@@ -48,7 +48,7 @@ class NumberWrappersTest < ActiveSupport::TestCase
       r = number(t, answer: 2)
       assert_predicate r, :invalid?, t
       assert_equal "unreadable_number", r.invalid_code, t
-      assert_equal "Scrivi solo il numero, per esempio −3 oppure 2,5.", r.message_it, t
+      assert_equal "Scrivi solo il numero, con la virgola per i decimali.", r.message_it, t
     end
   end
 
@@ -62,7 +62,7 @@ class NumberWrappersTest < ActiveSupport::TestCase
     [ "-3/4", "(-3/4)", "n = m = 3", "3 = n", "((3))" ].each do |t|
       r = fraction({ "n" => t, "d" => "4" })
       assert_equal "unreadable_fraction", r.invalid_code, t
-      assert_equal "Scrivi la frazione, per esempio −3/4.", r.message_it, t
+      assert_equal "Scrivi la frazione: un numeratore e un denominatore interi, divisi da una barra.", r.message_it, t
     end
   end
 end

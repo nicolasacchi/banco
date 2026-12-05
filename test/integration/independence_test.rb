@@ -507,6 +507,64 @@ class IndependenceTest < ActionDispatch::IntegrationTest
     assert_equal @solver.id, BlindSolve.last.agent_session_id
   end
 
+  # D-416: `solve submit --dry-run` once refused a fresh solver with E-SESSION-NOT-INDEPENDENT; the dry run and the submit read the same rule
+  # (independent_role?), so for one session and one revision they say the same, in every order.
+  def solve_doc(revision, answers = [ { instance: 1, answer: "7" }, { instance: 2, answer: "9" }, { instance: 3, answer: "16" } ])
+    { solve: { schema: "banco.solve/1", schema_version: 1, revision: revision.id.to_s, answers: answers } }
+  end
+
+  def solve_post(revision, as:, dry: false)
+    api("/api/v1/revisions/#{revision.id}/solve", method: :post, as: as, body: solve_doc(revision), headers: dry ? { "X-Banco-Dry-Run" => "1" } : {})
+    [ response.status, json.slice("code", "message", "field") ]
+  end
+
+  test "solve: open, then a dry run, then the submit, for a fresh solver: each is accepted and the dry run stores nothing" do
+    revision = passed_revision
+    api("/api/v1/revisions/#{revision.id}/solve", as: @solver)
+    assert_response :success
+    status, body = solve_post(revision, as: @solver, dry: true)
+    assert_equal [ 200, "passed" ], [ status, json["status"] ]
+    assert_equal true, json["dry_run"], body.inspect
+    assert_equal 0, BlindSolve.count
+    assert_equal 200, solve_post(revision, as: @solver, dry: true).first, "a second dry run says the same"
+    assert_equal 201, solve_post(revision, as: @solver).first
+    assert_equal 1, BlindSolve.count
+  end
+
+  test "solve: once the session has solved the item, open, the dry run and the submit refuse it with the same words" do
+    revision = passed_revision
+    assert_equal 201, solve_post(revision, as: @solver).first
+    dry = solve_post(revision, as: @solver, dry: true)
+    real = solve_post(revision, as: @solver)
+    assert_equal 422, dry.first
+    assert_equal "E-SESSION-NOT-INDEPENDENT", dry.last["code"]
+    assert_equal real, dry
+    api("/api/v1/revisions/#{revision.id}/solve", as: @solver)
+    assert_equal [ 422, dry.last["code"] ], [ response.status, json["code"] ]
+    other = session!(:solver, "kimi-k3")
+    assert_equal 200, solve_post(revision, as: other, dry: true).first
+  end
+
+  test "solve: a solve of an OLDER revision of the item counts the same for the dry run, the submit and the open of the newer one" do
+    older = passed_revision
+    assert_equal 201, solve_post(older, as: @solver).first
+    changed = F.static_item("prompt" => { "stem_it" => "Risolvi l'equazione e scrivi quanto vale $x$." })
+    submit("eq-1", F.files_for(changed, "generator.mjs" => GENERATOR), as: @author, base: older.id)
+    assert_response :accepted, json.inspect
+    perform_enqueued_jobs
+    newer = ItemRevision.find(json["revision_id"])
+    assert_equal [ "passed", older.seq + 1 ], [ newer.status, newer.seq ]
+    api("/api/v1/revisions/#{newer.id}/solve", as: @solver)
+    opened = [ response.status, json["code"] ]
+    dry = solve_post(newer, as: @solver, dry: true)
+    real = solve_post(newer, as: @solver)
+    assert_equal [ 422, "E-SESSION-NOT-INDEPENDENT" ], opened
+    assert_equal real, dry
+    assert_equal [ 422, "E-SESSION-NOT-INDEPENDENT" ], [ dry.first, dry.last["code"] ]
+    assert_includes dry.last["message"], "(revision #{older.id})", "the refusal names the revision that session solved"
+    assert_equal 1, BlindSolve.count
+  end
+
   test "solve submit: dont_know is a major finding; an unreadable answer, a missing instance and a second round are refused" do
     revision = passed_revision
     path = "/api/v1/revisions/#{revision.id}/solve"

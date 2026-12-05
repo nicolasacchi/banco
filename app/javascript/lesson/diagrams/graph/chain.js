@@ -141,13 +141,17 @@ function build(data, ctx) {
     return { shape: !isNarrow && count <= 4 && width >= 760 ? "row" : "column" }
   }
 
-  function sizeNodes(boxW, withIcon = true) {
+  function sizeNodes(boxW, withIcon = true, grow = false) {
     return data.nodes.map((nd) => {
       if (select) return { id: nd.id, w: Math.min(boxW, Math.round(f * 6)), h: ctx.lineH * 2 + 2 * pad }
       const lead = nd.kind === "stage" ? Math.round(f * 1.5) + 6 : nd.area && withIcon ? isz + 6 : 0
-      const m = measureLabel(ctx, plain(nd.text_it), boxW - 2 * pad - 6 - lead)
+      const text = plain(nd.text_it)
+      // a ring's node holds its longest word (it cannot wrap): the box grows to it, up to the figure's width (D-417: «Disinvestimento:», 146 px in a 142 px text area)
+      const longest = grow ? Math.max(...text.split(/\s+/).map((word) => measureLabel(ctx, word, W).w)) : 0
+      const w = Math.max(boxW, Math.min(longest + 2 * pad + 6 + lead, W - 12))
+      const m = measureLabel(ctx, text, w - 2 * pad - 6 - lead)
       const h = pad + Math.max(m.h, isz) + (hasTag ? ctx.lineH : 0) + pad + 2
-      return { id: nd.id, w: boxW, h: Math.max(h, ctx.lineH * 2 + 2 * pad), lead, textW: m.w }
+      return { id: nd.id, w, h: Math.max(h, ctx.lineH * 2 + 2 * pad), lead, textW: m.w }
     })
   }
 
@@ -307,7 +311,7 @@ function build(data, ctx) {
 
   function ring() {
     const boxW = Math.min(Math.round(W * 0.26), Math.round(f * 10))
-    const sizes = sizeNodes(boxW)
+    const sizes = sizeNodes(boxW, true, true)
     const boxes = place("ring", sizes, { width: W }, {})
     return flat(sizes, boxes)
   }
