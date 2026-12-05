@@ -471,6 +471,15 @@ class CodeFixturesTest < ActiveSupport::TestCase
       md = Rails.root.join("test/fixtures/lang/lesson_en_more.md").read.sub(/^    check:\n(?:      .*\n)+?(?=    solution_en)/, "    checks:\n#{checks.join}")
       Validation::LessonChecks.call(md, subject: "english", context: Lesson2Fixtures.context("english")).findings.map(&:code).uniq
     },
+    # a check whose key, four words or more, is printed in the same card before it (D-416)
+    "W-CHECK-ANSWER-IN-CARD" => lambda {
+      found = Validation::Findings.new
+      key = "il fiume più lungo d'Italia"
+      card = { "title_it" => "Il Po", "blocks" => [ { "type" => "text", "text_it" => "Il Po è #{key}." },
+                                                   { "type" => "check", "component" => "normalized_text", "prompt_it" => "Scrivi.", "answer" => key } ] }
+      Lessons::Blocks::CardCopy.card(card, "/cards/0", Lessons::Blocks::Context.new(subject: "geography", findings: found))
+      found.map(&:code).uniq
+    },
     # a [[en:..]] span in an English text of the golden lesson (slice 3's lesson checks)
     "W-LANG-SPAN-REDUNDANT" => lambda {
       md = Rails.root.join("test/fixtures/lang/lesson_en.md").read.sub("no -s, no to.", "no [[en:fish]] now.")
