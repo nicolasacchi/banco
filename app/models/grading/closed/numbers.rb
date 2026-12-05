@@ -215,6 +215,29 @@ module Grading
 
           return s[0...-k].gsub(/#{SPACES}+\z/, "")
         end
+        strip_leading_euro(strip_unit_alias(s, unit), unit)
+      end
+
+      # A declared unit «€» may also come first, as Italians write it (D-416): «€ 273,00», «€273», «-€ 273». Nothing else changes.
+      def strip_leading_euro(s, unit)
+        return s unless unit == "€"
+
+        rest = s.sub(/\A([+-]?)#{SPACES}*€#{SPACES}*/, '\1')
+        rest.empty? || rest == s ? s : rest
+      end
+
+      # Other ways to write a declared unit (D-416): the degree sign alone, spaced or as a word stands for a temperature in degrees Celsius («50°»,
+      # «50 gradi»), the word alone for a degree of latitude or longitude. Longest first; the word needs a number or a space before it, never a letter.
+      UNIT_ALIASES = {
+        "°C" => [ "gradi centigradi", "gradi celsius", "° C", "gradi", "°" ],
+        "°" => [ "gradi" ]
+      }.freeze
+
+      def strip_unit_alias(s, unit)
+        UNIT_ALIASES.fetch(unit.gsub(/#{SPACES}+/, ""), []).each do |name|
+          rest = s.sub(/#{SPACES}*#{Regexp.escape(name)}\z/i, "")
+          return rest if rest != s && !rest.empty? && !rest.match?(/\p{L}\z/)
+        end
         s
       end
 
@@ -226,13 +249,13 @@ module Grading
         raise Invalid, "empty" if s.empty?
         s = unwrap(s)
         t = s.sub(/\A([+-])#{SPACES}+/, '\1')
-        raise Invalid, "thousands_separator" if t.match?(THOUSANDS_SPACED)
+        raise Invalid.new("thousands_separator", without_separators(t)) if t.match?(THOUSANDS_SPACED)
         raise Invalid, "ambiguous_mixed_number" if s.match?(/\d#{SPACES}+[\d,.]/)
 
         if t.match?(THOUSANDS) && thousands && !allow_dot
           t = t.delete(".")
         elsif t.match?(THOUSANDS) && !allow_dot
-          raise Invalid, "thousands_separator"
+          raise Invalid.new("thousands_separator", without_separators(t))
         end
 
         m = DECIMAL.match(t)
@@ -245,6 +268,9 @@ module Grading
         integer = m[2].empty? ? "0" : m[2]
         sign * Rational("#{integer}#{".#{m[4]}" if m[4]}")
       end
+
+      # The student's own number with the dots and spaces that group its digits dropped: what the message of thousands_separator shows (D-416).
+      def without_separators(t) = t.gsub(/[.[:space:]]/, "")
 
       # A trailing % or "percento" (with or without a space) is dropped: 45% is 45 (D-317).
       PERCENT = /#{SPACES}*(?:%|per#{SPACES}*cento)\z/i

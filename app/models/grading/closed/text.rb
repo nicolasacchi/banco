@@ -229,6 +229,11 @@ module Grading
         accepted.any? { |c| fold_direction(c) == folded }
       end
 
+      # Every diacritic dropped but the tilde of ñ (a different letter): the form in which the words round a blank are compared (D-416).
+      def fold_diacritics(text)
+        text.unicode_normalize(:nfd).gsub(/[\p{Mn}&&[^\u0303]]/, "").unicode_normalize(:nfc)
+      end
+
       def fold_accents(text)
         text.unicode_normalize(:nfd).gsub(FOLDED_MARKS, "").unicode_normalize(:nfc)
       end

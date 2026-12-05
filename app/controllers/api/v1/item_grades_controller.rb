@@ -95,6 +95,7 @@ module Api
         out[:invalid_code] = result.invalid_code if result.invalid?
         out[:observation] = result.observation if result.observation
         out[:answer_part] = result.answer_part if result.answer_part
+        out[:frame_accent_ignored] = true if result.frame_accent_ignored
         out.merge(student_sees(row, spec, result, raw).compact)
       end
 

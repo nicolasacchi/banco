@@ -34,6 +34,15 @@ class TeacherGradingReviewTest < ActiveSupport::TestCase
     assert_empty signals(r, @diag_plain, kind: "diagnosis")
   end
 
+  test "a wrong filler in a sentence whose frame lost an accent shows frame_accent_ignored; an exact frame does not (D-416)" do
+    folded = make_try(text_serve(@sentence, 4, at: @text_t + 90), raw: "My párents play meat", verdict: "wrong", at: @text_t + 95)
+    exact = make_try(text_serve(@sentence, 5, at: @text_t + 100), raw: "My parents play meat", verdict: "wrong", at: @text_t + 105)
+    r = review
+    assert_includes signals(r, folded), "frame_accent_ignored"
+    assert_not_includes signals(r, exact), "frame_accent_ignored"
+    assert_equal 1, r.totals[:signals]["frame_accent_ignored"]
+  end
+
   test "the details a signal rests on: the distance of a typo, the comment's id, the resolution the teacher gave, the grader's own outcome" do
     r = review
     assert_equal 1, review_try(r, @near_try)[:near_distance]
@@ -149,7 +158,7 @@ class TeacherGradingReviewTest < ActiveSupport::TestCase
   test "the totals are the weekly measure: written answers not right, manual corrections, resends, contested" do
     assert_equal({ tries: 17, not_right: 13, written_tries: 11, written_not_right: 10, written_not_right_rate: 0.909, manual_corrections: 2, resends: 1, contested: 1, lesson_contested: 1, items: 4,
                    flagged_items: 3, superseded: 1,
-                   signals: { "full_sentence" => 2, "near_text" => 1, "resend" => 1, "contested" => 1, "comment" => 4, "resolved_right" => 2 } }, review.totals)
+                   signals: { "full_sentence" => 2, "frame_accent_ignored" => 0, "near_text" => 1, "resend" => 1, "contested" => 1, "comment" => 4, "resolved_right" => 2 } }, review.totals)
   end
 
   test "since keeps the tries from that moment on, and a resend still sees the try before the window" do

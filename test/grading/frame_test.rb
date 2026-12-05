@@ -67,6 +67,19 @@ class FrameTest < ActiveSupport::TestCase
     assert_equal "è", f.part("Lei è perchè")
   end
 
+  test "the words outside the blank compare with their diacritics folded; the blank is not part of it (D-416)" do
+    f = frame("Uso las gafas ___ leer el periódico.")
+    assert_equal "para", f.part("Uso las gafas para leer el periodico")
+    assert_equal "pará", f.part("Uso las gáfas pará leer el periódico")
+    assert_nil f.part("Uso las gafas para leer el periodico", strict: true)
+    assert f.accent_ignored?("Uso las gafas para leer el periodico")
+    assert_not f.accent_ignored?("Uso las gafas para leer el periódico")
+    assert_not f.accent_ignored?("para")
+    assert_nil f.part("Uso las gafas para leer el diario")
+    # the tilde of ñ is a different letter, never folded
+    assert_nil frame("Este ___ el año.").part("Este es el ano")
+  end
+
   test "shared words counts the frame's own words, a word one letter off included" do
     f = frame("My cousins ___ 13.")
     assert_equal 2, f.shared_words("My cousin is thirteen years old.")
