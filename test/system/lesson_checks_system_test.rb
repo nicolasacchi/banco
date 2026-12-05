@@ -227,10 +227,11 @@ class LessonChecksSystemTest < ApplicationSystemTestCase
     rescue Capybara::ExpectationNotMet
       raise "the probe did not draw: #{page.evaluate_script('window.__probeError')}"
     end
+    wait_for_fonts # the probe's figure draws again, with new zones, when a face loads
   end
 
   def tab_stops = page.evaluate_script(%q(document.querySelectorAll('#probe-card .dg-target[tabindex="0"]').length))
-  def zones_on = all("#probe-card .dg-target.is-on").map { |b| b["data-target"] }
+  def zones_on = page.evaluate_script(%q(Array.from(document.querySelectorAll('#probe-card .dg-target.is-on'), (b) => b.dataset.target)))
 
   test "select: tap targets toggle, a live line counts them, the answer is the sorted list of tN, a check button is there" do
     open_probe
@@ -252,7 +253,7 @@ class LessonChecksSystemTest < ApplicationSystemTestCase
 
   test "select: every zone is named 'zona n di N' with the neutral description, never a name; one tab stop; arrows go to the nearest zone" do
     open_probe
-    labels = all("#probe-card .dg-target").map { |b| b["aria-label"] }
+    labels = page.evaluate_script(%q(Array.from(document.querySelectorAll('#probe-card .dg-target'), (b) => b.getAttribute('aria-label'))))
     assert_equal "zona 1 di 8, nella fila in alto", labels.first
     assert_equal "zona 8 di 8, nella fila in basso", labels.last
     assert_equal 1, tab_stops

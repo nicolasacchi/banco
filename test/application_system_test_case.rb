@@ -117,10 +117,11 @@ class ApplicationSystemTestCase < ActiveSupport::TestCase
   TEST_TIMEOUT_SECONDS = Integer(ENV.fetch("BANCO_SYSTEM_TEST_TIMEOUT", "300"))
 
   # The lesson page is ready when its controller has drawn the cards (data-ready) and every figure on show has been drawn at the width it has now
-  # (draw.js: data-drawn, data-drawn-width; data-settling while a resize waits to be drawn). A late redraw after a resize or a lazy module load can
-  # no longer replace a node a test has just found.
+  # (draw.js: data-drawn, data-drawn-width; data-settling while a resize waits to be drawn) with the faces it measures in: a figure draws again,
+  # and replaces its nodes, when a web font finishes loading (draw.js onFontsLoaded), which is later than the first draw on a cold browser. A late
+  # redraw after a resize, a lazy module load or a font can no longer replace a node a test has just found.
   FIGURES_SETTLED = <<~JS.freeze
-    (() => [...document.querySelectorAll("#lesson-root figure.dg")].filter((f) => f.offsetParent !== null && f.querySelector(".dg-stage")).every((f) => {
+    (() => document.fonts.status !== "loading" && [...document.querySelectorAll("#lesson-root figure.dg")].filter((f) => f.offsetParent !== null && f.querySelector(".dg-stage")).every((f) => {
       if (f.dataset.error) return true
       const stage = f.querySelector(".dg-stage")
       return f.dataset.drawn && !f.dataset.settling && Math.abs(Number(f.dataset.drawnWidth) - Math.floor(stage.clientWidth)) <= 1
@@ -132,6 +133,15 @@ class ApplicationSystemTestCase < ActiveSupport::TestCase
     deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + wait
     until page.evaluate_script(FIGURES_SETTLED)
       flunk "the figures of the lesson were not drawn and settled within #{wait} s" if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+      sleep 0.05
+    end
+  end
+
+  # The figures of a page that a test draws by itself (outside #lesson-root) draw again when a font loads: wait for the faces before taking their nodes.
+  def wait_for_fonts(wait: 10)
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + wait
+    until page.evaluate_script('document.fonts.status !== "loading"')
+      flunk "the fonts were still loading after #{wait} s" if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
       sleep 0.05
     end
   end
