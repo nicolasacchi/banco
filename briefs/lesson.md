@@ -1,6 +1,6 @@
 ---
 name: lesson
-version: 11
+version: 12
 formats: banco.lesson/2
 ---
 
@@ -358,7 +358,7 @@ fields are those of a practice item of the same component, plus:
   catalogue, with a message that helps; `explain_it`: shown after a right answer or after the second wrong one,
   it teaches (it is not "giusto").
 - `number` and `fraction`: the answer is exact, decimal comma (`number`: an integer or `2,5`; a fraction such as `5/2` is a `fraction` answer, the student cannot type it in a `number` box); `input_before` and `input_after` put the box
-  inside its formula (`$x =$` then the box). `matching`: with `reuse_right: true` it is a classification (a row per
+  inside its formula (`$x =$` then the box). A `number` check whose answer may carry its unit («25 anni», «50 °C», «273,00 €») declares it with `unit:`; the grader drops it at the end of the answer, glued or spaced, and grades the number alone (`unit: anni`, `answer: '25'`: «25», «25 anni» and «25anni» are right). Without `unit:` a word after the number is `invalid` (`extra_word`) unless the prompt or `answer_format_it` uses it as a unit word. A declared `°C` also takes `°`, `° C`, `gradi` and `gradi centigradi`, a declared `°` takes `gradi`, a declared `€` also takes the sign first (D-416); write the key as the number alone. `matching`: with `reuse_right: true` it is a classification (a row per
   item, the categories as chips). `span_select`: the sentence split into `spans: [{id: s1, text_it}]`, the answer
   is a list of span ids; `accept: [[s1, s2, s3]]` (at most 6 sets, D-413) lists other sets that are right too, each graded as a set like the answer: the key span alone, or the whole clause that holds it (a set is never also an `errors` answer, `E-ACCEPT-IS-ERROR`; the student is never told). `select` takes `accept` of target sets the same way (the part and the whole it belongs to). `normalized_text`: when the words of the answer have a common acronym, accept both, one as
   `answer` and the other in `accept` (accepted «prodotto interno lordo» and «PIL»; case is folded, so «pil» passes too;
@@ -375,6 +375,7 @@ fields are those of a practice item of the same component, plus:
 - The answer is among the options, the answer is not in its own prompt, no error equals the answer
   (`E-LESSON-CHECK`, `W-CHECK-ANSWER-IN-PROMPT`). A check may ask the student to reason on a picture, never to
   copy the answer from it. At least one check after each idea worth checking.
+- **The key is not written in the same card either (`W-CHECK-ANSWER-IN-CARD`, D-416).** A choice, typed or tiles check whose key, a phrase of four words or more (the right option, the answer, an accepted value, the tiles in order), is printed before it in the card, in a text, a cell of a table, a node of a figure or the title, can be passed by copying: the warning names it, and the teacher's topic page lists those checks. Ask for the idea, not for the words the card has just shown: change the question (another example, a new sentence, the rule applied to a new case), or take the phrase out of the card. A single word or a number is never flagged.
 - A step `blank` inside an `example` is a check (`choice`, `number`, `fraction`, `normalized_text`) that hides the
   rest of the example until it is answered: put one faded step in at least one example, and put nothing before
   it that gives it away.

@@ -1,6 +1,6 @@
 ---
 name: lesson-review
-version: 7
+version: 8
 formats: banco.lesson_review/1
 ---
 
@@ -144,7 +144,8 @@ teacher must write a reason: be precise.
 5. There is no "pass" verdict and no approval: you report, the teacher decides.
 6. A second round uses a session that did not see the first.
 7. `lesson-review open` may show `noted_findings`: minor findings that the author annotated for the next revision, with the severity they were filed at and when (`noted_at`). Rate the same problem the
-   same way: file it again at that severity, never higher, unless the text got worse since (D-411).
+   same way: file it again at that severity, never higher, unless the text got worse since (D-411). One exception (D-416): a check whose key is printed in its own card, which `W-CHECK-ANSWER-IN-CARD` lists
+   (the teacher's topic page lists it too), is rated afresh each time, whatever an earlier note said: the student passes it by copying, so it tests nothing and is `major` unless the card needs the text for another reason, which you say.
 
 ## Public repository
 
