@@ -137,6 +137,21 @@ routes:
   - {via: [gallia, rubicone, roma], role: place, label_it: "Cesare, 49 a.C."}
 :::
 
+Sul telefono i luoghi sono numeri, e ogni numero resta dalla parte del suo luogo: un filo li unisce, e nessun numero copre il percorso.
+
+::: diagram map
+alt_it: "Il Mediterraneo antico con il viaggio dei crociati da Roma a Costantinopoli e a Gerusalemme, e due altri luoghi, tutti segnati da numeri."
+base: mediterraneo_antico
+places:
+  - {id: roma}
+  - {id: costantinopoli}
+  - {id: gerusalemme}
+  - {id: alessandria}
+  - {id: atene}
+routes:
+  - {via: [roma, costantinopoli, gerusalemme], role: place, label_it: "Prima crociata"}
+:::
+
 # La luce e l'altezza
 
 ## La stessa luce, più terreno {idea icon=sun id=luce}

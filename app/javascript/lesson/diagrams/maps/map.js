@@ -471,6 +471,7 @@ function build(data, ctx) {
   const eff = G.effective(data, ctx.state)
   const detail = data.detail ?? G.defaultDetail(doc)
   const frame = frameOf(doc, ctx)
+  const routePx = [] // the drawn routes in pixels: a numbered bubble stays off them
   const year = select ? null : yearOf(eff, ctx.controls)
   const v = select ? null : view(data, eff, year)
   const set = select ? setOf(data, eff, ctx) : null
@@ -532,6 +533,7 @@ function build(data, ctx) {
     }
     for (const r of v.routes) {
       const nodes = r.via.map((n) => nodeXY(doc, detail, n.id))
+      routePx.push(nodes.map(([x, y]) => [px(frame, x), py(frame, y)]))
       children.push({ kind: "path", d: polyPath(nodes), cls: `dg-route st-${r.role}`, role: r.role })
       if (r.label) {
         const i = Math.floor((nodes.length - 1) / 2)
@@ -620,12 +622,11 @@ function build(data, ctx) {
   let extra = 0
   if (callouts) {
     const r = Math.ceil(ctx.fontPx * 0.75)
-    const taken = []
     const crowded = []
+    const spots = badgeSpots(placed, r, box, ctx.lineH, ctx.width < 420, routePx)
     placed.forEach((it, i) => {
-      const spot = badgeSpot(it.px, it.py, r, box, taken, ctx.lineH, ctx.width < 420)
-      if (spot) taken.push(spot)
-      else crowded.push({ it, i })
+      const spot = spots[i]
+      if (!spot) crowded.push({ it, i })
       const at = spot ?? [it.px, it.py]
       if (spot && Math.hypot(at[0] - it.px, at[1] - it.py) > 1) ctx.shapes.push({ kind: "line", x1: it.px, y1: it.py, x2: at[0], y2: at[1], cls: "dg-leader" })
       if (spot) {
@@ -678,22 +679,87 @@ function centred(ctx, it, box) {
   return labelNear(ctx, it.text, it.px, it.py, it.kind === "area" ? 4 : 9, box, { cls: `dg-name${it.role ? ` role-${it.role}` : ""}`, maxW: 180, avoid: [{ x1: it.px, y1: it.py, x2: it.px, y2: it.py }] })
 }
 
-// The place of a callout: on its anchor, or the nearest free spot around it (a circle of radius r that touches none taken, inside the frame).
-function badgeSpot(x, y, r, box, taken, lineH, beside = false) {
-  // apart as circles, and so that the two numbers (a box as high as a line, about 30 px wide) do not touch
-  const apart = (cx, cy, [tx, ty]) => Math.hypot(tx - cx, ty - cy) >= 2 * r + 2 && (Math.abs(tx - cx) >= 30 || Math.abs(ty - cy) >= lineH + 1)
-  const free = (cx, cy) => cx - r >= box.x0 && cx + r <= box.x1 && cy - r >= box.y0 && cy + r <= box.y1 && taken.every((t) => apart(cx, cy, t))
-  const sx = Math.min(Math.max(x, box.x0 + r), box.x1 - r)
-  const sy = Math.min(Math.max(y, box.y0 + r), box.y1 - r)
+// Two points this close on an axis (px) have no order to keep: the bubbles of a map with a point right above another may sit either way.
+const ORDER_SLACK = 3
+const BADGE_SEARCH = 4000 // the most choices the search for an ordered placement makes before the greedy one takes over
+
+// A circle of radius r at (cx, cy) apart from a bubble already at [tx, ty]: as circles, and so that the two numbers (a box as high as a line, about 30 px
+// wide) do not touch.
+const apart = (r, lineH, cx, cy, [tx, ty]) => Math.hypot(tx - cx, ty - cy) >= 2 * r + 2 && (Math.abs(tx - cx) >= 30 || Math.abs(ty - cy) >= lineH + 1)
+const inside = (box, r, cx, cy) => cx - r >= box.x0 && cx + r <= box.x1 && cy - r >= box.y0 && cy + r <= box.y1
+// Off every drawn route (lists of [x, y] in px) and off the dots of the other points.
+const clear = (r, routes, marks, cx, cy) =>
+  routes.every((line) => line.every((p, i) => i === 0 || segmentGap(cx, cy, line[i - 1], p) >= r + 3)) && marks.every(([mx, my]) => Math.hypot(mx - cx, my - cy) >= r + 7)
+// The spots around an anchor, nearest ring first (the first ring is the one that leaves the point itself visible when `beside`).
+function* around(sx, sy, r, ringFrom) {
+  for (let ring = ringFrom; ring <= 14; ring++) {
+    for (let a = 0; a < 16; a++) yield [sx + Math.cos((a * Math.PI) / 8) * ring * (r + 2), sy + Math.sin((a * Math.PI) / 8) * ring * (r + 2)]
+  }
+}
+const clampTo = (box, r, x, y) => [Math.min(Math.max(x, box.x0 + r), box.x1 - r), Math.min(Math.max(y, box.y0 + r), box.y1 - r)]
+
+// The place of a callout: on its anchor, or the nearest free spot around it (a circle of radius r that touches none taken, inside the frame). On a narrow frame
+// (`beside`) it always moves off its point, and prefers a spot clear of the routes and of the other points' dots (the second pass takes any free spot).
+function badgeSpot(x, y, r, box, taken, lineH, beside = false, routes = [], marks = []) {
+  const free = (cx, cy) => inside(box, r, cx, cy) && taken.every((t) => apart(r, lineH, cx, cy, t))
+  const [sx, sy] = clampTo(box, r, x, y)
   if (!beside && free(sx, sy)) return [sx, sy]
-  for (let ring = beside ? 2 : 1; ring <= 14; ring++) {
-    for (let a = 0; a < 16; a++) {
-      const cx = sx + Math.cos((a * Math.PI) / 8) * ring * (r + 2)
-      const cy = sy + Math.sin((a * Math.PI) / 8) * ring * (r + 2)
-      if (free(cx, cy)) return [cx, cy]
-    }
+  for (const ok of beside ? [clear.bind(null, r, routes, marks), () => true] : [() => true]) {
+    for (const [cx, cy] of around(sx, sy, r, beside ? 2 : 1)) if (free(cx, cy) && ok(cx, cy)) return [cx, cy]
   }
   return null
+}
+
+// The spots of all the callouts of a map, in order of the legend; null where one does not fit (the caller puts it in the row under the frame).
+// A narrow frame (`beside`, a phone) first looks for spots that keep every bubble on its point's side: along each axis the bubbles come in the order of
+// their points (the places and points of the figure; two closer than ORDER_SLACK on that axis have none), clear of the routes and of the dots; a leader joins each to its point. The search
+// takes the bubble with the fewest spots left first and drops the spots a choice rules out for the others; one that finds no such placement within
+// BADGE_SEARCH choices leaves it to the greedy placement, which keeps only the bubbles apart.
+function badgeSpots(placed, r, box, lineH, beside, routes) {
+  const marks = (it) => placed.filter((o) => o !== it).map((o) => [o.px, o.py])
+  if (beside) {
+    const side = (d, e) => Math.abs(d) <= ORDER_SLACK || (e !== 0 && Math.sign(e) === Math.sign(d))
+    const pointOf = (it) => it.kind === "place" || it.kind === "point" // a route's or an area's anchor is a middle, not a point to be found: no order to keep
+    const compatible = (i, a, j, b) =>
+      apart(r, lineH, a[0], a[1], b) &&
+      (!pointOf(placed[i]) || !pointOf(placed[j]) || (side(placed[i].px - placed[j].px, a[0] - b[0]) && side(placed[i].py - placed[j].py, a[1] - b[1])))
+    const domains = placed.map((it) => {
+      const [sx, sy] = clampTo(box, r, it.px, it.py)
+      const m = marks(it)
+      return [...around(sx, sy, r, 2)].filter(([cx, cy]) => inside(box, r, cx, cy) && clear(r, routes, m, cx, cy))
+    })
+    const chosen = new Array(placed.length)
+    let budget = BADGE_SEARCH
+    const search = (doms, left) => {
+      if (left.length === 0) return true
+      const i = left.reduce((best, k) => (doms[k].length < doms[best].length ? k : best), left[0])
+      const rest = left.filter((k) => k !== i)
+      for (const c of doms[i]) {
+        if (--budget < 0) return false
+        const next = doms.slice()
+        if (rest.some((j) => (next[j] = doms[j].filter((b) => compatible(i, c, j, b))).length === 0)) continue
+        chosen[i] = c
+        if (search(next, rest)) return true
+      }
+      return false
+    }
+    if (placed.length > 0 && search(domains, placed.map((_, i) => i))) return chosen
+  }
+  const taken = []
+  return placed.map((it) => {
+    const spot = badgeSpot(it.px, it.py, r, box, taken, lineH, beside, routes, marks(it))
+    if (spot) taken.push(spot)
+    return spot
+  })
+}
+
+// The distance from the point (x, y) to the segment a-b.
+function segmentGap(x, y, a, b) {
+  const dx = b[0] - a[0]
+  const dy = b[1] - a[1]
+  const len2 = dx * dx + dy * dy
+  const t = len2 === 0 ? 0 : Math.min(1, Math.max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / len2))
+  return Math.hypot(x - (a[0] + t * dx), y - (a[1] + t * dy))
 }
 
 // The [x, y] of a route node: a place, or the label anchor of an area.

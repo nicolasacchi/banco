@@ -74,6 +74,50 @@ class MapsGallerySystemTest < ApplicationSystemTestCase
     end
   end
 
+  # Round 13b (D-417), at the phone: the numbered bubbles of the crusades map (card 6, its second figure) keep their points' side (along each axis the bubbles come in
+  # the order of their points), cover no other bubble and no drawn route, and a leader joins each to its point.
+  test "the numbered bubbles of a route map keep their points' order and cover neither each other nor the route at the phone" do
+    open_gallery(SIZES.fetch("phone"))
+    go(6)
+    assert_selector "#scheda-6", wait: 10
+    assert_figures_drawn(6)
+    assert_selector "#scheda-6 .dg-badge", minimum: 6, wait: 10
+    shot "phone-card6-bubbles"
+    found = page.evaluate_script(<<~JS)
+      (() => {
+        const svg = [...document.querySelectorAll("#scheda-6 .dg .dg-svg")].filter((s) => s.querySelector(".dg-badge")).pop()
+        const rect = svg.getBoundingClientRect()
+        const at = (node, x, y) => { const p = new DOMPoint(x, y).matrixTransform(node.getScreenCTM()); return [p.x - rect.left, p.y - rect.top] }
+        const centre = (c) => at(c, +c.getAttribute("cx"), +c.getAttribute("cy"))
+        const radius = (c) => +c.getAttribute("r") * c.getScreenCTM().a
+        const badges = [...svg.querySelectorAll(".dg-badge")].map((c) => ({ c: centre(c), r: radius(c) }))
+        const dots = [...svg.querySelectorAll("circle.dg-place")].map(centre)
+        const route = svg.querySelector(".dg-route")
+        const line = []
+        for (let i = 0; i <= 60; i++) { const q = route.getPointAtLength(route.getTotalLength() * i / 60); line.push(at(route, q.x, q.y)) }
+        const leaders = [...svg.querySelectorAll(".dg-leader")].map((l) => [at(l, +l.getAttribute("x1"), +l.getAttribute("y1")), at(l, +l.getAttribute("x2"), +l.getAttribute("y2"))])
+        return { badges, dots, line, leaders, width: rect.width }
+      })()
+    JS
+    badges = found["badges"]
+    dots = found["dots"]
+    assert_equal 5 + 1, badges.size, "five places and the route's own label"
+    assert_equal 5, dots.size
+    # the route's label is the first bubble (it comes first in the legend), then the places in the order written
+    places = badges.drop(1)
+    badges.combination(2) { |a, b| assert_operator Math.hypot(a["c"][0] - b["c"][0], a["c"][1] - b["c"][1]), :>=, 2 * a["r"] - 0.5, "two bubbles overlap" }
+    badges.each { |b| assert(found["line"].all? { |p| Math.hypot(p[0] - b["c"][0], p[1] - b["c"][1]) > b["r"] }, "a bubble covers the route") }
+    places.each_index.to_a.combination(2) do |i, j|
+      [ 0, 1 ].each do |k|
+        d = dots[i][k] - dots[j][k]
+        next if d.abs <= 3
+
+        assert_equal d <=> 0, places[i]["c"][k] <=> places[j]["c"][k], "bubbles #{i + 1} and #{j + 1} swap sides along #{k.zero? ? 'x' : 'y'}"
+      end
+    end
+    badges.each_with_index { |b, n| assert(found["leaders"].any? { |l| Math.hypot(l[1][0] - b["c"][0], l[1][1] - b["c"][1]) < 1 }, "bubble #{n + 1} has its leader") }
+  end
+
   # ---- select mode (L3): a figure drawn the way a select check will draw it, from the neutral projection ------------------------------
 
   SELECT_CTX = <<~JS.freeze
