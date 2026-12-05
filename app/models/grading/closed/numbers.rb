@@ -218,9 +218,9 @@ module Grading
         strip_leading_euro(strip_unit_alias(s, unit), unit)
       end
 
-      # A declared unit «€» may also come first, as Italians write it (D-416): «€ 273,00», «€273», «-€ 273». Nothing else changes.
+      # A declared unit «€» (or «euro», the same unit) may also come first, as Italians write it (D-416): «€ 273,00», «€273», «-€ 273». Nothing else changes.
       def strip_leading_euro(s, unit)
-        return s unless unit == "€"
+        return s unless %w[€ euro].include?(unit.strip.downcase)
 
         rest = s.sub(/\A([+-]?)#{SPACES}*€#{SPACES}*/, '\1')
         rest.empty? || rest == s ? s : rest
@@ -229,12 +229,15 @@ module Grading
       # Other ways to write a declared unit (D-416): the degree sign alone, spaced or as a word stands for a temperature in degrees Celsius («50°»,
       # «50 gradi»), the word alone for a degree of latitude or longitude. Longest first; the word needs a number or a space before it, never a letter.
       UNIT_ALIASES = {
-        "°C" => [ "gradi centigradi", "gradi celsius", "° C", "gradi", "°" ],
-        "°" => [ "gradi" ]
+        "°c" => [ "gradi centigradi", "gradi celsius", "° C", "gradi", "°" ],
+        "°" => [ "gradi" ],
+        # € and euro are one unit, in an item and in a lesson check alike (D-416): a lesson check has no stem that says «euro» for item_unit? to read
+        "€" => [ "euro" ],
+        "euro" => [ "euro", "€" ]
       }.freeze
 
       def strip_unit_alias(s, unit)
-        UNIT_ALIASES.fetch(unit.gsub(/#{SPACES}+/, ""), []).each do |name|
+        UNIT_ALIASES.fetch(unit.gsub(/#{SPACES}+/, "").downcase, []).each do |name|
           rest = s.sub(/#{SPACES}*#{Regexp.escape(name)}\z/i, "")
           return rest if rest != s && !rest.empty? && !rest.match?(/\p{L}\z/)
         end
