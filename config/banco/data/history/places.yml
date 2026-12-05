@@ -43,6 +43,14 @@ places:
     pleiades_title: Byzantium
     lat: 41.006
     lon: 28.974
+  costantinopoli:
+    name_it: Costantinopoli
+    kind: city
+    source: Pleiades 520985 (https://pleiades.stoa.org/places/520985), CC BY 3.0
+    pleiades: 520985
+    pleiades_title: Byzantium
+    lat: 41.006
+    lon: 28.974
   gerusalemme:
     name_it: Gerusalemme
     kind: city
