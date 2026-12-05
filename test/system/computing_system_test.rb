@@ -52,11 +52,12 @@ class ComputingSystemTest < ApplicationSystemTestCase
     assert_selector ".l2-card button.dg-switch[role=switch]", count: 8
     assert_text "Il registro vale 45"
     assert_selector ".dg-goaltext.dg-reachedtext", text: "45 Sì"
-    last = all(".l2-card button.dg-switch").last
-    assert_equal "true", last["aria-checked"]
-    last.click
+    # a switch is found again for each use (find, unlike all, reloads a node that Chrome has dropped): a held node is only good until the figure redraws
+    last = -> { find(".l2-card button.dg-switch[data-control='bit-7']") }
+    assert_equal "true", last.call["aria-checked"]
+    last.call.click
     assert_text "Il registro vale 44"
-    assert_equal "false", all(".l2-card button.dg-switch").last["aria-checked"]
+    assert_equal "false", last.call["aria-checked"]
     assert_no_selector ".dg-reachedtext"
     assert_selector ".l2-card [role=status][aria-live=polite]", text: /Il registro è 0010.1100/, visible: :all
     # the keyboard does the same: focus a bit and press Space; the bits are one group, so the focus stays on the switch that was pressed, there is
@@ -157,11 +158,11 @@ class ComputingSystemTest < ApplicationSystemTestCase
     # nothing is sent before a bit is touched
     click_button "Controlla"
     assert_selector ".verdict-invalid"
-    switches = all(".l2-card button.bit-switch")
+    switch = ->(i) { find(".l2-card button.bit-switch[data-bit='#{i}']") }
     # 11111101: every bit but the sixth from the right
-    [ 0, 1, 2, 3, 4, 5, 7 ].each { |i| switches[i].click }
-    assert_equal "true", switches[0]["aria-checked"]
-    assert_equal "false", switches[6]["aria-checked"]
+    [ 0, 1, 2, 3, 4, 5, 7 ].each { |i| switch.call(i).click }
+    assert_equal "true", switch.call(0)["aria-checked"]
+    assert_equal "false", switch.call(6)["aria-checked"]
     assert_text(/1111.1101/)
     shot "input-bits-390"
     click_button "Controlla"
@@ -173,9 +174,10 @@ class ComputingSystemTest < ApplicationSystemTestCase
     page.driver.resize(1280, 900)
     visit "about:blank"
     visit "/topics/#{TOPIC}/lesson?n=#{SecureRandom.hex(3)}#scheda-9"
-    assert_selector ".l2-card .bits-input", wait: 20
-    switches = all(".l2-card button.bit-switch")
-    [ 0, 1, 2, 3, 4, 5 ].each { |i| switches[i].click } # 11111100
+    wait_for_lesson_ready(wait: 20)
+    assert_selector ".l2-card .bits-input", wait: 10
+    switch = ->(i) { find(".l2-card button.bit-switch[data-bit='#{i}']") }
+    [ 0, 1, 2, 3, 4, 5 ].each { |i| switch.call(i).click } # 11111100
     click_button "Controlla"
     assert_selector ".verdict-wrong", text: "Non ancora."
     assert_text "Manca il più 1."

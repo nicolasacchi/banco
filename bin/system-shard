@@ -1,0 +1,63 @@
+#!/usr/bin/env ruby
+# Splits the system test files into shards for CI (the `system` job of .github/workflows/ci.yml).
+#
+#   bin/system-shard INDEX COUNT   the files of shard INDEX (1..COUNT), one per line
+#   bin/system-shard --check COUNT every file once across the shards, with each shard's file count and weight
+#
+# Every test/system/**/*_test.rb is in exactly one shard and a new file needs no edit here. The split is the same on every run: files are
+# placed heaviest first on the lightest shard (ties go to the lowest index, then the path), so it depends only on the file names and
+# the number of `test "..."` blocks in each. A file weighs seven seconds a test (the suite averages about that on the runner); the few
+# files whose tests cost far more than that are listed in SECONDS, measured on the runner (the run of 2026-12-04). Keep that list short:
+# a stale number only makes a shard a little longer, never leaves a file out.
+require "pathname"
+
+ROOT = Pathname.new(__dir__).join("..").expand_path
+SECONDS_PER_TEST = 7
+SECONDS = {
+  "test/system/biology_figures_test.rb" => 800, # the look-gate screenshots: about two minutes each
+  "test/system/english_walk_test.rb" => 390, # every page and state of the site, on a desktop and on a phone
+  "test/system/practice_flow_test.rb" => 390,
+  "test/system/lesson2_page_test.rb" => 230
+}.freeze
+
+def files
+  Dir.glob("test/system/**/*_test.rb", base: ROOT.to_s).sort
+end
+
+def weight(file)
+  SECONDS.fetch(file) { ROOT.join(file).read.scan(/^\s*test\s+["'%(]/).size * SECONDS_PER_TEST }
+end
+
+def shards(count)
+  load = Array.new(count, 0)
+  shards = Array.new(count) { [] }
+  files.sort_by { |f| [ -weight(f), f ] }.each do |f|
+    i = load.each_with_index.min_by { |w, index| [ w, index ] }.last
+    load[i] += weight(f)
+    shards[i] << f
+  end
+  shards.map!(&:sort)
+  [ shards, load ]
+end
+
+def count_argument(value)
+  count = Integer(value, exception: false)
+  abort "COUNT must be a positive whole number, got #{value.inspect}" unless count&.positive?
+  count
+end
+
+if ARGV[0] == "--check"
+  count = count_argument(ARGV[1])
+  shards, load = shards(count)
+  shards.each_with_index { |list, i| puts "shard #{i + 1}/#{count}: #{list.size} files, about #{load[i] / 60} min" }
+  placed = shards.flatten
+  abort "a file is in no shard or in two shards" unless placed.sort == files
+  puts "#{placed.size} files in #{count} shards; test/system has #{files.size}: every file once"
+elsif ARGV.size == 2
+  count = count_argument(ARGV[1])
+  index = count_argument(ARGV[0])
+  abort "INDEX must be from 1 to #{count}" if index > count
+  puts shards(count).first[index - 1]
+else
+  abort "usage: bin/system-shard INDEX COUNT | bin/system-shard --check COUNT"
+end

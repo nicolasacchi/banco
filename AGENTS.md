@@ -49,7 +49,8 @@ export TMPDIR=$HOME/tmp/banco-build          # /tmp may be full
 bundle config set --local path vendor/bundle
 bin/rails test                                # all; Chrome tests need BROWSER_PATH
 PROP_RUNS=300 bin/rails test test/lib/diagnosis test/models/diagnosis   # engine and its properties
-bin/rails test:system                         # Cuprite, needs BROWSER_PATH (one file: bin/rails test:system test/system/outbox_test.rb)
+bin/rails test:system                         # Cuprite, needs BROWSER_PATH, always the whole directory; one file: bin/rails test test/system/outbox_test.rb (a path given to test:system is added to test/system and runs everything)
+bin/system-shard --check 5                    # CI splits test/system into 5 shards (bin/system-shard INDEX 5 lists one; a new file is placed with no edit)
 node --test 'app/javascript/grader/test/**/*.test.mjs' 'lib/harness/test/*.test.mjs'   # graders, harness libs (Node 26)
 node --test 'test/javascript/**/*.test.mjs'              # student pages: markup parser, outbox
 node --test 'app/javascript/lesson/test/*.test.mjs'      # lesson/2 renderer: numbers, diagram vectors, served fixtures
