@@ -13,6 +13,15 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: geography-europe-ripassi
+    date: 2026-12-08
+    audience: [student, teacher]
+    kind: content
+    title_it: "Due ripassi di geografia sull'Europa"
+    body_it: "Nel percorso di geografia ci sono due ripassi nuovi: uno sull'Europa (confini, popolazione, economia) e uno sull'Unione europea. La lezione più lunga sull'Europa resta come approfondimento facoltativo."
+    title_en: "Two geography reviews on Europe"
+    body_en: "Your geography path has two new reviews: one on Europe (borders, population, economy) and one on the European Union. The longer lesson on Europe stays as an optional extra."
+    topics: [ripasso.geography.europe, ripasso.geography.european-union, extra.geography.europe]
   - id: map-bubbles-round13b
     date: 2026-12-05
     audience: [student, teacher]
