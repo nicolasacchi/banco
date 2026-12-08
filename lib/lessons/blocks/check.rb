@@ -39,7 +39,7 @@ module Lessons
 
         texts = check["errors"].to_a.each_with_index.flat_map { |e, i| keyed(e, "message", "errors/#{i}") }
         texts += keyed(check, "explain", "")
-        position_findings(check, kind, texts, ctx)
+        position_findings(check, kind, texts, ctx, shown: prompt_texts(check))
       end
 
       # [[pointer, text]] of the keys `<stem>_it|en|es` of +node+ that are strings, under +base+.
@@ -49,11 +49,16 @@ module Lessons
         %w[it en es].filter_map { |l| [ "#{base}/#{stem}_#{l}".delete_prefix("/"), node["#{stem}_#{l}"] ] if node["#{stem}_#{l}"].is_a?(String) }
       end
 
-      def position_findings(check, kind, texts, ctx)
+      # What the student reads beside the list: the check's prompt and the sentence it is about.
+      def prompt_texts(check)
+        Validation::ShuffledPosition.texts(check.slice(*%w[prompt sentence input_before input_after].product(%w[it en es]).map { |a, l| "#{a}_#{l}" }))
+      end
+
+      def position_findings(check, kind, texts, ctx, shown: nil)
         lists = SHUFFLED_LISTS.map { |k| check[k].to_a.filter_map { |o| o.is_a?(Hash) ? o.values_at(*TEXT_KEYS).compact.first : nil } }
         sentences = Validation::ShuffledPosition.sentence_list?(*lists)
         texts.each do |pointer, text|
-          found = Validation::ShuffledPosition.find(text, kind: kind, sentences: sentences) or next
+          found = Validation::ShuffledPosition.find(text, kind: kind, sentences: sentences, shown: shown, options: lists.flatten) or next
           ctx.add("E-POSITION-IN-SHUFFLED", pointer, Validation::ShuffledPosition.message(found, pointer), rule: "position-#{pointer}")
         end
       end

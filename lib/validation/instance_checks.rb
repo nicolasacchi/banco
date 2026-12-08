@@ -506,12 +506,21 @@ module Validation
       errors_only = needles - distinct_needles(support_needles(display, answer, inst, errors: false))
       frame = key_frame(display)
       texts.each do |field, text|
+        text = without_numeric_method(text) if %w[number fraction].include?(@unit.component)
         needle = needles.find { |n| key_leak?(text, n, frame, frequent: errors_only.include?(n) ? Validation::KeyWords::SUPPORT_ERROR_FREQUENT : Validation::KeyWords::FREQUENT) }
         next unless needle
 
         f.add("E-SUPPORT-LEAK", field, "the answer format or the steps state the key or a declared error value (#{needle.to_s[0, 30].inspect})", seed: seed)
       end
     end
+
+    # D-418: a numeric key is no leak in a method line that gives the SHAPE of the answer or the RANGE it lies in: «Scrivi un numero di 4 cifre», «con 2 decimali», «da 1 a 6»
+    # say how to write, not what to write, so the number in them is read as no key (a key of 4 does not make «di 4 cifre» a leak). A number stated as a value («per esempio 3»,
+    # «il risultato è 4») still is one.
+    NUMBER_SHAPE = /\d+(?:[.,]\d+)?\s*(?:cifr[ae]|decimal[ei]|parol[ae]|lettere|caratteri|righe)(?![[:alpha:]])/i
+    NUMBER_RANGE = /(?<![[:alpha:]])(?:da|tra|fra)\s+[-+]?\d+(?:[.,]\d+)?\s+(?:a|e)\s+[-+]?\d+(?:[.,]\d+)?(?!\d)/i
+
+    def without_numeric_method(text) = text.gsub(NUMBER_SHAPE, " ").gsub(NUMBER_RANGE, " ")
 
     # A short numeric key or error value (12, 5) is exactly what a format example states, so
     # numbers have no length floor here (whole-token match: 12 is not found in 123).
@@ -673,6 +682,9 @@ module Validation
       solution = inst["solution"].is_a?(Hash) ? inst["solution"] : {}
       ids = stored_order_ids(display)
       sentences = sentence_list?(display)
+      lists = %w[options elements left right]
+      shown = ShuffledPosition.texts(display.except(*lists), @unit.body["prompt"].to_h.slice("stem_it", "table", "quote"))
+      options = lists.flat_map { |key| Array(display[key]).filter_map { |o| o["text"] if o.is_a?(Hash) } }
       texts = Array(solution["steps"]).each_with_index.filter_map { |s, i| [ "#{label}/solution/steps/#{i}/text_it", s["text_it"] ] if s.is_a?(Hash) }
       texts << [ "#{label}/solution/final", solution["final"] ]
       hints = inst["hints_it"] ? [ label, inst["hints_it"] ] : [ @unit.path, @unit.body["hints_it"] ]
@@ -685,7 +697,7 @@ module Validation
                 "the text points at the stored order (#{found.inspect}): the options, rows and steps are shuffled for every student, so name the option by its text, never by its place, letter or id",
                 seed: seed)
         end
-        position = ShuffledPosition.find(text, kind: @unit.component.to_sym, sentences: sentences) or next
+        position = ShuffledPosition.find(text, kind: @unit.component.to_sym, sentences: sentences, shown: shown, options: options) or next
         f.add("E-POSITION-IN-SHUFFLED", field, ShuffledPosition.message(position, field), seed: seed)
       end
     end

@@ -127,8 +127,10 @@ module Api
         pair_note = key == "nearly_correct" ? Grading::PairNote.line(spec.display, result.normalized) : nil
         note = [ Practice::Messages.note(key, violations: result.form_violations, pair_note: pair_note),
                  result.observation == "full_sentence" ? Practice::Messages.full_sentence_note(result.answer_part) : nil ].compact.join(" ").presence
-        # D-413: a matching right but for one pair (D-301) is «Corretto.» and the line that names the pair, as `lesson grade` says it and the page draws it;
-        # `pair_note_it` is that line alone, so an author who reads `message_it` first does not miss it.
+        # D-413, D-418: a matching right but for one pair (D-301) is «Corretto.» and the line that names the pair, as `lesson grade` says it and the page draws it: the
+        # line ends `message_it` too, so a reviewer who prints the message alone does not take «Corretto.» for the whole answer and file the missing pair as a bug;
+        # `note_it` is the page's note and `pair_note_it` the line alone.
+        message = message.merge(message_it: [ message[:message_it], pair_note ].compact.join(" ")) if pair_note && message[:message_it]
         { outcome: outcome.to_s, **message, note_it: note, pair_note_it: pair_note }
       end
 

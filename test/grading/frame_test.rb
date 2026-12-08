@@ -80,6 +80,47 @@ class FrameTest < ActiveSupport::TestCase
     assert_nil frame("Este ___ el año.").part("Este es el ano")
   end
 
+  test "a colon inside the sentence is part of it when the answer writes the words before it; else the label before it is the instruction (D-418)" do
+    f = frame("Completa la frase.\nPara la videollamada: le doy las gracias ___ vuestra ayuda.")
+    assert_equal %w[le doy las gracias], f.prefix # the sentence after the last colon, as before
+    assert_equal "por", f.part("Para la videollamada: le doy las gracias por vuestra ayuda")
+    assert_equal "por", f.part("le doy las gracias por vuestra ayuda")
+    assert_nil f.part("Para la videollamada le doy las gracias vuestra ayuda"), "nothing between the words"
+    assert_equal %w[para la videollamada le doy las gracias], f.fitting("Para la videollamada: le doy las gracias por vuestra ayuda").prefix
+    assert_same f, f.fitting("le doy las gracias por vuestra ayuda")
+
+    label = frame("Cambia il soggetto con Lucy: Lucy ___ her best.")
+    assert_equal "does", label.part("Lucy does her best")
+    assert_nil label.part("Cambia il soggetto con Lucy: Lucy her best"), "no word for the blank"
+
+    two = frame("Frase: Negativa: My parents ___ eat meat.")
+    assert_equal "don't", two.part("My parents don't eat meat")
+    assert_equal "don't", two.part("Negativa: My parents don't eat meat")
+    assert_equal "don't", two.part("Frase: Negativa: My parents don't eat meat")
+    assert_empty frame("My parents ___ eat meat.").wider
+  end
+
+  test "a sentence that leaves out the ñ of a word of the frame is refused with the word named, and stays no try (D-418)" do
+    f = frame("Quedamos mañana ___ las seis.")
+    assert_equal "mañana", f.missing_tilde("Quedamos manana a las seis")
+    assert_equal "mañana", f.missing_tilde("quedamos MANANA a las seis")
+    assert_nil f.missing_tilde("Quedamos mañana a las seis")
+    assert_nil f.missing_tilde("Quedamos pasado a las seis")
+    assert_nil f.missing_tilde("Quedamos mañanas a las seis")
+    assert_nil f.missing_tilde("a")
+    assert_equal "Niño", frame("Niño ___ en casa.").missing_tilde("Nino come en casa") # the word as the stem writes it
+
+    spec = Grading::Spec.new(component: "normalized_text", subject: "spanish", answer: "a", display: { "stem_it" => "Quedamos mañana ___ las seis." })
+    result = Grading::Closed.grade(spec, "Quedamos manana a las seis")
+    assert_predicate result, :invalid?
+    assert_equal "missing_tilde", result.invalid_code
+    assert_equal "Nella frase manca la ñ in “mañana”.", result.message_it
+    assert_equal "The sentence is missing the ñ in “mañana”.", I18n.with_locale(:en) { result.message_it }
+    assert_includes Diagnosis::AnswerRecorder::STILL_REFUSED, "missing_tilde"
+    assert_equal "correct", Grading::Closed.grade(spec, "Quedamos mañana a las seis").verdict
+    assert_equal "correct", Grading::Closed.grade(spec, "a").verdict
+  end
+
   test "shared words counts the frame's own words, a word one letter off included" do
     f = frame("My cousins ___ 13.")
     assert_equal 2, f.shared_words("My cousin is thirteen years old.")

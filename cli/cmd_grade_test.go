@@ -81,6 +81,24 @@ func TestItemGradePostsEveryAnswerForTheInstanceAndPrintsTheServersAnswer(t *tes
 	}
 }
 
+// D-418: a matching right but for one pair is «Corretto.» and the line that names the pair; the CLI prints the server's answer as it is, so the line (note_it, and the
+// end of message_it) is on stdout for a reviewer to read, for an item and for a lesson check alike.
+func TestGradePrintsThePairLineOfANearlyCorrectMatching(t *testing.T) {
+	line := "Giusto, tranne una coppia: «Traiano» va con «Dacia», non con «dittatore»."
+	item := `{"revision_id":12,"read_only":true,"results":[{"instance":1,"verdict":"nearly_correct","message_it":"Corretto. ` + line + `","note_it":"` + line + `","pair_note_it":"` + line + `"}]}`
+	srv, _ := newGradeServer(t, 200, item)
+	res := runItemShotsCLI(t, srv.URL, "item", "grade", "12", "--instance", "1", "--answer", `{"l1":"r1"}`)
+	if res.exit != 0 || strings.TrimSpace(res.stdout) != item {
+		t.Fatalf("item grade: exit %d, stdout %q, stderr %s", res.exit, res.stdout, res.stderr)
+	}
+	lesson := `{"revision_id":7,"read_only":true,"results":[{"check":"1.1","verdict":"right","note_it":"` + line + `","pair_note_it":"` + line + `","message":{"message_it":"` + line + `"}}]}`
+	srv, _ = newGradeServer(t, 200, lesson)
+	res = runItemShotsCLI(t, srv.URL, "lesson", "grade", "7", "--check", "1.1", "--answer", `{"a1":"b1"}`)
+	if res.exit != 0 || !strings.Contains(res.stdout, `"note_it":"`+line+`"`) {
+		t.Fatalf("lesson grade: exit %d, stdout %q, stderr %s", res.exit, res.stdout, res.stderr)
+	}
+}
+
 func TestItemGradeTakesAnAnswersFileWithOneArray(t *testing.T) {
 	srv, g := newGradeServer(t, 200, `{"results":[]}`)
 	file := filepath.Join(t.TempDir(), "answers.json")

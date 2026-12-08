@@ -25,6 +25,7 @@ it:
       signed_fraction_part: "In un numero misto il segno va solo nella parte intera."
       blank_copied: "Al posto di ___ scrivi le parole che mancano."
       not_in_frame: "Scrivi solo le parole che vanno al posto di ___."
+      missing_tilde: "Nella frase manca la ñ in “%{word}”."
     # The checker's form violations (and the fraction ones) as a sentence for the student (Practice::Messages.form).
     form:
       lowest_terms: "La frazione si può ancora semplificare: riducila ai minimi termini."

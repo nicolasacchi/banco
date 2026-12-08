@@ -207,7 +207,12 @@ module Grading
       # the digits before the tail are never folded, so a superscript exponent stays itself.
       def strip_unit(s, unit)
         return s unless unit.present?
+
+        s = strip_scale_currency(s, unit)
         return s.delete_suffix(unit).gsub(/#{SPACES}+\z/, "") if s.end_with?(unit)
+
+        word = strip_unit_word(s, unit)
+        return word if word
 
         folded = unit.unicode_normalize(:nfkc)
         (1..[ s.length, unit.length + 2 ].min).each do |k|
@@ -216,6 +221,26 @@ module Grading
           return s[0...-k].gsub(/#{SPACES}+\z/, "")
         end
         strip_leading_euro(strip_unit_alias(s, unit), unit)
+      end
+
+      # A scale unit (mila, milioni, miliardi) may be followed by the currency (D-418): «950 miliardi di euro», «950 miliardi euro», «950 miliardi €», «950 miliardi di €».
+      SCALE_UNITS = %w[mila milioni miliardi].freeze
+
+      def strip_scale_currency(s, unit)
+        return s unless SCALE_UNITS.include?(unit.strip.downcase)
+
+        s.sub(/(#{Regexp.escape(unit)})#{SPACES}*(?:di#{SPACES}+)?(?:euro|€)\z/i, '\1')
+      end
+
+      # A declared unit that is a word of three letters or more (anni, metri, miliardi) is the same word in any case and in the singular or the plural (D-418):
+      # «45 Anni», «45 anno», «300 ANNI» are «45 anni». The number stays what is left; a letter before the word is no unit («45 migliaia» is not «mila»).
+      UNIT_WORD = /\A(.*\d)#{SPACES}*(\p{L}{3,})\z/m
+
+      def strip_unit_word(s, unit)
+        return nil unless unit.match?(/\A\p{L}{3,}\z/)
+
+        m = UNIT_WORD.match(s)
+        m && unit_key(m[2]) == unit_key(unit) ? m[1].gsub(/#{SPACES}+\z/, "") : nil
       end
 
       # A declared unit «€» (or «euro», the same unit) may also come first, as Italians write it (D-416): «€ 273,00», «€273», «-€ 273». Nothing else changes.
@@ -245,14 +270,19 @@ module Grading
       end
 
       # Italian text -> Rational. Raises Invalid(code): empty, use_comma, thousands_separator,
-      # ambiguous_mixed_number, unparseable. +thousands+ (the `thousands: true` option of a lesson check, WAVE2 2.11): a dot that
-      # groups exactly three digits before the decimal comma is a separator, so 1.115,00 is 1115; spaces still ask for a retype.
+      # ambiguous_mixed_number, unparseable. +thousands+ (the `thousands: true` option of an item or a lesson check, WAVE2 2.11, D-418): a dot or a space that
+      # groups exactly three digits (every group after the first has three) before the decimal comma is a separator, so 1.115,00 and 1 115,00 are 1115; without
+      # the option both ask for a retype.
       def parse(text, allow_dot: false, unit: nil, thousands: false)
         s = strip_percent(strip_unit(clean(text), unit))
         raise Invalid, "empty" if s.empty?
         s = unwrap(s)
         t = s.sub(/\A([+-])#{SPACES}+/, '\1')
-        raise Invalid.new("thousands_separator", without_separators(t)) if t.match?(THOUSANDS_SPACED)
+        if t.match?(THOUSANDS_SPACED)
+          raise Invalid.new("thousands_separator", without_separators(t)) unless thousands
+
+          s = t = t.gsub(SPACES, "") # D-418: 5 100, 1 600 000 (a space, a thin or a non-breaking one) groups the digits when the item allows the thousands
+        end
         raise Invalid, "ambiguous_mixed_number" if s.match?(/\d#{SPACES}+[\d,.]/)
 
         if t.match?(THOUSANDS) && thousands && !allow_dot

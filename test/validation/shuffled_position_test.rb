@@ -17,11 +17,17 @@ class ShuffledPositionTest < ActiveSupport::TestCase
   # ---- the reader -----------------------------------------------------------------------------------------------------------------------
 
   test "an ordinal beside a row or an option noun fires, in Italian, English and Spanish" do
-    [ "Guarda la prima opzione.", "Scegli la seconda risposta.", "Vale la terza alternativa.", "La quarta riga è giusta.", "Metti la quinta voce in fondo.", "L'ultima opzione non va.",
-      "Look at the first option.", "The second answer is right.", "Choose the last row.", "The third column is wrong.", "Pick the fourth pair.",
-      "Mira la primera opción.", "La segunda respuesta es correcta.", "Elige la tercera fila.", "La última columna no sirve.", "Mira el primer ficha." ].each do |text|
+    [ "Guarda la prima opzione.", "Scegli la seconda risposta.", "Vale la terza alternativa.", "La quarta scelta è giusta.", "Metti la quinta voce in fondo.", "L'ultima opzione non va.", "Hai preso la prima opzione: rifai il conto.",
+      "Look at the first option.", "The second answer is right.", "Choose the last answer.", "The third choice is wrong.", "Pick the fourth option.",
+      "Mira la primera opción.", "La segunda respuesta es correcta.", "Elige la tercera alternativa.", "La última opción no sirve." ].each do |text|
       assert SP.find(text, kind: :choice), text
     end
+    [ "La quarta riga è giusta.", "Metti la quinta voce in fondo.", "The third column is wrong.", "Pick the fourth pair.", "Choose the last row.", "Elige la tercera fila.", "La última columna no sirve.", "Mira el primer ficha." ].each do |text|
+      assert SP.find(text, kind: :matching), text
+      assert SP.find(text, kind: :ordering), text
+    end
+    # a choice has options, not rows: its «riga» is a line of the text
+    [ "La quarta riga è giusta.", "The third column is wrong.", "La última columna no sirve." ].each { |text| assert_nil SP.find(text, kind: :choice), text }
   end
 
   test "an ordinal with its article as the subject or as the answer fires for a choice and a matching" do
@@ -80,7 +86,7 @@ class ShuffledPositionTest < ActiveSupport::TestCase
     end
   end
 
-  CHOICE = { "stem_it" => "Quale evento viene prima?", "options" => [ { "id" => "o1", "text" => "La prima guerra mondiale" }, { "id" => "o2", "text" => "La seconda" }, { "id" => "o3", "text" => "La terza" } ] }.freeze
+  CHOICE = { "stem_it" => "Quale evento viene prima?", "options" => [ { "id" => "o1", "text" => "La prima guerra mondiale" }, { "id" => "o2", "text" => "La Resistenza" }, { "id" => "o3", "text" => "Il Risorgimento" } ] }.freeze
   ORDERING = { "stem_it" => "Ordina.", "elements" => [ { "id" => "e1", "text" => "Linea" }, { "id" => "e2", "text" => "Colonna" }, { "id" => "e3", "text" => "Cella" } ] }.freeze
   MATCHING = { "stem_it" => "Abbina.", "left" => [ { "id" => "l1", "text" => "Roma" }, { "id" => "l2", "text" => "Parigi" } ],
                "right" => [ { "id" => "r1", "text" => "Italia" }, { "id" => "r2", "text" => "Francia" }, { "id" => "r3", "text" => "Spagna" } ] }.freeze

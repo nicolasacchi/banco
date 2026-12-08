@@ -39,9 +39,10 @@ module Validation
       Units.of(item).each do |unit|
         next unless InstanceChecks::STORED_ORDER_COMPONENTS.include?(unit.component)
 
+        shown = ShuffledPosition.texts(unit.body["prompt"].to_h.slice("stem_it", "table", "quote"))
         Array(unit.body["error_catalogue"]).each_with_index do |entry, i|
           %w[it en es].each do |lang|
-            found = ShuffledPosition.find(entry["message_#{lang}"], kind: unit.component.to_sym, sentences: false) or next
+            found = ShuffledPosition.find(entry["message_#{lang}"], kind: unit.component.to_sym, sentences: false, shown: shown) or next
             field = "#{unit.path}/error_catalogue/#{i}/message_#{lang}"
             findings.add("E-POSITION-IN-SHUFFLED", field, ShuffledPosition.message(found, field), rule: "position-#{field}")
           end
