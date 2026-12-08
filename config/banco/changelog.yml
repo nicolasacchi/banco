@@ -40,6 +40,15 @@ entries:
     body_it: "Nelle barre divise in parti colorate, il numero scritto dentro una parte si legge ora bene su ogni sfondo, chiaro, crema o scuro."
     title_en: "Readable numbers in coloured bars"
     body_en: "In bars split into coloured parts, the number written inside a part is now easy to read on every background: light, cream or dark."
+  - id: floor-plans-round14c
+    date: 2026-12-08
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-420]
+    title_it: "Le piante di casa nelle lezioni"
+    body_it: "Nelle lezioni di inglese e di spagnolo ci sono ora le piante di una casa o di un'aula, con le stanze, le porte e i mobili. In alcune domande tocchi la stanza o l'oggetto giusto sulla pianta."
+    title_en: "Floor plans in lessons"
+    body_en: "English and Spanish lessons now have plans of a home or a classroom, with rooms, doors and furniture. In some questions you tap the right room or object on the plan."
   - id: map-bubbles-round13b
     date: 2026-12-05
     audience: [student, teacher]

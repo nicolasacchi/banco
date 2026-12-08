@@ -93,6 +93,9 @@ diagrams:
   # ---- plane geometry (D-414, round 12b)
   geometry: {family: math, status: available, schema: final, batch: w2-2, track: T13, size: L, module: lesson/diagrams/math/geometry, home_palette: math}
 
+  # ---- a plan of a room or a home (D-420, round 14c)
+  floor_plan: {family: maps, status: available, schema: final, batch: w2-2, track: T14, size: L, module: lesson/diagrams/maps/floor_plan}
+
   # ---- computing (T9)
   program: {family: computing, status: draft, schema: draft, batch: w2-2, track: T9, size: L, module: lesson/diagrams/computing/program}
   rgb: {family: computing, status: reserved, schema: none, batch: w2-3, track: T9, size: S, module: lesson/diagrams/computing/rgb}

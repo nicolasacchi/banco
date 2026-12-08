@@ -1394,6 +1394,27 @@
      "highlight",
      "states"
     ]
+   },
+   "floor_plan": {
+    "release": "w2-2",
+    "serve": [
+     "type",
+     "alt_it",
+     "caption_it",
+     "size",
+     "cols",
+     "rows",
+     "rooms",
+     "doors",
+     "items",
+     "given",
+     "highlight",
+     "states"
+    ],
+    "targets": [
+     "rooms",
+     "items"
+    ]
    }
   }
  },

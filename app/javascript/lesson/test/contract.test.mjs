@@ -13,8 +13,8 @@ const { checkModule, checkControls, defaultSegments, OPTIONAL_EXPORTS } = await 
 const { validate } = await import("lesson/schema")
 const { NotBuilt } = await import("lesson/lib/not_built")
 
-test("the registry knows 39 diagram types: the 9 core ones at once and 30 behind a lazy loader, each with a module that keeps the contract", async () => {
-  assert.equal(Object.keys(registry.STATUS).length, 39)
+test("the registry knows 40 diagram types: the 9 core ones at once and 31 behind a lazy loader, each with a module that keeps the contract", async () => {
+  assert.equal(Object.keys(registry.STATUS).length, 40)
   assert.equal(Object.keys(registry.TYPES).length, 9)
   assert.deepEqual(Object.keys(registry.TYPES).sort(), Object.keys(registry.FAMILY).filter((t) => registry.FAMILY[t] === "core").sort())
   for (const [type, status] of Object.entries(registry.STATUS)) {
@@ -57,7 +57,7 @@ test("home palettes, held-back views and families come from the registry file", 
 test("the schema of every wave 2 type accepts its example and refuses the case with an unknown field (the schema column of the vectors)", async () => {
   const dir = new URL("test/fixtures/diagrams/types/", root)
   const files = readdirSync(dir).filter((f) => f.endsWith(".json"))
-  assert.equal(files.length, 27)
+  assert.equal(files.length, 28)
   for (const file of files) {
     const doc = JSON.parse(readFileSync(new URL(file, dir), "utf8"))
     const mod = await registry.load(doc.type)

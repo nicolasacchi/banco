@@ -11,7 +11,7 @@ class BriefTest < ActiveSupport::TestCase
     assert_equal NAMES, Brief.names
     NAMES.each do |name|
       brief = Brief.find(name)
-      assert_equal({ "review" => 9, "solve" => 5, "lesson" => 13, "lesson-review" => 8, "lesson-v1" => 2, "arbiter" => 3, "lesson-english" => 6, "lesson-spanish" => 6, "diagnosis-item" => 5, "practice-item" => 9, "topic" => 2, "course" => 2, "lesson-chemistry" => 4, "lesson-history" => 3, "lesson-business" => 3 }.fetch(name) { VERSION_2.include?(name) ? 2 : 1 }, brief.version, name)
+      assert_equal({ "review" => 9, "solve" => 5, "lesson" => 14, "lesson-review" => 8, "lesson-v1" => 2, "arbiter" => 3, "lesson-english" => 7, "lesson-spanish" => 7, "diagnosis-item" => 5, "practice-item" => 9, "topic" => 2, "course" => 2, "lesson-chemistry" => 4, "lesson-history" => 3, "lesson-business" => 3 }.fetch(name) { VERSION_2.include?(name) ? 2 : 1 }, brief.version, name)
       assert_equal name, brief.name
       assert_operator brief.body.size, :>, 800, name
     end
@@ -237,6 +237,32 @@ class BriefTest < ActiveSupport::TestCase
     mark = schema.dig("properties", "marks", "items", "properties").keys
     (schema["properties"].keys - %w[type alt_it caption_it size states] + shape + mark + Lessons::Diagrams.schema_def("cartesian").dig("properties", "functions", "items", "properties").keys).uniq.each do |key|
       assert(body.include?("`#{key}`") || body.include?("#{key}:"), "the lesson-math brief does not name #{key}")
+    end
+  end
+
+  # D-420: the english and spanish briefs teach `floor_plan` with a worked example each: it must be accepted by the parser, the bilingual schema of its subject and the checks, and the
+  # lesson brief must name every field of the figure, so that the briefs and the schema cannot drift apart.
+  test "the floor_plan examples of the english and spanish briefs are clean figures, and the lesson brief names every field of the plan" do
+    { "english" => "en", "spanish" => "es" }.each do |subject, lang|
+      body = Brief.find("lesson-#{subject}").body
+      blocks = body.scan(/^```\n(::: diagram floor_plan\n.*?\n:::)\n```/m).flatten
+      assert_equal 1, blocks.size, subject
+      lines = blocks.first.lines.map(&:chomp)
+      head = Lessons::Directives.opening(lines.first.delete_prefix(":::").strip, 1)
+      data = Lessons::Directives.build(head, lines[1..-2], 2).first.fetch("diagram")
+      assert_empty Banco::Schemas.for_subject("diagram", subject).validate(data).map(&:to_h), subject
+      folded = Lessons::Bilingual.fold(data, lang).except("lang", "tr")
+      assert_empty Lessons::Diagrams.check(folded, subject: subject).map { |f| "#{f.path} #{f.message}" }, subject
+      assert_includes body, "`floor_plan`"
+      folded.fetch("items").filter_map { |item| item["icon"] }.each { |icon| assert Lessons::Icons.allowed?(subject, icon), icon }
+    end
+    schema = Lessons::Diagrams.schema_def("floor_plan")
+    room = schema.dig("properties", "rooms", "items", "properties").keys
+    door = schema.dig("properties", "doors", "items", "properties").keys
+    item = schema.dig("properties", "items", "items", "properties").keys
+    body = Brief.find("lesson").body
+    (schema["properties"].keys - %w[type alt_it caption_it size states] + room + door + item).uniq.each do |key|
+      assert(body.include?("`#{key}`") || body.include?("#{key}:") || body.include?("#{key}?"), "the lesson brief does not name #{key}")
     end
   end
 

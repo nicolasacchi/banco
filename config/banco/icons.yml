@@ -281,6 +281,18 @@ subjects:
     check-check: check-check
     equal: equal
     list-ordered: list-ordered
+    bed: bed                      # the objects of a floor_plan (D-420)
+    sofa: sofa
+    armchair: armchair
+    lamp: lamp
+    tv: tv
+    refrigerator: refrigerator
+    bath: bath
+    toilet: toilet
+    cooking-pot: cooking-pot
+    blinds: blinds                # a window
+    library: library              # a bookcase
+    washing-machine: washing-machine
   spanish:
     scissors: scissors
     users: users
@@ -299,6 +311,18 @@ subjects:
     gift: gift
     zap: zap
     languages: languages
+    bed: bed                      # the objects of a floor_plan (D-420)
+    sofa: sofa
+    armchair: armchair
+    lamp: lamp
+    tv: tv
+    refrigerator: refrigerator
+    bath: bath
+    toilet: toilet
+    cooking-pot: cooking-pot
+    blinds: blinds                # a window
+    library: library              # a bookcase
+    washing-machine: washing-machine
   geography:
     thermometer: thermometer
     cloud-rain: cloud-rain

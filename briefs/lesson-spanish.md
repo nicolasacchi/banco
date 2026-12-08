@@ -1,6 +1,6 @@
 ---
 name: lesson-spanish
-version: 6
+version: 7
 formats: banco.lesson/2
 ---
 
@@ -42,7 +42,7 @@ The `tag` of a step in a procedure, an example or a solution:
 
 Only these names, besides the structural ones of the lesson brief, and only with a meaning (`E-LESSON-ICON`):
 
-`scissors`, `users`, `replace`, `puzzle`, `volume-2`, `box`, `hand-helping`, `arrow-left-right`, `move-horizontal`, `pen-line`, `message-circle`, `book-a`, `footprints`, `flower`, `gift`, `zap`, `languages`.
+`scissors`, `users`, `replace`, `puzzle`, `volume-2`, `box`, `hand-helping`, `arrow-left-right`, `move-horizontal`, `pen-line`, `message-circle`, `book-a`, `footprints`, `flower`, `gift`, `zap`, `languages`, `bed`, `sofa`, `armchair`, `lamp`, `tv`, `refrigerator`, `bath`, `toilet`, `cooking-pot`, `blinds` (a window), `library` (a bookcase), `washing-machine` (the objects of a `floor_plan`).
 
 ## Types of this subject
 
@@ -51,6 +51,7 @@ Only these names, besides the structural ones of the lesson brief, and only with
 | `sentence` | diagram | available | r1 | T1 |
 | `mirror` | diagram | available | w2-1 | T3 |
 | `word_parts` | diagram | available | w2-1 | T3 |
+| `floor_plan` | diagram | available | w2-2 | T14 |
 | `paradigm` | diagram | draft | w2-2 | T3 |
 | `dialogue` | block | available | w2-1 | T3 |
 | `tiles` | check | available | w2-1 | T1 |
@@ -106,6 +107,40 @@ Available now. Our code computes what can be computed; you write the words and t
 - **`dialogue`** (one per card): `speakers` (1 to 3 invented first names of at most 12 characters, `voice` 1 to 3), `lines` (2 to 12, each at most 12 words, in
   `text_en` or `text_es`, and `gloss_it` always: the student opens one gloss at a time). `transcript: hidden` only if the card works without it: a device with no
   accepted voice always shows the text. The lines count as words open by default (`E-LESSON-APPARATUS-WORDS`).
+
+## The floor plan (`floor_plan`)
+
+Available now. For the rooms of a home, its furniture and the words of place: *al lado de, enfrente de, entre, a la izquierda de, delante de*. The grid is at most 4 x 4 cells; a room is a
+rectangle of whole cells (`x`, `y`, `w`, `h`); a door is a gap in the wall two rooms share (`between: [cocina, salon]`) or in an outside wall (`between: [cocina, outside]` with the room's
+`side`); an object stands in a room (`in`), at a `cell` and against a wall of it (`edge`). The labels are the words of the lesson: in a bilingual lesson each is a pair, `label_es` and then
+`label_it`. An `icon` is one of the list above; an object with none is drawn as a plain block. A name that is too long for its place becomes a key and the names are listed under the plan.
+
+```
+::: diagram floor_plan
+alt_es: "Un plano de dos habitaciones, la cocina con una nevera a la izquierda y el salón con un sofá a la derecha, con una puerta entre ellas."
+alt_it: "La pianta di due stanze, a sinistra la cucina con un frigo e a destra il salotto con un divano, con una porta in mezzo."
+cols: 2
+rows: 1
+rooms:
+  - {id: cocina, label_es: "la cocina", label_it: "la cucina", x: 0, y: 0, w: 1, h: 1}
+  - {id: salon, label_es: "el salón", label_it: "il salotto", x: 1, y: 0, w: 1, h: 1}
+doors:
+  - {between: [cocina, salon]}
+items:
+  - {id: nevera, label_es: "la nevera", label_it: "il frigo", icon: refrigerator, in: cocina}
+  - {id: sofa, label_es: "el sofá", label_it: "il divano", icon: sofa, in: salon}
+states:
+  - {op_es: "Dos habitaciones", op_it: "Due stanze"}
+  - {op_es: "La nevera está en la cocina", op_it: "Il frigo è in cucina", highlight: [nevera]}
+:::
+```
+
+- **States** light a room or an object (`highlight: [nevera]`): a thick outline, a tint and an underlined name. The plan does not move between steps.
+- **A select check** (`targets: rooms` or `targets: items`) asks the student to tap a room or an object. The figure of the check has `given: [cocina, bano]`: the rooms and objects that keep
+  their name; every other one is drawn with no name (objects with their picture only), all alike, and they are the candidates, in reading order (rows first). *«Toca la habitación entre la
+  cocina y el baño»*: give the kitchen and the bathroom. *«Toca la lámpara del dormitorio»*: give the bedroom; the two lamps are told apart by their room. Never give the answer, never name it in
+  `alt_*` or `caption_*` (`E-CHECK-ANSWER-IN-ALT`); with `given` empty the objects are pictures only, which is the vocabulary exercise.
+- Two rooms share a cell, a room leaves the grid, a door between rooms with no wall in common, two objects in one place of a cell: `E-LESSON-DIAGRAM`, with the pointer to the line.
 
 ## Public repository
 

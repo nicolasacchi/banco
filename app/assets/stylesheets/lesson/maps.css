@@ -152,3 +152,30 @@
   .dg-cand.is-focus { stroke: var(--text); stroke-width: 2px; }
   .dg-cand-line.is-focus { stroke: transparent; }
 }
+
+/* ---- the floor plan (D-420): rooms, walls, doors, objects. Colours only through the role classes and the theme variables; a lit piece has a thick outline
+   and an underlined name besides its tint; the keys (A, 1) and the list of names stand in when a name does not fit its place. */
+.dg-floor_plan .dg-svg .dg-fp-room { fill: var(--surface); stroke: none; }
+.dg-floor_plan .dg-svg .dg-fp-fill { stroke: none; fill-opacity: 0.3; }
+.dg-floor_plan .dg-svg .dg-fp-fill-tint { stroke: none; }
+.dg-floor_plan .dg-svg .dg-fp-wall { stroke: var(--text); stroke-width: 5; stroke-linecap: square; fill: none; }
+.dg-floor_plan .dg-svg .dg-fp-door { stroke: var(--muted); stroke-width: 3; stroke-dasharray: 6 4; fill: none; }
+.dg-floor_plan .dg-svg .dg-fp-lit { fill: none; stroke: var(--text); stroke-width: 6; stroke-linejoin: round; }
+.dg-floor_plan .dg-svg .dg-fp-lit-item { fill: var(--role-highlight-tint); stroke: var(--text); stroke-width: 3; }
+.dg-floor_plan .dg-svg .dg-fp-icon { color: var(--text); }
+.dg-floor_plan .dg-svg .dg-fp-block { fill: color-mix(in srgb, var(--text) 8%, var(--surface)); stroke: var(--text); stroke-width: 2.5; }
+.dg-floor_plan .dg-svg .dg-fp-zone { fill: transparent; stroke: none; }
+.dg-label.dg-fp-room-name { font-weight: 800; color: var(--text); }
+.dg-label.dg-fp-item { font-weight: 600; color: var(--text); text-align: center; }
+.dg-label.dg-fp-key { font-weight: 800; color: var(--text); }
+.dg-label.dg-fp-legend { color: var(--text); }
+.dg-label.dg-fp-lit-name { text-decoration: underline; text-decoration-thickness: 0.12em; text-underline-offset: 0.18em; }
+@media (forced-colors: active) {
+  .dg-floor_plan .dg-svg .dg-fp-room, .dg-floor_plan .dg-svg .dg-fp-fill, .dg-floor_plan .dg-svg .dg-fp-fill-tint { fill: Canvas; fill-opacity: 1; }
+  .dg-floor_plan .dg-svg .dg-fp-wall, .dg-floor_plan .dg-svg .dg-fp-door, .dg-floor_plan .dg-svg .dg-fp-block { stroke: CanvasText; }
+  .dg-floor_plan .dg-svg .dg-fp-lit, .dg-floor_plan .dg-svg .dg-fp-lit-item { stroke: Highlight; }
+  .dg-floor_plan .dg-svg .dg-fp-lit-item { fill: Canvas; }
+}
+@media print {
+  .dg-floor_plan .dg-svg .dg-fp-fill { fill-opacity: 0.22; }
+}
