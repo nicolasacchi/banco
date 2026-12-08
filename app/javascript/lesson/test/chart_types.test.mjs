@@ -197,3 +197,19 @@ test("climograph: one scale at a time, the cursor reads only the shown layers, a
   assert.equal(arid.shapes.filter((s) => s.cls?.includes("dgc-arid") && s.pattern === "hatch" && s.key?.startsWith("arid")).length, 5, "Brasília: five arid months, May to September")
   assert.match(climograph.describe(all), /Mesi aridi, con la barra sotto la linea: da maggio a settembre/)
 })
+
+test("D-419: a coloured part draws its value with the role's on colour; a hidden part and a part with no role keep the plain text colour", () => {
+  const served = {
+    type: "bar_model", alt_it: "Una barra divisa in tre parti: lo sconto di trenta, il pagato di cinquanta e il resto nascosto.", view: "parts", total: { value: "100", label_it: "il listino" },
+    bars: [{ label_it: "Listino", parts: [{ value: "30", label_it: "sconto", role: "discount" }, { value: "50", label_it: "pagato" }, { value: null, label_it: "resto", hidden: true, role: "discount" }] }]
+  }
+  for (const width of [390, 1280]) {
+    const scene = barModel.layout(served, { width, fontPx: 20, subject: "business" })
+    assert.ok(!scene.error, scene.error?.message)
+    const values = scene.labels.filter((l) => l.cls.split(" ").includes("dgq-value"))
+    assert.equal(values.length, 3, "30, 50 and ? are written inside their parts")
+    assert.equal(values.find((l) => l.text_it === "30").cls, "dgq-value on-discount")
+    assert.equal(values.find((l) => l.text_it === "50").cls, "dgq-value")
+    assert.equal(values.find((l) => l.text_it === "?").cls, "dgq-value")
+  }
+})

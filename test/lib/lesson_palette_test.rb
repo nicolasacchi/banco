@@ -108,6 +108,32 @@ class LessonPaletteTest < ActiveSupport::TestCase
     end
   end
 
+  # D-419: text written on a role's mark as a fill (the value inside a coloured bar_model part) uses the role's `on_mark`. The light theme takes
+  # the cream colours, so the cream pair is also the light one; print uses cream.
+  test "the on_mark colour of every role with a mark keeps 4.5:1 on that mark in the cream, light and dark themes" do
+    assert_equal 4.5, RULES["on_fill_contrast"]
+    seen = 0
+    SUBJECTS.each do |subject|
+      all_roles(subject).each do |name, role|
+        assert_nil role["on_mark"], "#{subject}.#{name}: on_mark without a mark" unless role["mark"]
+        next unless role["mark"]
+
+        assert role["on_mark"], "#{subject}.#{name} has a mark and no on_mark"
+        THEMES.each_key do |theme|
+          assert_match(/\A#\h{6}\z/, role["on_mark"][theme], "#{subject}.#{name}.on_mark.#{theme}")
+          assert_operator C.contrast(role["on_mark"][theme], role["mark"][theme]), :>=, RULES["on_fill_contrast"], "#{subject}.#{name} on_mark #{theme} on its mark"
+          seen += 1
+        end
+      end
+    end
+    assert_operator seen, :>, 100
+  end
+
+  test "business discount, the role of the lesson that reported it, is readable on its fill in every theme" do
+    discount = roles("business").fetch("discount")
+    THEMES.each_key { |theme| assert_operator C.contrast(discount["on_mark"][theme], discount["mark"][theme]), :>=, 4.5, theme }
+  end
+
   def pair_needs(ra, rb)
     minimum = RULES["cvd_min_delta_e"]
     [ ra, rb ].any? { |r| r["carrier"] == "icon" } ? minimum["icon"] : minimum["colour"]

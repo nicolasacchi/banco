@@ -183,6 +183,7 @@ subjects:
     signature: signature
     type: type
     calendar-days: calendar-days
+    calendar: calendar
     clock: clock
     hourglass: hourglass
     landmark: landmark

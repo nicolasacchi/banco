@@ -6,18 +6,31 @@
 #
 # Every test/system/**/*_test.rb is in exactly one shard and a new file needs no edit here. The split is the same on every run: files are
 # placed heaviest first on the lightest shard (ties go to the lowest index, then the path), so it depends only on the file names and
-# the number of `test "..."` blocks in each. A file weighs seven seconds a test (the suite averages about that on the runner); the few
-# files whose tests cost far more than that are listed in SECONDS, measured on the runner (the run of 2026-12-04). Keep that list short:
-# a stale number only makes a shard a little longer, never leaves a file out.
+# the number of `test "..."` blocks in each. A file weighs 2.5 seconds a test (what the files not listed below averaged on the runner); the files
+# whose tests cost far more than that are listed in SECONDS, each the mean of its seconds in the `system (N)` jobs of three green runs on main
+# (2026-12-05, `-v` timings summed by file, rounded to 5; D-419). Keep that list short: a stale number only makes a shard a little longer, never
+# leaves a file out. To refresh it: `gh api --allow-escape-sequences repos/OWNER/REPO/actions/jobs/JOB_ID/logs` for each `system (N)` job, sum the
+# `Class#test_x = 1.23 s` lines by the file that holds the class, and compare the shards with `bin/system-shard --check 5`.
 require "pathname"
 
 ROOT = Pathname.new(__dir__).join("..").expand_path
-SECONDS_PER_TEST = 7
+SECONDS_PER_TEST = 2.5
 SECONDS = {
-  "test/system/biology_figures_test.rb" => 800, # the look-gate screenshots: about two minutes each
-  "test/system/english_walk_test.rb" => 390, # every page and state of the site, on a desktop and on a phone
-  "test/system/practice_flow_test.rb" => 390,
-  "test/system/lesson2_page_test.rb" => 230
+  "test/system/english_walk_test.rb" => 205, # every page and state of the site, on a desktop and on a phone
+  "test/system/practice_flow_test.rb" => 150,
+  "test/system/biology_figures_test.rb" => 110, # the look-gate screenshots
+  "test/system/pages_system_test.rb" => 95,
+  "test/system/lesson2_page_test.rb" => 80,
+  "test/system/geometry_figures_test.rb" => 50,
+  "test/system/lesson_checks_system_test.rb" => 50,
+  "test/system/back_navigation_sitting_test.rb" => 45,
+  "test/system/lesson_text_system_test.rb" => 45,
+  "test/system/lesson_speech_golden_test.rb" => 40,
+  "test/system/lesson_time_gallery_test.rb" => 40,
+  "test/system/map_select_system_test.rb" => 40,
+  "test/system/science_system_test.rb" => 35,
+  "test/system/student_ux_phone_test.rb" => 35,
+  "test/system/lesson_chart_gallery_test.rb" => 30
 }.freeze
 
 def files
@@ -25,7 +38,7 @@ def files
 end
 
 def weight(file)
-  SECONDS.fetch(file) { ROOT.join(file).read.scan(/^\s*test\s+["'%(]/).size * SECONDS_PER_TEST }
+  SECONDS.fetch(file) { (ROOT.join(file).read.scan(/^\s*test\s+["'%(]/).size * SECONDS_PER_TEST).round }
 end
 
 def shards(count)
@@ -49,7 +62,7 @@ end
 if ARGV[0] == "--check"
   count = count_argument(ARGV[1])
   shards, load = shards(count)
-  shards.each_with_index { |list, i| puts "shard #{i + 1}/#{count}: #{list.size} files, about #{load[i] / 60} min" }
+  shards.each_with_index { |list, i| puts "shard #{i + 1}/#{count}: #{list.size} files, about #{load[i]} s" }
   placed = shards.flatten
   abort "a file is in no shard or in two shards" unless placed.sort == files
   puts "#{placed.size} files in #{count} shards; test/system has #{files.size}: every file once"

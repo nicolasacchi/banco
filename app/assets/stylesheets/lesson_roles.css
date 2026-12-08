@@ -4,167 +4,246 @@
   --r-common-highlight-tint: #fff1a8;
   --r-common-correct-fg: #1c1a14;
   --r-common-correct-mark: #1c1a14;
+  --r-common-correct-on-mark: #fffaf0;
   --r-common-wrong-fg: #1c1a14;
   --r-common-wrong-mark: #1c1a14;
+  --r-common-wrong-on-mark: #fffaf0;
   --r-common-muted-fg: #4a4536;
   --r-common-muted-mark: #4a4536;
+  --r-common-muted-on-mark: #fffaf0;
   --r-math-unknown-fg: #592d86;
   --r-math-unknown-mark: #592d86;
+  --r-math-unknown-on-mark: #fffaf0;
   --r-math-known-fg: #5c3a00;
   --r-math-known-mark: #5c3a00;
+  --r-math-known-on-mark: #fffaf0;
   --r-math-left-fg: #0f5757;
   --r-math-left-mark: #0f5757;
   --r-math-left-tint: #d6e6f8;
+  --r-math-left-on-mark: #fffaf0;
   --r-math-right-fg: #7d3718;
   --r-math-right-mark: #cc6a2a;
   --r-math-right-tint: #f9d9c3;
+  --r-math-right-on-mark: #000000;
   --r-math-coefficient-fg: #813174;
   --r-math-coefficient-mark: #bd51ab;
+  --r-math-coefficient-on-mark: #000000;
   --r-italian-predicate-fg: #9b212b;
   --r-italian-predicate-mark: #d53946;
+  --r-italian-predicate-on-mark: #ffffff;
   --r-italian-subject-fg: #10575b;
   --r-italian-subject-mark: #157075;
+  --r-italian-subject-on-mark: #ffffff;
   --r-italian-complement-fg: #175a30;
   --r-italian-complement-mark: #228748;
+  --r-italian-complement-on-mark: #000000;
   --r-italian-object-fg: #66296b;
   --r-italian-object-mark: #66296b;
+  --r-italian-object-on-mark: #fffaf0;
   --r-italian-time-fg: #753315;
   --r-italian-time-mark: #753315;
+  --r-italian-time-on-mark: #fffaf0;
   --r-italian-cause-fg: #3e3a98;
   --r-italian-cause-mark: #3e3a98;
+  --r-italian-cause-on-mark: #fffaf0;
   --r-italian-purpose-fg: #58511e;
   --r-italian-purpose-mark: #776d28;
+  --r-italian-purpose-on-mark: #ffffff;
   --r-italian-agent-fg: #514349;
   --r-italian-agent-mark: #514349;
+  --r-italian-agent-on-mark: #fffaf0;
   --r-chemistry-coefficient-fg: #793964;
   --r-chemistry-coefficient-mark: #ba6da1;
+  --r-chemistry-coefficient-on-mark: #000000;
   --r-chemistry-subscript-fg: #0a2103;
   --r-chemistry-subscript-mark: #0a2103;
+  --r-chemistry-subscript-on-mark: #fffaf0;
   --r-chemistry-group-fg: #445403;
   --r-chemistry-group-mark: #748f04;
   --r-chemistry-group-tint: #f3f7e3;
+  --r-chemistry-group-on-mark: #000000;
   --r-chemistry-solid-fg: #1c5a42;
   --r-chemistry-solid-mark: #2a8462;
+  --r-chemistry-solid-on-mark: #ffffff;
   --r-chemistry-liquid-fg: #45510d;
   --r-chemistry-liquid-mark: #45510d;
+  --r-chemistry-liquid-on-mark: #fffaf0;
   --r-chemistry-gas-fg: #6d336b;
   --r-chemistry-gas-mark: #6d336b;
+  --r-chemistry-gas-on-mark: #fffaf0;
   --r-chemistry-heat_in-fg: #1904ff;
   --r-chemistry-heat_in-mark: #1904ff;
+  --r-chemistry-heat_in-on-mark: #fffaf0;
   --r-chemistry-heat_out-fg: #1c0221;
   --r-chemistry-heat_out-mark: #1c0221;
+  --r-chemistry-heat_out-on-mark: #fffaf0;
   --r-biology-phosphate-fg: #163688;
   --r-biology-phosphate-mark: #163688;
+  --r-biology-phosphate-on-mark: #fffaf0;
   --r-biology-sugar-fg: #000000;
   --r-biology-sugar-mark: #000000;
+  --r-biology-sugar-on-mark: #fffaf0;
   --r-biology-base-fg: #6721ca;
   --r-biology-base-mark: #9e6ae7;
+  --r-biology-base-on-mark: #000000;
   --r-biology-pair_at-fg: #3809d3;
   --r-biology-pair_at-mark: #3809d3;
+  --r-biology-pair_at-on-mark: #fffaf0;
   --r-biology-pair_cg-fg: #65364e;
   --r-biology-pair_cg-mark: #65364e;
+  --r-biology-pair_cg-on-mark: #fffaf0;
   --r-biology-prokaryote-fg: #8f301f;
   --r-biology-prokaryote-mark: #b03b27;
+  --r-biology-prokaryote-on-mark: #ffffff;
   --r-biology-eukaryote-fg: #4d5511;
   --r-biology-eukaryote-mark: #83901d;
+  --r-biology-eukaryote-on-mark: #000000;
   --r-biology-plant-fg: #6228c5;
   --r-biology-plant-mark: #7c47d9;
+  --r-biology-plant-on-mark: #ffffff;
   --r-computer_science-variable-fg: #743f62;
   --r-computer_science-variable-mark: #b2719d;
+  --r-computer_science-variable-on-mark: #000000;
   --r-computer_science-condition-fg: #3131d8;
   --r-computer_science-condition-mark: #7e7ee7;
+  --r-computer_science-condition-on-mark: #000000;
   --r-computer_science-weight-fg: #000101;
   --r-computer_science-weight-mark: #000101;
+  --r-computer_science-weight-on-mark: #fffaf0;
   --r-computer_science-sign-fg: #0000d7;
   --r-computer_science-sign-mark: #0000d7;
+  --r-computer_science-sign-on-mark: #fffaf0;
   --r-computer_science-carry-fg: #97215a;
   --r-computer_science-carry-mark: #cd2d7a;
+  --r-computer_science-carry-on-mark: #ffffff;
   --r-computer_science-reference-fg: #0c2603;
   --r-computer_science-reference-mark: #0c2603;
+  --r-computer_science-reference-on-mark: #fffaf0;
   --r-computer_science-locked-fg: #1c3554;
   --r-computer_science-locked-mark: #1c3554;
+  --r-computer_science-locked-on-mark: #fffaf0;
   --r-computer_science-output-fg: #565400;
   --r-computer_science-output-mark: #656300;
+  --r-computer_science-output-on-mark: #ffffff;
   --r-business-creditor-fg: #7328ac;
   --r-business-creditor-mark: #872fc9;
+  --r-business-creditor-on-mark: #ffffff;
   --r-business-debtor-fg: #50560c;
   --r-business-debtor-mark: #585f0d;
+  --r-business-debtor-on-mark: #ffffff;
   --r-business-bank-fg: #20505f;
   --r-business-bank-mark: #20505f;
+  --r-business-bank-on-mark: #fffaf0;
   --r-business-third-fg: #273102;
   --r-business-third-mark: #273102;
+  --r-business-third-on-mark: #fffaf0;
   --r-business-base-fg: #201011;
   --r-business-base-mark: #201011;
+  --r-business-base-on-mark: #fffaf0;
   --r-business-tax-fg: #2c5c00;
   --r-business-tax-mark: #4a9900;
+  --r-business-tax-on-mark: #000000;
   --r-business-outside-fg: #7222b4;
   --r-business-outside-mark: #ae6de3;
+  --r-business-outside-on-mark: #000000;
   --r-business-discount-fg: #1f0e8e;
   --r-business-discount-mark: #1f0e8e;
+  --r-business-discount-on-mark: #fffaf0;
   --r-english-auxiliary-fg: #260d24;
   --r-english-auxiliary-mark: #260d24;
+  --r-english-auxiliary-on-mark: #fffaf0;
   --r-english-main-fg: #101700;
   --r-english-main-mark: #101700;
+  --r-english-main-on-mark: #fffaf0;
   --r-english-participle-fg: #1212ff;
   --r-english-participle-mark: #1212ff;
+  --r-english-participle-on-mark: #fffaf0;
   --r-spanish-oi-fg: #5e4483;
   --r-spanish-oi-mark: #997fbd;
+  --r-spanish-oi-on-mark: #000000;
   --r-spanish-stem-fg: #7b00c8;
   --r-spanish-stem-mark: #8e00e6;
   --r-spanish-stem-tint: #efe3f7;
+  --r-spanish-stem-on-mark: #ffffff;
   --r-spanish-ending-fg: #255b4a;
   --r-spanish-ending-mark: #3e987c;
   --r-spanish-ending-tint: #e3f7f1;
+  --r-spanish-ending-on-mark: #000000;
   --r-spanish-stress-fg: #000f05;
   --r-spanish-stress-mark: #000f05;
+  --r-spanish-stress-on-mark: #fffaf0;
   --r-spanish-trap-fg: #343100;
   --r-spanish-trap-mark: #343100;
+  --r-spanish-trap-on-mark: #fffaf0;
   --r-geography-temperature-fg: #58429a;
   --r-geography-temperature-mark: #917ec8;
+  --r-geography-temperature-on-mark: #000000;
   --r-geography-precipitation-fg: #4e5428;
   --r-geography-precipitation-mark: #4e5428;
+  --r-geography-precipitation-on-mark: #fffaf0;
   --r-geography-arid-fg: #050c30;
   --r-geography-arid-mark: #050c30;
+  --r-geography-arid-on-mark: #fffaf0;
   --r-geography-hot-fg: #7a00c1;
   --r-geography-hot-mark: #7a00c1;
+  --r-geography-hot-on-mark: #fffaf0;
   --r-geography-temperate-fg: #1e1000;
   --r-geography-temperate-mark: #1e1000;
+  --r-geography-temperate-on-mark: #fffaf0;
   --r-geography-cold-fg: #774045;
   --r-geography-cold-mark: #b87a7f;
+  --r-geography-cold-on-mark: #000000;
   --r-geography-place-fg: #315b00;
   --r-geography-place-mark: #4c8e00;
+  --r-geography-place-on-mark: #000000;
   --r-geography-flow-fg: #204a49;
   --r-geography-flow-mark: #204a49;
+  --r-geography-flow-on-mark: #fffaf0;
   --r-history-rome-fg: #0a5f07;
   --r-history-rome-mark: #11a10c;
+  --r-history-rome-on-mark: #000000;
   --r-history-other-fg: #080245;
   --r-history-other-mark: #080245;
+  --r-history-other-on-mark: #fffaf0;
   --r-history-senate-fg: #2519ff;
   --r-history-senate-mark: #817aff;
+  --r-history-senate-on-mark: #000000;
   --r-history-princeps-fg: #383a1e;
   --r-history-princeps-mark: #383a1e;
+  --r-history-princeps-on-mark: #fffaf0;
   --r-history-effect-fg: #2c5800;
   --r-history-effect-mark: #366c00;
+  --r-history-effect-on-mark: #ffffff;
   --r-history-date-fg: #7a3c56;
   --r-history-date-mark: #bb7693;
+  --r-history-date-on-mark: #000000;
   --r-history-source-fg: #1f070f;
   --r-history-source-mark: #1f070f;
+  --r-history-source-on-mark: #fffaf0;
   --r-law_economics-right-fg: #58429a;
   --r-law_economics-right-mark: #917ec8;
+  --r-law_economics-right-on-mark: #000000;
   --r-law_economics-duty-fg: #4e5428;
   --r-law_economics-duty-mark: #4e5428;
+  --r-law_economics-duty-on-mark: #fffaf0;
   --r-law_economics-people-fg: #050c30;
   --r-law_economics-people-mark: #050c30;
+  --r-law_economics-people-on-mark: #fffaf0;
   --r-law_economics-legislative-fg: #7a00c1;
   --r-law_economics-legislative-mark: #7a00c1;
+  --r-law_economics-legislative-on-mark: #fffaf0;
   --r-law_economics-executive-fg: #1e1000;
   --r-law_economics-executive-mark: #1e1000;
+  --r-law_economics-executive-on-mark: #fffaf0;
   --r-law_economics-judicial-fg: #774045;
   --r-law_economics-judicial-mark: #b87a7f;
+  --r-law_economics-judicial-on-mark: #000000;
   --r-law_economics-guarantee-fg: #315b00;
   --r-law_economics-guarantee-mark: #4c8e00;
+  --r-law_economics-guarantee-on-mark: #000000;
   --r-law_economics-norm-fg: #204a49;
   --r-law_economics-norm-mark: #204a49;
+  --r-law_economics-norm-on-mark: #fffaf0;
   --accent-math: #b8daf5;
   --accent-italian: #f9d1b4;
   --accent-chemistry: #d1edf0;
@@ -181,176 +260,258 @@
   --role-highlight-bg: var(--r-common-highlight-tint); --role-highlight-pad: 0 0.15em; --role-highlight-radius: 0.2em;
   --role-correct-fg: var(--r-common-correct-fg);
   --role-correct-mark: var(--r-common-correct-mark);
+  --role-correct-on-mark: var(--r-common-correct-on-mark);
   --role-wrong-fg: var(--r-common-wrong-fg);
   --role-wrong-mark: var(--r-common-wrong-mark);
+  --role-wrong-on-mark: var(--r-common-wrong-on-mark);
   --role-muted-fg: var(--r-common-muted-fg);
   --role-muted-mark: var(--r-common-muted-mark);
+  --role-muted-on-mark: var(--r-common-muted-on-mark);
 }
 [data-theme="dark"] {
   --r-common-highlight-tint: #5a4a05;
   --r-common-correct-fg: #f3ecdc;
   --r-common-correct-mark: #f3ecdc;
+  --r-common-correct-on-mark: #1b1a17;
   --r-common-wrong-fg: #f3ecdc;
   --r-common-wrong-mark: #f3ecdc;
+  --r-common-wrong-on-mark: #1b1a17;
   --r-common-muted-fg: #d3cbb6;
   --r-common-muted-mark: #d3cbb6;
+  --r-common-muted-on-mark: #1b1a17;
   --r-math-unknown-fg: #c2a3e0;
   --r-math-unknown-mark: #8c53c5;
+  --r-math-unknown-on-mark: #ffffff;
   --r-math-known-fg: #f0c66d;
   --r-math-known-mark: #f7e08a;
+  --r-math-known-on-mark: #1b1a17;
   --r-math-left-fg: #2ac5c5;
   --r-math-left-mark: #1b7e7e;
   --r-math-left-tint: #1c2a3e;
+  --r-math-left-on-mark: #ffffff;
   --r-math-right-fg: #f2a67f;
   --r-math-right-mark: #c8571f;
   --r-math-right-tint: #3a261c;
+  --r-math-right-on-mark: #000000;
   --r-math-coefficient-fg: #cda2cd;
   --r-math-coefficient-mark: #b677b6;
+  --r-math-coefficient-on-mark: #000000;
   --r-italian-predicate-fg: #f39a6d;
   --r-italian-predicate-mark: #d05011;
+  --r-italian-predicate-on-mark: #000000;
   --r-italian-subject-fg: #24c4cb;
   --r-italian-subject-mark: #21b3ba;
+  --r-italian-subject-on-mark: #000000;
   --r-italian-complement-fg: #16ca8e;
   --r-italian-complement-mark: #0f8a61;
+  --r-italian-complement-on-mark: #000000;
   --r-italian-object-fg: #de9bc8;
   --r-italian-object-mark: #c34b9b;
+  --r-italian-object-on-mark: #000000;
   --r-italian-time-fg: #e89f7d;
   --r-italian-time-mark: #e79c79;
+  --r-italian-time-on-mark: #1b1a17;
   --r-italian-cause-fg: #adaadf;
   --r-italian-cause-mark: #827ece;
+  --r-italian-cause-on-mark: #000000;
   --r-italian-purpose-fg: #bfb13f;
   --r-italian-purpose-mark: #ac9f39;
+  --r-italian-purpose-on-mark: #000000;
   --r-italian-agent-fg: #bbabb1;
   --r-italian-agent-mark: #8f7680;
+  --r-italian-agent-on-mark: #000000;
   --r-chemistry-coefficient-fg: #d3a1c2;
   --r-chemistry-coefficient-mark: #ad528f;
+  --r-chemistry-coefficient-on-mark: #ffffff;
   --r-chemistry-subscript-fg: #acf598;
   --r-chemistry-subscript-mark: #acf598;
+  --r-chemistry-subscript-on-mark: #1b1a17;
   --r-chemistry-group-fg: #98bc06;
   --r-chemistry-group-mark: #607704;
   --r-chemistry-group-tint: #383e1e;
+  --r-chemistry-group-on-mark: #ffffff;
   --r-chemistry-solid-fg: #45c493;
   --r-chemistry-solid-mark: #30976f;
+  --r-chemistry-solid-on-mark: #000000;
   --r-chemistry-liquid-fg: #a3be1f;
   --r-chemistry-liquid-mark: #94ac1c;
+  --r-chemistry-liquid-on-mark: #000000;
   --r-chemistry-gas-fg: #ffffff;
   --r-chemistry-gas-mark: #ffffff;
+  --r-chemistry-gas-on-mark: #1b1a17;
   --r-chemistry-heat_in-fg: #aca5ff;
   --r-chemistry-heat_in-mark: #9086ff;
+  --r-chemistry-heat_in-on-mark: #000000;
   --r-chemistry-heat_out-fg: #f2bffb;
   --r-chemistry-heat_out-mark: #f2bffb;
+  --r-chemistry-heat_out-on-mark: #1b1a17;
   --r-biology-phosphate-fg: #fefeff;
   --r-biology-phosphate-mark: #fefeff;
+  --r-biology-phosphate-on-mark: #1b1a17;
   --r-biology-sugar-fg: #e1dcc2;
   --r-biology-sugar-mark: #e1dcc2;
+  --r-biology-sugar-on-mark: #1b1a17;
   --r-biology-base-fg: #c3a3f0;
   --r-biology-base-mark: #8d50e2;
+  --r-biology-base-on-mark: #ffffff;
   --r-biology-pair_at-fg: #b8a4fb;
   --r-biology-pair_at-mark: #9d81fa;
+  --r-biology-pair_at-on-mark: #000000;
   --r-biology-pair_cg-fg: #cea3b8;
   --r-biology-pair_cg-mark: #cca0b6;
+  --r-biology-pair_cg-on-mark: #1b1a17;
   --r-biology-prokaryote-fg: #e79e92;
   --r-biology-prokaryote-mark: #d65c46;
+  --r-biology-prokaryote-on-mark: #000000;
   --r-biology-eukaryote-fg: #c3d637;
   --r-biology-eukaryote-mark: #c3d637;
+  --r-biology-eukaryote-on-mark: #1b1a17;
   --r-biology-plant-fg: #cab4f0;
   --r-biology-plant-mark: #cab4f0;
+  --r-biology-plant-on-mark: #1b1a17;
   --r-computer_science-variable-fg: #cea4c0;
   --r-computer_science-variable-mark: #b3729e;
+  --r-computer_science-variable-on-mark: #000000;
   --r-computer_science-condition-fg: #acacef;
   --r-computer_science-condition-mark: #acacef;
+  --r-computer_science-condition-on-mark: #1b1a17;
   --r-computer_science-weight-fg: #a6e1d5;
   --r-computer_science-weight-mark: #a6e1d5;
+  --r-computer_science-weight-on-mark: #1b1a17;
   --r-computer_science-sign-fg: #e3e3ff;
   --r-computer_science-sign-mark: #e3e3ff;
+  --r-computer_science-sign-on-mark: #1b1a17;
   --r-computer_science-carry-fg: #e999bf;
   --r-computer_science-carry-mark: #e68cb7;
+  --r-computer_science-carry-on-mark: #1b1a17;
   --r-computer_science-reference-fg: #41d510;
   --r-computer_science-reference-mark: #41d510;
+  --r-computer_science-reference-on-mark: #1b1a17;
   --r-computer_science-locked-fg: #94b3db;
   --r-computer_science-locked-mark: #628fcb;
+  --r-computer_science-locked-on-mark: #000000;
   --r-computer_science-output-fg: #fffb29;
   --r-computer_science-output-mark: #fffb29;
+  --r-computer_science-output-on-mark: #1b1a17;
   --r-business-creditor-fg: #caa2e9;
   --r-business-creditor-mark: #caa2e9;
+  --r-business-creditor-on-mark: #1b1a17;
   --r-business-debtor-fg: #aab719;
   --r-business-debtor-mark: #a2ae18;
+  --r-business-debtor-on-mark: #1b1a17;
   --r-business-bank-fg: #71bad0;
   --r-business-bank-mark: #307b91;
+  --r-business-bank-on-mark: #ffffff;
   --r-business-third-fg: #97bf08;
   --r-business-third-mark: #657f05;
+  --r-business-third-on-mark: #000000;
   --r-business-base-fg: #d3a5a9;
   --r-business-base-mark: #b97278;
+  --r-business-base-on-mark: #000000;
   --r-business-tax-fg: #91ff2b;
   --r-business-tax-mark: #91ff2b;
+  --r-business-tax-on-mark: #1b1a17;
   --r-business-outside-fg: #eee1f9;
   --r-business-outside-mark: #eee1f9;
+  --r-business-outside-on-mark: #1b1a17;
   --r-business-discount-fg: #b1a6f6;
   --r-business-discount-mark: #7c6af0;
+  --r-business-discount-on-mark: #000000;
   --r-english-auxiliary-fg: #ffffff;
   --r-english-auxiliary-mark: #ffffff;
+  --r-english-auxiliary-on-mark: #1b1a17;
   --r-english-main-fg: #c3ff36;
   --r-english-main-mark: #c3ff36;
+  --r-english-main-on-mark: #1b1a17;
   --r-english-participle-fg: #a8a8ff;
   --r-english-participle-mark: #7575ff;
+  --r-english-participle-on-mark: #000000;
   --r-spanish-oi-fg: #e3dbed;
   --r-spanish-oi-mark: #e3dbed;
+  --r-spanish-oi-on-mark: #1b1a17;
   --r-spanish-stem-fg: #d898ff;
   --r-spanish-stem-mark: #d289ff;
   --r-spanish-stem-tint: #321e3e;
+  --r-spanish-stem-on-mark: #1b1a17;
   --r-spanish-ending-fg: #63bfa2;
   --r-spanish-ending-mark: #327b64;
   --r-spanish-ending-tint: #1e3e34;
+  --r-spanish-ending-on-mark: #ffffff;
   --r-spanish-stress-fg: #b9fdcd;
   --r-spanish-stress-mark: #b9fdcd;
+  --r-spanish-stress-on-mark: #1b1a17;
   --r-spanish-trap-fg: #ccbe00;
   --r-spanish-trap-mark: #ccbe00;
+  --r-spanish-trap-on-mark: #1b1a17;
   --r-geography-temperature-fg: #b6a9da;
   --r-geography-temperature-mark: #7862bc;
+  --r-geography-temperature-on-mark: #ffffff;
   --r-geography-precipitation-fg: #abb664;
   --r-geography-precipitation-mark: #9ca84f;
+  --r-geography-precipitation-on-mark: #000000;
   --r-geography-arid-fg: #dfe4fb;
   --r-geography-arid-mark: #dfe4fb;
+  --r-geography-arid-on-mark: #1b1a17;
   --r-geography-hot-fg: #d896ff;
   --r-geography-hot-mark: #d791ff;
+  --r-geography-hot-on-mark: #1b1a17;
   --r-geography-temperate-fg: #ffead3;
   --r-geography-temperate-mark: #ffead3;
+  --r-geography-temperate-on-mark: #1b1a17;
   --r-geography-cold-fg: #cfa5a9;
   --r-geography-cold-mark: #a65960;
+  --r-geography-cold-on-mark: #ffffff;
   --r-geography-place-fg: #8aff05;
   --r-geography-place-mark: #8aff05;
+  --r-geography-place-on-mark: #1b1a17;
   --r-geography-flow-fg: #64bdba;
   --r-geography-flow-mark: #449f9c;
+  --r-geography-flow-on-mark: #000000;
   --r-history-rome-fg: #b5f9b3;
   --r-history-rome-mark: #b5f9b3;
+  --r-history-rome-on-mark: #1b1a17;
   --r-history-other-fg: #fcfbff;
   --r-history-other-mark: #fcfbff;
+  --r-history-other-on-mark: #1b1a17;
   --r-history-senate-fg: #bcb8ff;
   --r-history-senate-mark: #bcb8ff;
+  --r-history-senate-on-mark: #1b1a17;
   --r-history-princeps-fg: #b0b56f;
   --r-history-princeps-mark: #767a3f;
+  --r-history-princeps-on-mark: #000000;
   --r-history-effect-fg: #63c600;
   --r-history-effect-mark: #5cb700;
+  --r-history-effect-on-mark: #000000;
   --r-history-date-fg: #d2a3b6;
   --r-history-date-mark: #ab5478;
+  --r-history-date-on-mark: #ffffff;
   --r-history-source-fg: #e798af;
   --r-history-source-mark: #e2839f;
+  --r-history-source-on-mark: #000000;
   --r-law_economics-right-fg: #b6a9da;
   --r-law_economics-right-mark: #7862bc;
+  --r-law_economics-right-on-mark: #ffffff;
   --r-law_economics-duty-fg: #abb664;
   --r-law_economics-duty-mark: #9ca84f;
+  --r-law_economics-duty-on-mark: #000000;
   --r-law_economics-people-fg: #dfe4fb;
   --r-law_economics-people-mark: #dfe4fb;
+  --r-law_economics-people-on-mark: #1b1a17;
   --r-law_economics-legislative-fg: #d896ff;
   --r-law_economics-legislative-mark: #d791ff;
+  --r-law_economics-legislative-on-mark: #1b1a17;
   --r-law_economics-executive-fg: #ffead3;
   --r-law_economics-executive-mark: #ffead3;
+  --r-law_economics-executive-on-mark: #1b1a17;
   --r-law_economics-judicial-fg: #cfa5a9;
   --r-law_economics-judicial-mark: #a65960;
+  --r-law_economics-judicial-on-mark: #ffffff;
   --r-law_economics-guarantee-fg: #8aff05;
   --r-law_economics-guarantee-mark: #8aff05;
+  --r-law_economics-guarantee-on-mark: #1b1a17;
   --r-law_economics-norm-fg: #64bdba;
   --r-law_economics-norm-mark: #449f9c;
+  --r-law_economics-norm-on-mark: #000000;
   --accent-math: #17374f;
   --accent-italian: #4f2f17;
   --accent-chemistry: #24484c;
@@ -367,10 +528,13 @@
   --role-highlight-bg: var(--r-common-highlight-tint); --role-highlight-pad: 0 0.15em; --role-highlight-radius: 0.2em;
   --role-correct-fg: var(--r-common-correct-fg);
   --role-correct-mark: var(--r-common-correct-mark);
+  --role-correct-on-mark: var(--r-common-correct-on-mark);
   --role-wrong-fg: var(--r-common-wrong-fg);
   --role-wrong-mark: var(--r-common-wrong-mark);
+  --role-wrong-on-mark: var(--r-common-wrong-on-mark);
   --role-muted-fg: var(--r-common-muted-fg);
   --role-muted-mark: var(--r-common-muted-mark);
+  --role-muted-on-mark: var(--r-common-muted-on-mark);
 }
 @media print {
   :root,
@@ -378,167 +542,246 @@
     --r-common-highlight-tint: #fff1a8;
     --r-common-correct-fg: #1c1a14;
     --r-common-correct-mark: #1c1a14;
+    --r-common-correct-on-mark: #fffaf0;
     --r-common-wrong-fg: #1c1a14;
     --r-common-wrong-mark: #1c1a14;
+    --r-common-wrong-on-mark: #fffaf0;
     --r-common-muted-fg: #4a4536;
     --r-common-muted-mark: #4a4536;
+    --r-common-muted-on-mark: #fffaf0;
     --r-math-unknown-fg: #592d86;
     --r-math-unknown-mark: #592d86;
+    --r-math-unknown-on-mark: #fffaf0;
     --r-math-known-fg: #5c3a00;
     --r-math-known-mark: #5c3a00;
+    --r-math-known-on-mark: #fffaf0;
     --r-math-left-fg: #0f5757;
     --r-math-left-mark: #0f5757;
     --r-math-left-tint: #d6e6f8;
+    --r-math-left-on-mark: #fffaf0;
     --r-math-right-fg: #7d3718;
     --r-math-right-mark: #cc6a2a;
     --r-math-right-tint: #f9d9c3;
+    --r-math-right-on-mark: #000000;
     --r-math-coefficient-fg: #813174;
     --r-math-coefficient-mark: #bd51ab;
+    --r-math-coefficient-on-mark: #000000;
     --r-italian-predicate-fg: #9b212b;
     --r-italian-predicate-mark: #d53946;
+    --r-italian-predicate-on-mark: #ffffff;
     --r-italian-subject-fg: #10575b;
     --r-italian-subject-mark: #157075;
+    --r-italian-subject-on-mark: #ffffff;
     --r-italian-complement-fg: #175a30;
     --r-italian-complement-mark: #228748;
+    --r-italian-complement-on-mark: #000000;
     --r-italian-object-fg: #66296b;
     --r-italian-object-mark: #66296b;
+    --r-italian-object-on-mark: #fffaf0;
     --r-italian-time-fg: #753315;
     --r-italian-time-mark: #753315;
+    --r-italian-time-on-mark: #fffaf0;
     --r-italian-cause-fg: #3e3a98;
     --r-italian-cause-mark: #3e3a98;
+    --r-italian-cause-on-mark: #fffaf0;
     --r-italian-purpose-fg: #58511e;
     --r-italian-purpose-mark: #776d28;
+    --r-italian-purpose-on-mark: #ffffff;
     --r-italian-agent-fg: #514349;
     --r-italian-agent-mark: #514349;
+    --r-italian-agent-on-mark: #fffaf0;
     --r-chemistry-coefficient-fg: #793964;
     --r-chemistry-coefficient-mark: #ba6da1;
+    --r-chemistry-coefficient-on-mark: #000000;
     --r-chemistry-subscript-fg: #0a2103;
     --r-chemistry-subscript-mark: #0a2103;
+    --r-chemistry-subscript-on-mark: #fffaf0;
     --r-chemistry-group-fg: #445403;
     --r-chemistry-group-mark: #748f04;
     --r-chemistry-group-tint: #f3f7e3;
+    --r-chemistry-group-on-mark: #000000;
     --r-chemistry-solid-fg: #1c5a42;
     --r-chemistry-solid-mark: #2a8462;
+    --r-chemistry-solid-on-mark: #ffffff;
     --r-chemistry-liquid-fg: #45510d;
     --r-chemistry-liquid-mark: #45510d;
+    --r-chemistry-liquid-on-mark: #fffaf0;
     --r-chemistry-gas-fg: #6d336b;
     --r-chemistry-gas-mark: #6d336b;
+    --r-chemistry-gas-on-mark: #fffaf0;
     --r-chemistry-heat_in-fg: #1904ff;
     --r-chemistry-heat_in-mark: #1904ff;
+    --r-chemistry-heat_in-on-mark: #fffaf0;
     --r-chemistry-heat_out-fg: #1c0221;
     --r-chemistry-heat_out-mark: #1c0221;
+    --r-chemistry-heat_out-on-mark: #fffaf0;
     --r-biology-phosphate-fg: #163688;
     --r-biology-phosphate-mark: #163688;
+    --r-biology-phosphate-on-mark: #fffaf0;
     --r-biology-sugar-fg: #000000;
     --r-biology-sugar-mark: #000000;
+    --r-biology-sugar-on-mark: #fffaf0;
     --r-biology-base-fg: #6721ca;
     --r-biology-base-mark: #9e6ae7;
+    --r-biology-base-on-mark: #000000;
     --r-biology-pair_at-fg: #3809d3;
     --r-biology-pair_at-mark: #3809d3;
+    --r-biology-pair_at-on-mark: #fffaf0;
     --r-biology-pair_cg-fg: #65364e;
     --r-biology-pair_cg-mark: #65364e;
+    --r-biology-pair_cg-on-mark: #fffaf0;
     --r-biology-prokaryote-fg: #8f301f;
     --r-biology-prokaryote-mark: #b03b27;
+    --r-biology-prokaryote-on-mark: #ffffff;
     --r-biology-eukaryote-fg: #4d5511;
     --r-biology-eukaryote-mark: #83901d;
+    --r-biology-eukaryote-on-mark: #000000;
     --r-biology-plant-fg: #6228c5;
     --r-biology-plant-mark: #7c47d9;
+    --r-biology-plant-on-mark: #ffffff;
     --r-computer_science-variable-fg: #743f62;
     --r-computer_science-variable-mark: #b2719d;
+    --r-computer_science-variable-on-mark: #000000;
     --r-computer_science-condition-fg: #3131d8;
     --r-computer_science-condition-mark: #7e7ee7;
+    --r-computer_science-condition-on-mark: #000000;
     --r-computer_science-weight-fg: #000101;
     --r-computer_science-weight-mark: #000101;
+    --r-computer_science-weight-on-mark: #fffaf0;
     --r-computer_science-sign-fg: #0000d7;
     --r-computer_science-sign-mark: #0000d7;
+    --r-computer_science-sign-on-mark: #fffaf0;
     --r-computer_science-carry-fg: #97215a;
     --r-computer_science-carry-mark: #cd2d7a;
+    --r-computer_science-carry-on-mark: #ffffff;
     --r-computer_science-reference-fg: #0c2603;
     --r-computer_science-reference-mark: #0c2603;
+    --r-computer_science-reference-on-mark: #fffaf0;
     --r-computer_science-locked-fg: #1c3554;
     --r-computer_science-locked-mark: #1c3554;
+    --r-computer_science-locked-on-mark: #fffaf0;
     --r-computer_science-output-fg: #565400;
     --r-computer_science-output-mark: #656300;
+    --r-computer_science-output-on-mark: #ffffff;
     --r-business-creditor-fg: #7328ac;
     --r-business-creditor-mark: #872fc9;
+    --r-business-creditor-on-mark: #ffffff;
     --r-business-debtor-fg: #50560c;
     --r-business-debtor-mark: #585f0d;
+    --r-business-debtor-on-mark: #ffffff;
     --r-business-bank-fg: #20505f;
     --r-business-bank-mark: #20505f;
+    --r-business-bank-on-mark: #fffaf0;
     --r-business-third-fg: #273102;
     --r-business-third-mark: #273102;
+    --r-business-third-on-mark: #fffaf0;
     --r-business-base-fg: #201011;
     --r-business-base-mark: #201011;
+    --r-business-base-on-mark: #fffaf0;
     --r-business-tax-fg: #2c5c00;
     --r-business-tax-mark: #4a9900;
+    --r-business-tax-on-mark: #000000;
     --r-business-outside-fg: #7222b4;
     --r-business-outside-mark: #ae6de3;
+    --r-business-outside-on-mark: #000000;
     --r-business-discount-fg: #1f0e8e;
     --r-business-discount-mark: #1f0e8e;
+    --r-business-discount-on-mark: #fffaf0;
     --r-english-auxiliary-fg: #260d24;
     --r-english-auxiliary-mark: #260d24;
+    --r-english-auxiliary-on-mark: #fffaf0;
     --r-english-main-fg: #101700;
     --r-english-main-mark: #101700;
+    --r-english-main-on-mark: #fffaf0;
     --r-english-participle-fg: #1212ff;
     --r-english-participle-mark: #1212ff;
+    --r-english-participle-on-mark: #fffaf0;
     --r-spanish-oi-fg: #5e4483;
     --r-spanish-oi-mark: #997fbd;
+    --r-spanish-oi-on-mark: #000000;
     --r-spanish-stem-fg: #7b00c8;
     --r-spanish-stem-mark: #8e00e6;
     --r-spanish-stem-tint: #efe3f7;
+    --r-spanish-stem-on-mark: #ffffff;
     --r-spanish-ending-fg: #255b4a;
     --r-spanish-ending-mark: #3e987c;
     --r-spanish-ending-tint: #e3f7f1;
+    --r-spanish-ending-on-mark: #000000;
     --r-spanish-stress-fg: #000f05;
     --r-spanish-stress-mark: #000f05;
+    --r-spanish-stress-on-mark: #fffaf0;
     --r-spanish-trap-fg: #343100;
     --r-spanish-trap-mark: #343100;
+    --r-spanish-trap-on-mark: #fffaf0;
     --r-geography-temperature-fg: #58429a;
     --r-geography-temperature-mark: #917ec8;
+    --r-geography-temperature-on-mark: #000000;
     --r-geography-precipitation-fg: #4e5428;
     --r-geography-precipitation-mark: #4e5428;
+    --r-geography-precipitation-on-mark: #fffaf0;
     --r-geography-arid-fg: #050c30;
     --r-geography-arid-mark: #050c30;
+    --r-geography-arid-on-mark: #fffaf0;
     --r-geography-hot-fg: #7a00c1;
     --r-geography-hot-mark: #7a00c1;
+    --r-geography-hot-on-mark: #fffaf0;
     --r-geography-temperate-fg: #1e1000;
     --r-geography-temperate-mark: #1e1000;
+    --r-geography-temperate-on-mark: #fffaf0;
     --r-geography-cold-fg: #774045;
     --r-geography-cold-mark: #b87a7f;
+    --r-geography-cold-on-mark: #000000;
     --r-geography-place-fg: #315b00;
     --r-geography-place-mark: #4c8e00;
+    --r-geography-place-on-mark: #000000;
     --r-geography-flow-fg: #204a49;
     --r-geography-flow-mark: #204a49;
+    --r-geography-flow-on-mark: #fffaf0;
     --r-history-rome-fg: #0a5f07;
     --r-history-rome-mark: #11a10c;
+    --r-history-rome-on-mark: #000000;
     --r-history-other-fg: #080245;
     --r-history-other-mark: #080245;
+    --r-history-other-on-mark: #fffaf0;
     --r-history-senate-fg: #2519ff;
     --r-history-senate-mark: #817aff;
+    --r-history-senate-on-mark: #000000;
     --r-history-princeps-fg: #383a1e;
     --r-history-princeps-mark: #383a1e;
+    --r-history-princeps-on-mark: #fffaf0;
     --r-history-effect-fg: #2c5800;
     --r-history-effect-mark: #366c00;
+    --r-history-effect-on-mark: #ffffff;
     --r-history-date-fg: #7a3c56;
     --r-history-date-mark: #bb7693;
+    --r-history-date-on-mark: #000000;
     --r-history-source-fg: #1f070f;
     --r-history-source-mark: #1f070f;
+    --r-history-source-on-mark: #fffaf0;
     --r-law_economics-right-fg: #58429a;
     --r-law_economics-right-mark: #917ec8;
+    --r-law_economics-right-on-mark: #000000;
     --r-law_economics-duty-fg: #4e5428;
     --r-law_economics-duty-mark: #4e5428;
+    --r-law_economics-duty-on-mark: #fffaf0;
     --r-law_economics-people-fg: #050c30;
     --r-law_economics-people-mark: #050c30;
+    --r-law_economics-people-on-mark: #fffaf0;
     --r-law_economics-legislative-fg: #7a00c1;
     --r-law_economics-legislative-mark: #7a00c1;
+    --r-law_economics-legislative-on-mark: #fffaf0;
     --r-law_economics-executive-fg: #1e1000;
     --r-law_economics-executive-mark: #1e1000;
+    --r-law_economics-executive-on-mark: #fffaf0;
     --r-law_economics-judicial-fg: #774045;
     --r-law_economics-judicial-mark: #b87a7f;
+    --r-law_economics-judicial-on-mark: #000000;
     --r-law_economics-guarantee-fg: #315b00;
     --r-law_economics-guarantee-mark: #4c8e00;
+    --r-law_economics-guarantee-on-mark: #000000;
     --r-law_economics-norm-fg: #204a49;
     --r-law_economics-norm-mark: #204a49;
+    --r-law_economics-norm-on-mark: #fffaf0;
     --accent-math: #b8daf5;
     --accent-italian: #f9d1b4;
     --accent-chemistry: #d1edf0;
@@ -555,10 +798,13 @@
     --role-highlight-bg: var(--r-common-highlight-tint); --role-highlight-pad: 0 0.15em; --role-highlight-radius: 0.2em;
     --role-correct-fg: var(--r-common-correct-fg);
     --role-correct-mark: var(--r-common-correct-mark);
+    --role-correct-on-mark: var(--r-common-correct-on-mark);
     --role-wrong-fg: var(--r-common-wrong-fg);
     --role-wrong-mark: var(--r-common-wrong-mark);
+    --role-wrong-on-mark: var(--r-common-wrong-on-mark);
     --role-muted-fg: var(--r-common-muted-fg);
     --role-muted-mark: var(--r-common-muted-mark);
+    --role-muted-on-mark: var(--r-common-muted-on-mark);
   }
 }
 
@@ -566,211 +812,298 @@
 [data-palette="math"] {
   --role-unknown-fg: var(--r-math-unknown-fg);
   --role-unknown-mark: var(--r-math-unknown-mark);
+  --role-unknown-on-mark: var(--r-math-unknown-on-mark);
   --role-known-fg: var(--r-math-known-fg);
   --role-known-mark: var(--r-math-known-mark);
+  --role-known-on-mark: var(--r-math-known-on-mark);
   --role-left-fg: var(--r-math-left-fg);
   --role-left-mark: var(--r-math-left-mark);
   --role-left-tint: var(--r-math-left-tint);
+  --role-left-on-mark: var(--r-math-left-on-mark);
   --role-left-bg: var(--r-math-left-tint); --role-left-pad: 0 0.15em; --role-left-radius: 0.2em;
   --role-right-fg: var(--r-math-right-fg);
   --role-right-mark: var(--r-math-right-mark);
   --role-right-tint: var(--r-math-right-tint);
+  --role-right-on-mark: var(--r-math-right-on-mark);
   --role-right-bg: var(--r-math-right-tint); --role-right-pad: 0 0.15em; --role-right-radius: 0.2em;
   --role-coefficient-fg: var(--r-math-coefficient-fg);
   --role-coefficient-mark: var(--r-math-coefficient-mark);
+  --role-coefficient-on-mark: var(--r-math-coefficient-on-mark);
 }
 [data-palette="italian"] {
   --role-predicate-fg: var(--r-italian-predicate-fg);
   --role-predicate-mark: var(--r-italian-predicate-mark);
+  --role-predicate-on-mark: var(--r-italian-predicate-on-mark);
   --role-subject-fg: var(--r-italian-subject-fg);
   --role-subject-mark: var(--r-italian-subject-mark);
+  --role-subject-on-mark: var(--r-italian-subject-on-mark);
   --role-complement-fg: var(--r-italian-complement-fg);
   --role-complement-mark: var(--r-italian-complement-mark);
+  --role-complement-on-mark: var(--r-italian-complement-on-mark);
   --role-object-fg: var(--r-italian-object-fg);
   --role-object-mark: var(--r-italian-object-mark);
+  --role-object-on-mark: var(--r-italian-object-on-mark);
   --role-time-fg: var(--r-italian-time-fg);
   --role-time-mark: var(--r-italian-time-mark);
+  --role-time-on-mark: var(--r-italian-time-on-mark);
   --role-cause-fg: var(--r-italian-cause-fg);
   --role-cause-mark: var(--r-italian-cause-mark);
+  --role-cause-on-mark: var(--r-italian-cause-on-mark);
   --role-purpose-fg: var(--r-italian-purpose-fg);
   --role-purpose-mark: var(--r-italian-purpose-mark);
+  --role-purpose-on-mark: var(--r-italian-purpose-on-mark);
   --role-agent-fg: var(--r-italian-agent-fg);
   --role-agent-mark: var(--r-italian-agent-mark);
+  --role-agent-on-mark: var(--r-italian-agent-on-mark);
 }
 [data-palette="chemistry"] {
   --role-coefficient-fg: var(--r-chemistry-coefficient-fg);
   --role-coefficient-mark: var(--r-chemistry-coefficient-mark);
+  --role-coefficient-on-mark: var(--r-chemistry-coefficient-on-mark);
   --role-subscript-fg: var(--r-chemistry-subscript-fg);
   --role-subscript-mark: var(--r-chemistry-subscript-mark);
+  --role-subscript-on-mark: var(--r-chemistry-subscript-on-mark);
   --role-group-fg: var(--r-chemistry-group-fg);
   --role-group-mark: var(--r-chemistry-group-mark);
   --role-group-tint: var(--r-chemistry-group-tint);
+  --role-group-on-mark: var(--r-chemistry-group-on-mark);
   --role-group-bg: var(--r-chemistry-group-tint); --role-group-pad: 0 0.15em; --role-group-radius: 0.2em;
   --role-solid-fg: var(--r-chemistry-solid-fg);
   --role-solid-mark: var(--r-chemistry-solid-mark);
+  --role-solid-on-mark: var(--r-chemistry-solid-on-mark);
   --role-liquid-fg: var(--r-chemistry-liquid-fg);
   --role-liquid-mark: var(--r-chemistry-liquid-mark);
+  --role-liquid-on-mark: var(--r-chemistry-liquid-on-mark);
   --role-gas-fg: var(--r-chemistry-gas-fg);
   --role-gas-mark: var(--r-chemistry-gas-mark);
+  --role-gas-on-mark: var(--r-chemistry-gas-on-mark);
   --role-heat_in-fg: var(--r-chemistry-heat_in-fg);
   --role-heat_in-mark: var(--r-chemistry-heat_in-mark);
+  --role-heat_in-on-mark: var(--r-chemistry-heat_in-on-mark);
   --role-heat_out-fg: var(--r-chemistry-heat_out-fg);
   --role-heat_out-mark: var(--r-chemistry-heat_out-mark);
+  --role-heat_out-on-mark: var(--r-chemistry-heat_out-on-mark);
 }
 [data-palette="biology"] {
   --role-phosphate-fg: var(--r-biology-phosphate-fg);
   --role-phosphate-mark: var(--r-biology-phosphate-mark);
+  --role-phosphate-on-mark: var(--r-biology-phosphate-on-mark);
   --role-sugar-fg: var(--r-biology-sugar-fg);
   --role-sugar-mark: var(--r-biology-sugar-mark);
+  --role-sugar-on-mark: var(--r-biology-sugar-on-mark);
   --role-base-fg: var(--r-biology-base-fg);
   --role-base-mark: var(--r-biology-base-mark);
+  --role-base-on-mark: var(--r-biology-base-on-mark);
   --role-pair_at-fg: var(--r-biology-pair_at-fg);
   --role-pair_at-mark: var(--r-biology-pair_at-mark);
+  --role-pair_at-on-mark: var(--r-biology-pair_at-on-mark);
   --role-pair_cg-fg: var(--r-biology-pair_cg-fg);
   --role-pair_cg-mark: var(--r-biology-pair_cg-mark);
+  --role-pair_cg-on-mark: var(--r-biology-pair_cg-on-mark);
   --role-prokaryote-fg: var(--r-biology-prokaryote-fg);
   --role-prokaryote-mark: var(--r-biology-prokaryote-mark);
+  --role-prokaryote-on-mark: var(--r-biology-prokaryote-on-mark);
   --role-eukaryote-fg: var(--r-biology-eukaryote-fg);
   --role-eukaryote-mark: var(--r-biology-eukaryote-mark);
+  --role-eukaryote-on-mark: var(--r-biology-eukaryote-on-mark);
   --role-plant-fg: var(--r-biology-plant-fg);
   --role-plant-mark: var(--r-biology-plant-mark);
+  --role-plant-on-mark: var(--r-biology-plant-on-mark);
 }
 [data-palette="computer_science"] {
   --role-variable-fg: var(--r-computer_science-variable-fg);
   --role-variable-mark: var(--r-computer_science-variable-mark);
+  --role-variable-on-mark: var(--r-computer_science-variable-on-mark);
   --role-condition-fg: var(--r-computer_science-condition-fg);
   --role-condition-mark: var(--r-computer_science-condition-mark);
+  --role-condition-on-mark: var(--r-computer_science-condition-on-mark);
   --role-weight-fg: var(--r-computer_science-weight-fg);
   --role-weight-mark: var(--r-computer_science-weight-mark);
+  --role-weight-on-mark: var(--r-computer_science-weight-on-mark);
   --role-sign-fg: var(--r-computer_science-sign-fg);
   --role-sign-mark: var(--r-computer_science-sign-mark);
+  --role-sign-on-mark: var(--r-computer_science-sign-on-mark);
   --role-carry-fg: var(--r-computer_science-carry-fg);
   --role-carry-mark: var(--r-computer_science-carry-mark);
+  --role-carry-on-mark: var(--r-computer_science-carry-on-mark);
   --role-reference-fg: var(--r-computer_science-reference-fg);
   --role-reference-mark: var(--r-computer_science-reference-mark);
+  --role-reference-on-mark: var(--r-computer_science-reference-on-mark);
   --role-locked-fg: var(--r-computer_science-locked-fg);
   --role-locked-mark: var(--r-computer_science-locked-mark);
+  --role-locked-on-mark: var(--r-computer_science-locked-on-mark);
   --role-output-fg: var(--r-computer_science-output-fg);
   --role-output-mark: var(--r-computer_science-output-mark);
+  --role-output-on-mark: var(--r-computer_science-output-on-mark);
 }
 [data-palette="business"] {
   --role-creditor-fg: var(--r-business-creditor-fg);
   --role-creditor-mark: var(--r-business-creditor-mark);
+  --role-creditor-on-mark: var(--r-business-creditor-on-mark);
   --role-debtor-fg: var(--r-business-debtor-fg);
   --role-debtor-mark: var(--r-business-debtor-mark);
+  --role-debtor-on-mark: var(--r-business-debtor-on-mark);
   --role-bank-fg: var(--r-business-bank-fg);
   --role-bank-mark: var(--r-business-bank-mark);
+  --role-bank-on-mark: var(--r-business-bank-on-mark);
   --role-third-fg: var(--r-business-third-fg);
   --role-third-mark: var(--r-business-third-mark);
+  --role-third-on-mark: var(--r-business-third-on-mark);
   --role-base-fg: var(--r-business-base-fg);
   --role-base-mark: var(--r-business-base-mark);
+  --role-base-on-mark: var(--r-business-base-on-mark);
   --role-tax-fg: var(--r-business-tax-fg);
   --role-tax-mark: var(--r-business-tax-mark);
+  --role-tax-on-mark: var(--r-business-tax-on-mark);
   --role-outside-fg: var(--r-business-outside-fg);
   --role-outside-mark: var(--r-business-outside-mark);
+  --role-outside-on-mark: var(--r-business-outside-on-mark);
   --role-discount-fg: var(--r-business-discount-fg);
   --role-discount-mark: var(--r-business-discount-mark);
+  --role-discount-on-mark: var(--r-business-discount-on-mark);
 }
 [data-palette="english"] {
   --role-subject-fg: var(--r-italian-subject-fg);
   --role-subject-mark: var(--r-italian-subject-mark);
+  --role-subject-on-mark: var(--r-italian-subject-on-mark);
   --role-verb-fg: var(--r-italian-predicate-fg);
   --role-verb-mark: var(--r-italian-predicate-mark);
+  --role-verb-on-mark: var(--r-italian-predicate-on-mark);
   --role-auxiliary-fg: var(--r-english-auxiliary-fg);
   --role-auxiliary-mark: var(--r-english-auxiliary-mark);
+  --role-auxiliary-on-mark: var(--r-english-auxiliary-on-mark);
   --role-object-fg: var(--r-italian-object-fg);
   --role-object-mark: var(--r-italian-object-mark);
+  --role-object-on-mark: var(--r-italian-object-on-mark);
   --role-agent-fg: var(--r-italian-agent-fg);
   --role-agent-mark: var(--r-italian-agent-mark);
+  --role-agent-on-mark: var(--r-italian-agent-on-mark);
   --role-time-fg: var(--r-italian-time-fg);
   --role-time-mark: var(--r-italian-time-mark);
+  --role-time-on-mark: var(--r-italian-time-on-mark);
   --role-main-fg: var(--r-english-main-fg);
   --role-main-mark: var(--r-english-main-mark);
+  --role-main-on-mark: var(--r-english-main-on-mark);
   --role-participle-fg: var(--r-english-participle-fg);
   --role-participle-mark: var(--r-english-participle-mark);
+  --role-participle-on-mark: var(--r-english-participle-on-mark);
 }
 [data-palette="spanish"] {
   --role-verb-fg: var(--r-italian-predicate-fg);
   --role-verb-mark: var(--r-italian-predicate-mark);
+  --role-verb-on-mark: var(--r-italian-predicate-on-mark);
   --role-od-fg: var(--r-italian-object-fg);
   --role-od-mark: var(--r-italian-object-mark);
+  --role-od-on-mark: var(--r-italian-object-on-mark);
   --role-oi-fg: var(--r-spanish-oi-fg);
   --role-oi-mark: var(--r-spanish-oi-mark);
+  --role-oi-on-mark: var(--r-spanish-oi-on-mark);
   --role-stem-fg: var(--r-spanish-stem-fg);
   --role-stem-mark: var(--r-spanish-stem-mark);
   --role-stem-tint: var(--r-spanish-stem-tint);
+  --role-stem-on-mark: var(--r-spanish-stem-on-mark);
   --role-stem-bg: var(--r-spanish-stem-tint); --role-stem-pad: 0 0.15em; --role-stem-radius: 0.2em;
   --role-ending-fg: var(--r-spanish-ending-fg);
   --role-ending-mark: var(--r-spanish-ending-mark);
   --role-ending-tint: var(--r-spanish-ending-tint);
+  --role-ending-on-mark: var(--r-spanish-ending-on-mark);
   --role-ending-bg: var(--r-spanish-ending-tint); --role-ending-pad: 0 0.15em; --role-ending-radius: 0.2em;
   --role-stress-fg: var(--r-spanish-stress-fg);
   --role-stress-mark: var(--r-spanish-stress-mark);
+  --role-stress-on-mark: var(--r-spanish-stress-on-mark);
   --role-trap-fg: var(--r-spanish-trap-fg);
   --role-trap-mark: var(--r-spanish-trap-mark);
+  --role-trap-on-mark: var(--r-spanish-trap-on-mark);
 }
 [data-palette="geography"] {
   --role-temperature-fg: var(--r-geography-temperature-fg);
   --role-temperature-mark: var(--r-geography-temperature-mark);
+  --role-temperature-on-mark: var(--r-geography-temperature-on-mark);
   --role-precipitation-fg: var(--r-geography-precipitation-fg);
   --role-precipitation-mark: var(--r-geography-precipitation-mark);
+  --role-precipitation-on-mark: var(--r-geography-precipitation-on-mark);
   --role-arid-fg: var(--r-geography-arid-fg);
   --role-arid-mark: var(--r-geography-arid-mark);
+  --role-arid-on-mark: var(--r-geography-arid-on-mark);
   --role-hot-fg: var(--r-geography-hot-fg);
   --role-hot-mark: var(--r-geography-hot-mark);
+  --role-hot-on-mark: var(--r-geography-hot-on-mark);
   --role-temperate-fg: var(--r-geography-temperate-fg);
   --role-temperate-mark: var(--r-geography-temperate-mark);
+  --role-temperate-on-mark: var(--r-geography-temperate-on-mark);
   --role-cold-fg: var(--r-geography-cold-fg);
   --role-cold-mark: var(--r-geography-cold-mark);
+  --role-cold-on-mark: var(--r-geography-cold-on-mark);
   --role-place-fg: var(--r-geography-place-fg);
   --role-place-mark: var(--r-geography-place-mark);
+  --role-place-on-mark: var(--r-geography-place-on-mark);
   --role-flow-fg: var(--r-geography-flow-fg);
   --role-flow-mark: var(--r-geography-flow-mark);
+  --role-flow-on-mark: var(--r-geography-flow-on-mark);
 }
 [data-palette="history"] {
   --role-rome-fg: var(--r-history-rome-fg);
   --role-rome-mark: var(--r-history-rome-mark);
+  --role-rome-on-mark: var(--r-history-rome-on-mark);
   --role-other-fg: var(--r-history-other-fg);
   --role-other-mark: var(--r-history-other-mark);
+  --role-other-on-mark: var(--r-history-other-on-mark);
   --role-senate-fg: var(--r-history-senate-fg);
   --role-senate-mark: var(--r-history-senate-mark);
+  --role-senate-on-mark: var(--r-history-senate-on-mark);
   --role-princeps-fg: var(--r-history-princeps-fg);
   --role-princeps-mark: var(--r-history-princeps-mark);
+  --role-princeps-on-mark: var(--r-history-princeps-on-mark);
   --role-cause-fg: var(--r-italian-cause-fg);
   --role-cause-mark: var(--r-italian-cause-mark);
+  --role-cause-on-mark: var(--r-italian-cause-on-mark);
   --role-effect-fg: var(--r-history-effect-fg);
   --role-effect-mark: var(--r-history-effect-mark);
+  --role-effect-on-mark: var(--r-history-effect-on-mark);
   --role-date-fg: var(--r-history-date-fg);
   --role-date-mark: var(--r-history-date-mark);
+  --role-date-on-mark: var(--r-history-date-on-mark);
   --role-source-fg: var(--r-history-source-fg);
   --role-source-mark: var(--r-history-source-mark);
+  --role-source-on-mark: var(--r-history-source-on-mark);
 }
 [data-palette="law_economics"] {
   --role-right-fg: var(--r-law_economics-right-fg);
   --role-right-mark: var(--r-law_economics-right-mark);
+  --role-right-on-mark: var(--r-law_economics-right-on-mark);
   --role-right-bg: none; --role-right-pad: 0; --role-right-radius: 0;
   --role-duty-fg: var(--r-law_economics-duty-fg);
   --role-duty-mark: var(--r-law_economics-duty-mark);
+  --role-duty-on-mark: var(--r-law_economics-duty-on-mark);
   --role-people-fg: var(--r-law_economics-people-fg);
   --role-people-mark: var(--r-law_economics-people-mark);
+  --role-people-on-mark: var(--r-law_economics-people-on-mark);
   --role-legislative-fg: var(--r-law_economics-legislative-fg);
   --role-legislative-mark: var(--r-law_economics-legislative-mark);
+  --role-legislative-on-mark: var(--r-law_economics-legislative-on-mark);
   --role-executive-fg: var(--r-law_economics-executive-fg);
   --role-executive-mark: var(--r-law_economics-executive-mark);
+  --role-executive-on-mark: var(--r-law_economics-executive-on-mark);
   --role-judicial-fg: var(--r-law_economics-judicial-fg);
   --role-judicial-mark: var(--r-law_economics-judicial-mark);
+  --role-judicial-on-mark: var(--r-law_economics-judicial-on-mark);
   --role-guarantee-fg: var(--r-law_economics-guarantee-fg);
   --role-guarantee-mark: var(--r-law_economics-guarantee-mark);
+  --role-guarantee-on-mark: var(--r-law_economics-guarantee-on-mark);
   --role-norm-fg: var(--r-law_economics-norm-fg);
   --role-norm-mark: var(--r-law_economics-norm-mark);
+  --role-norm-on-mark: var(--r-law_economics-norm-on-mark);
 }
 [data-palette="physical_education"] {
   --role-cause-fg: var(--r-italian-cause-fg);
   --role-cause-mark: var(--r-italian-cause-mark);
+  --role-cause-on-mark: var(--r-italian-cause-on-mark);
   --role-purpose-fg: var(--r-italian-purpose-fg);
   --role-purpose-mark: var(--r-italian-purpose-mark);
+  --role-purpose-on-mark: var(--r-italian-purpose-on-mark);
   --role-time-fg: var(--r-italian-time-fg);
   --role-time-mark: var(--r-italian-time-mark);
+  --role-time-on-mark: var(--r-italian-time-on-mark);
 }
 
 /* Text and formulas: colour, and a tint where the place says the role. */
@@ -934,6 +1267,86 @@
 .mk-judicial { fill: var(--role-judicial-mark); stroke: var(--role-judicial-mark); color: var(--role-judicial-fg); }
 .mk-guarantee { fill: var(--role-guarantee-mark); stroke: var(--role-guarantee-mark); color: var(--role-guarantee-fg); }
 .mk-norm { fill: var(--role-norm-mark); stroke: var(--role-norm-mark); color: var(--role-norm-fg); }
+
+/* Text on a role's mark fill (D-419): the declared `on_mark`, 4.5:1 on the fill in every theme. */
+.on-correct { color: var(--role-correct-on-mark); }
+.on-wrong { color: var(--role-wrong-on-mark); }
+.on-muted { color: var(--role-muted-on-mark); }
+.on-unknown { color: var(--role-unknown-on-mark); }
+.on-known { color: var(--role-known-on-mark); }
+.on-left { color: var(--role-left-on-mark); }
+.on-right { color: var(--role-right-on-mark); }
+.on-coefficient { color: var(--role-coefficient-on-mark); }
+.on-predicate { color: var(--role-predicate-on-mark); }
+.on-subject { color: var(--role-subject-on-mark); }
+.on-complement { color: var(--role-complement-on-mark); }
+.on-object { color: var(--role-object-on-mark); }
+.on-time { color: var(--role-time-on-mark); }
+.on-cause { color: var(--role-cause-on-mark); }
+.on-purpose { color: var(--role-purpose-on-mark); }
+.on-agent { color: var(--role-agent-on-mark); }
+.on-subscript { color: var(--role-subscript-on-mark); }
+.on-group { color: var(--role-group-on-mark); }
+.on-solid { color: var(--role-solid-on-mark); }
+.on-liquid { color: var(--role-liquid-on-mark); }
+.on-gas { color: var(--role-gas-on-mark); }
+.on-heat_in { color: var(--role-heat_in-on-mark); }
+.on-heat_out { color: var(--role-heat_out-on-mark); }
+.on-phosphate { color: var(--role-phosphate-on-mark); }
+.on-sugar { color: var(--role-sugar-on-mark); }
+.on-base { color: var(--role-base-on-mark); }
+.on-pair_at { color: var(--role-pair_at-on-mark); }
+.on-pair_cg { color: var(--role-pair_cg-on-mark); }
+.on-prokaryote { color: var(--role-prokaryote-on-mark); }
+.on-eukaryote { color: var(--role-eukaryote-on-mark); }
+.on-plant { color: var(--role-plant-on-mark); }
+.on-variable { color: var(--role-variable-on-mark); }
+.on-condition { color: var(--role-condition-on-mark); }
+.on-weight { color: var(--role-weight-on-mark); }
+.on-sign { color: var(--role-sign-on-mark); }
+.on-carry { color: var(--role-carry-on-mark); }
+.on-reference { color: var(--role-reference-on-mark); }
+.on-locked { color: var(--role-locked-on-mark); }
+.on-output { color: var(--role-output-on-mark); }
+.on-creditor { color: var(--role-creditor-on-mark); }
+.on-debtor { color: var(--role-debtor-on-mark); }
+.on-bank { color: var(--role-bank-on-mark); }
+.on-third { color: var(--role-third-on-mark); }
+.on-tax { color: var(--role-tax-on-mark); }
+.on-outside { color: var(--role-outside-on-mark); }
+.on-discount { color: var(--role-discount-on-mark); }
+.on-verb { color: var(--role-verb-on-mark); }
+.on-auxiliary { color: var(--role-auxiliary-on-mark); }
+.on-main { color: var(--role-main-on-mark); }
+.on-participle { color: var(--role-participle-on-mark); }
+.on-od { color: var(--role-od-on-mark); }
+.on-oi { color: var(--role-oi-on-mark); }
+.on-stem { color: var(--role-stem-on-mark); }
+.on-ending { color: var(--role-ending-on-mark); }
+.on-stress { color: var(--role-stress-on-mark); }
+.on-trap { color: var(--role-trap-on-mark); }
+.on-temperature { color: var(--role-temperature-on-mark); }
+.on-precipitation { color: var(--role-precipitation-on-mark); }
+.on-arid { color: var(--role-arid-on-mark); }
+.on-hot { color: var(--role-hot-on-mark); }
+.on-temperate { color: var(--role-temperate-on-mark); }
+.on-cold { color: var(--role-cold-on-mark); }
+.on-place { color: var(--role-place-on-mark); }
+.on-flow { color: var(--role-flow-on-mark); }
+.on-rome { color: var(--role-rome-on-mark); }
+.on-other { color: var(--role-other-on-mark); }
+.on-senate { color: var(--role-senate-on-mark); }
+.on-princeps { color: var(--role-princeps-on-mark); }
+.on-effect { color: var(--role-effect-on-mark); }
+.on-date { color: var(--role-date-on-mark); }
+.on-source { color: var(--role-source-on-mark); }
+.on-duty { color: var(--role-duty-on-mark); }
+.on-people { color: var(--role-people-on-mark); }
+.on-legislative { color: var(--role-legislative-on-mark); }
+.on-executive { color: var(--role-executive-on-mark); }
+.on-judicial { color: var(--role-judicial-on-mark); }
+.on-guarantee { color: var(--role-guarantee-on-mark); }
+.on-norm { color: var(--role-norm-on-mark); }
 
 /* Fills of shapes: tint areas and the strokes of outlines. */
 .fl-highlight { fill: var(--role-highlight-tint); }

@@ -14,6 +14,8 @@
 #   fg    the colour of text (7:1 on --bg and --surface)
 #   mark  the colour of shapes, markers and strokes in diagrams (3:1 on --bg and --surface)
 #   tint  a background; the ink (--text) on it keeps 7:1
+#   on_mark (D-419, only with a `mark`) the colour of text written on the role's mark as a fill, for example the value inside a coloured part of a
+#         bar_model (class `.on-ROLE`, variable --role-ROLE-on-mark); it keeps 4.5:1 on the mark in the cream, dark and light themes
 # `shape` is the marker drawn with the role in diagrams (box, weight, circle, square, triangle, diamond, ring, star,
 # pentagon): unique within a subject, so a diagram is readable without colour.
 # No underline style is used for roles, and right and wrong use no green and no red.
@@ -36,6 +38,7 @@ rules:
   text_contrast: 7.0              # fg against --bg and --surface, cream and dark
   graphic_contrast: 3.0           # mark against --bg and --surface
   ink_on_tint_contrast: 7.0       # --text on every tint
+  on_fill_contrast: 4.5           # `on` against the role's own mark, in each theme (text on a coloured fill)
   # CIEDE2000 between the marks of two roles of a subject under simulated protanopia, deuteranopia and
   # tritanopia (Machado 2009, severity 1). Two roles that rely on colour alone (glyph, position) need
   # `colour`; a pair with an icon role needs `icon` (the icon, the label and the shape tell them apart
@@ -44,9 +47,9 @@ rules:
 
 common:                           # every subject
   highlight: {label_it: "cambia", label_en: "changes", label_es: "cambia", carrier: tint, tint: {cream: "#fff1a8", dark: "#5a4a05"}}
-  correct: {label_it: "giusto", label_en: "right", label_es: "correcto", carrier: icon, icon: circle-check, fg: {cream: "#1c1a14", dark: "#f3ecdc"}, mark: {cream: "#1c1a14", dark: "#f3ecdc"}}
-  wrong: {label_it: "non ancora", label_en: "not yet", label_es: "todavía no", carrier: icon, icon: lightbulb, fg: {cream: "#1c1a14", dark: "#f3ecdc"}, mark: {cream: "#1c1a14", dark: "#f3ecdc"}}
-  muted: {label_it: "secondario", label_en: "secondary", label_es: "secundario", carrier: glyph, fg: {cream: "#4a4536", dark: "#d3cbb6"}, mark: {cream: "#4a4536", dark: "#d3cbb6"}}
+  correct: {label_it: "giusto", label_en: "right", label_es: "correcto", carrier: icon, icon: circle-check, fg: {cream: "#1c1a14", dark: "#f3ecdc"}, mark: {cream: "#1c1a14", dark: "#f3ecdc"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
+  wrong: {label_it: "non ancora", label_en: "not yet", label_es: "todavía no", carrier: icon, icon: lightbulb, fg: {cream: "#1c1a14", dark: "#f3ecdc"}, mark: {cream: "#1c1a14", dark: "#f3ecdc"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
+  muted: {label_it: "secondario", label_en: "secondary", label_es: "secundario", carrier: glyph, fg: {cream: "#4a4536", dark: "#d3cbb6"}, mark: {cream: "#4a4536", dark: "#d3cbb6"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
 
 # The unknown, the numbers and the two members of an equation (the equazioni prototype: x violet, numbers ochre in
 # the prototype and a darker rust here, the members azure and peach as backgrounds).
@@ -54,120 +57,120 @@ math:
   accent: {label_it: "colore della materia", carrier: band, tint: {cream: "#b8daf5", dark: "#17374f"}}
   roles:
     unknown: {label_it: "incognita", carrier: glyph, shape: box,
-      fg: {cream: "#592d86", dark: "#c2a3e0"}, mark: {cream: "#592d86", dark: "#8c53c5"}}
+      fg: {cream: "#592d86", dark: "#c2a3e0"}, mark: {cream: "#592d86", dark: "#8c53c5"}, on_mark: {cream: "#fffaf0", dark: "#ffffff"}}
     known: {label_it: "numero", carrier: glyph, shape: weight,
-      fg: {cream: "#5c3a00", dark: "#f0c66d"}, mark: {cream: "#5c3a00", dark: "#f7e08a"}}
+      fg: {cream: "#5c3a00", dark: "#f0c66d"}, mark: {cream: "#5c3a00", dark: "#f7e08a"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     left: {label_it: "primo membro", carrier: position, shape: square,
-      fg: {cream: "#0f5757", dark: "#2ac5c5"}, mark: {cream: "#0f5757", dark: "#1b7e7e"},
+      fg: {cream: "#0f5757", dark: "#2ac5c5"}, mark: {cream: "#0f5757", dark: "#1b7e7e"}, on_mark: {cream: "#fffaf0", dark: "#ffffff"},
       tint: {cream: "#d6e6f8", dark: "#1c2a3e"}}
     right: {label_it: "secondo membro", carrier: position, shape: circle,
-      fg: {cream: "#7d3718", dark: "#f2a67f"}, mark: {cream: "#cc6a2a", dark: "#c8571f"},
+      fg: {cream: "#7d3718", dark: "#f2a67f"}, mark: {cream: "#cc6a2a", dark: "#c8571f"}, on_mark: {cream: "#000000", dark: "#000000"},
       tint: {cream: "#f9d9c3", dark: "#3a261c"}}
     coefficient: {label_it: "coefficiente", carrier: icon, icon: x, shape: diamond,
-      fg: {cream: "#813174", dark: "#cda2cd"}, mark: {cream: "#bd51ab", dark: "#b677b6"}}
+      fg: {cream: "#813174", dark: "#cda2cd"}, mark: {cream: "#bd51ab", dark: "#b677b6"}, on_mark: {cream: "#000000", dark: "#000000"}}
 # Okabe-Ito-like hues, one icon per role (the soggetto-predicato prototype: predicate lightning, subject person, complements tile).
 italian:
   accent: {label_it: "colore della materia", carrier: band, tint: {cream: "#f9d1b4", dark: "#4f2f17"}}
   roles:
     predicate: {label_it: "predicato", carrier: icon, icon: zap, shape: star, question_it: "Qual è il verbo?",
-      fg: {cream: "#9b212b", dark: "#f39a6d"}, mark: {cream: "#d53946", dark: "#d05011"}}
+      fg: {cream: "#9b212b", dark: "#f39a6d"}, mark: {cream: "#d53946", dark: "#d05011"}, on_mark: {cream: "#ffffff", dark: "#000000"}}
     subject: {label_it: "soggetto", carrier: icon, icon: user, shape: circle, question_it: "Chi? Che cosa?",
-      fg: {cream: "#10575b", dark: "#24c4cb"}, mark: {cream: "#157075", dark: "#21b3ba"}}
+      fg: {cream: "#10575b", dark: "#24c4cb"}, mark: {cream: "#157075", dark: "#21b3ba"}, on_mark: {cream: "#ffffff", dark: "#000000"}}
     complement: {label_it: "complemento", carrier: icon, icon: puzzle, shape: square, question_it: "Che cosa, dove, a chi...?",
-      fg: {cream: "#175a30", dark: "#16ca8e"}, mark: {cream: "#228748", dark: "#0f8a61"}}
+      fg: {cream: "#175a30", dark: "#16ca8e"}, mark: {cream: "#228748", dark: "#0f8a61"}, on_mark: {cream: "#000000", dark: "#000000"}}
     object: {label_it: "complemento oggetto", carrier: icon, icon: box, shape: triangle, question_it: "Chi? Che cosa?",
-      fg: {cream: "#66296b", dark: "#de9bc8"}, mark: {cream: "#66296b", dark: "#c34b9b"}}
+      fg: {cream: "#66296b", dark: "#de9bc8"}, mark: {cream: "#66296b", dark: "#c34b9b"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
     time: {label_it: "tempo", carrier: icon, icon: clock, shape: ring, question_it: "Quando?",
-      fg: {cream: "#753315", dark: "#e89f7d"}, mark: {cream: "#753315", dark: "#e79c79"}}
+      fg: {cream: "#753315", dark: "#e89f7d"}, mark: {cream: "#753315", dark: "#e79c79"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     cause: {label_it: "causa", carrier: icon, icon: milestone, shape: diamond, question_it: "Perché?",
-      fg: {cream: "#3e3a98", dark: "#adaadf"}, mark: {cream: "#3e3a98", dark: "#827ece"}}
+      fg: {cream: "#3e3a98", dark: "#adaadf"}, mark: {cream: "#3e3a98", dark: "#827ece"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
     purpose: {label_it: "fine", carrier: icon, icon: target, shape: box, question_it: "Per quale scopo?",
-      fg: {cream: "#58511e", dark: "#bfb13f"}, mark: {cream: "#776d28", dark: "#ac9f39"}}
+      fg: {cream: "#58511e", dark: "#bfb13f"}, mark: {cream: "#776d28", dark: "#ac9f39"}, on_mark: {cream: "#ffffff", dark: "#000000"}}
     agent: {label_it: "agente", carrier: icon, icon: user-round, shape: weight, question_it: "Da chi?",
-      fg: {cream: "#514349", dark: "#bbabb1"}, mark: {cream: "#514349", dark: "#8f7680"}}
+      fg: {cream: "#514349", dark: "#bbabb1"}, mark: {cream: "#514349", dark: "#8f7680"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
 
 
 chemistry:
   accent: {label_it: "colore della materia", carrier: band, tint: {cream: "#d1edf0", dark: "#24484c"}}
   roles:
     coefficient: {label_it: "coefficiente", carrier: glyph, shape: diamond,
-      fg: {cream: "#793964", dark: "#d3a1c2"}, mark: {cream: "#ba6da1", dark: "#ad528f"}}
+      fg: {cream: "#793964", dark: "#d3a1c2"}, mark: {cream: "#ba6da1", dark: "#ad528f"}, on_mark: {cream: "#000000", dark: "#ffffff"}}
     subscript: {label_it: "pedice", carrier: glyph, shape: triangle,
-      fg: {cream: "#0a2103", dark: "#acf598"}, mark: {cream: "#0a2103", dark: "#acf598"}}
+      fg: {cream: "#0a2103", dark: "#acf598"}, mark: {cream: "#0a2103", dark: "#acf598"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     group: {label_it: "pacchetto", carrier: position, shape: box,
-      fg: {cream: "#445403", dark: "#98bc06"}, mark: {cream: "#748f04", dark: "#607704"}, tint: {cream: "#f3f7e3", dark: "#383e1e"}}
+      fg: {cream: "#445403", dark: "#98bc06"}, mark: {cream: "#748f04", dark: "#607704"}, on_mark: {cream: "#000000", dark: "#ffffff"}, tint: {cream: "#f3f7e3", dark: "#383e1e"}}
     solid: {label_it: "solido", carrier: icon, icon: cuboid, shape: square, question_it: "Ha forma propria?",
-      fg: {cream: "#1c5a42", dark: "#45c493"}, mark: {cream: "#2a8462", dark: "#30976f"}}
+      fg: {cream: "#1c5a42", dark: "#45c493"}, mark: {cream: "#2a8462", dark: "#30976f"}, on_mark: {cream: "#ffffff", dark: "#000000"}}
     liquid: {label_it: "liquido", carrier: icon, icon: droplet, shape: circle, question_it: "Scorre e prende la forma del recipiente?",
-      fg: {cream: "#45510d", dark: "#a3be1f"}, mark: {cream: "#45510d", dark: "#94ac1c"}}
+      fg: {cream: "#45510d", dark: "#a3be1f"}, mark: {cream: "#45510d", dark: "#94ac1c"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
     gas: {label_it: "gassoso", carrier: icon, icon: wind, shape: ring, question_it: "Riempie tutto il recipiente?",
-      fg: {cream: "#6d336b", dark: "#ffffff"}, mark: {cream: "#6d336b", dark: "#ffffff"}}
+      fg: {cream: "#6d336b", dark: "#ffffff"}, mark: {cream: "#6d336b", dark: "#ffffff"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     heat_in: {label_it: "assorbe calore", carrier: icon, icon: flame, shape: star, question_it: "Il calore entra?",
-      fg: {cream: "#1904ff", dark: "#aca5ff"}, mark: {cream: "#1904ff", dark: "#9086ff"}}
+      fg: {cream: "#1904ff", dark: "#aca5ff"}, mark: {cream: "#1904ff", dark: "#9086ff"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
     heat_out: {label_it: "cede calore", carrier: icon, icon: snowflake, shape: weight, question_it: "Il calore esce?",
-      fg: {cream: "#1c0221", dark: "#f2bffb"}, mark: {cream: "#1c0221", dark: "#f2bffb"}}
+      fg: {cream: "#1c0221", dark: "#f2bffb"}, mark: {cream: "#1c0221", dark: "#f2bffb"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
 
 biology:
   accent: {label_it: "colore della materia", carrier: band, tint: {cream: "#d3eee0", dark: "#264a38"}}
   embeds: {chemistry: [coefficient, subscript]}
   roles:
     phosphate: {label_it: "fosfato", carrier: icon, icon: circle, shape: circle, question_it: "Che cosa tiene unita la catena?",
-      fg: {cream: "#163688", dark: "#fefeff"}, mark: {cream: "#163688", dark: "#fefeff"}}
+      fg: {cream: "#163688", dark: "#fefeff"}, mark: {cream: "#163688", dark: "#fefeff"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     sugar: {label_it: "zucchero", carrier: icon, icon: pentagon, shape: pentagon, question_it: "Qual è il pezzo a cinque lati?",
-      fg: {cream: "#000000", dark: "#e1dcc2"}, mark: {cream: "#000000", dark: "#e1dcc2"}}
+      fg: {cream: "#000000", dark: "#e1dcc2"}, mark: {cream: "#000000", dark: "#e1dcc2"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     base: {label_it: "base azotata", carrier: icon, icon: rectangle-horizontal, shape: box, question_it: "Quale lettera porta?",
-      fg: {cream: "#6721ca", dark: "#c3a3f0"}, mark: {cream: "#9e6ae7", dark: "#8d50e2"}}
+      fg: {cream: "#6721ca", dark: "#c3a3f0"}, mark: {cream: "#9e6ae7", dark: "#8d50e2"}, on_mark: {cream: "#000000", dark: "#ffffff"}}
     pair_at: {label_it: "coppia A-T", carrier: glyph, shape: diamond,
-      fg: {cream: "#3809d3", dark: "#b8a4fb"}, mark: {cream: "#3809d3", dark: "#9d81fa"}}
+      fg: {cream: "#3809d3", dark: "#b8a4fb"}, mark: {cream: "#3809d3", dark: "#9d81fa"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
     pair_cg: {label_it: "coppia C-G", carrier: glyph, shape: triangle,
-      fg: {cream: "#65364e", dark: "#cea3b8"}, mark: {cream: "#65364e", dark: "#cca0b6"}}
+      fg: {cream: "#65364e", dark: "#cea3b8"}, mark: {cream: "#65364e", dark: "#cca0b6"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     prokaryote: {label_it: "procariote", carrier: icon, icon: pill, shape: square, question_it: "Una cellula senza nucleo?",
-      fg: {cream: "#8f301f", dark: "#e79e92"}, mark: {cream: "#b03b27", dark: "#d65c46"}}
+      fg: {cream: "#8f301f", dark: "#e79e92"}, mark: {cream: "#b03b27", dark: "#d65c46"}, on_mark: {cream: "#ffffff", dark: "#000000"}}
     eukaryote: {label_it: "eucariote", carrier: icon, icon: circle-dot, shape: ring, question_it: "Una cellula con il nucleo?",
-      fg: {cream: "#4d5511", dark: "#c3d637"}, mark: {cream: "#83901d", dark: "#c3d637"}}
+      fg: {cream: "#4d5511", dark: "#c3d637"}, mark: {cream: "#83901d", dark: "#c3d637"}, on_mark: {cream: "#000000", dark: "#1b1a17"}}
     plant: {label_it: "vegetale", carrier: icon, icon: leaf, shape: star, question_it: "Solo nella cellula vegetale?",
-      fg: {cream: "#6228c5", dark: "#cab4f0"}, mark: {cream: "#7c47d9", dark: "#cab4f0"}}
+      fg: {cream: "#6228c5", dark: "#cab4f0"}, mark: {cream: "#7c47d9", dark: "#cab4f0"}, on_mark: {cream: "#ffffff", dark: "#1b1a17"}}
 
 computer_science:
   accent: {label_it: "colore della materia", carrier: band, tint: {cream: "#d7d6eb", dark: "#2d2a46"}}
   embeds: {math: [unknown, known, left, right]}
   roles:
     variable: {label_it: "variabile", carrier: icon, icon: box, shape: box, question_it: "Che nome ha la scatola?",
-      fg: {cream: "#743f62", dark: "#cea4c0"}, mark: {cream: "#b2719d", dark: "#b3729e"}}
+      fg: {cream: "#743f62", dark: "#cea4c0"}, mark: {cream: "#b2719d", dark: "#b3729e"}, on_mark: {cream: "#000000", dark: "#000000"}}
     condition: {label_it: "condizione", carrier: icon, icon: diamond, shape: diamond, question_it: "È vera o falsa?",
-      fg: {cream: "#3131d8", dark: "#acacef"}, mark: {cream: "#7e7ee7", dark: "#acacef"}}
+      fg: {cream: "#3131d8", dark: "#acacef"}, mark: {cream: "#7e7ee7", dark: "#acacef"}, on_mark: {cream: "#000000", dark: "#1b1a17"}}
     weight: {label_it: "peso", carrier: glyph, shape: weight,
-      fg: {cream: "#000101", dark: "#a6e1d5"}, mark: {cream: "#000101", dark: "#a6e1d5"}}
+      fg: {cream: "#000101", dark: "#a6e1d5"}, mark: {cream: "#000101", dark: "#a6e1d5"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     sign: {label_it: "bit del segno", carrier: icon, icon: circle-minus, shape: circle, question_it: "Quale bit pesa meno?",
-      fg: {cream: "#0000d7", dark: "#e3e3ff"}, mark: {cream: "#0000d7", dark: "#e3e3ff"}}
+      fg: {cream: "#0000d7", dark: "#e3e3ff"}, mark: {cream: "#0000d7", dark: "#e3e3ff"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     carry: {label_it: "riporto", carrier: icon, icon: corner-up-left, shape: triangle, question_it: "Che cosa passa alla colonna dopo?",
-      fg: {cream: "#97215a", dark: "#e999bf"}, mark: {cream: "#cd2d7a", dark: "#e68cb7"}}
+      fg: {cream: "#97215a", dark: "#e999bf"}, mark: {cream: "#cd2d7a", dark: "#e68cb7"}, on_mark: {cream: "#ffffff", dark: "#1b1a17"}}
     reference: {label_it: "riferimento che si sposta", carrier: icon, icon: move-down, shape: square, question_it: "Che cosa cambia quando copio?",
-      fg: {cream: "#0c2603", dark: "#41d510"}, mark: {cream: "#0c2603", dark: "#41d510"}}
+      fg: {cream: "#0c2603", dark: "#41d510"}, mark: {cream: "#0c2603", dark: "#41d510"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     locked: {label_it: "bloccato con $", carrier: icon, icon: lock, shape: ring, question_it: "Che cosa non si sposta?",
-      fg: {cream: "#1c3554", dark: "#94b3db"}, mark: {cream: "#1c3554", dark: "#628fcb"}}
+      fg: {cream: "#1c3554", dark: "#94b3db"}, mark: {cream: "#1c3554", dark: "#628fcb"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
     output: {label_it: "output", carrier: icon, icon: monitor, shape: star, question_it: "Che cosa scrive il programma?",
-      fg: {cream: "#565400", dark: "#fffb29"}, mark: {cream: "#656300", dark: "#fffb29"}}
+      fg: {cream: "#565400", dark: "#fffb29"}, mark: {cream: "#656300", dark: "#fffb29"}, on_mark: {cream: "#ffffff", dark: "#1b1a17"}}
 
 business:
   accent: {label_it: "colore della materia", carrier: band, tint: {cream: "#d8edd4", dark: "#2e4828"}}
   roles:
     creditor: {label_it: "chi incassa", carrier: icon, icon: piggy-bank, shape: circle, question_it: "Chi riceve il denaro?",
-      fg: {cream: "#7328ac", dark: "#caa2e9"}, mark: {cream: "#872fc9", dark: "#caa2e9"}}
+      fg: {cream: "#7328ac", dark: "#caa2e9"}, mark: {cream: "#872fc9", dark: "#caa2e9"}, on_mark: {cream: "#ffffff", dark: "#1b1a17"}}
     debtor: {label_it: "chi paga", carrier: icon, icon: wallet, shape: weight, question_it: "Chi deve pagare?",
-      fg: {cream: "#50560c", dark: "#aab719"}, mark: {cream: "#585f0d", dark: "#a2ae18"}}
+      fg: {cream: "#50560c", dark: "#aab719"}, mark: {cream: "#585f0d", dark: "#a2ae18"}, on_mark: {cream: "#ffffff", dark: "#1b1a17"}}
     bank: {label_it: "banca", carrier: icon, icon: landmark, shape: box, question_it: "Quale banca?",
-      fg: {cream: "#20505f", dark: "#71bad0"}, mark: {cream: "#20505f", dark: "#307b91"}}
+      fg: {cream: "#20505f", dark: "#71bad0"}, mark: {cream: "#20505f", dark: "#307b91"}, on_mark: {cream: "#fffaf0", dark: "#ffffff"}}
     third: {label_it: "terza persona", carrier: icon, icon: user-plus, shape: star, question_it: "A chi passa il titolo?",
-      fg: {cream: "#273102", dark: "#97bf08"}, mark: {cream: "#273102", dark: "#657f05"}}
+      fg: {cream: "#273102", dark: "#97bf08"}, mark: {cream: "#273102", dark: "#657f05"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
     base: {label_it: "imponibile", carrier: glyph, shape: square,
-      fg: {cream: "#201011", dark: "#d3a5a9"}, mark: {cream: "#201011", dark: "#b97278"}}
+      fg: {cream: "#201011", dark: "#d3a5a9"}, mark: {cream: "#201011", dark: "#b97278"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
     tax: {label_it: "IVA", carrier: glyph, shape: diamond,
-      fg: {cream: "#2c5c00", dark: "#91ff2b"}, mark: {cream: "#4a9900", dark: "#91ff2b"}}
+      fg: {cream: "#2c5c00", dark: "#91ff2b"}, mark: {cream: "#4a9900", dark: "#91ff2b"}, on_mark: {cream: "#000000", dark: "#1b1a17"}}
     outside: {label_it: "fuori dall'imponibile", carrier: glyph, shape: ring,
-      fg: {cream: "#7222b4", dark: "#eee1f9"}, mark: {cream: "#ae6de3", dark: "#eee1f9"}}
+      fg: {cream: "#7222b4", dark: "#eee1f9"}, mark: {cream: "#ae6de3", dark: "#eee1f9"}, on_mark: {cream: "#000000", dark: "#1b1a17"}}
     discount: {label_it: "sconto", carrier: glyph, shape: triangle,
-      fg: {cream: "#1f0e8e", dark: "#b1a6f6"}, mark: {cream: "#1f0e8e", dark: "#7c6af0"}}
+      fg: {cream: "#1f0e8e", dark: "#b1a6f6"}, mark: {cream: "#1f0e8e", dark: "#7c6af0"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
 
 english:
   accent: {label_it: "colore della materia", carrier: band, tint: {cream: "#f3f0ce", dark: "#504c21"}}
@@ -176,14 +179,14 @@ english:
     subject: {same_as: italian.subject, label_en: "subject", question_en: "Who? What?"}
     verb: {same_as: italian.predicate, label_it: "verbo", label_en: "verb", question_en: "Which word is the verb?"}
     auxiliary: {label_it: "ausiliare", label_en: "auxiliary", carrier: icon, icon: hand-helping, shape: square, question_it: "Chi aiuta il verbo?", question_en: "What helps the verb?",
-      fg: {cream: "#260d24", dark: "#ffffff"}, mark: {cream: "#260d24", dark: "#ffffff"}}
+      fg: {cream: "#260d24", dark: "#ffffff"}, mark: {cream: "#260d24", dark: "#ffffff"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     object: {same_as: italian.object, label_en: "object", question_en: "Who? What?"}
     agent: {same_as: italian.agent, label_en: "agent", question_en: "By whom?"}
     time: {same_as: italian.time, label_en: "time", question_en: "When?"}
     main: {label_it: "frase principale", label_en: "main clause", carrier: icon, icon: flag, shape: box, question_it: "Qual è la frase che regge le altre?", question_en: "Which clause holds the others?",
-      fg: {cream: "#101700", dark: "#c3ff36"}, mark: {cream: "#101700", dark: "#c3ff36"}}
+      fg: {cream: "#101700", dark: "#c3ff36"}, mark: {cream: "#101700", dark: "#c3ff36"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     participle: {label_it: "participio", label_en: "participle", carrier: icon, icon: list-ordered, shape: diamond, question_it: "Qual è la terza forma?", question_en: "Which is the third form?",
-      fg: {cream: "#1212ff", dark: "#a8a8ff"}, mark: {cream: "#1212ff", dark: "#7575ff"}}
+      fg: {cream: "#1212ff", dark: "#a8a8ff"}, mark: {cream: "#1212ff", dark: "#7575ff"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
 
 spanish:
   accent: {label_it: "colore della materia", carrier: band, tint: {cream: "#f0d1d9", dark: "#4c242e"}}
@@ -192,74 +195,74 @@ spanish:
     verb: {same_as: italian.predicate, label_it: "verbo", label_es: "verbo", question_es: "¿Cuál es el verbo?"}
     od: {same_as: italian.object, label_it: "complemento diretto", label_es: "complemento directo", question_es: "¿Qué? ¿A quién?"}
     oi: {label_it: "complemento indiretto", label_es: "complemento indirecto", carrier: icon, icon: hand-helping, shape: circle, question_it: "A chi?", question_es: "¿A quién?",
-      fg: {cream: "#5e4483", dark: "#e3dbed"}, mark: {cream: "#997fbd", dark: "#e3dbed"}}
+      fg: {cream: "#5e4483", dark: "#e3dbed"}, mark: {cream: "#997fbd", dark: "#e3dbed"}, on_mark: {cream: "#000000", dark: "#1b1a17"}}
     stem: {label_it: "radice", label_es: "raíz", carrier: position, shape: square,
-      fg: {cream: "#7b00c8", dark: "#d898ff"}, mark: {cream: "#8e00e6", dark: "#d289ff"}, tint: {cream: "#efe3f7", dark: "#321e3e"}}
+      fg: {cream: "#7b00c8", dark: "#d898ff"}, mark: {cream: "#8e00e6", dark: "#d289ff"}, on_mark: {cream: "#ffffff", dark: "#1b1a17"}, tint: {cream: "#efe3f7", dark: "#321e3e"}}
     ending: {label_it: "desinenza", label_es: "desinencia", carrier: position, shape: ring,
-      fg: {cream: "#255b4a", dark: "#63bfa2"}, mark: {cream: "#3e987c", dark: "#327b64"}, tint: {cream: "#e3f7f1", dark: "#1e3e34"}}
+      fg: {cream: "#255b4a", dark: "#63bfa2"}, mark: {cream: "#3e987c", dark: "#327b64"}, on_mark: {cream: "#000000", dark: "#ffffff"}, tint: {cream: "#e3f7f1", dark: "#1e3e34"}}
     stress: {label_it: "sillaba forte", label_es: "sílaba fuerte", carrier: glyph,
-      fg: {cream: "#000f05", dark: "#b9fdcd"}, mark: {cream: "#000f05", dark: "#b9fdcd"}}
+      fg: {cream: "#000f05", dark: "#b9fdcd"}, mark: {cream: "#000f05", dark: "#b9fdcd"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     trap: {label_it: "trappola dell'italiano", label_es: "trampa del italiano", carrier: icon, icon: languages, shape: diamond, question_it: "Somiglia all'italiano ma è diverso?", question_es: "¿Se parece al italiano pero es distinto?",
-      fg: {cream: "#343100", dark: "#ccbe00"}, mark: {cream: "#343100", dark: "#ccbe00"}}
+      fg: {cream: "#343100", dark: "#ccbe00"}, mark: {cream: "#343100", dark: "#ccbe00"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
 
 geography:
   accent: {label_it: "colore della materia", carrier: band, tint: {cream: "#e8f0d1", dark: "#424c24"}}
   roles:
     temperature: {label_it: "temperatura", carrier: icon, icon: thermometer, shape: circle, question_it: "Quanti gradi?",
-      fg: {cream: "#58429a", dark: "#b6a9da"}, mark: {cream: "#917ec8", dark: "#7862bc"}}
+      fg: {cream: "#58429a", dark: "#b6a9da"}, mark: {cream: "#917ec8", dark: "#7862bc"}, on_mark: {cream: "#000000", dark: "#ffffff"}}
     precipitation: {label_it: "precipitazioni", carrier: icon, icon: cloud-rain, shape: square, question_it: "Quanti millimetri di pioggia?",
-      fg: {cream: "#4e5428", dark: "#abb664"}, mark: {cream: "#4e5428", dark: "#9ca84f"}}
+      fg: {cream: "#4e5428", dark: "#abb664"}, mark: {cream: "#4e5428", dark: "#9ca84f"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
     arid: {label_it: "mese arido", carrier: icon, icon: sun-dim, shape: triangle, question_it: "La pioggia sta sotto la linea?",
-      fg: {cream: "#050c30", dark: "#dfe4fb"}, mark: {cream: "#050c30", dark: "#dfe4fb"}}
+      fg: {cream: "#050c30", dark: "#dfe4fb"}, mark: {cream: "#050c30", dark: "#dfe4fb"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     hot: {label_it: "fascia calda", carrier: icon, icon: sun, shape: star,
-      fg: {cream: "#7a00c1", dark: "#d896ff"}, mark: {cream: "#7a00c1", dark: "#d791ff"}}
+      fg: {cream: "#7a00c1", dark: "#d896ff"}, mark: {cream: "#7a00c1", dark: "#d791ff"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     temperate: {label_it: "fascia temperata", carrier: icon, icon: leaf, shape: diamond,
-      fg: {cream: "#1e1000", dark: "#ffead3"}, mark: {cream: "#1e1000", dark: "#ffead3"}}
+      fg: {cream: "#1e1000", dark: "#ffead3"}, mark: {cream: "#1e1000", dark: "#ffead3"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     cold: {label_it: "fascia fredda", carrier: icon, icon: snowflake, shape: ring,
-      fg: {cream: "#774045", dark: "#cfa5a9"}, mark: {cream: "#b87a7f", dark: "#a65960"}}
+      fg: {cream: "#774045", dark: "#cfa5a9"}, mark: {cream: "#b87a7f", dark: "#a65960"}, on_mark: {cream: "#000000", dark: "#ffffff"}}
     place: {label_it: "luogo", carrier: icon, icon: map-pin, shape: box, question_it: "Dove?",
-      fg: {cream: "#315b00", dark: "#8aff05"}, mark: {cream: "#4c8e00", dark: "#8aff05"}}
+      fg: {cream: "#315b00", dark: "#8aff05"}, mark: {cream: "#4c8e00", dark: "#8aff05"}, on_mark: {cream: "#000000", dark: "#1b1a17"}}
     flow: {label_it: "movimento", carrier: icon, icon: route, shape: weight, question_it: "Da dove a dove?",
-      fg: {cream: "#204a49", dark: "#64bdba"}, mark: {cream: "#204a49", dark: "#449f9c"}}
+      fg: {cream: "#204a49", dark: "#64bdba"}, mark: {cream: "#204a49", dark: "#449f9c"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
 
 history:
   accent: {label_it: "colore della materia", carrier: band, tint: {cream: "#eae3d7", dark: "#443b2c"}}
   roles:
     rome: {label_it: "Roma", carrier: icon, icon: landmark, shape: square,
-      fg: {cream: "#0a5f07", dark: "#b5f9b3"}, mark: {cream: "#11a10c", dark: "#b5f9b3"}}
+      fg: {cream: "#0a5f07", dark: "#b5f9b3"}, mark: {cream: "#11a10c", dark: "#b5f9b3"}, on_mark: {cream: "#000000", dark: "#1b1a17"}}
     other: {label_it: "altri popoli", carrier: icon, icon: users, shape: circle,
-      fg: {cream: "#080245", dark: "#fcfbff"}, mark: {cream: "#080245", dark: "#fcfbff"}}
+      fg: {cream: "#080245", dark: "#fcfbff"}, mark: {cream: "#080245", dark: "#fcfbff"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     senate: {label_it: "Repubblica e Senato", carrier: icon, icon: vote, shape: triangle,
-      fg: {cream: "#2519ff", dark: "#bcb8ff"}, mark: {cream: "#817aff", dark: "#bcb8ff"}}
+      fg: {cream: "#2519ff", dark: "#bcb8ff"}, mark: {cream: "#817aff", dark: "#bcb8ff"}, on_mark: {cream: "#000000", dark: "#1b1a17"}}
     princeps: {label_it: "Augusto, il principe", carrier: icon, icon: crown, shape: star,
-      fg: {cream: "#383a1e", dark: "#b0b56f"}, mark: {cream: "#383a1e", dark: "#767a3f"}}
+      fg: {cream: "#383a1e", dark: "#b0b56f"}, mark: {cream: "#383a1e", dark: "#767a3f"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
     cause: {same_as: italian.cause}
     effect: {label_it: "conseguenza", carrier: icon, icon: flag, shape: ring, question_it: "Che cosa ne segue?",
-      fg: {cream: "#2c5800", dark: "#63c600"}, mark: {cream: "#366c00", dark: "#5cb700"}}
+      fg: {cream: "#2c5800", dark: "#63c600"}, mark: {cream: "#366c00", dark: "#5cb700"}, on_mark: {cream: "#ffffff", dark: "#000000"}}
     date: {label_it: "data", carrier: glyph, shape: weight,
-      fg: {cream: "#7a3c56", dark: "#d2a3b6"}, mark: {cream: "#bb7693", dark: "#ab5478"}}
+      fg: {cream: "#7a3c56", dark: "#d2a3b6"}, mark: {cream: "#bb7693", dark: "#ab5478"}, on_mark: {cream: "#000000", dark: "#ffffff"}}
     source: {label_it: "fonte", carrier: icon, icon: scroll-text, shape: box, question_it: "Chi lo dice?",
-      fg: {cream: "#1f070f", dark: "#e798af"}, mark: {cream: "#1f070f", dark: "#e2839f"}}
+      fg: {cream: "#1f070f", dark: "#e798af"}, mark: {cream: "#1f070f", dark: "#e2839f"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
 
 law_economics:
   accent: {label_it: "colore della materia", carrier: band, tint: {cream: "#e2d4ed", dark: "#3b2848"}}
   roles:
     right: {label_it: "chi ha il diritto", carrier: icon, icon: key-round, shape: circle, question_it: "Chi può pretendere?",
-      fg: {cream: "#58429a", dark: "#b6a9da"}, mark: {cream: "#917ec8", dark: "#7862bc"}}
+      fg: {cream: "#58429a", dark: "#b6a9da"}, mark: {cream: "#917ec8", dark: "#7862bc"}, on_mark: {cream: "#000000", dark: "#ffffff"}}
     duty: {label_it: "chi deve", carrier: icon, icon: hand-coins, shape: weight, question_it: "Chi deve fare qualcosa?",
-      fg: {cream: "#4e5428", dark: "#abb664"}, mark: {cream: "#4e5428", dark: "#9ca84f"}}
+      fg: {cream: "#4e5428", dark: "#abb664"}, mark: {cream: "#4e5428", dark: "#9ca84f"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
     people: {label_it: "popolo", carrier: icon, icon: users, shape: square, question_it: "Chi vota?",
-      fg: {cream: "#050c30", dark: "#dfe4fb"}, mark: {cream: "#050c30", dark: "#dfe4fb"}}
+      fg: {cream: "#050c30", dark: "#dfe4fb"}, mark: {cream: "#050c30", dark: "#dfe4fb"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     legislative: {label_it: "Parlamento", carrier: icon, icon: landmark, shape: box, question_it: "Chi fa le leggi?",
-      fg: {cream: "#7a00c1", dark: "#d896ff"}, mark: {cream: "#7a00c1", dark: "#d791ff"}}
+      fg: {cream: "#7a00c1", dark: "#d896ff"}, mark: {cream: "#7a00c1", dark: "#d791ff"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     executive: {label_it: "Governo", carrier: icon, icon: briefcase, shape: triangle, question_it: "Chi governa?",
-      fg: {cream: "#1e1000", dark: "#ffead3"}, mark: {cream: "#1e1000", dark: "#ffead3"}}
+      fg: {cream: "#1e1000", dark: "#ffead3"}, mark: {cream: "#1e1000", dark: "#ffead3"}, on_mark: {cream: "#fffaf0", dark: "#1b1a17"}}
     judicial: {label_it: "giudici", carrier: icon, icon: gavel, shape: diamond, question_it: "Chi giudica?",
-      fg: {cream: "#774045", dark: "#cfa5a9"}, mark: {cream: "#b87a7f", dark: "#a65960"}}
+      fg: {cream: "#774045", dark: "#cfa5a9"}, mark: {cream: "#b87a7f", dark: "#a65960"}, on_mark: {cream: "#000000", dark: "#ffffff"}}
     guarantee: {label_it: "garanzia", carrier: icon, icon: shield, shape: star, question_it: "Chi vigila sulle regole?",
-      fg: {cream: "#315b00", dark: "#8aff05"}, mark: {cream: "#4c8e00", dark: "#8aff05"}}
+      fg: {cream: "#315b00", dark: "#8aff05"}, mark: {cream: "#4c8e00", dark: "#8aff05"}, on_mark: {cream: "#000000", dark: "#1b1a17"}}
     norm: {label_it: "norma", carrier: icon, icon: scroll-text, shape: ring, question_it: "Qual è la regola?",
-      fg: {cream: "#204a49", dark: "#64bdba"}, mark: {cream: "#204a49", dark: "#449f9c"}}
+      fg: {cream: "#204a49", dark: "#64bdba"}, mark: {cream: "#204a49", dark: "#449f9c"}, on_mark: {cream: "#fffaf0", dark: "#000000"}}
 
 # Theory only, schematic (D-344): the roles are the ones of the other subjects that fit (the reason, the aim, the time), so the
 # colours, icons and shapes are already checked together.
@@ -347,6 +350,7 @@ step_tags:
     fill: {label_it: "Scrivi il nome", icon: pen-line}
     sign: {label_it: "Firma", icon: signature}
     endorse: {label_it: "Gira", icon: arrow-right-left}
+    due_date: {label_it: "Calcola la scadenza", icon: calendar}
   english:
     split: {label_it: "Trova le due frasi", label_en: "Find the two sentences", icon: scissors}
     connective: {label_it: "Trova la parola che apre", label_en: "Find the opening word", icon: key-round}

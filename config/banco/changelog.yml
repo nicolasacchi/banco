@@ -31,6 +31,15 @@ entries:
     body_it: "Un numero si può scrivere anche con lo spazio tra le migliaia (5 100), dove l'esercizio permette i punti, con «di euro» dopo miliardi, milioni o mila, e l'unità si può scrivere con la maiuscola o al singolare (45 Anni). Se scrivi tutta la frase e ti dimentichi la ñ, ti diciamo in quale parola manca."
     title_en: "Numbers and sentences: more ways to write them right"
     body_en: "A number can also be written with a space between the thousands (5 100), where the exercise allows the dots, with «di euro» after billions, millions or thousands, and the unit may be written with a capital or in the singular (45 Anni). If you write the whole sentence and leave out an ñ, we tell you which word is missing it."
+  - id: bar-values-round14b
+    date: 2026-12-08
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-419]
+    title_it: "Numeri leggibili nelle barre colorate"
+    body_it: "Nelle barre divise in parti colorate, il numero scritto dentro una parte si legge ora bene su ogni sfondo, chiaro, crema o scuro."
+    title_en: "Readable numbers in coloured bars"
+    body_en: "In bars split into coloured parts, the number written inside a part is now easy to read on every background: light, cream or dark."
   - id: map-bubbles-round13b
     date: 2026-12-05
     audience: [student, teacher]

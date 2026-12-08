@@ -179,7 +179,8 @@ function partsBuild(eff, ctx, select) {
       } else {
         const inside = hidden ? "?" : localNumber(formatValue(N.parse(part.value)), ctx.lang)
         const fits = ctx.measure(inside, f).w + 8 <= w
-        if (fits) label(ctx, inside, x + w / 2, y + (barH - ctx.lineH) / 2, { cls: "dgq-value", role: part.role })
+        // the value sits on the part's own fill: a coloured part takes the role's `on` colour, which keeps 4.5:1 on that fill in every theme (D-419)
+        if (fits) label(ctx, inside, x + w / 2, y + (barH - ctx.lineH) / 2, { cls: part.role && !hidden ? `dgq-value on-${part.role}` : "dgq-value", role: part.role })
         const name = part.label_it ?? ""
         below.push({ text: fits ? name : name ? `${name}: ${inside}` : inside, cx: x + w / 2, cls: "dgq-name", role: part.role, connectFrom: y + barH, maxW: Math.max(90, Math.min(200, w + 60)) })
       }
