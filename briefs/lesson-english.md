@@ -1,6 +1,6 @@
 ---
 name: lesson-english
-version: 6
+version: 7
 formats: banco.lesson/2
 ---
 
@@ -41,7 +41,7 @@ The `tag` of a step in a procedure, an example or a solution:
 
 Only these names, besides the structural ones of the lesson brief, and only with a meaning (`E-LESSON-ICON`):
 
-`volume-2`, `languages`, `hourglass`, `scissors`, `key-round`, `flag`, `hand-helping`, `message-square`, `clock`, `box`, `user`, `user-round`, `zap`, `repeat`, `check-check`, `equal`, `list-ordered`.
+`volume-2`, `languages`, `hourglass`, `scissors`, `key-round`, `flag`, `hand-helping`, `message-square`, `clock`, `box`, `user`, `user-round`, `zap`, `repeat`, `check-check`, `equal`, `list-ordered`, `bed`, `sofa`, `armchair`, `lamp`, `tv`, `refrigerator`, `bath`, `toilet`, `cooking-pot`, `blinds` (a window), `library` (a bookcase), `washing-machine` (the objects of a `floor_plan`).
 
 ## Types of this subject
 
@@ -50,6 +50,7 @@ Only these names, besides the structural ones of the lesson brief, and only with
 | `sentence` | diagram | available | r1 | T1 |
 | `mirror` | diagram | available | w2-1 | T3 |
 | `timeline` | diagram | available | w2-1 | T4a |
+| `floor_plan` | diagram | available | w2-2 | T14 |
 | `paradigm` | diagram | draft | w2-2 | T3 |
 | `dialogue` | block | available | w2-1 | T3 |
 | `tiles` | check | available | w2-1 | T1 |
@@ -102,6 +103,42 @@ Available now. Our code computes what can be computed; you write the words and t
 - **`dialogue`** (one per card): `speakers` (1 to 3 invented first names of at most 12 characters, `voice` 1 to 3), `lines` (2 to 12, each at most 12 words, in
   `text_en` or `text_es`, and `gloss_it` always: the student opens one gloss at a time). `transcript: hidden` only if the card works without it: a device with no
   accepted voice always shows the text. The lines count as words open by default (`E-LESSON-APPARATUS-WORDS`).
+
+## The floor plan (`floor_plan`)
+
+Available now. For the rooms of a home, its furniture and the words of place: *next to, opposite, between, on the left of, in front of*. The grid is at most 4 x 4 cells; a room is a
+rectangle of whole cells (`x`, `y`, `w`, `h`); a door is a gap in the wall two rooms share (`between: [kitchen, living]`) or in an outside wall (`between: [kitchen, outside]`
+with the room's `side`); an object stands in a room (`in`), at a `cell` and against a wall of it (`edge`). The labels are the words of the lesson: in a bilingual lesson each is a pair,
+`label_en` and then `label_it` (the English name and its Italian), as in every other figure. An `icon` is one of the list above; an object with none is drawn as a plain block, so «table»
+and «board» need no icon. A name that is too long for its place (a narrow cell) becomes a key and the names are listed under the plan: you write nothing for it.
+
+```
+::: diagram floor_plan
+alt_en: "A plan of two rooms side by side: the kitchen with a fridge on the left and the living room with a sofa on the right, with a door between them."
+alt_it: "La pianta di due stanze affiancate: a sinistra la cucina con un frigo, a destra il soggiorno con un divano, con una porta in mezzo."
+cols: 2
+rows: 1
+rooms:
+  - {id: kitchen, label_en: "kitchen", label_it: "cucina", x: 0, y: 0, w: 1, h: 1}
+  - {id: living, label_en: "living room", label_it: "soggiorno", x: 1, y: 0, w: 1, h: 1}
+doors:
+  - {between: [kitchen, living]}
+items:
+  - {id: fridge, label_en: "fridge", label_it: "frigo", icon: refrigerator, in: kitchen}
+  - {id: sofa, label_en: "sofa", label_it: "divano", icon: sofa, in: living}
+states:
+  - {op_en: "Two rooms", op_it: "Due stanze"}
+  - {op_en: "The fridge is in the kitchen", op_it: "Il frigo è in cucina", highlight: [fridge]}
+:::
+```
+
+- **States** light a room or an object (`highlight: [fridge]`): a thick outline, a tint and an underlined name. The plan does not move between steps.
+- **A select check** (`targets: rooms` or `targets: items`) asks the student to tap a room or an object. The figure of the check has `given: [kitchen, bathroom]`: the rooms and objects that keep
+  their name; every other one is drawn with no name (objects with their picture only), all alike, and they are the candidates, in reading order (rows first). *«Click the room between the
+  kitchen and the bathroom»*: give the kitchen and the bathroom, the answer is the hall. *«Click the lamp in the bedroom»*: give the bedroom; the two lamps are told apart by their room. Never
+  give the answer, never name it in `alt_*` or `caption_*` (`E-CHECK-ANSWER-IN-ALT`), and do not ask «Click the sofa» with the sofa's name on the figure: with `given` empty the objects are
+  pictures only, which is the vocabulary exercise.
+- Two rooms share a cell, a room leaves the grid, a door between rooms with no wall in common, two objects in one place of a cell: `E-LESSON-DIAGRAM`, with the pointer to the line.
 
 ## Public repository
 

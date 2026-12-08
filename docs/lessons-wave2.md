@@ -146,6 +146,17 @@ the figure, and `printed` lists the point names and labels a state prints, which
 limits are in D-414 and `briefs/lesson-math.md`. `cartesian` takes `functions` (degree 2 at most, between x bounds, drawn smooth, with points whose y is
 computed); its release 1 vectors are in `test/fixtures/diagrams/vectors.json`, the geometry ones in `test/fixtures/diagrams/types/geometry.json`.
 
+## The floor plan: `floor_plan` (D-420)
+
+`floor_plan` is a type of the family `maps` (module `lesson/diagrams/maps/floor_plan.js`, Ruby `Lessons::Diagrams::FloorPlan`, stylesheet `lesson/maps.css`, own gallery
+`test/fixtures/lesson2/gallery/floor-plan.md`; batch w2-2, track T14, drawn in its lesson's palette, available from its look gate). A plan is a grid of at most 4 x 4 cells, `rooms`
+(rectangles of whole cells with a name and an optional colour role), `doors` (a gap in the wall two rooms share, or in an outside wall with the room's `side`; `at` the cell of that wall)
+and `items` (an object in a room, at a cell and against a wall of it, with an icon of the subject's list or none). The checks refuse a room that leaves the grid or overlaps another, a door
+with no wall, two doors or two objects in one place. A state lights rooms and objects (`highlight`): a thick outline, a tint and an underlined name. The names are drawn in their rooms and
+under their icons; when one does not fit its place every name becomes a key (A.., 1..) with the names listed under the plan. Select sets `rooms` and `items`: the figure of a select check has
+`given`, the ids that keep their name; all the others are drawn alike with none and are the candidates, in reading order (rows first, then the slot in the cell). Its alt text is neutral, its
+ids positional (`r1`, `i1`), its roles, states and caption gone, and a bilingual figure's `tr` table keeps only the Italian of what it draws.
+
 ## The text layer and "Ascolta" (T2, D-282, D-283)
 
 **Spans** (`Lessons::Markup`, `items/markup_parser.js`, the shared cases `test/fixtures/markup/v2.json`): `[[en:..]]`, `[[es:..]]`, `[[la:..]]` (plain words of another
