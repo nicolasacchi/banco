@@ -191,6 +191,54 @@
       }
     },
     {
+      "name": "bar_model-parts-role-discount",
+      "subject": "business",
+      "schema": "valid",
+      "semantic": "ok",
+      "layout": "ok",
+      "note": "D-419: a part with a colour role draws its value in the role's on_mark colour (class on-discount), readable on the fill in every theme; the hidden part and a part with no role stay on the plain text colour",
+      "printed": [
+        [
+          "30",
+          "50",
+          "100"
+        ]
+      ],
+      "targets": {
+        "parts": 3
+      },
+      "data": {
+        "type": "bar_model",
+        "alt_it": "Una barra divisa in tre parti: lo sconto di trenta, il prezzo pagato di settanta e il resto nascosto, che insieme fanno cento.",
+        "view": "parts",
+        "bars": [
+          {
+            "label_it": "Prezzo di listino",
+            "parts": [
+              {
+                "value": "30",
+                "label_it": "sconto",
+                "role": "discount"
+              },
+              {
+                "value": "50",
+                "label_it": "pagato"
+              },
+              {
+                "value": "20",
+                "label_it": "resto",
+                "hidden": true
+              }
+            ]
+          }
+        ],
+        "total": {
+          "value": "100",
+          "label_it": "il listino"
+        }
+      }
+    },
+    {
       "name": "bar_model-parts-no-total",
       "subject": "business",
       "schema": "valid",

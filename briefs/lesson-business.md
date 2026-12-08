@@ -1,6 +1,6 @@
 ---
 name: lesson-business
-version: 2
+version: 3
 formats: banco.lesson/2
 ---
 
@@ -41,12 +41,13 @@ The `tag` of a step in a procedure, an example or a solution:
 - `fill` (Scrivi il nome), icon `pen-line`.
 - `sign` (Firma), icon `signature`.
 - `endorse` (Gira), icon `arrow-right-left`.
+- `due_date` (Calcola la scadenza), icon `calendar`.
 
 ## Icons
 
 Only these names, besides the structural ones of the lesson brief, and only with a meaning (`E-LESSON-ICON`):
 
-`receipt`, `percent`, `tag`, `square-dashed`, `sigma`, `check-check`, `calculator`, `pen-line`, `signature`, `type`, `calendar-days`, `clock`, `hourglass`, `landmark`, `wallet`, `piggy-bank`, `user-plus`, `banknote`, `package`, `truck`, `handshake`, `megaphone`, `repeat`, `arrow-right-left`, `store`, `scale`, `coins`, `file-text`.
+`receipt`, `percent`, `tag`, `square-dashed`, `sigma`, `check-check`, `calculator`, `pen-line`, `signature`, `type`, `calendar-days`, `calendar`, `clock`, `hourglass`, `landmark`, `wallet`, `piggy-bank`, `user-plus`, `banknote`, `package`, `truck`, `handshake`, `megaphone`, `repeat`, `arrow-right-left`, `store`, `scale`, `coins`, `file-text`.
 
 ## Types of this subject
 

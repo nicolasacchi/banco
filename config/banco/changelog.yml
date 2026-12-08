@@ -13,6 +13,15 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: bar-values-round14b
+    date: 2026-12-08
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-419]
+    title_it: "Numeri leggibili nelle barre colorate"
+    body_it: "Nelle barre divise in parti colorate, il numero scritto dentro una parte si legge ora bene su ogni sfondo, chiaro, crema o scuro."
+    title_en: "Readable numbers in coloured bars"
+    body_en: "In bars split into coloured parts, the number written inside a part is now easy to read on every background: light, cream or dark."
   - id: map-bubbles-round13b
     date: 2026-12-05
     audience: [student, teacher]
