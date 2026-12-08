@@ -50,7 +50,8 @@ module Lessons
         base = "exercises/#{i}"
         texts = Check.keyed(ex, "solution", base) + Check.keyed(ex, "final", base)
         ex["solution_steps"].to_a.each_with_index { |s, k| texts += Check.keyed(s, "do", "#{base}/solution_steps/#{k}") + Check.keyed(s, "why", "#{base}/solution_steps/#{k}") }
-        Check.position_findings(shuffled, Check::SHUFFLED.fetch(shuffled["component"]), texts, ctx)
+        shown = Validation::ShuffledPosition.texts(ex.slice(*Check::TEXT_KEYS), Check.prompt_texts(shuffled))
+        Check.position_findings(shuffled, Check::SHUFFLED.fetch(shuffled["component"]), texts, ctx, shown: shown)
       end
 
       # E-LESSON-BLOCK: an exercise with no text, unless each of its checks is a typed gap that holds the sentence around its box.

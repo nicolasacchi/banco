@@ -20,14 +20,17 @@ module Grading
     # the instruction is in the language it teaches («Write the words in place of ___», «Escribe las palabras en lugar de ___»): the same line.
     INSTRUCTION = /(?:al[[:space:]]+posto[[:space:]]+di|in[[:space:]]+place[[:space:]]+of|en[[:space:]]+(?:el[[:space:]]+)?lugar[[:space:]]+de)[[:space:]]+_{3,}/i
     OPENING_APOSTROPHE = /\A(?:#{Closed::Text::APOSTROPHES.source}|')/
-    # A label ends at a colon followed by a space: everything up to the last such colon before the blank is the instruction.
+    # A colon followed by a space may end a label (D-418): the text up to the last one before the blank is the instruction, unless the answer holds it as the
+    # sentence's own words («Para la videollamada: le doy las gracias ___ …»); see +Frame#wider+.
     LABEL_END = /:[[:space:]]/
+    # The letter that is never folded away (año is not ano); a sentence written without it gets its own message (D-418).
+    TILDE = "ñ"
     CUE = /(?<=_)[[:space:]]*\([^)]*\)/
     EDGE_PUNCTUATION = /\A[^\p{L}\p{N}]+|[^\p{L}\p{N}]+\z/
     # A word one letter off a word of the frame still counts as the frame's word (a plural, a typo) from this length.
     CLOSE_MIN_LETTERS = 4
 
-    attr_reader :prefix, :suffix, :before, :after
+    attr_reader :prefix, :suffix, :before, :after, :wider
 
     class << self
       # The frame of what the student was shown for a spec: the instance's stem when it holds exactly one blank, else the
@@ -56,10 +59,19 @@ module Grading
         arrow = line[0...blank].rindex("→")
         line = line[(arrow + 1)..] if arrow
         blank = line =~ BLANK
-        cut = line[0...blank].rindex(LABEL_END)
-        line = line[(cut + 1)..] if cut
-        line = line.sub(CUE, "")
-        before, after = line.split(BLANK, 2)
+        # The sentence is what follows the last colon before the blank (the label before it is the instruction). D-418: a colon may also be inside the sentence
+        # («Para la videollamada: le doy las gracias ___ …»), so the frames that keep the text before each earlier colon are tried first (+Frame#wider+).
+        cuts = line[0...blank].enum_for(:scan, LABEL_END).map { Regexp.last_match.end(0) }
+        frame = built(line[(cuts.last || 0)..])
+        return nil unless frame
+
+        frame.wider = ([ 0 ] + cuts.first([ cuts.size - 1, 0 ].max)).filter_map { |from| built(line[from..]) }.freeze if cuts.any?
+        frame
+      end
+
+      # The frame of one line of the stem (the cue after the blank dropped), nil when no word is left outside the blank.
+      def built(line)
+        before, after = line.sub(CUE, "").split(BLANK, 2)
         frame = new(words(before), words(after), before: before.to_s.strip, after: after.to_s.strip)
         frame.prefix.empty? && frame.suffix.empty? ? nil : frame
       end
@@ -85,8 +97,12 @@ module Grading
       end
     end
 
+    # The frames with a longer label than this one's (none when the line has no colon before the blank), widest first.
+    attr_writer :wider
+
     # prefix, suffix: the word keys; before, after: the sentence's own text each side of the blank (no label, no cue).
     def initialize(prefix, suffix, before: "", after: "")
+      @wider = [].freeze
       @prefix = prefix.freeze
       @suffix = suffix.freeze
       @folded_prefix = prefix.map { |w| self.class.folded(w) }.freeze
@@ -112,6 +128,32 @@ module Grading
     # The words the student typed between the frame's prefix and suffix, as typed, when she wrote the whole sentence
     # (at least one word between); else nil. The frame's words compare with their diacritics folded (D-416) unless +strict+.
     def part(answer, strict: false)
+      wider.lazy.filter_map { |frame| frame.part(answer, strict: strict) }.first || own_part(answer, strict)
+    end
+
+    # The frame of the sentence the answer is: the widest whose own words open the answer (a sentence that keeps the text before a colon), else this one.
+    def fitting(answer) = wider.find { |frame| frame.part(answer) } || self
+
+    # The word of the frame, as written in the stem, whose ñ the answer leaves out («manana» for «mañana»), when that is the only thing wrong outside the blank; else nil.
+    def missing_tilde(answer)
+      found = wider.lazy.filter_map { |frame| frame.missing_tilde(answer) }.first
+      return found if found
+      return nil unless (@folded_prefix + @folded_suffix).any? { |w| w.include?(TILDE) }
+
+      tokens = tokens_of(answer)
+      return nil if tokens.size < prefix.size + suffix.size + 1
+
+      keys = tokens.map { |t| self.class.folded(t.last) }
+      got = keys.first(prefix.size) + (suffix.empty? ? [] : keys.last(suffix.size))
+      want = @folded_prefix + @folded_suffix
+      return nil unless got.map { |k| k.tr(TILDE, "n") } == want.map { |k| k.tr(TILDE, "n") }
+
+      lost = got.zip(want).find { |g, w| g != w && w.include?(TILDE) } or return nil
+      written = "#{before} #{after}".split(/[[:space:]]+/).find { |word| self.class.folded(self.class.key(word)) == lost.last }
+      (written || lost.last).gsub(EDGE_PUNCTUATION, "")
+    end
+
+    def own_part(answer, strict)
       tokens = tokens_of(answer)
       return nil if tokens.size < prefix.size + suffix.size + 1
 
@@ -132,6 +174,8 @@ module Grading
       mine = self.class.words(answer).map { |w| self.class.folded(w) }.uniq
       (@folded_prefix + @folded_suffix).uniq.count { |w| mine.any? { |m| close?(m, w) } }
     end
+
+    private :own_part
 
     private
 

@@ -63,7 +63,8 @@ Files left out of a submission are carried forward from the base revision.
    `E-POSITION-IN-SHUFFLED` (a solution step, final, hint or error message of a choice, matching or ordering item, and a message, explanation, solution or final of a
    lesson check or exercise, that names a row or an option of a shuffled list by its place: «la seconda opzione», «the last row», «la tercera respuesta»; an ordinal
    beside a noun for a row or an option, or with its article as the subject or the answer of a choice or a matching; «la prima volta» and a place in a passage are
-   prose; `Validation::ShuffledPosition`) and `W-MATH-DECIMAL-COMMA` (`$1,5$` between two digits: KaTeX draws «1, 5», so a decimal is written `1{,}5`; the pages
+   prose; an ordinal that the stem, the prompt, a quotation or an option's own text also says, the noun of a pair or a count the text named, a syllable and a choice's «riga»
+   are not the list's, D-418; `Validation::ShuffledPosition`) and `W-MATH-DECIMAL-COMMA` (`$1,5$` between two digits: KaTeX draws «1, 5», so a decimal is written `1{,}5`; the pages
    rewrite the bare comma before KaTeX, `items/decimal_comma.js`, so stored texts draw well and the warning keeps new ones clean; a `\ce{}` group is left alone).
 5. **Round trip** (`Roundtrip`): the grader accepts the key, gives each error value its
    own code, treats two error values as different answers, and accepts none of 200

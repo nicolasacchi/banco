@@ -66,6 +66,9 @@ module Api
                 message: message_fields(check, graded, reply),
                 shown_order: Lessons::Checks.rekey(check, located.seed).shown_order.presence }
         out[:invalid_code] = graded.code if graded.invalid?
+        # D-418: a matching right but for one pair is a right check with the line that names the pair (D-301, `message`): the same line is `note_it` and `pair_note_it`, as in item grade
+        pair = graded.message_it if graded.right? && Grading::PairNote.off_pair(graded.normalized)
+        out.merge!(note_it: pair, pair_note_it: pair) if pair
         out.compact
       end
 

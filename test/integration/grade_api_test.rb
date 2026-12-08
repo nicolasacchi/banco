@@ -240,6 +240,20 @@ class GradeApiTest < ActionDispatch::IntegrationTest
       "answer" => answer, "errors" => [ { "answer" => answer.merge(answer.keys[0] => answer.values[1], answer.keys[1] => answer.values[0]), "code" => "swapped", "message_it" => "Le prime due sono scambiate." } ] }
   end
 
+  test "lesson grade: a matching right but for one pair is right with the line that names the pair, as note_it too (D-418)" do
+    key = { "a1" => "b1", "a2" => "b2", "a3" => "b3", "a4" => "b4" }
+    lesson = lesson_revision(@english, "ripasso.english.matching-pair-note", "english", [ matching_check(%w[a1 a2 a3 a4], %w[b1 b2 b3 b4], key) ])
+    grade_lesson(lesson, [ { check: "1.1", answer: key.merge("a4" => "b1") }, { check: "1.1", answer: key } ])
+    assert_response :ok, json.inspect
+    record_example "lesson grade", "pair-note"
+    nearly, exact = json["results"]
+    line = "Giusto, tranne una coppia: «riga 4» va con «scelta 4», non con «scelta 1»."
+    assert_equal "right", nearly["verdict"]
+    assert_equal [ line, line, line ], [ nearly["note_it"], nearly["pair_note_it"], nearly["message"]["message_it"] ]
+    assert_equal "right", exact["verdict"]
+    assert_not exact.key?("note_it"), exact.inspect
+  end
+
   test "lesson grade: a matching is graded from the lesson's own ids, as an object or JSON text, as from the shown ids; the shown ids win on a clash and `ids` says which" do
     check = matching_check(%w[a1 a2 a3], %w[b1 b2 b3], { "a1" => "b2", "a2" => "b3", "a3" => "b1" })
     lesson = lesson_revision(@english, "ripasso.english.matching-own", "english", [ check ])

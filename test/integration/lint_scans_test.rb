@@ -97,12 +97,24 @@ class LintScansTest < ActionDispatch::IntegrationTest
     assert_match(/explain_it/, hits.first[:field])
   end
 
+  test "shuffled_positions reports each subject before it reads it, and the task prints that on stderr (D-418)" do
+    approve!(make_topic(@lesson_revision, { "math.number" => @topic_items }))
+    seen = []
+    Lint::Scan.shuffled_positions(progress: ->(subject, topics) { seen << [ subject, topics ] })
+    assert_equal [ [ "math", 1 ] ], seen
+    Rails.application.load_tasks unless Rake::Task.task_defined?("banco:lint:shuffled_positions")
+    _, err = capture_io { Rake::Task["banco:lint:shuffled_positions"].reenable; Rake::Task["banco:lint:shuffled_positions"].invoke }
+    assert_match(/^shuffled_positions: math \(1 approved topic\(s\)\)$/, err)
+  end
+
   test "the rake tasks print the hits and take SUBJECT" do
     Rails.application.load_tasks unless Rake::Task.task_defined?("banco:lint:copyable")
     approve!(make_topic(lesson_revision!(body: lesson2_body("Il Po è #{KEY}.")), { "math.number" => @topic_items }))
     out, err = capture_io { Rake::Task["banco:lint:copyable"].reenable; Rake::Task["banco:lint:copyable"].invoke }
     assert_includes out, "#{TOPIC_KEY}\n  lesson #{@lesson_revision.lesson.key} r"
     assert_match(/1 check\(s\) answerable by copying from the card in 1 approved topic/, err)
+    assert_match(/printed in a text of the card «Il Po»/, out)
+    assert_no_match(/of the card of the card/, out)
     with_env("SUBJECT" => "geography") do
       out, = capture_io { Rake::Task["banco:lint:copyable"].reenable; Rake::Task["banco:lint:copyable"].invoke }
       assert_empty out

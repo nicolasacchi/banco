@@ -119,7 +119,10 @@ class LessonsChecksWave2Test < ActiveSupport::TestCase
     assert_equal "thousands_separator", grade(NUMBER, "1.115").code
     assert_not grade(on, "1.5").right?, "a dot decimal is not a thousands dot: it is read as the comma (D-317)"
     assert_not grade(on, "11.15").right?
-    assert grade(on, "1 115").invalid?
+    assert grade(on, "1 115").right?, "a space groups the thousands too (D-418)"
+    assert grade(on, "1\u2009115").right?
+    assert grade(on, "1 15").invalid?
+    assert grade(NUMBER, "1 115").invalid?, "without the option a space is still refused"
     assert grade(on.merge("answer" => "1115,5"), "1.115,5").right?
   end
 

@@ -47,7 +47,7 @@
           "form_violations": [],
           "normalized": "{\"pairs\":{\"l1\":\"r1\",\"l2\":\"r2\",\"l3\":\"r3\",\"l4\":\"r1\"},\"correct_pairs\":3,\"off_pair\":{\"left\":\"l4\",\"given\":\"r1\",\"key\":\"r4\"}}",
           "outcome": "correct",
-          "message_it": "Corretto.",
+          "message_it": "Corretto. Giusto, tranne una coppia: «Traiano» va con «Dacia», non con «dittatore».",
           "note_it": "Giusto, tranne una coppia: «Traiano» va con «Dacia», non con «dittatore».",
           "pair_note_it": "Giusto, tranne una coppia: «Traiano» va con «Dacia», non con «dittatore»."
         }

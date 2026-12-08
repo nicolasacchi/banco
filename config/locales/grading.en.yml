@@ -21,6 +21,7 @@ en:
       signed_fraction_part: "In a mixed number the sign goes only on the whole part."
       blank_copied: "In place of ___ write the missing words."
       not_in_frame: "Write only the words that go in place of ___."
+      missing_tilde: "The sentence is missing the ñ in “%{word}”."
     form:
       lowest_terms: "The fraction can still be simplified: reduce it to lowest terms."
       not_lowest_terms: "The fraction can still be simplified: reduce it to lowest terms."

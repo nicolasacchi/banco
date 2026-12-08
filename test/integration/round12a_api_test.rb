@@ -31,7 +31,7 @@ class Round12aApiTest < ActionDispatch::IntegrationTest
     record_example "item grade", "pair-note"
     result = json["results"].first
     pair = "Giusto, tranne una coppia: «Traiano» va con «Dacia», non con «dittatore»."
-    assert_equal [ "nearly_correct", "Corretto." ], result.values_at("verdict", "message_it")
+    assert_equal [ "nearly_correct", "Corretto. #{pair}" ], result.values_at("verdict", "message_it"), "the message ends with the line (D-418): a reviewer who prints it alone sees the pair"
     assert_equal pair, result["pair_note_it"]
     assert_equal pair, result["note_it"], "the page's own note, the same line"
 

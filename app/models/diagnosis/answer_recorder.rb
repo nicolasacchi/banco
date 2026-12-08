@@ -19,7 +19,7 @@ module Diagnosis
     # The grader's invalid codes that mean "nothing answered", "a part left blank" (an empty part, an incomplete order,
     # a matching with a row empty) or "the sentence's ___ copied or a sentence that does not fit it" (D-339): still
     # refused (D-317).
-    STILL_REFUSED = %w[empty incomplete incomplete_rows blank_copied not_in_frame].freeze
+    STILL_REFUSED = %w[empty incomplete incomplete_rows blank_copied not_in_frame missing_tilde].freeze
 
     def initialize(student:, context:, clock: Clock.new)
       @student = student

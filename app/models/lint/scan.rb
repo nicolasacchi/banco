@@ -34,16 +34,20 @@ module Lint
 
         Lessons::Blocks::CardCopy.scan(lesson.body).map do |hit|
           { topic: key, kind: "lesson", ref: "#{lesson.lesson.key} r#{lesson.seq}", place: hit[:place], component: hit[:component],
-            message: "#{hit[:key].inspect} is printed in #{hit[:where]} of the card «#{hit[:title]}»" }
+            message: "#{hit[:key].inspect} is printed in #{hit[:where].delete_suffix(' of the card')} of the card «#{hit[:title]}»" }
         end
       end
     end
 
     # The E-POSITION-IN-SHUFFLED findings of each approved topic's lesson (the lesson checked again from its source) and of its pinned item revisions
-    # (the catalogue's messages and the stored instances' solution, final and hints).
-    def shuffled_positions(subject: nil)
-      approved(subject: subject).flat_map do |key, topic|
-        lesson_positions(key, topic.lesson_revision) + topic.pinned_item_revision_ids.uniq.flat_map { |id| item_positions(key, ItemRevision.find_by(id: id)) }
+    # (the catalogue's messages and the stored instances' solution, final and hints). It takes minutes: the whole course is some 15 minutes. +progress+, when given, is
+    # called with the subject key and its number of topics before each subject is read.
+    def shuffled_positions(subject: nil, progress: nil)
+      approved(subject: subject).group_by { |_, topic| topic.lesson.subject.key }.flat_map do |key, topics|
+        progress&.call(key, topics.size)
+        topics.flat_map do |topic_key, topic|
+          lesson_positions(topic_key, topic.lesson_revision) + topic.pinned_item_revision_ids.uniq.flat_map { |id| item_positions(topic_key, ItemRevision.find_by(id: id)) }
+        end
       end
     end
 

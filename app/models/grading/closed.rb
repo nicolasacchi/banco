@@ -39,13 +39,16 @@ module Grading
       #   2. what he wrote between the frame's words is graded exactly as if he had typed only that (the declared error
       #      values, accents and typos of the part: a wrong filler stays wrong, with its error code).
       # The result says so (observation full_sentence, answer_part) and its normalized is the normalized part. The blank typed as
-      # it is, or a long answer that repeats the frame without fitting it, is refused (blank_copied, not_in_frame): never an attempt.
+      # it is, or a long answer that repeats the frame without fitting it, is refused (blank_copied, not_in_frame): never an attempt. A sentence that leaves out the ñ of a word
+      # of the frame is refused with a message that names the word (missing_tilde, D-418): the frame's words fold their accents but never the ñ.
       # Two blanks or none: no frame, the answer is graded as typed. Lesson checks reach this through Lessons::Checks (their
       # prompt_it is the stem), so the rule is the same there.
       def normalized_text(spec, value)
         frame = value.is_a?(String) && !binary?(spec) && !spec.formula ? Frame.for_spec(spec) : nil
         return with_pronoun(spec, value, nil) unless frame
         return invalid("blank_copied") if value.match?(Frame::BLANK)
+
+        frame = frame.fitting(value) # D-418: a colon inside the sentence belongs to it when the answer writes the words before it
 
         # An item whose key is itself a whole sentence keeps it: what the student typed is right as it stands.
         plain = with_pronoun(spec, value, frame)
@@ -63,6 +66,8 @@ module Grading
         end
 
         return graded.invalid? ? graded : graded.full_sentence(part, accent_ignored: folded) if graded
+        tilde = frame.missing_tilde(value)
+        return invalid("missing_tilde", detail: tilde) if tilde
         return invalid("not_in_frame") if longer_than_a_blank_answer?(spec, frame, value)
 
         plain
