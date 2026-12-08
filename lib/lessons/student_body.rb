@@ -257,7 +257,26 @@ module Lessons
       # the check's own target set goes with the figure: a type that offers more than one set (map: areas, places, bands...)
       # must serve and describe the set the check taps, not the first one it happens to have
       takes_set = mod.method(:served).parameters.any? { |kind, name| kind == :keyrest || name == :set }
-      translated_figure(check["diagram"]) { |view| takes_set ? mod.served(view, mode: :select, set: check["targets"]) : mod.served(view, mode: :select) }
+      figure = translated_figure(check["diagram"]) { |view| takes_set ? mod.served(view, mode: :select, set: check["targets"]) : mod.served(view, mode: :select) }
+      withhold_translations(figure)
+    end
+
+    # A bilingual select figure carries the Italian of the texts it draws and nothing else: the Italian of a name the figure withholds would name it in the
+    # page source (D-420). The `tr` table keeps the entries whose target text the served figure still holds.
+    def withhold_translations(figure)
+      return figure unless figure["tr"]
+
+      kept = figure["tr"].slice(*figure_strings(figure.except("tr")))
+      kept.empty? ? figure.except("tr") : figure.merge("tr" => kept)
+    end
+
+    def figure_strings(node)
+      case node
+      when Hash then node.values.flat_map { |v| figure_strings(v) }
+      when Array then node.flat_map { |v| figure_strings(v) }
+      when String then [ node ]
+      else []
+      end
     end
 
     # An example: the steps up to the first blank; for that step its reason and the blank. Without a blank it is

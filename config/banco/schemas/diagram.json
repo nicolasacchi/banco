@@ -45,7 +45,8 @@
         "phase_changes",
         "cell",
         "program",
-        "geometry"
+        "geometry",
+        "floor_plan"
       ]
     }
   },
@@ -588,6 +589,21 @@
       },
       "then": {
         "$ref": "#/$defs/geometry"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "floor_plan"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/floor_plan"
       }
     }  ],
   "$defs": {
@@ -2450,7 +2466,8 @@
             "phase_changes",
             "cell",
             "program",
-            "geometry"
+            "geometry",
+            "floor_plan"
           ]
         }
       },
@@ -2963,6 +2980,21 @@
           },
           "then": {
             "$ref": "#/$defs/geometry"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "floor_plan"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/floor_plan"
           }
         }      ]
     },
@@ -8633,6 +8665,240 @@
         }
       ],
       "description": "A coordinate: an integer, or an exact number as text ('2,5', '5/2')."
+    },
+    "floor_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "alt_it",
+        "cols",
+        "rows",
+        "rooms"
+      ],
+      "properties": {
+        "type": {
+          "const": "floor_plan"
+        },
+        "alt_it": {
+          "$ref": "#/$defs/alt_it"
+        },
+        "caption_it": {
+          "$ref": "#/$defs/caption_it"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "cols": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
+          "description": "The plan is a grid of cols x rows cells (at most 4 x 4); a room is a rectangle of whole cells."
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "rooms": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label_it",
+              "x",
+              "y",
+              "w",
+              "h"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "label_it": {
+                "$ref": "#/$defs/label"
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3,
+                "description": "Column of the room's left cell, from 0."
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3,
+                "description": "Row of the room's top cell, from 0."
+              },
+              "w": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4,
+                "description": "Width in cells."
+              },
+              "h": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4,
+                "description": "Height in cells."
+              },
+              "role": {
+                "$ref": "#/$defs/role"
+              }
+            }
+          }
+        },
+        "doors": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "between"
+            ],
+            "properties": {
+              "between": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16,
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "description": "Two room ids, or a room id and \"outside\": a gap in the wall they share."
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3,
+                "description": "Which cell of the wall, counted from the top or from the left (default 0)."
+              },
+              "side": {
+                "enum": [
+                  "n",
+                  "e",
+                  "s",
+                  "w"
+                ],
+                "description": "Only for a door to the outside: which wall of the first room."
+              }
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label_it",
+              "in"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "label_it": {
+                "$ref": "#/$defs/label"
+              },
+              "icon": {
+                "$ref": "#/$defs/icon_name"
+              },
+              "in": {
+                "$ref": "#/$defs/id"
+              },
+              "cell": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "description": "[column, row] of the plan's cell, inside the room (default: the room's first cell)."
+              },
+              "edge": {
+                "enum": [
+                  "n",
+                  "e",
+                  "s",
+                  "w"
+                ],
+                "description": "Against which wall of the cell (default: the middle of the cell)."
+              }
+            }
+          }
+        },
+        "given": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "Only in the figure of a select check: the rooms and objects that keep their name; every other one is drawn without it (L3) and the candidates are the ones not listed."
+        },
+        "highlight": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "description": "Rooms and objects drawn lit (a thick outline and a tint)."
+        },
+        "states": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "description": "Each state overlays the top level, shallowly (A7); at most 6.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "highlight": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "minItems": 1,
+                "maxItems": 6
+              },
+              "op_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            }
+          }
+        }
+      },
+      "x-banco-kind": "diagram",
+      "x-banco-release": "w2-2",
+      "x-banco-state-keys": [
+        "highlight"
+      ],
+      "x-banco-state-only-keys": [
+        "op_it"
+      ],
+      "x-banco-targets": [
+        "rooms",
+        "items"
+      ],
+      "description": "A floor plan on a grid of at most 4 x 4 cells: rooms (rectangles of cells), doors (a gap in a shared wall or in an outside wall) and objects placed in a room (D-420). Select sets: rooms, items."
     },
     "geometry": {
       "type": "object",

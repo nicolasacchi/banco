@@ -1,4 +1,5 @@
 ---
+# `floor_plan` (D-420) is of this family but has a gallery of its own, floor-plan.md: a bilingual english lesson, because its objects are drawn with the icons of the english and spanish lists.
 schema: banco.lesson/2
 key: ripasso.geography.gallery-maps
 kind: ripasso

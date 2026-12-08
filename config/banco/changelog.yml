@@ -13,6 +13,15 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: floor-plans-round14c
+    date: 2026-12-08
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-420]
+    title_it: "Le piante di casa nelle lezioni"
+    body_it: "Nelle lezioni di inglese e di spagnolo ci sono ora le piante di una casa o di un'aula, con le stanze, le porte e i mobili. In alcune domande tocchi la stanza o l'oggetto giusto sulla pianta."
+    title_en: "Floor plans in lessons"
+    body_en: "English and Spanish lessons now have plans of a home or a classroom, with rooms, doors and furniture. In some questions you tap the right room or object on the plan."
   - id: map-bubbles-round13b
     date: 2026-12-05
     audience: [student, teacher]

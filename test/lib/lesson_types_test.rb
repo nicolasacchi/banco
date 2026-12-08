@@ -24,8 +24,8 @@ class LessonTypesTest < ActiveSupport::TestCase
         assert e["track"].present? || e["batch"] == "r1", "#{kind}.#{name}" unless kind == "blocks" && e["batch"] == "r1"
       end
     end
-    assert_equal 39, DIAGRAMS.size # the 9 of release 1 and the 30 of wave 2 (27 with a schema, calendar, rgb and sheet only a name; geometry is D-414)
-    assert_equal 30, DIAGRAMS.count { |_, e| e["family"] != "core" }
+    assert_equal 40, DIAGRAMS.size # the 9 of release 1 and the 31 of wave 2 (28 with a schema, calendar, rgb and sheet only a name; geometry is D-414, floor_plan D-420)
+    assert_equal 31, DIAGRAMS.count { |_, e| e["family"] != "core" }
     assert_equal %w[calendar rgb sheet], DIAGRAMS.select { |_, e| e["schema"] == "none" }.keys.sort
     assert_equal %w[dialogue image oral reveal source], DATA["blocks"].select { |_, e| e["batch"].start_with?("w2") }.keys.sort
     assert_equal %w[amount_words cell_formula ordering select tiles trace], DATA["checks"].select { |_, e| e["batch"].start_with?("w2") }.keys.sort
@@ -129,6 +129,7 @@ class LessonTypesTest < ActiveSupport::TestCase
     assert_equal "draft", Lessons::Types.status(:diagram, "particles")
     assert_equal "available", Lessons::Types.status(:diagram, "cell"), "cell is available since its look gate (D-312)"
     assert_equal "available", Lessons::Types.status(:diagram, "geometry"), "geometry is available since its look gate (D-414)"
+    assert_equal "available", Lessons::Types.status(:diagram, "floor_plan"), "floor_plan is available since its look gate (D-420)"
     assert_equal "available", Lessons::Types.status(:check, "choice")
     assert_nil Lessons::Types.status(:diagram, "venn")
     assert Lessons::Types.usable?(:diagram, "balance")
