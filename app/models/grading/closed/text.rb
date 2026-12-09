@@ -22,6 +22,11 @@ module Grading
     # characters one Damerau edit from an accepted answer (near_miss); else wrong.
     # Spelling is exact by default, English included.
     #
+    # Hyphen look-alikes are the plain hyphen on both sides (D-421): «A‑U‑G» with the non-breaking hyphens a lesson prints is «A-U-G». An answer that does not
+    # match as written is read again (`grade`, D-421) without one trailing parenthetical («Carbonio (C)», «C (carbonio)»: the name or the symbol, a short token of
+    # at most five characters) and, outside a language course, without one leading Italian lead-in and article («è il saccarosio», «la vacuola») or up to a
+    # «… si chiama X» («l'enzima si chiama maltasi»); a negation is never stripped and nothing is stripped from the key.
+    #
     # `formula: sheet` (D-413) reads the answer as a spreadsheet formula instead (`formula`, `normalize_formula`): a different, smaller
     # pipeline with no accent, slip, contraction, frame or near-miss reading.
     module Text
@@ -39,6 +44,16 @@ module Grading
       WORD_FINAL_APOSTROPHE = /(?<=[aeiou])'(?=[[:space:]]|\z)/
       # A number followed by a currency or a percent sign is written with one space, whichever way it was typed: 8€ = 8 €, 20% = 20 % (D-403).
       SIGN_AFTER_NUMBER = /(\d)[[:space:]]?([€$£%])/
+      # Hyphen, non-breaking hyphen, figure dash, en dash, minus sign, small hyphen-minus, fullwidth hyphen-minus (D-421).
+      HYPHENS = /[\u2010-\u2013\u2212\uFE63\uFF0D]/
+      # The subjects that teach a language: their answers are never read without a lead-in or an article (D-421).
+      LANGUAGE_SUBJECTS = %w[italian english spanish latin].freeze
+      SYMBOL_MAX = 5
+      TRAILING_PARENTHETICAL = /\A([^()]+?)[[:space:]]*\(([^()]+)\)\z/
+      LEAD_IN = /\A(?:la[[:space:]]+risposta[[:space:]]+(?:è|é|e')|si[[:space:]]+tratta[[:space:]]+di|si[[:space:]]+chiam(?:a|ano)|sono|è|é|e')(?=[[:space:]])/i
+      ARTICLE = /\A(?:(?:il|lo|la|i|gli|le|un|uno|una)[[:space:]]+|(?:l|un)'[[:space:]]*)/i
+      NAMED_AS = /\A(.+?)[[:space:]]+si[[:space:]]+chiam(?:a|ano)[[:space:]]+(.+)\z/i
+      NEGATION = /(?<![\p{L}\p{N}])non(?![\p{L}\p{N}])/i
 
       module_function
 
@@ -47,6 +62,46 @@ module Grading
         return binary(spec, value) if spec.profile.is_a?(Hash) && spec.profile["name"] == "binary"
         return formula(spec, value) if spec.formula
 
+        graded = grade_as_typed(spec, value)
+        return graded unless graded.verdict == "wrong"
+
+        rewrites(spec, normalize(value, case_sensitive: spec.case_sensitive, amount: spec.amount_words?)).each do |text|
+          again = grade_as_typed(spec, text)
+          return again unless %w[wrong invalid].include?(again.verdict)
+        end
+        graded
+      end
+
+      # The other ways to read an answer that is wrong as written (D-421), a normalized text, one after the other: a leading lead-in and/or article or a «… si chiama X»
+      # dropped (not in a language course), then a trailing parenthetical dropped, the long part tried first.
+      def rewrites(spec, answer)
+        bases = LANGUAGE_SUBJECTS.include?(spec.subject.to_s) ? [] : without_lead_in(answer)
+        ([ answer ] + bases).flat_map { |base| (base == answer ? [] : [ base ]) + without_parenthetical(base) }.uniq - [ answer ]
+      end
+
+      # The answer without one leading lead-in and/or article, or the thing a «… si chiama X» names; a negation is no lead-in («non è X» stays as typed).
+      def without_lead_in(answer)
+        named = answer.match(NAMED_AS)
+        if named && !named[1].match?(NEGATION)
+          return [ named[2], named[2].sub(ARTICLE, "") ].reject(&:empty?)
+        end
+
+        lead = answer.sub(LEAD_IN, "").strip
+        [ lead, lead.sub(ARTICLE, ""), answer.sub(ARTICLE, "") ].reject { |t| t.empty? || t == answer }
+      end
+
+      # «X (Y)» as X and as Y when one of them is a short token (a symbol or an acronym: at most five characters, no space); the long part is tried first.
+      def without_parenthetical(text)
+        found = text.match(TRAILING_PARENTHETICAL) or return []
+        name, symbol = found[1].strip, found[2].strip
+        short = ->(t) { t.length <= SYMBOL_MAX && !t.match?(/[[:space:]]/) }
+        return [] if name.empty? || symbol.empty? || !(short.(name) || short.(symbol))
+
+        short.(symbol) ? [ name, symbol ] : [ symbol, name ]
+      end
+
+      # The pipeline of the module comment on one text, with no second reading.
+      def grade_as_typed(spec, value)
         answer = normalize(value, case_sensitive: spec.case_sensitive, amount: spec.amount_words?)
         return Closed.invalid("empty") if answer.empty?
 
@@ -189,7 +244,7 @@ module Grading
       def normalize(text, case_sensitive: false, amount: false)
         s = text.unicode_normalize(:nfc).gsub(INVISIBLE, "")
         s = s.gsub(/[[:space:]]+/, " ").strip.gsub(SIGN_AFTER_NUMBER, '\1 \2')
-        s = s.gsub(APOSTROPHES, "'").gsub(QUOTES, '"')
+        s = s.gsub(APOSTROPHES, "'").gsub(QUOTES, '"').gsub(HYPHENS, "-")
         s = s.sub(LEADING_PUNCTUATION, "")
         s = strip_trailing_punctuation(s)
         s = case_sensitive ? s : s.downcase
