@@ -13,6 +13,15 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: grader-era-swap
+    date: 2026-12-09
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-421]
+    title_it: "Anno giusto, era sbagliata"
+    body_it: "Se scrivi il numero giusto di un anno ma con l'era sbagliata (a.C. al posto di d.C.), la risposta è sbagliata e il messaggio ti dice di controllare l'era: non è più un errore di battitura."
+    title_en: "Right year, wrong era"
+    body_en: "If you write the right number of a year with the wrong era (a.C. instead of d.C.), the answer is wrong and the message tells you to check the era: it is no longer called a typo."
   - id: grader-round15
     date: 2026-12-09
     audience: [student, teacher]

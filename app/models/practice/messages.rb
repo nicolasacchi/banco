@@ -8,14 +8,14 @@ module Practice
     # The sentence of an answer's outcome. typical: the catalogue message of the first error code
     # (nil when the item has none). closing: the serve ends with this answer after a wrong try, so a
     # non-typical failure says "second_wrong" (rows 6 and 8 of the state machine).
-    # near: :typo or :one_word (Grading::NearText.kind, practice/3) words a near miss; nil is the grader's own near miss (a spelling policy).
+    # near: :typo or :one_word (Grading::NearText.kind, practice/3) words a near miss, :era (D-421) the line of a wrong era on a right year; nil is the grader's own near miss (a spelling policy).
     def feedback(outcome, typical: nil, violations: [], closing: false, hint: true, near: nil)
       unrecognised = I18n.t(hint ? "practice.unrecognised" : "practice.unrecognised_no_hint")
       case outcome.to_sym
       when :correct then I18n.t("practice.correct")
       when :correct_aided then I18n.t("practice.correct_aided")
       when :typical_error then typical.presence || unrecognised
-      when :unrecognised then closing ? I18n.t("practice.second_wrong") : unrecognised
+      when :unrecognised then closing ? I18n.t("practice.second_wrong") : (near&.to_sym == :era ? I18n.t("practice.era_swap") : unrecognised)
       when :form then closing ? I18n.t("practice.second_wrong") : form(violations)
       when :near_miss then closing ? I18n.t("practice.second_wrong") : near_miss(near)
       when :contested then I18n.t("practice.contested")

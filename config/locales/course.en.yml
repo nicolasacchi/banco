@@ -205,6 +205,7 @@ en:
     same_answer: "It is the same answer as before: change it, or ask for a hint."
     near_typo: "Nearly there: check how you wrote it, there may be a typo."
     near_one_word: "Nearly there: one word is missing, or there is one too many."
+    era_swap: "The number of the year is right, but check whether it is before Christ (a.C.) or after Christ (d.C.)."
     # D-363: after a try that is not right on an item with rows, how many were right (never which)
     rows_right: "Right: %{right} of %{total}."
     full_sentence_note: "It was enough to write only the missing words: %{part}."

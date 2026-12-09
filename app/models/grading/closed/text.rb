@@ -30,6 +30,8 @@ module Grading
     # A key that is a year (digits only, or digits and «a.C.»/«d.C.») outside a language course is also read as a year (`year_rewrite`, D-421): «circa 1492»,
     # «nel 1492 d.C.», «intorno al 1492». The era of the answer is dropped when it is «d.C.» and the key has none, unless the item speaks of «a.C.» anywhere;
     # an «a.C.» is never dropped, and a key with «a.C.» needs it.
+    # The right number with the other era (`era_swap?`: «1492 a.C.» for «1492 d.C.») is a chronology mistake, not a typo: wrong with the observation era_swap, never a near miss,
+    # unless a declared error value is that answer.
     #
     # `formula: sheet` (D-413) reads the answer as a spreadsheet formula instead (`formula`, `normalize_formula`): a different, smaller
     # pipeline with no accent, slip, contraction, frame or near-miss reading.
@@ -82,6 +84,9 @@ module Grading
           hit = hits.find { |again| again.verdict == "typical_error" } || hits.first
           return hit if hit
         end
+        # the year of the key with the other era is a chronology mistake, never a typo (D-421): wrong, not a near miss
+        return Closed.result("wrong", normalized: graded.normalized, observation: "era_swap") if era_swap?(spec, value)
+
         graded
       end
 
@@ -119,6 +124,25 @@ module Grading
       def era_mentioned?(spec)
         texts = [ spec.answer, *spec.accept, *spec.error_values.map(&:last), spec.prompt_stem, Items::Text.stem(spec.display.is_a?(Hash) ? spec.display : nil) ]
         texts.any? { |t| (m = t.to_s.match(ERA)) && m[1].casecmp?("a") }
+      end
+
+      # Is the answer the number of a year of the key (or of an accepted value) with the other era (D-421)? The answer is read as a year the way `year_rewrite`
+      # reads it (up to two leading words and a trailing «circa» dropped). An era that is written counts as written; a missing one is d.C., unless the item speaks of
+      # «a.C.» (`era_mentioned?`): then a missing era of the key is a.C., and one missing from the answer is never a.C. Not in a language course.
+      def era_swap?(spec, text)
+        return false if LANGUAGE_SUBJECTS.include?(spec.subject.to_s)
+
+        normalized = normalize(text.to_s, case_sensitive: spec.case_sensitive)
+        typed = normalized.sub(YEAR_LEAD, "").sub(YEAR_TRAIL, "").match(YEAR) or return false
+        asked = ([ spec.answer ] + spec.accept).filter_map do |entry|
+          year = normalize(entry.to_s, case_sensitive: spec.case_sensitive).match(YEAR)
+          year if year && year[1] == typed[1]
+        end
+        return false if asked.empty?
+
+        mentioned = era_mentioned?(spec)
+        written = typed[2]&.downcase || "d"
+        asked.none? { |year| (year[2]&.downcase || (mentioned ? "a" : "d")) == written }
       end
 
       # The answer without one leading lead-in and/or article, or the thing a «… si chiama X» names; a negation is no lead-in («non è X» stays as typed).
