@@ -1005,6 +1005,10 @@
     {"id": "frame-elision-english-filler-with-apostrophe-unchanged", "component": "normalized_text", "raw": "My aunt's got a red car.",
      "item": {"subject":"english","skill":"english.have-got","answer":"'s got","display":{"stem_it":"My aunt ___ a red car."}}, "expect": {"verdict":"correct","normalized":"'s got","observation":"full_sentence"}},
     {"id": "frame-elision-english-d-contraction-unchanged", "component": "normalized_text", "raw": "She says I'd go",
-     "item": {"subject":"english","skill":"english.would","answer":"'d go","display":{"stem_it":"She says I ___"}}, "expect": {"verdict":"correct","normalized":"'d go","observation":"full_sentence"}}
+     "item": {"subject":"english","skill":"english.would","answer":"'d go","display":{"stem_it":"She says I ___"}}, "expect": {"verdict":"correct","normalized":"'d go","observation":"full_sentence"}},
+    {"id": "text-r15-paren-contradiction-is-the-declared-error", "component": "normalized_text", "raw": "azoto (C)",
+     "item": {"subject": "biology", "skill": "biology.cell", "answer": "C", "errors": [{"code": "confuses_elements", "value": "azoto"}]}, "expect": {"verdict": "typical_error", "error_codes": ["confuses_elements"]}},
+    {"id": "text-r15-paren-symbol-right-name-undeclared", "component": "normalized_text", "raw": "azoto (C)",
+     "item": {"subject": "biology", "skill": "biology.cell", "answer": "C"}, "expect": {"verdict": "correct", "normalized": "c"}}
   ]
 }

@@ -19,6 +19,9 @@ class Round15bTest < ActiveSupport::TestCase
     graded = grade("carbonio", "azoto (N)", errors: [ { "code" => "confuses_elements", "value" => "azoto" } ])
     assert_equal [ "confuses_elements" ], graded.error_codes
     assert_equal "wrong", grade("carbonio", "carbonio (elemento chimico)").verdict
+    # the other part being a declared error value is no pass: the typical error is the grading
+    assert_equal [ "confuses_elements" ], grade("C", "azoto (C)", errors: [ { "code" => "confuses_elements", "value" => "azoto" } ]).error_codes
+    assert_equal "correct", grade("C", "azoto (C)").verdict
   end
 
   test "a lead-in and an article are dropped outside the language courses only, and never a negation" do

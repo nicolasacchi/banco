@@ -65,18 +65,20 @@ module Grading
         graded = grade_as_typed(spec, value)
         return graded unless graded.verdict == "wrong"
 
-        rewrites(spec, normalize(value, case_sensitive: spec.case_sensitive, amount: spec.amount_words?)).each do |text|
-          again = grade_as_typed(spec, text)
-          return again unless %w[wrong invalid].include?(again.verdict)
+        rewrites(spec, normalize(value, case_sensitive: spec.case_sensitive, amount: spec.amount_words?)).each do |group|
+          hits = group.map { |text| grade_as_typed(spec, text) }.reject { |again| %w[wrong invalid].include?(again.verdict) }
+          # a contradiction does not pass: when the other part of «X (Y)» is a declared error value, that typical error is the grading (D-421)
+          hit = hits.find { |again| again.verdict == "typical_error" } || hits.first
+          return hit if hit
         end
         graded
       end
 
-      # The other ways to read an answer that is wrong as written (D-421), a normalized text, one after the other: a leading lead-in and/or article or a «… si chiama X»
+      # The other ways to read an answer that is wrong as written (D-421), each a group of normalized texts graded together, one group after the other: a leading lead-in and/or article or a «… si chiama X»
       # dropped (not in a language course), then a trailing parenthetical dropped, the long part tried first.
       def rewrites(spec, answer)
         bases = LANGUAGE_SUBJECTS.include?(spec.subject.to_s) ? [] : without_lead_in(answer)
-        ([ answer ] + bases).flat_map { |base| (base == answer ? [] : [ base ]) + without_parenthetical(base) }.uniq - [ answer ]
+        ([ answer ] + bases).flat_map { |base| (base == answer ? [] : [ [ base ] ]) + without_parenthetical(base) }.uniq - [ [ answer ] ]
       end
 
       # The answer without one leading lead-in and/or article, or the thing a «… si chiama X» names; a negation is no lead-in («non è X» stays as typed).
@@ -97,7 +99,7 @@ module Grading
         short = ->(t) { t.length <= SYMBOL_MAX && !t.match?(/[[:space:]]/) }
         return [] if name.empty? || symbol.empty? || !(short.(name) || short.(symbol))
 
-        short.(symbol) ? [ name, symbol ] : [ symbol, name ]
+        [ short.(symbol) ? [ name, symbol ] : [ symbol, name ] ]
       end
 
       # The pipeline of the module comment on one text, with no second reading.
