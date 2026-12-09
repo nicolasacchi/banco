@@ -33,4 +33,16 @@ class LessonsChecksUnitTest < ActiveSupport::TestCase
     assert_equal "invalid", lesson_verdict(nil, "216 €")
     assert_equal "invalid", lesson_verdict(nil, "€ 216")
   end
+
+  # D-421: the text drawn beside the box is the check's own text, so the word after the number that the box already shows is no foreign word.
+  test "a typed number check reads the words of its input_after and input_before" do
+    check = { "type" => "check", "component" => "number", "prompt_it" => "Quanti ne ha?", "answer" => "4", "input_after" => "figli" }
+    assert_equal "right", Lessons::Checks.grade(check, "4 figli").verdict
+    assert_equal "right", Lessons::Checks.grade(check.merge("answer" => "0"), "nessun figlio").verdict
+    assert_equal "invalid", Lessons::Checks.grade(check, "4 gatti").verdict
+    assert_equal "wrong", Lessons::Checks.grade(check, "5 figli").verdict
+    before = { "type" => "check", "component" => "number", "prompt_it" => "Quanti ne ha?", "answer" => "4", "input_before" => "Ha dei", "input_after" => "." }
+    assert_equal "invalid", Lessons::Checks.grade(before, "4 figli").verdict
+    assert_equal "right", Lessons::Checks.grade(before.merge("input_before" => "Ha 4 figli. Quanti figli"), "4 figli").verdict
+  end
 end
