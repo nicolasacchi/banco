@@ -34,7 +34,7 @@ module Practice
 
     # What a stored attempt was worth: Grade = the outcome, the evidence key, the error codes and the
     # form violations of its latest grading. Nil when it is not a try (no grading, "Non lo so", ...).
-    # near: nil | :typo | :one_word, set on a plain wrong text answer one typo or one word from an accepted one (outcome
+    # near: nil | :typo | :one_word | :era, set on a plain wrong text answer one typo or one word from an accepted one (outcome
     # near_miss). contested: the student sent the try to the teacher (a PracticeContest row; outcome :contested). resolution: the teacher
     # resolved the try (Practice::Resolutions, D-352); the outcome is then the verdict's, never contested.
     # pair_note: the line of a nearly_correct matching (D-301). rows: [right, total] of an item with rows (matching, ordering), nil for any other (D-363).
@@ -93,8 +93,10 @@ module Practice
 
     # Practice::Outcome's `near` for one answer: only a `wrong` text answer, compared with the key and the accepted
     # forms of the instance (deterministic, so old tries are re-derived the same way).
+    # The right number of a year with the wrong era is :era, never a typo (D-421).
     def near_kind(spec, key, text)
       return nil unless key == "wrong" && spec.component == "normalized_text"
+      return :era if Grading::Closed::Text.era_swap?(spec, text)
 
       Grading::NearText.kind(text.to_s, ([ spec.answer ] + spec.accept).map(&:to_s), case_sensitive: false, subject: spec.subject)
     end

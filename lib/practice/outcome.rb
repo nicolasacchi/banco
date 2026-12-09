@@ -3,12 +3,14 @@
 module Practice
   # The practice outcome of one graded try (A8.2). A pure function of the evidence key that
   # Grading::Evidence.key gives (the diagnosis table, same item declarations) and of whether the try
-  # was aided. near (practice/3, nil | :typo | :one_word, Grading::NearText.kind) turns a plain `wrong` into a
-  # near miss: the answer is one typo or one word away from an accepted one. :contested is not a grading: it is the
+  # was aided. near (practice/3, nil | :typo | :one_word | :era, Grading::NearText.kind) turns a plain `wrong` into a
+  # near miss: the answer is one typo or one word away from an accepted one. near: :era (D-421) is the right number of a year with the wrong
+  # era: it stays `unrecognised` (evidence W, a real mistake of chronology), only its message differs. :contested is not a grading: it is the
   # outcome of a try the student sent to the teacher («Fai controllare»), set by the loader from the stored contest.
   #
   #   Practice::Outcome.call(evidence_key: "correct", aided: true)   # => :correct_aided
   #   Practice::Outcome.call(evidence_key: "wrong", aided: false, near: :typo)   # => :near_miss
+  #   Practice::Outcome.call(evidence_key: "wrong", aided: false, near: :era)    # => :unrecognised
   module Outcome
     OUTCOMES = %i[correct correct_aided typical_error unrecognised form near_miss undetermined contested].freeze
 
@@ -31,7 +33,7 @@ module Practice
 
       case key
       when "typical_error" then :typical_error
-      when "wrong" then near ? :near_miss : :unrecognised
+      when "wrong" then near && near.to_sym != :era ? :near_miss : :unrecognised
       when "wrong_form_skill" then :form
       when "near_miss" then :near_miss
       else raise NotATry, "evidence key #{key.inspect} is not a practice try"
