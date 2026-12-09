@@ -275,6 +275,8 @@ class PracticeFlowTest < ApplicationSystemTestCase
         all("ol.ordering li")[position].click_button("Su")
       end
     end
+    # D-421: each row draws its place, 1 to n from the top, after the moves too.
+    assert_equal (1..texts.size).map(&:to_s), all("ol.ordering .row-pos").map(&:text)
   end
 
   # ---- the flows ----------------------------------------------------------------------------------------

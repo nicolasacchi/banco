@@ -21,7 +21,9 @@ export function render(part, ctx) {
     const { italian } = bare(element, "text", lang)
     const sentence = italian && String(element.text).trim().split(/\s+/).length >= FRAGMENT_WORDS
     if (lang) text.setAttribute("lang", lang)
-    const row = el("li", { class: "order-row", tabindex: "0", "data-id": element.id, "data-comment-anchor": `row:${index + 1}` }, text, moves, sentence ? trNode(italian, { tag: "span" }) : null)
+    // D-421: the row's place, drawn at its start so «al numero 1» of a hint points at something; renumber() keeps it in step. The live region already says the place, so it is hidden from a screen reader.
+    const pos = el("span", { class: "row-pos", "aria-hidden": "true" })
+    const row = el("li", { class: "order-row", tabindex: "0", "data-id": element.id, "data-comment-anchor": `row:${index + 1}` }, pos, text, moves, sentence ? trNode(italian, { tag: "span" }) : null)
     up.addEventListener("click", () => move(row, -1, up))
     down.addEventListener("click", () => move(row, 1, down))
     row.addEventListener("keydown", (event) => {
@@ -32,6 +34,8 @@ export function render(part, ctx) {
     return row
   })
   rows.forEach((row) => list.appendChild(row))
+  const renumber = () => Array.from(list.children).forEach((row, i) => { row.querySelector(".row-pos").textContent = String(i + 1) })
+  renumber()
 
   function move(row, delta, focusTarget) {
     const siblings = Array.from(list.children)
@@ -39,6 +43,7 @@ export function render(part, ctx) {
     if (!target) return
     if (delta < 0) list.insertBefore(row, target)
     else list.insertBefore(target, row)
+    renumber()
     focusTarget.focus()
     announceChange(wrapper)
     live.textContent = `${row.querySelector(".row-text").textContent}: ${Array.from(list.children).indexOf(row) + 1}`
@@ -49,7 +54,10 @@ export function render(part, ctx) {
   // The shown order is where the student starts: until a step moves, nothing is typed ("" is the draft).
   const initial = ids()
   const sameOrder = (a, b) => a.length === b.length && a.every((id, i) => id === b[i])
-  const place = (order) => order.forEach((id) => list.appendChild(rows.find((row) => row.getAttribute("data-id") === id)))
+  const place = (order) => {
+    order.forEach((id) => list.appendChild(rows.find((row) => row.getAttribute("data-id") === id)))
+    renumber()
+  }
   return handle(wrapper, {
     raw: () => JSON.stringify(ids()),
     isEmpty: () => false,

@@ -13,6 +13,15 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: grader-round15
+    date: 2026-12-09
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-421]
+    title_it: "Più modi giusti di scrivere, e i numeri negli esercizi da ordinare"
+    body_it: "Una risposta giusta vale anche se scrivi «è il…», «si chiama…» o l'articolo, il simbolo tra parentesi, «circa» o un punto alla fine, o il numero con la parola dell'esercizio (5 uccelli). Negli esercizi da mettere in ordine ogni riga mostra il suo numero: 1 è in alto."
+    title_en: "More ways to write it right, and numbers in the ordering exercises"
+    body_en: "A right answer also counts if you write «è il…», «si chiama…» or the article, the symbol in brackets, «circa» or a full stop at the end, or the number with the exercise's word (5 uccelli). In the exercises where you put rows in order, each row shows its number: 1 is at the top."
   - id: geography-europe-ripassi
     date: 2026-12-08
     audience: [student, teacher]

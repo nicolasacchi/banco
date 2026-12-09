@@ -81,7 +81,7 @@ module Grading
 
       # [Rational, written_as_a·10^n] of a text, by the item's own rules (the form scientific, the unit, the dot, the thousands).
       def read(spec, text)
-        text = without_item_unit(spec, text)
+        text = without_item_unit(spec, plain_answer(spec, text))
         grouped = english_grouped(spec, text)
         return [ grouped, false ] if grouped
         if spec.form.include?("scientific")
@@ -112,51 +112,110 @@ module Grading
         parse(s.delete(","), allow_dot: spec.allow_dot, unit: spec.unit, thousands: true)
       end
 
-      # A number followed by a word: «2 minuti», «2minuti», «n = 2 metri» (D-386). The word of the item itself (its stems, answer format
-      # or solution say it, as a plural or a singular) is dropped and the number is graded; the recorder adds the note. Any other word
-      # is refused with a message that names it. The item's own `unit`, % and «percento» are not touched here (D-107, D-317).
-      TRAILING_WORD = /\A(.*\d)#{SPACES}*(\p{L}+)\.?\z/m
+      # What is not part of the answer (D-421): one final stop («110 anni.», «45%.», «110!») and «circa» before or after it («circa 110», «110 anni circa»), then zero said
+      # in words when the item's key is zero («zero», «nessun figlio»). Nothing else like «quasi» is dropped.
+      FINAL_STOP = /(?<=[\p{L}\d%€])[.!]\z/
+      CIRCA = /\A(?:circa#{SPACES}+)|(?:#{SPACES}+circa)\z/i
+      ZERO_WORDS = /\A(?:zero|nessun[oa]?|niente)(?=#{SPACES}|\z)#{SPACES}*/i
+
+      def plain_answer(spec, text)
+        s = drop_final_stop(spec, clean(text))
+        approx = s.sub(CIRCA, "")
+        s = drop_final_stop(spec, approx.gsub(/\A#{SPACES}+|#{SPACES}+\z/, "")) if approx != s
+        s.sub(ZERO_WORDS, zero_expected?(spec) ? "0 " : '\0').strip
+      end
+
+      # The stop is the student's, unless the item's own unit ends with one.
+      def drop_final_stop(spec, s) = spec.unit.to_s.match?(/[.!]\z/) ? s : s.sub(FINAL_STOP, "")
+
+      # The key, an accepted value or a declared error of the item is 0.
+      def zero_expected?(spec)
+        [ spec.answer, *Array(spec.accept), *Array(spec.errors).map { |e| e["value"] } ].any? do |v|
+          expected_value(v).zero?
+        rescue ArgumentError, TypeError, ZeroDivisionError
+          false
+        end
+      end
+
+      # A number followed by words of the item itself: «2 minuti», «2minuti», «n = 2 metri» (D-386), «24 legami a idrogeno», «6 basi C» (D-421). The phrase (up to
+      # four words) is dropped and the number is graded when every word of three letters or more is one the item's texts use (as a plural or a singular), every
+      # shorter one is an article, a preposition or a short word (a symbol) of the texts too, and one at least is a word of the item; the recorder adds the note.
+      # Any other word is refused with a message that names it. The item's own `unit`, % and «percento» are not touched here (D-107, D-317).
+      TRAILING_WORDS = /\A(.*\d)#{SPACES}*(\p{L}+(?:[#{SPACES.source[1..-2]}'’-]+\p{L}+){0,3})\.?\z/m
       NOT_A_UNIT = /\Aper#{SPACES}*cento\z/i
       # Words that follow a number in a stem without being a unit («5 più 2»).
       FUNCTION_WORDS = %w[più meno per diviso fratto elevato elevata alla alle del dei della delle dal dai nel con tra fra una uno che sono fanno vale uguale].freeze
-      # A word after a number («dura 5 minuti», «2minuti»; a $math$ part counts as a number), after «quanti/quante/quanto/quanta»
-      # («quanti minuti»), or after «espresso in» («espresso in metri»).
-      UNIT_CONTEXT = /(?:\d[\d.,]*#{SPACES}*|\b(?:quant[aeio]|espress[oa]\s+in|misurat[oa]\s+in)#{SPACES}+)(\p{L}{3,})/i
+      # Articles and prepositions that may join the words of a phrase («legami a idrogeno», «pesci di acqua dolce»).
+      CONNECTIVES = %w[a ad e ed o i il lo la le gli un uno una l d di da in su con per tra fra del dello della dei degli delle dal dallo dalla dai dagli dalle
+                       nel nello nella nei negli nelle sul sullo sulla sui sugli sulle al allo alla ai agli alle].freeze
 
-      # [number text, word] of an answer that ends with a word after a number; nil when it does not, or when the item's own unit is there.
+      # [number text, phrase] of an answer that ends with words after a number; nil when it does not, or when the item's own unit is there.
       def split_trailing_word(spec, text)
         s = clean(text)
         return nil if strip_unit(s, spec.unit) != s
 
-        m = TRAILING_WORD.match(s)
+        m = TRAILING_WORDS.match(s)
         m && !m[2].match?(NOT_A_UNIT) ? [ m[1], m[2] ] : nil
       end
 
-      # The word the student wrote after the number when it is one the item itself uses; nil otherwise.
+      # The words the student wrote after the number when they are the item's own; nil otherwise.
       def own_unit_word(spec, text)
-        _, word = split_trailing_word(spec, text)
-        word if word && item_unit?(spec, word)
+        _, phrase = split_trailing_word(spec, plain_answer(spec, text))
+        phrase if phrase && foreign_word(spec, phrase).nil?
       end
 
       def without_item_unit(spec, text)
-        number, word = split_trailing_word(spec, text)
-        return text unless word
-        raise Invalid.new("extra_word", word) unless item_unit?(spec, word)
+        number, phrase = split_trailing_word(spec, text)
+        return text unless phrase
+
+        foreign = foreign_word(spec, phrase)
+        return text if foreign && phrase.scan(/\p{L}+/).size > 1 # several words, one of them foreign: the answer is unreadable, as before
+        raise Invalid.new("extra_word", foreign) if foreign
 
         number
       end
 
-      def item_unit?(spec, word)
-        wanted = unit_key(word)
-        spec.item_texts.any? do |text|
-          text.gsub(/\$[^$]*\$/, " 0 ").scan(UNIT_CONTEXT).flatten.any? { |w| !FUNCTION_WORDS.include?(w.downcase) && unit_key(w) == wanted }
+      # The first word of the phrase that the item does not use (what the refusal names); nil when the phrase is the item's own.
+      def foreign_word(spec, phrase)
+        words = item_words(spec)
+        tokens = phrase.scan(/\p{L}+/)
+        content = false
+        tokens.each do |token|
+          next if CONNECTIVES.include?(token.downcase)
+
+          if token.length >= 3
+            return token unless words[:long].include?(unit_key(token))
+
+            content = true
+          else
+            return token unless words[:short].include?(token.downcase)
+          end
         end
+        content ? nil : tokens.first
+      end
+
+      # The words of the item's texts, as the phrase after a number is read against: :long the keys of the words of three letters or more (singular and plural
+      # are one, no function word; math is left out), :short the one and two letter tokens (a chemical symbol, math letters kept).
+      def item_words(spec)
+        long = Set.new
+        short = Set.new
+        spec.item_texts.each do |text|
+          text.gsub(/\$[^$]*\$/, " ").scan(/\p{L}{3,}/) { |w| long << unit_key(w) unless FUNCTION_WORDS.include?(w.downcase) || CONNECTIVES.include?(w.downcase) }
+          text.scan(/\p{L}{1,2}/) { |w| short << w.downcase }
+        end
+        { long: long, short: short }
       end
 
       # The word without its ending, so that minuto and minuti, ora and ore, metro and metri are one: a vowel off a word of 4 letters or more,
-      # a, e off one of 3. An invariable word (euro, sport) is the word itself.
+      # a, e off one of 3. An invariable word (euro, sport) is the word itself. Italian pairs that change a letter are one too (D-421): -io/-i
+      # (dominio, domini), -chio/-chi, -co/-chi, -go/-ghi, -ca/-che, -ga/-ghe (the vowel off, the h off), on words of five letters or more.
       def unit_key(word)
         w = word.unicode_normalize(:nfc).downcase
+        if w.length >= 5
+          return w.sub(/(?:chio|chi|che)\z/, "c") if w.match?(/ch(?:io|i|e)\z/)
+          return w.sub(/gh[ie]\z/, "g") if w.match?(/gh[ie]\z/)
+          return w.delete_suffix("io") if w.end_with?("io")
+        end
         w.length >= 4 ? w.sub(/[aeio]\z/, "") : w.sub(/[ae]\z/, "")
       end
 
@@ -213,6 +272,8 @@ module Grading
 
         word = strip_unit_word(s, unit)
         return word if word
+        short = strip_short_unit(s, unit)
+        return short if short
 
         folded = unit.unicode_normalize(:nfkc)
         (1..[ s.length, unit.length + 2 ].min).each do |k|
@@ -241,6 +302,14 @@ module Grading
 
         m = UNIT_WORD.match(s)
         m && unit_key(m[2]) == unit_key(unit) ? m[1].gsub(/#{SPACES}+\z/, "") : nil
+      end
+
+      # A declared unit of one or two letters (kJ, cm, kg, mL) is the same in any case, after the exact match (D-421): «2700 kj», «2700KJ». A letter before it is no unit.
+      def strip_short_unit(s, unit)
+        return nil unless unit.match?(/\A\p{L}{1,2}\z/) && s.length > unit.length && s[-unit.length..].casecmp?(unit)
+
+        rest = s[0...-unit.length].gsub(/#{SPACES}+\z/, "")
+        rest.match?(/\p{L}\z/) ? nil : rest
       end
 
       # A declared unit «€» (or «euro», the same unit) may also come first, as Italians write it (D-416): «€ 273,00», «€273», «-€ 273». Nothing else changes.

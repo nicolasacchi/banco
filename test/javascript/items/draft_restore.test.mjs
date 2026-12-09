@@ -213,6 +213,23 @@ test("ordering: the shown order is no draft; a moved step is; restore puts the o
   assert.equal(first.raw(), '["x1","x2","x3"]')
 })
 
+// D-421: each row draws its place, and the place follows the row after a button, an Alt+arrow and a restored draft.
+test("ordering: every row shows its place 1..n top to bottom, after every move", () => {
+  const answer = ordering({ component: "ordering", elements }, ctx)
+  const places = () => answer.element.byClass("order-row").map((row) => `${row.byClass("row-text")[0].textContent}=${row.byClass("row-pos")[0].textContent}`)
+  const hidden = () => answer.element.byClass("row-pos").every((pos) => pos.getAttribute("aria-hidden") === "true")
+  assert.deepEqual(places(), ["Primo=1", "Secondo=2", "Terzo=3"])
+  answer.element.byClass("order-row")[0].byTag("button")[1].fire("click")
+  assert.deepEqual(places(), ["Secondo=1", "Primo=2", "Terzo=3"])
+  answer.element.byClass("order-row")[2].fire("keydown", { altKey: true, key: "ArrowUp" })
+  assert.deepEqual(places(), ["Secondo=1", "Terzo=2", "Primo=3"])
+  answer.restore('["x3","x2","x1"]')
+  assert.deepEqual(places(), ["Terzo=1", "Secondo=2", "Primo=3"])
+  answer.restore("")
+  assert.deepEqual(places(), ["Primo=1", "Secondo=2", "Terzo=3"])
+  assert.ok(hidden())
+})
+
 test("ordering: a draft that is not the ids of this item is ignored; '' resets", () => {
   const answer = ordering({ component: "ordering", elements }, ctx)
   answer.restore('["x3","x2","x1"]')

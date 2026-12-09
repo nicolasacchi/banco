@@ -11,7 +11,7 @@ class BriefTest < ActiveSupport::TestCase
     assert_equal NAMES, Brief.names
     NAMES.each do |name|
       brief = Brief.find(name)
-      assert_equal({ "review" => 9, "solve" => 5, "lesson" => 14, "lesson-review" => 8, "lesson-v1" => 2, "arbiter" => 3, "lesson-english" => 7, "lesson-spanish" => 7, "diagnosis-item" => 5, "practice-item" => 9, "topic" => 2, "course" => 2, "lesson-chemistry" => 4, "lesson-history" => 3, "lesson-business" => 3 }.fetch(name) { VERSION_2.include?(name) ? 2 : 1 }, brief.version, name)
+      assert_equal({ "review" => 9, "solve" => 5, "lesson" => 15, "lesson-review" => 8, "lesson-v1" => 2, "arbiter" => 3, "lesson-english" => 7, "lesson-spanish" => 7, "diagnosis-item" => 5, "practice-item" => 10, "topic" => 2, "course" => 2, "lesson-chemistry" => 4, "lesson-history" => 3, "lesson-business" => 3 }.fetch(name) { VERSION_2.include?(name) ? 2 : 1 }, brief.version, name)
       assert_equal name, brief.name
       assert_operator brief.body.size, :>, 800, name
     end
