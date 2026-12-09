@@ -63,10 +63,12 @@ module Grading
         return formula(spec, value) if spec.formula
 
         graded = grade_as_typed(spec, value)
-        return graded unless graded.verdict == "wrong"
+        return graded unless %w[wrong near_miss].include?(graded.verdict)
 
+        # a near miss as typed gives way only to a right or a declared reading, never to another near miss («è Costantinopoli» is one edit from «a Costantinopoli», but «è Costantinopoli» reads as «Costantinopoli»)
+        refused = graded.verdict == "near_miss" ? %w[wrong invalid near_miss] : %w[wrong invalid]
         rewrites(spec, normalize(value, case_sensitive: spec.case_sensitive, amount: spec.amount_words?)).each do |group|
-          hits = group.map { |text| grade_as_typed(spec, text) }.reject { |again| %w[wrong invalid].include?(again.verdict) }
+          hits = group.map { |text| grade_as_typed(spec, text) }.reject { |again| refused.include?(again.verdict) }
           # a contradiction does not pass: when the other part of «X (Y)» is a declared error value, that typical error is the grading (D-421)
           hit = hits.find { |again| again.verdict == "typical_error" } || hits.first
           return hit if hit
@@ -74,7 +76,7 @@ module Grading
         graded
       end
 
-      # The other ways to read an answer that is wrong as written (D-421), each a group of normalized texts graded together, one group after the other: a leading lead-in and/or article or a «… si chiama X»
+      # The other ways to read an answer that is wrong, or only a near miss, as written (D-421), each a group of normalized texts graded together, one group after the other: a leading lead-in and/or article or a «… si chiama X»
       # dropped (not in a language course), then a trailing parenthetical dropped, the long part tried first.
       def rewrites(spec, answer)
         bases = LANGUAGE_SUBJECTS.include?(spec.subject.to_s) ? [] : without_lead_in(answer)

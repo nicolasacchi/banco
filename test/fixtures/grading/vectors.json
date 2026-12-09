@@ -1083,6 +1083,18 @@
     {"id": "text-r15-paren-contradiction-is-the-declared-error", "component": "normalized_text", "raw": "azoto (C)",
      "item": {"subject": "biology", "skill": "biology.cell", "answer": "C", "errors": [{"code": "confuses_elements", "value": "azoto"}]}, "expect": {"verdict": "typical_error", "error_codes": ["confuses_elements"]}},
     {"id": "text-r15-paren-symbol-right-name-undeclared", "component": "normalized_text", "raw": "azoto (C)",
-     "item": {"subject": "biology", "skill": "biology.cell", "answer": "C"}, "expect": {"verdict": "correct", "normalized": "c"}}
+     "item": {"subject": "biology", "skill": "biology.cell", "answer": "C"}, "expect": {"verdict": "correct", "normalized": "c"}},
+    {"id": "text-r15-nearmiss-lead-in-costantinopoli", "component": "normalized_text", "raw": "è Costantinopoli",
+     "item": {"subject": "history", "skill": "history.ancient-rome", "answer": "Costantinopoli", "accept": ["a Costantinopoli", "Istanbul", "a Istanbul"], "spelling_policy": "near"}, "expect": {"verdict": "correct"}},
+    {"id": "text-r15-nearmiss-lead-in-istanbul", "component": "normalized_text", "raw": "è Istanbul",
+     "item": {"subject": "history", "skill": "history.ancient-rome", "answer": "Costantinopoli", "accept": ["a Costantinopoli", "Istanbul", "a Istanbul"], "spelling_policy": "near"}, "expect": {"verdict": "correct"}},
+    {"id": "text-r15-nearmiss-lead-in-otranto", "component": "normalized_text", "raw": "è Otranto",
+     "item": {"subject": "history", "skill": "history.ancient-rome", "answer": "Otranto", "accept": ["a Otranto"], "spelling_policy": "near"}, "expect": {"verdict": "correct"}},
+    {"id": "text-r15-nearmiss-negation-not-rewritten", "component": "normalized_text", "raw": "non è Costantinopoli",
+     "item": {"subject": "history", "skill": "history.ancient-rome", "answer": "Costantinopoli", "accept": ["a Costantinopoli", "Istanbul", "a Istanbul"], "spelling_policy": "near"}, "expect": {"verdict": "wrong"}},
+    {"id": "text-r15-nearmiss-typo-stays-near-miss", "component": "normalized_text", "raw": "Costantinopolj",
+     "item": {"subject": "history", "skill": "history.ancient-rome", "answer": "Costantinopoli", "accept": ["a Costantinopoli", "Istanbul", "a Istanbul"], "spelling_policy": "near"}, "expect": {"verdict": "near_miss"}},
+    {"id": "text-r15-nearmiss-language-course-untouched", "component": "normalized_text", "raw": "è the house",
+     "item": {"subject": "english", "skill": "english.nouns", "answer": "the house", "accept": ["a house"], "spelling_policy": "near"}, "expect": {"verdict": "wrong"}}
   ]
 }
