@@ -29,6 +29,10 @@ module Grading
     EDGE_PUNCTUATION = /\A[^\p{L}\p{N}]+|[^\p{L}\p{N}]+\z/
     # A word one letter off a word of the frame still counts as the frame's word (a plural, a typo) from this length.
     CLOSE_MIN_LETTERS = 4
+    # An Italian word elided before a vowel (D-421): «l'___» is the article and the word that fills the blank. The token «l'ordine» of an answer is read as «l'» and
+    # «ordine», on the frame's side as well, so «Pago l'___ subito.» meets «Pago l'ordine subito.»; the English contractions (don't, it's) are not in the list.
+    ELIDED = /\A([^\p{L}\p{N}]*(?:l|dell|all|un|nell|sull|dall|quest|c|d)(?:#{Closed::Text::APOSTROPHES.source}|'))(?=\p{L})/i
+    ELIDED_BEFORE = /(?<![\p{L}\p{N}])(?:l|dell|all|un|nell|sull|dall|quest|c|d)(?:#{Closed::Text::APOSTROPHES.source}|')\z/i
 
     attr_reader :prefix, :suffix, :before, :after, :wider
 
@@ -78,7 +82,13 @@ module Grading
 
       # The word keys of a text: split at spaces, the punctuation around each word dropped, the empty ones left out.
       def words(text)
-        text.to_s.split(/[[:space:]]+/).map { |t| key(t) }.reject(&:empty?)
+        text.to_s.split(/[[:space:]]+/).flat_map { |t| pieces(t).map { |_range, piece| key(piece) } }.reject(&:empty?)
+      end
+
+      # [[range in the token, text], ...]: a token is one piece, or two when it opens with an elided Italian word glued to the next one («l'ordine»).
+      def pieces(token)
+        cut = token[ELIDED, 1]&.length
+        cut ? [ [ 0...cut, token[0...cut] ], [ cut...token.length, token[cut..] ] ] : [ [ 0...token.length, token ] ]
       end
 
       # A word key with its diacritics folded (D-416), the form the words outside the blank are compared in.
@@ -111,7 +121,8 @@ module Grading
       @after = after.to_s.freeze
     end
 
-    # The whole sentence with +filler+ in the blank, as text. A filler that opens with an apostrophe ('s got) joins the word before it.
+    # The whole sentence with +filler+ in the blank, as text. A filler that opens with an apostrophe ('s got) joins the word before it, and so does the
+    # word after an elision («l'» + «ordine», D-421).
     def fill(filler)
       head, filler, tail = around(filler)
       "#{head}#{filler}#{tail}"
@@ -120,7 +131,7 @@ module Grading
     # [text before the blank, the filler, text after it], the pieces of #fill.
     def around(filler)
       filler = filler.to_s.strip
-      head = before.empty? ? "" : (filler.match?(OPENING_APOSTROPHE) ? before : "#{before} ")
+      head = before.empty? ? "" : (filler.match?(OPENING_APOSTROPHE) || before.match?(ELIDED_BEFORE) ? before : "#{before} ")
       tail = after.empty? || after.match?(/\A[[:punct:]]/) ? after : " #{after}"
       [ head, filler, tail ]
     end
@@ -184,8 +195,10 @@ module Grading
       out = []
       text.to_s.scan(/\S+/) do |token|
         range = Regexp.last_match.begin(0)...Regexp.last_match.end(0)
-        key = self.class.key(token)
-        out << [ range, key ] unless key.empty?
+        self.class.pieces(token).each do |part, piece|
+          key = self.class.key(piece)
+          out << [ (range.begin + part.begin)...(range.begin + part.end), key ] unless key.empty?
+        end
       end
       out
     end
