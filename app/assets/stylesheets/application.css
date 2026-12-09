@@ -213,10 +213,12 @@ fieldset.answer.options > label.option { display: flex; }
 .fraction .frac-line { width: 100%; border-top: 3px solid var(--text); margin: 0.25rem 0; display: block; }
 .whole { margin-right: 0.5rem; }
 
-ol.ordering { list-style: decimal; padding-left: 1.75rem; }
+/* D-421: a flex row draws no list number, so each row carries its own place (.row-pos, kept in step by items/ordering.js): a badge like the lesson check's. */
+ol.ordering { list-style: none; margin: 0; padding: 0; }
 /* D-392: a word goes to the next line whole. The text asks for a line of its own (12rem) and the Su/Giù pair wraps under it when the row is
    narrow, so «Gerusalemme» is no longer squeezed beside two buttons and cut in the middle. */
 .order-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; padding: 0.35rem 0; }
+.order-row .row-pos { display: inline-grid; place-items: center; flex: none; align-self: flex-start; box-sizing: border-box; min-width: 1.8em; height: 1.8em; padding: 0 0.3em; border: 2px solid var(--muted); border-radius: 0.4em; font-size: 0.9em; font-weight: 800; color: var(--text); background: var(--surface); }
 .order-row .row-text { flex: 1 1 12rem; }
 .order-row .row-moves { display: flex; flex: none; gap: 0.5rem; }
 .match-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 0.75rem; }
