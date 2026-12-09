@@ -27,6 +27,10 @@ module Grading
     # at most five characters) and, outside a language course, without one leading Italian lead-in and article («è il saccarosio», «la vacuola») or up to a
     # «… si chiama X» («l'enzima si chiama maltasi»); a negation is never stripped and nothing is stripped from the key.
     #
+    # A key that is a year (digits only, or digits and «a.C.»/«d.C.») outside a language course is also read as a year (`year_rewrite`, D-421): «circa 1492»,
+    # «nel 1492 d.C.», «intorno al 1492». The era of the answer is dropped when it is «d.C.» and the key has none, unless the item speaks of «a.C.» anywhere;
+    # an «a.C.» is never dropped, and a key with «a.C.» needs it.
+    #
     # `formula: sheet` (D-413) reads the answer as a spreadsheet formula instead (`formula`, `normalize_formula`): a different, smaller
     # pipeline with no accent, slip, contraction, frame or near-miss reading.
     module Text
@@ -54,6 +58,11 @@ module Grading
       ARTICLE = /\A(?:(?:il|lo|la|i|gli|le|un|uno|una)[[:space:]]+|(?:l|un)'[[:space:]]*)/i
       NAMED_AS = /\A(.+?)[[:space:]]+si[[:space:]]+chiam(?:a|ano)[[:space:]]+(.+)\z/i
       NEGATION = /(?<![\p{L}\p{N}])non(?![\p{L}\p{N}])/i
+      # A year (D-421): a key of one to four digits, with an era or without, and the words that lead or trail it when it is typed in a sentence.
+      ERA = /(?<![\p{L}])([ad])(?:\.[[:space:]]*c\.?|c)(?![\p{L}])/i
+      YEAR = /\A(\d{1,4})(?:[[:space:]]*#{ERA})?\z/i
+      YEAR_LEAD = /\A(?:(?:circa|nell'anno|nel|l'anno|anno|il|verso il|intorno al)[[:space:]]+){1,2}/i
+      YEAR_TRAIL = /[[:space:]]+circa\z/i
 
       module_function
 
@@ -80,7 +89,36 @@ module Grading
       # dropped (not in a language course), then a trailing parenthetical dropped, the long part tried first.
       def rewrites(spec, answer)
         bases = LANGUAGE_SUBJECTS.include?(spec.subject.to_s) ? [] : without_lead_in(answer)
-        ([ answer ] + bases).flat_map { |base| (base == answer ? [] : [ [ base ] ]) + without_parenthetical(base) }.uniq - [ [ answer ] ]
+        groups = ([ answer ] + bases).flat_map { |base| (base == answer ? [] : [ [ base ] ]) + without_parenthetical(base) }
+        (groups + year_rewrite(spec, answer)).uniq - [ [ answer ] ]
+      end
+
+      # The answer read as the year of the key (a group of one text), or none: up to two leading words and a trailing «circa» dropped, the era spelled as the key's.
+      def year_rewrite(spec, answer)
+        return [] if LANGUAGE_SUBJECTS.include?(spec.subject.to_s)
+
+        key = normalize(spec.answer.to_s, case_sensitive: spec.case_sensitive).match(YEAR) or return []
+        bare = answer.sub(YEAR_LEAD, "").sub(YEAR_TRAIL, "")
+        typed = bare.match(YEAR) or return []
+        era = typed[2]&.downcase
+        key_era = key[2]&.downcase
+        written = key_era && "#{typed[1]} #{key[0].sub(/\A\d+[[:space:]]*/, "")}"
+        if era == "a"
+          key_era == "a" ? [ [ written ] ] : []
+        elsif era == "d"
+          if key_era == "d" then [ [ written ] ]
+          elsif key_era.nil? && !era_mentioned?(spec) then [ [ typed[1] ] ]
+          else []
+          end
+        elsif key_era == "a" then []
+        else [ [ key_era ? written : typed[1] ] ]
+        end
+      end
+
+      # Does the item speak of «a.C.» anywhere: the key, an accepted or an error value, the stem the student read?
+      def era_mentioned?(spec)
+        texts = [ spec.answer, *spec.accept, *spec.error_values.map(&:last), spec.prompt_stem, Items::Text.stem(spec.display.is_a?(Hash) ? spec.display : nil) ]
+        texts.any? { |t| (m = t.to_s.match(ERA)) && m[1].casecmp?("a") }
       end
 
       # The answer without one leading lead-in and/or article, or the thing a «… si chiama X» names; a negation is no lead-in («non è X» stays as typed).
