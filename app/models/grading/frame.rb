@@ -25,6 +25,8 @@ module Grading
     LABEL_END = /:[[:space:]]/
     # The letter that is never folded away (año is not ano); a sentence written without it gets its own message (D-418).
     TILDE = "ñ"
+    # A sentence ends at . ! ? … (a closing quote or bracket may follow) and a space; the blank's own sentence is read when the line holds several (D-421).
+    SENTENCE_END = /[.!?\u2026]+[»\u201D"')]*/
     CUE = /(?<=_)[[:space:]]*\([^)]*\)/
     EDGE_PUNCTUATION = /\A[^\p{L}\p{N}]+|[^\p{L}\p{N}]+\z/
     # A word one letter off a word of the frame still counts as the frame's word (a plural, a typo) from this length.
@@ -70,7 +72,20 @@ module Grading
         return nil unless frame
 
         frame.wider = ([ 0 ] + cuts.first([ cuts.size - 1, 0 ].max)).filter_map { |from| built(line[from..]) }.freeze if cuts.any?
+        frame.sentence = sentence_frame(line[(cuts.last || 0)..])
         frame
+      end
+
+      # The frame of the blank's own sentence in +line+ (from just after the sentence end before the blank, to the first sentence end after it, included), nil
+      # when it is the whole line or has no word outside the blank (D-421). A «¡» or «¿» that opens the sentence stays with it.
+      def sentence_frame(line)
+        blank = line =~ BLANK
+        starts = line[0...blank].enum_for(:scan, /#{SENTENCE_END.source}[[:space:]]+/).map { Regexp.last_match.end(0) }
+        from = starts.last || 0
+        stop = line.match(/#{SENTENCE_END.source}(?=[[:space:]]|\z)/, blank)&.end(0) || line.length
+        return nil if from.zero? && stop >= line.rstrip.length
+
+        built(line[from...stop])
       end
 
       # The frame of one line of the stem (the cue after the blank dropped), nil when no word is left outside the blank.
@@ -110,6 +125,9 @@ module Grading
     # The frames with a longer label than this one's (none when the line has no colon before the blank), widest first.
     attr_writer :wider
 
+    # The frame of the blank's own sentence when the line holds several (nil when it is the line itself), tried after the line's frames.
+    attr_accessor :sentence
+
     # prefix, suffix: the word keys; before, after: the sentence's own text each side of the blank (no label, no cue).
     def initialize(prefix, suffix, before: "", after: "")
       @wider = [].freeze
@@ -139,16 +157,21 @@ module Grading
     # The words the student typed between the frame's prefix and suffix, as typed, when she wrote the whole sentence
     # (at least one word between); else nil. The frame's words compare with their diacritics folded (D-416) unless +strict+.
     def part(answer, strict: false)
-      wider.lazy.filter_map { |frame| frame.part(answer, strict: strict) }.first || own_part(answer, strict)
+      wider.lazy.filter_map { |frame| frame.part(answer, strict: strict) }.first || own_part(answer, strict) || sentence&.part(answer, strict: strict)
     end
 
-    # The frame of the sentence the answer is: the widest whose own words open the answer (a sentence that keeps the text before a colon), else this one.
-    def fitting(answer) = wider.find { |frame| frame.part(answer) } || self
+    # The frame of the sentence the answer is: the widest whose own words open the answer (a sentence that keeps the text before a colon), else this one, else the
+    # blank's own sentence of a line of several when the answer is that one alone; this one when none fits.
+    def fitting(answer)
+      wider.find { |frame| frame.part(answer) } || (own_part(answer, false) ? self : nil) || (sentence if sentence&.part(answer)) || self
+    end
 
     # The word of the frame, as written in the stem, whose ñ the answer leaves out («manana» for «mañana»), when that is the only thing wrong outside the blank; else nil.
     def missing_tilde(answer)
-      found = wider.lazy.filter_map { |frame| frame.missing_tilde(answer) }.first
-      return found if found
+      wider.lazy.filter_map { |frame| frame.missing_tilde(answer) }.first || own_missing_tilde(answer) || sentence&.missing_tilde(answer)
+    end
+
+    def own_missing_tilde(answer)
       return nil unless (@folded_prefix + @folded_suffix).any? { |w| w.include?(TILDE) }
 
       tokens = tokens_of(answer)
@@ -186,7 +209,7 @@ module Grading
       (@folded_prefix + @folded_suffix).uniq.count { |w| mine.any? { |m| close?(m, w) } }
     end
 
-    private :own_part
+    private :own_part, :own_missing_tilde
 
     private
 
