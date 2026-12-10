@@ -40,6 +40,21 @@ class Round11aTest < ActiveSupport::TestCase
     assert_match(/CH2#CH/, found.first.message)
   end
 
+  test "an escaped dollar is text for E-MATH-PARSE, as the page reads it" do
+    math = lambda do |stem|
+      found = Validation::Findings.new
+      Validation::MathCheck.call({ "kind" => "practice_item", "prompt" => { "stem_it" => stem } }, [], found)
+      found
+    end
+    assert_empty math.call("Nel foglio usa \\$B\\$2>50 per la regola.").map(&:code)
+    assert_equal [ "E-MATH-PARSE" ], math.call("Scrivi $\\frac{1}{2$.").map(&:code)
+    assert_equal [ "x^2" ], Validation::MathCheck.formulas("Costa \\$5 e vale $x^2$.")
+    assert_equal [ "\\frac{1}{2" ], Validation::MathCheck.formulas("Costa \\$5 e vale $\\frac{1}{2$.")
+    assert_equal [ "a$b" ], Validation::MathCheck.formulas("Vale $a\\$b$.")
+    assert_equal [], Validation::MathCheck.formulas("Due $$ soli e \\$ uno.")
+    assert_equal [ "x" ], Validation::MathCheck.formulas("Poi \\$3 e $x$ e \\$4.")
+  end
+
   test "a formula-only match of a bare chemical formula is not an instance in the lesson" do
     checks = Object.new.extend(Validation::TopicChecks)
     assert_not checks.send(:same_line?, "Scrivi $\\ce{OH}$.", "Che cos'è $\\ce{OH}$ in acqua?")
