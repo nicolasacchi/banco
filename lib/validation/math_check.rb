@@ -8,8 +8,6 @@ module Validation
   module MathCheck
     # Keys whose strings are no text the student reads as written: the key and the accepted answers, the tests, the rubric.
     SKIP = %w[answer accept errors tests rubric generator verify quote].freeze
-    # An instance of the page's own kind of spans: $...$ and $$...$$ (Readability::MATH).
-    FORMULA = Readability::MATH
 
     module_function
 
@@ -40,7 +38,7 @@ module Validation
     def walk(node, pointer, seed, found)
       case node
       when String
-        node.scan(FORMULA).each { |span| found << [ pointer, strip(span), seed ] }
+        formulas(node).each { |tex| found << [ pointer, tex, seed ] }
       when Hash
         node.each { |key, value| walk(value, "#{pointer}/#{key}", seed, found) unless SKIP.include?(key.to_s) }
       when Array
@@ -48,7 +46,40 @@ module Validation
       end
     end
 
-    # The formula without its delimiters, as the markup parser hands it to KaTeX.
-    def strip(span) = span.start_with?("$$") ? span[2..-3].strip : span[1..-2].strip
+    # The formulas of +text+ as the page's markup parser (`inline` and `closing` of app/javascript/items/markup_parser.js) finds them, left to right: a `\$` is a
+    # literal dollar and never opens or closes a formula, a `$` opens one that ends at the next unescaped `$` (a backslash takes the next character with it), an
+    # empty pair is two literal dollars. What KaTeX is handed has its `\$` turned into `$`, as the page does.
+    def formulas(text)
+      found = []
+      i = 0
+      while i < text.length
+        if text[i] == "\\" && text[i + 1] == "$"
+          i += 2
+        elsif text[i] == "$"
+          stop = closing(text, i + 1)
+          if stop && stop > i + 1
+            found << text[(i + 1)...stop].gsub("\\$", "$").strip
+            i = stop + 1
+          else
+            i += 1
+          end
+        else
+          i += 1
+        end
+      end
+      found
+    end
+
+    # Index of the next unescaped "$" at or after +from+, or nil.
+    def closing(text, from)
+      i = from
+      while i < text.length
+        if text[i] == "\\" then i += 2
+        elsif text[i] == "$" then return i
+        else i += 1
+        end
+      end
+      nil
+    end
   end
 end
