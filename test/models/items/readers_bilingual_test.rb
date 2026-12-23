@@ -4,7 +4,9 @@ require "test_helper"
 # frame, the shown math, the overlap texts, the sitting's summary, the teacher's view, the search index and the reminder's leak check.
 class ItemsReadersBilingualTest < ActiveSupport::TestCase
   Subject = Struct.new(:key)
-  Revision = Struct.new(:body_json)
+  Revision = Struct.new(:body_json) do
+    def body = JSON.parse(body_json)
+  end
   Row = Struct.new(:id, :item_revision, :display_json, :answer_json, :errors_json, :solution_json, :hints_json, :accept_json)
 
   BLANK = JSON.parse(File.read(Rails.root.join("test/fixtures/lang/item_blank.json")))

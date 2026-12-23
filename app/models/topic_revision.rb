@@ -8,7 +8,11 @@ class TopicRevision < ApplicationRecord
   belongs_to :lesson_revision
   belongs_to :author_session, class_name: "AgentSession", optional: true
 
-  def body = JSON.parse(body_json)
+  # The newest revision of each lesson.
+  scope :newest, -> { where("topic_revisions.seq = (SELECT MAX(newer.seq) FROM topic_revisions newer WHERE newer.lesson_id = topic_revisions.lesson_id)") }
+
+  # Parsed once and frozen: the row never changes and every reader of the request shares it.
+  def body = @body ||= JSON.parse(body_json, freeze: true)
 
   # The writing tasks of the topic (D-407): [{"item" => key, "revision" => item revision id}], none for most topics. Never part of the practice.
   def writing_pins = Array(body["writing"])

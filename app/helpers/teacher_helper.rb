@@ -80,12 +80,15 @@ module TeacherHelper
 
   # The gate's sentences in Italian, safe HTML: where a sentence names an item revision it carries the
   # D-218 reference (name, key, popover) instead of the bare key. A revision that does not exist keeps
-  # the plain words of Wording.
+  # the plain words of Wording. The revisions of all the sentences are read together (D-428).
   def gate_sentences(reasons)
-    marked = Hash.new { |_, id| ItemRevision.exists?(id) ? "\u27E6ref:#{id}\u27E7" : nil }
-    reasons.map do |reason|
-      text = ERB::Util.html_escape(Teacher::Wording.italian(reason, marked)).to_str
-      text.gsub(REF_TOKEN) { ref_for(ItemRevision.find(Regexp.last_match(1).to_i)) }.html_safe
+    marked = Hash.new { |_, id| "\u27E6ref:#{id}\u27E7" }
+    texts = reasons.map { |reason| ERB::Util.html_escape(Teacher::Wording.italian(reason, marked)).to_str }
+    ids = texts.flat_map { |text| text.scan(REF_TOKEN) }.flatten.map(&:to_i).uniq
+    revisions = ids.empty? ? {} : ItemRevision.where(id: ids).select(:id, :item_id).index_by(&:id)
+    teacher_refs.preload_items(ids: revisions.values.map(&:item_id)) if revisions.any?
+    texts.map do |text|
+      text.gsub(REF_TOKEN) { (revision = revisions[Regexp.last_match(1).to_i]) ? ref_for(revision) : Teacher::Wording.label(Regexp.last_match(1), {}) }.html_safe
     end
   end
 end

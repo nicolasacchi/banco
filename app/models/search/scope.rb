@@ -64,7 +64,7 @@ module Search
 
       def topics = @topics ||= view.subjects.flat_map(&:topics)
 
-      def lesson_revision_ids = topics.map { |t| t.lesson_revision.id }.uniq
+      def lesson_revision_ids = topics.map { |t| t.topic_revision.lesson_revision_id }.uniq
       def topic_revision_ids = topics.map { |t| t.topic_revision.id }.uniq
 
       # {item revision id => [topic key, skill]} for the practice items pinned by the topics this student sees (the first topic wins).

@@ -15,6 +15,15 @@ module Practice
     # D-377); an open serve made on another revision of a shown lesson is `replaced`. nil: nothing is known of what he is shown and no serve is.
     def self.for(student, subject:, now: Time.current, skill: nil, seeds: true, shown: nil) = new(student, subject, now, skill, seeds, shown).input
 
+    # {subject id => Input} for several subjects, as `for` gives each of them: the rows are read once for all (D-428).
+    def self.for_subjects(student, subjects:, now: Time.current, shown: nil)
+      return {} if subjects.empty?
+
+      loader = new(student, nil, now, nil, true, shown)
+      Diagnosis::PlanLoader.preload(student)
+      subjects.to_h { |subject| [ subject.id, loader.input(subject) ] }
+    end
+
     # The ServeState::Status of one serve now, from its rows (a serve is replaced when the topic revision it came from is no longer the one
     # the student is shown, abandoned when older than OPEN_SERVE_HOURS or superseded by a newer serve of the same student on the same item).
     def self.status_of(serve, now: Time.current, shown: nil) = new(nil, nil, now, nil, true, shown).send(:status_for, serve)
@@ -28,25 +37,39 @@ module Practice
       @shown = shown
     end
 
-    def input
+    # subject: the one of the loader, or one of the subjects of `for_subjects` (the loader then holds the serves of them all).
+    def input(subject = @subject)
       voided = voided_revisions
       tries = []
-      rows = serves.map do |serve|
+      rows = serves_of(subject).map do |serve|
         serve_tries = serve_tries(serve)
         tries.concat(serve_tries.reject { |t| voided.include?(t.item_revision_id) })
         serve_row(serve)
       end
-      Input.new(seeds: @seeds ? Seeder.call(@student, @subject) : {}, tries: tries, serves: rows, voided_item_revision_ids: voided)
+      Input.new(seeds: @seeds ? Seeder.call(@student, subject) : {}, tries: tries, serves: rows, voided_item_revision_ids: voided)
     end
 
     private
 
+    # The serves of one subject, by the prefix of the skill key; those of the loader's own subject or skill were read as such.
+    def serves_of(subject)
+      return serves if @subject
+
+      @serves_by_prefix ||= serves.group_by { |serve| serve.skill_key.split(".").first }
+      @serves_by_prefix.fetch(subject.key, [])
+    end
+
     def serves
+      @serves ||= serves_scope.includes(:events, :topic_revision, item_instance: { item_revision: :item }, attempts: :gradings).order(:id).to_a
+    end
+
+    def serves_scope
       scope = PracticeServe.where(student: @student)
+      return scope if @subject.nil?
+
       # ESCAPE: SQLite's LIKE has no default escape character, so without it "law\_economics.%" matched nothing and a subject
       # with an underscore in its key (law_economics, computer_science) never folded its skills.
-      scope = @skill ? scope.where(skill_key: @skill) : scope.where("skill_key LIKE ? ESCAPE '\\'", "#{PracticeServe.sanitize_sql_like(@subject.key)}.%")
-      @serves ||= scope.includes(:events, :topic_revision, item_instance: { item_revision: :item }, attempts: :gradings).order(:id).to_a
+      @skill ? scope.where(skill_key: @skill) : scope.where("skill_key LIKE ? ESCAPE '\\'", "#{PracticeServe.sanitize_sql_like(@subject.key)}.%")
     end
 
     # The attempts that the student sent to the teacher (PracticeContest, practice/3): for a student's loader those of all
@@ -65,8 +88,8 @@ module Practice
     end
 
     def voided_revisions
-      Decision.where(kind: "void_revision_attempts", student_id: @student.id)
-              .filter_map { |d| JSON.parse(d.payload_json)["item_revision_id"] }.to_set
+      @voided_revisions ||= Course::Reads.decisions("void_revision_attempts").select { |d| d.student_id == @student.id }
+                                         .filter_map { |d| d.payload["item_revision_id"] }.to_set
     end
 
     # The tries of a serve in order, built from attempts whose latest grading is a practice try.

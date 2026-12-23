@@ -4,7 +4,7 @@ module Practice
   module Instances
     module_function
 
-    def body(instance) = JSON.parse(instance.item_revision.body_json)
+    def body(instance) = instance.item_revision.body
 
     def component(instance) = body(instance)["component"].to_s
 

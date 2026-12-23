@@ -8,8 +8,7 @@ module ChangelogHelper
 
     student = respond_to?(:acting_student) && !preview? && !changelog_off? ? acting_student : nil
     @_changelog_new = !student.nil? && begin
-      view = respond_to?(:course_view) ? course_view : Course::StudentView.new(student)
-      Changelog::Feed.student(student, view, recent: true).newer_than?(Changelog::Visits.last_seen(student))
+      Changelog::Feed.newer?(student, student_course, Changelog::Visits.last_seen(student))
     end
   end
 

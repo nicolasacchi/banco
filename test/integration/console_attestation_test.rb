@@ -107,7 +107,7 @@ class ConsoleAttestationTest < ActionDispatch::IntegrationTest
     end
 
     # an item that is no longer approvable
-    Review::Gate.stub(:check, Review::Gate::Result.new(approvable: false, reasons: [ "no blind solve" ])) do
+    Review::Gate.stub(:result, Review::Gate::Result.new(approvable: false, reasons: [ "no blind solve" ])) do
       assert(attest(newer, confirm: false).errors.any? { |e| e.include?("is not approvable") })
     end
 

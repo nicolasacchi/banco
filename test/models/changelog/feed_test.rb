@@ -147,13 +147,27 @@ class ChangelogFeedTest < ActiveSupport::TestCase
     feed = Changelog::Feed.student(@official, view)
     assert_not Changelog::Visits.visited?(@official)
     assert_equal @official.created_at, Changelog::Visits.last_seen(@official)
-    assert feed.newer_than?(Time.zone.local(2026, 11, 19, 8, 0)), "the update came after 8:00"
-    assert_not feed.newer_than?(Time.zone.local(2100, 1, 1))
     assert_equal 1, feed.new_count(Time.zone.local(2026, 11, 19, 8, 0)) - feed.entries.count { |e| e.at > Time.zone.local(2026, 11, 19, 8, 0) }
     event = Changelog::Visits.record!(@official, new_count: 2)
     assert_equal [ "changelog_viewed", @official.id, { "new" => 2 } ], [ event.kind, event.student_id, JSON.parse(event.payload_json) ]
     assert_equal event.created_at, Changelog::Visits.last_seen(@official)
     assert Changelog::Visits.visited?(@official)
+  end
+
+  test "the dot: an update of the last days is news, an older one only through a comment of his that it followed" do
+    newer = ->(since) { Changelog::Feed.newer?(@official, view, since) }
+    assert newer.(Time.zone.local(2026, 1, 1)), "the entries git holds"
+    assert_not newer.(Time.zone.local(2100, 1, 1))
+    Changelog::Entries.stub(:for, []) do
+      travel_to(20.days.ago) { revise! }
+      assert_not newer.(30.days.ago), "older than what the page lists"
+      comment_on(@official, "/topics/#{TOPIC}", "topic", at: 25.days.ago)
+      assert newer.(30.days.ago), "the topic was revised after his comment"
+      assert_not newer.(10.days.ago), "he has seen it since"
+      travel_to(1.day.ago) { revise! }
+      assert newer.(2.days.ago)
+      assert_not newer.(1.hour.ago)
+    end
   end
 
   test "the append-only ledger is not touched: reading writes no row" do

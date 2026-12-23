@@ -11,8 +11,8 @@ module Course
     # The key of the recommended subject, or nil when none is.
     def subject_key
       student = Student.official or return nil
-      decision = Decision.where(kind: KIND, student: student).order(:id).last or return nil
-      JSON.parse(decision.payload_json)["subject"].presence
+      decision = Reads.decisions(KIND).reverse_each.find { |d| d.student_id == student.id } or return nil
+      decision.payload["subject"].presence
     end
 
     # The recommended Subject, or nil.

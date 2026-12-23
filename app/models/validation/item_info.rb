@@ -26,8 +26,10 @@ module Validation
     end
 
     # The rules version a passed revision was validated under, when it is not the current one (D-149); a validation without a stored version is not compared.
-    def outdated_rules_version(revision)
-      v = revision.validations.max_by(&:seq)
+    def outdated_rules_version(revision) = outdated_rules_version_of(revision.validations.max_by(&:seq))
+
+    # The same of the revision's latest ItemValidation, or nil.
+    def outdated_rules_version_of(v)
       v.rules_version.to_s if v && v.status == "passed" && v.rules_version.present? && v.rules_version.to_s != Validation::Rules.version.to_s
     end
 

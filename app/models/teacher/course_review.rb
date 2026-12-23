@@ -5,7 +5,10 @@ module Teacher
   class CourseReview
     SkillRow = Data.define(:key, :label_it, :layer, :refs, :errors)
     Ref = Data.define(:source, :line, :fragment, :role, :text)
-    TopicRow = Data.define(:entry, :stage, :latest, :approved_revision_id, :reasons)
+    # A topic of the map as the path reads it: the row of Course::TopicStage (missing reads "da scrivere").
+    TopicRow = Data.define(:entry, :stage, :latest, :approved_revision_id, :stage_row) do
+      def reasons = stage_row.gate_reasons
+    end
     # One step of the path: the plain badge, what is missing in one line, the counts and the students' progress.
     Step = Data.define(:number, :row, :badge, :missing_it, :exercises, :open_findings, :progress) do
       def entry = row.entry
@@ -49,7 +52,7 @@ module Teacher
       @topics ||= begin
         rows = Course::TopicStage.rows(subject) || {}
         rows.values.map do |row|
-          TopicRow.new(row.topic, row.stage, row.latest, row.approved_revision_id, row.gate_reasons)
+          TopicRow.new(row.topic, row.stage, row.latest, row.approved_revision_id, row)
         end
       end
     end
@@ -145,9 +148,16 @@ module Teacher
     private
 
     def ref(r)
-      source = SyllabusSource.find_by(key: r["source"])
-      line = source && SyllabusLine.find_by(syllabus_source: source, number: r["line"])
-      Ref.new(r["source"], r["line"], r["fragment"], r["role"], line&.text)
+      Ref.new(r["source"], r["line"], r["fragment"], r["role"], programme_lines[[ r["source"], r["line"] ]])
+    end
+
+    # {[source key, line number] => text} of the programme lines the new skills cite, read together.
+    def programme_lines
+      @programme_lines ||= begin
+        refs = Array(body["skills"]).flat_map { |s| Array(s["refs"]) }
+        SyllabusLine.joins(:syllabus_source).where(syllabus_sources: { key: refs.map { |r| r["source"] }.uniq }, number: refs.map { |r| r["line"] }.uniq)
+                    .pluck("syllabus_sources.key", :number, :text).to_h { |key, number, text| [ [ key, number ], text ] }
+      end
     end
   end
 end

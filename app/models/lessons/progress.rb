@@ -67,6 +67,9 @@ module Lessons
       scope.order(:id).pluck(:id, :at)
     end
 
+    # [[id, at, lesson revision id, card, block]] of all the student's check answers, oldest first.
+    def check_places(student) = LessonEvent.where(student_id: student.id, kind: "check_answered").order(:id).pluck(:id, :at, :lesson_revision_id, :card, :block)
+
     # The CheckTry of these event ids of the student, in id order (an id that is not the student's check answer is left out).
     def check_tries(student, ids)
       LessonEvent.where(student_id: student.id, kind: "check_answered", id: ids).order(:id).map do |e|

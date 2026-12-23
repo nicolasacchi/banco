@@ -20,6 +20,37 @@ module Diagnosis
       end
     end
 
+    # The student's runs, oldest first, each with its blueprint revision and that one's graph.
+    def self.runs_of(student)
+      Reads.fetch(:runs, student.id) do
+        DiagnosisRun.where(student: student).includes(:student, :subject, blueprint_revision: %i[subject skill_graph_revision]).order(:created_at, :id).to_a
+      end
+    end
+
+    # Reads together what the plans and the events of all the student's runs need (D-428). Whoever asks for the full plan of one run needs the
+    # others too (reuse), and the pages that list the subjects ask for every run.
+    def self.preload(student)
+      Reads.fetch(:preloaded, student.id) do
+        runs = runs_of(student).reject { |run| EventLoader.voided?(run) }
+        EventLoader.preload(runs)
+        pool(runs.map(&:blueprint_revision).uniq.flat_map(&:pinned_item_revision_ids))
+        true
+      end
+    end
+
+    # {item revision id => [the revision, its instances], or nil when it is not there or its latest validation did not pass}.
+    def self.pool(ids)
+      known = Reads.fetch(:pool) { {} }
+      missing = ids.uniq.reject { |id| known.key?(id) }
+      if missing.any?
+        passed = ItemRevision.statuses(missing).select { |_, status| status == "passed" }.keys
+        revisions = ItemRevision.where(id: passed).select(:id, :item_id, :seq, :body_json).index_by(&:id)
+        stored = ItemInstance.where(item_revision_id: passed).select(:id, :item_revision_id, :display_json, :fingerprint).order(:id).group_by(&:item_revision_id)
+        missing.each { |id| known[id] = revisions[id] && [ revisions[id], stored.fetch(id, []) ] }
+      end
+      known
+    end
+
     # The plan of a blueprint revision, for `banco diagnosis simulate --subject`
     # (no student: nothing seen, nothing reused).
     def self.for_blueprint_revision(revision, seed_salt: "sim")
@@ -90,8 +121,8 @@ module Diagnosis
     # The teacher's kind_override decisions (the latest per skill) go on top of the
     # blueprint's own kind_overrides.
     def with_kind_overrides(blueprint)
-      latest = Decision.where(kind: "kind_override", subject_id: subject&.id).order(:id).each_with_object({}) do |d, map|
-        payload = JSON.parse(d.payload_json)
+      latest = Course::Reads.decisions("kind_override").select { |d| d.subject_id == subject&.id }.each_with_object({}) do |d, map|
+        payload = d.payload
         map[payload["skill"]] = { "skill" => payload["skill"], "kind" => payload["kind"], "reason_it" => payload["reason_it"] }
       end
       return blueprint if latest.empty?
@@ -113,8 +144,8 @@ module Diagnosis
     # The skills of the latest graph of another subject; parsed once while the graphs stand still.
     def foreign_skills(key)
       Reads.fetch(:foreign_skills, key) do
-        subject = Subject.find_by(key: key)
-        rev = subject && SkillGraphRevision.where(subject: subject).order(:seq).last
+        subject = Course::Reads.subject(key)
+        rev = subject && Course::State.latest_graph(subject)
         rev ? JSON.parse(rev.body_json)["skills"] : []
       end
     end
@@ -127,15 +158,12 @@ module Diagnosis
     # one read of the revisions with their verdicts, one of the instances.
     def instances(blueprint)
       ids = (blueprint["entries"].flat_map { |e| e["items"] } + Array(blueprint["descent"]).flat_map { |d| Array(d["items"]) }).uniq
-      revisions = ItemRevision.where(id: ids).includes(:validations).index_by(&:id)
-      passed = ids.filter_map { |id| revisions[id.to_i] }.select { |rev| rev.status == "passed" }
-      stored = ItemInstance.where(item_revision_id: passed.map(&:id)).select(:id, :item_revision_id, :display_json, :fingerprint)
-                           .order(:id).group_by(&:item_revision_id)
-      passed.flat_map { |rev| revision_instances(rev, stored.fetch(rev.id, [])) }
+      pool = PlanLoader.pool(ids.map(&:to_i))
+      ids.filter_map { |id| pool[id.to_i] }.flat_map { |revision, stored| revision_instances(revision, stored) }
     end
 
     def revision_instances(revision, stored = revision.instances.order(:id))
-      body = JSON.parse(revision.body_json)
+      body = revision.body
       kind = body["kind"] || "diagnosis_item"
       component = body["component"] || "number"
       # A testlet's one attempt is attributed to its first skill (D-047), so only that
@@ -170,9 +198,10 @@ module Diagnosis
     def external_states
       return {} unless @student
 
+      PlanLoader.preload(@student)
       voided = EventLoader.voided_run_ids(@student.id)
       out = {}
-      student_runs.each do |other|
+      PlanLoader.runs_of(@student).each do |other|
         next if other.subject_id == @revision.subject_id || voided.include?(other.id)
 
         PlanLoader.light_skills(other).each do |row|
@@ -184,16 +213,14 @@ module Diagnosis
       out
     end
 
-    # The student's runs, oldest first.
-    def student_runs = Reads.fetch(:runs, @student.id) { DiagnosisRun.where(student: @student).order(:created_at, :id).to_a }
-
     def seen_fingerprints
       return [] unless @student
 
-      scope = ItemServed.joins(diagnosis_event: :diagnosis_run).joins(:item_instance)
-                        .where(diagnosis_runs: { student_id: @student.id })
-      scope = scope.where.not(diagnosis_runs: { id: @run.id }) if @run
-      scope.pluck("item_instances.fingerprint")
+      served = Reads.fetch(:served_fingerprints, @student.id) do
+        ItemServed.joins(diagnosis_event: :diagnosis_run).joins(:item_instance).where(diagnosis_runs: { student_id: @student.id })
+                  .pluck("diagnosis_runs.id", "item_instances.fingerprint")
+      end
+      served.filter_map { |run_id, fingerprint| fingerprint unless run_id == @run&.id }
     end
   end
 end

@@ -36,15 +36,15 @@ module Approval
       unapproved_guests(revision).each { |skill| reasons << "the guest skill #{skill} is not in an approved graph of its subject" }
       ids = revision.pinned_item_revision_ids
       reasons << "the test pins no item" if ids.empty?
-      revisions = ItemRevision.where(id: ids).index_by(&:id)
+      revisions = ItemRevision.where(id: ids).select(:id, :item_id, :seq).index_by(&:id)
+      gates = Review::Gate.check_all(revisions.values)
       viewed = viewed_ids
       ids.each do |id|
-        item_revision = revisions[id]
-        unless item_revision
+        unless revisions.key?(id)
           reasons << "item revision #{id} does not exist"
           next
         end
-        gate = Review::Gate.check(item_revision)
+        gate = gates.fetch(id)
         reasons << "item revision #{id} is not approvable: #{gate.reasons.join('; ')}" unless gate.approvable
         reasons << "item revision #{id} was not opened in the preview" unless waive_preview || viewed.include?(id)
       end
@@ -59,31 +59,31 @@ module Approval
     def stale_pins(revision) = stale_pins_for_ids(revision.pinned_item_revision_ids)
 
     def stale_pins_for_ids(ids)
-      ItemRevision.where(id: ids).includes(item: { revisions: :validations }).filter_map do |r|
-        next unless r.status == "passed"
+      item_ids = ItemRevision.item_ids(ids)
+      books = ItemSessions.books(item_ids.values)
+      statuses = ItemRevision.statuses(books.values.flat_map { |book| book.revisions.map(&:id) })
+      item_ids.sort.filter_map do |id, item_id|
+        next unless statuses[id] == "passed"
 
-        latest = r.item.revisions.select { |x| x.status == "passed" }.max_by(&:seq)
-        { pinned: r.id, latest: latest.id } if latest && latest.id != r.id
+        latest = books.fetch(item_id).newest_passed(statuses)
+        { pinned: id, latest: latest.id } if latest && latest.id != id
       end
     end
 
     # [{revision:, rules_version:}] for each pinned revision whose latest validation passed under
     # another rules version than the current one (D-149). Informative: not a reason to refuse.
     def older_rules_pins(revision)
-      ItemRevision.where(id: revision.pinned_item_revision_ids).includes(:validations).filter_map do |r|
-        v = Validation::ItemInfo.outdated_rules_version(r)
-        { revision: r.id, rules_version: v } if v
+      ItemRevision.verdicts(revision.pinned_item_revision_ids).sort.filter_map do |id, verdict|
+        v = Validation::ItemInfo.outdated_rules_version_of(verdict)
+        { revision: id, rules_version: v } if v
       end
     end
 
     # [{revision:, skills:}] for each pinned testlet whose sub items span several skills: stored
     # before E-TESTLET-SKILLS (D-098) and still "passed", it would charge all answers to its first skill.
     def multi_skill_testlets(revision)
-      ItemRevision.where(id: revision.pinned_item_revision_ids).filter_map do |r|
-        body = JSON.parse(r.body_json)
-        next unless body["kind"] == "testlet"
-
-        skills = Array(body["sub_items"]).filter_map { |s| s["skill"] }.uniq
+      ItemRevision.where(id: revision.pinned_item_revision_ids).where("json_extract(item_revisions.body_json, '$.kind') = 'testlet'").select(:id, :body_json).filter_map do |r|
+        skills = Array(r.body["sub_items"]).filter_map { |s| s["skill"] }.uniq
         { revision: r.id, skills: skills } if skills.size > 1
       end
     end
@@ -92,7 +92,7 @@ module Approval
       Array(JSON.parse(revision.body_json)["entries"]).filter_map do |e|
         next unless e["guest_of_subject"]
 
-        owner = Subject.find_by(key: e["skill"].to_s.split(".").first)
+        owner = Course::Reads.subject(e["skill"].to_s.split(".").first)
         graph = owner && SubjectStage.approved_graph(owner)
         e["skill"] unless graph && JSON.parse(graph.body_json)["skills"].any? { |s| s["key"] == e["skill"] }
       end
@@ -115,7 +115,7 @@ module Approval
 
     # The teacher's confirmation "I saw all the questions" for this exact revision.
     def reviewed?(revision)
-      Decision.where(kind: "confirm_test_reviewed", subject_id: revision.subject_id).pluck(:payload_json).any? { |j| JSON.parse(j)["revision_id"] == revision.id }
+      Course::Reads.decisions("confirm_test_reviewed").any? { |d| d.subject_id == revision.subject_id && d.payload["revision_id"] == revision.id }
     end
   end
 end

@@ -86,7 +86,7 @@ module Teacher
     def labels
       @labels ||= begin
         course = Course::State.latest(subject)
-        graph = course && JSON.parse(course.skill_graph_revision.body_json)["skills"]
+        graph = course && Course::State.graph_skills(course)
         (Array(graph) + Array(course&.body&.dig("skills"))).to_h { |s| [ s["key"], s["label_it"] ] }
       end
     end
@@ -138,7 +138,7 @@ module Teacher
         out = {}
         Array(Course::State.latest(subject)&.body&.dig("skills")).each { |s| Array(s["errors"]).each { |e| out[e["code"]] ||= e["description_it"] } }
         ids = rows.values.filter_map(&:latest).flat_map { |r| r.body["practice"].flat_map { |p| p["items"].map { |i| i["revision"] } } }
-        ItemRevision.where(id: ids).each { |r| ItemCard.catalogue_of(JSON.parse(r.body_json)).each { |e| out[e["code"]] ||= e["description_it"] } }
+        ItemRevision.where(id: ids).select(:id, :body_json).each { |r| ItemCard.catalogue_of(r.body).each { |e| out[e["code"]] ||= e["description_it"] } }
         out
       end
     end

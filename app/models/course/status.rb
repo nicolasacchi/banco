@@ -38,20 +38,21 @@ module Course
     end
 
     def lessons(subject)
-      latest = Lesson.where(subject: subject).includes(revisions: { reviews: { agent_session: :corrections } }).filter_map(&:latest_revision)
-      { total: latest.size, unreviewed: latest.count { |r| r.counting_reviews.empty? }, sent_back: latest.count { |r| Decisions.lesson_sent_back?(r) } }
+      lessons = Lesson.where(subject: subject).to_a
+      books = LessonSessions.books(lessons)
+      latest = lessons.filter_map { |lesson| (revision = books.fetch(lesson.id).revisions.last) && [ books.fetch(lesson.id), revision ] }
+      { total: latest.size, unreviewed: latest.count { |book, revision| !book.reviewed?(revision) }, sent_back: latest.count { |_, revision| Decisions.lesson_sent_back?(revision) } }
     end
 
     def practice_items(subject)
-      items = Item.practice.where(subject: subject).includes(revisions: :validations)
-      latest = items.filter_map { |i| i.revisions.max_by(&:seq) }
-      states = latest.map { |r| (v = r.validations.max_by(&:seq)) ? v.display_status : "validating" }.tally
-      back = Teacher::SendBacks.by_revision(latest.map(&:id))
+      ids = ItemRevision.newest.joins(:item).merge(Item.practice.where(subject: subject)).pluck(:id)
+      verdicts = ItemRevision.verdicts(ids)
+      states = ids.map { |id| verdicts[id]&.display_status || "validating" }.tally
       current = Validation::Rules.version.to_s
-      { total: latest.size, passed: states["passed"].to_i, failed: states["failed"].to_i, awaiting_verifier: states["awaiting_verifier"].to_i,
+      { total: ids.size, passed: states["passed"].to_i, failed: states["failed"].to_i, awaiting_verifier: states["awaiting_verifier"].to_i,
         validating: states["validating"].to_i, error: states["error"].to_i,
-        older_rules: latest.count { |r| (v = r.validations.max_by(&:seq)) && v.status == "passed" && v.rules_version.to_s != current },
-        sent_back: latest.count { |r| back.key?(r.id) } }
+        older_rules: verdicts.values.count { |v| v.status == "passed" && v.rules_version.to_s != current },
+        sent_back: Teacher::SendBacks.by_revision(ids).size }
     end
   end
 end

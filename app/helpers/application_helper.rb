@@ -112,10 +112,10 @@ module ApplicationHelper
     end
   end
 
-  def student_course_visible?
-    view = respond_to?(:course_view) ? course_view : Course::StudentView.new(acting_student)
-    view.subjects.any?
-  end
+  def student_course_visible? = student_course.subjects.any?
+
+  # The student's course as the menu asks about it: the page's own view, else one for the whole request.
+  def student_course = respond_to?(:course_view) ? course_view : (@_student_course ||= Course::StudentView.new(acting_student))
 
   def student_diagnosis_listed? = diagnosis_open? || !Diagnosis::Warmup.complete?(acting_student)
 end

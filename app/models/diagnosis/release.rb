@@ -5,6 +5,6 @@ module Diagnosis
   module Release
     module_function
 
-    def open? = Decision.where(kind: "release_diagnosis").exists?
+    def open? = Course::Reads.decisions("release_diagnosis").any?
   end
 end

@@ -7,7 +7,9 @@ class ItemsPartBilingualTest < ActiveSupport::TestCase
     def name_it = "Inglese"
   end
   Served = Struct.new(:item_instance, :shown_order_json, :diagnosis_event_id)
-  Revision = Struct.new(:body_json)
+  Revision = Struct.new(:body_json) do
+    def body = JSON.parse(body_json)
+  end
   Instance = Struct.new(:item_revision, :hints_json, :solution_json, :display_json, :answer_json, :accept_json)
 
   ITEMS = { "choice" => "item_choice", "blank" => "item_blank" }.freeze

@@ -24,30 +24,49 @@ module Review
 
     def approvable?(revision) = check(revision).approvable
 
-    def check(revision)
-      reasons = []
-      reasons << "validation has not passed" unless revision.status == "passed"
-      reasons << review_reason(revision.reviews, revision.counting_reviews, "expert review")
-      reasons << review_reason(revision.blind_solves, revision.counting_blind_solves, "blind solve")
-      reasons.compact!
+    def check(revision) = check_all([ revision ]).fetch(revision.id)
+
+    # {revision id => Result} for many revisions (their id, item_id and seq are all it reads of them), each table read once for the whole set (D-428).
+    def check_all(revisions)
+      ids = revisions.map(&:id)
+      statuses = ItemRevision.statuses(ids)
+      books = ItemSessions.books(revisions.map(&:item_id))
+      must = ReviewFinding.must_be_disposed.where(item_revision_id: ids).order(:id).pluck(:item_revision_id, :id).group_by(&:first).transform_values { |rows| rows.map(&:last) }
       dispositions = ReviewFinding.dispositions
-      must = revision.findings.must_be_disposed.order(:id).to_a
-      open = must.reject { |f| dispositions.key?(f.id) }
-      fixes = must.select { |f| dispositions[f.id] == "fix_requested" }
+      revisions.to_h do |revision|
+        [ revision.id, result(revision, statuses[revision.id], books.fetch(revision.item_id), must.fetch(revision.id, []), dispositions) ]
+      end
+    end
+
+    def result(revision, status, book, must, dispositions)
+      reasons = []
+      reasons << "validation has not passed" unless status == "passed"
+      reasons << review_reason(book, ItemReview, revision, "expert review")
+      reasons << review_reason(book, BlindSolve, revision, "blind solve")
+      reasons.compact!
+      open = must.reject { |id| dispositions.key?(id) }
+      fixes = must.select { |id| dispositions[id] == "fix_requested" }
       reasons << "the teacher sent this revision back: a new revision is needed" if Teacher::SendBacks.sent_back?(revision)
       reasons << "#{open.size} blocker or major finding(s) without the teacher's disposition" if open.any?
       reasons << "#{fixes.size} finding(s) the teacher asked to fix: a new revision is needed" if fixes.any?
-      Result.new(approvable: reasons.empty?, reasons: reasons, open_findings: open.map(&:id))
+      Result.new(approvable: reasons.empty?, reasons: reasons, open_findings: open)
     end
 
     # The agent's side is done for a revision: a review and a blind solve exist that count (D-316: independent
     # by the true model of the session).
-    def worked?(revision) = revision.counting_reviews.any? && revision.counting_blind_solves.any?
+    def worked?(revision) = worked_ids([ revision.id ]).any?
+
+    # The ids of the revisions, among these, on which the agent's side is done; an id that does not exist is not.
+    def worked_ids(ids)
+      item_ids = ItemRevision.item_ids(ids)
+      books = ItemSessions.books(item_ids.values)
+      item_ids.select { |id, item_id| (book = books.fetch(item_id)).worked?(book.revision(id)) }.keys.to_set
+    end
 
     # nil when a row counts. The words matter: Teacher::Wording turns them into Italian.
-    def review_reason(all, counting, what)
-      return nil if counting.any?
-      return "no #{what} on this revision" unless all.exists?
+    def review_reason(book, klass, revision, what)
+      return nil if book.counting?(klass, revision)
+      return "no #{what} on this revision" unless book.filed?(klass, revision)
 
       "no independent #{what} on this revision: the session that filed it runs on the same model as an author of the item"
     end

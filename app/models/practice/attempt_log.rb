@@ -23,18 +23,30 @@ module Practice
       @shown = {}
     end
 
+    # Where a try was given, for the filters a comment asks with (Attempts::Log#hold).
+    Place = Data.define(:id, :at, :serve_id, :item_instance_id, :item)
+
+    # Reads the places of all the student's tries, and the tries behind these comments or on these exercises, together (D-428).
+    def hold(comments, item_keys)
+      @places = matching(Attempts::Filters.new).order("practice_attempts.id")
+                  .pluck("practice_attempts.id", "practice_attempts.answered_at", "practice_serves.id", "practice_serves.item_instance_id", "items.key").map { |row| Place.new(*row) }
+      wanted = item_keys.to_set
+      attempts_of(@places.select { |place| wanted.include?(place.item) || comments.any? { |comment| behind?(comment, place) } }.map(&:id))
+    end
+
     # [[id, answered_at]] of the tries that match the filters (all but the outcome), oldest first.
     def index(filters)
+      return held(filters).map { |place| [ place.id, place.at ] } if @places && filters.place_only?
+
       matching(filters).order("practice_attempts.id").pluck("practice_attempts.id", "practice_attempts.answered_at")
     end
 
     # The rows of these tries (ids), in id order; the anchor row of the comment filter is added to each.
     def rows(ids, filters)
-      attempts = load(PracticeAttempt.where(id: ids)).to_a
-      contested = contested_ids(ids)
+      attempts = attempts_of(ids)
       latest = latest_revisions(attempts.map { |a| a.practice_serve.item_instance.item_revision.item_id }.uniq)
       attempts.map do |attempt|
-        row = row_of(attempt, contested, latest)
+        row = row_of(attempt, latest)
         anchor = filters.comment && anchor_row(filters.comment.anchor, attempt)
         anchor ? row.merge(anchor_row: anchor) : row
       end
@@ -47,14 +59,13 @@ module Practice
       instance = serve.item_instance
       revision = instance.item_revision
       shown = shown_of(serve)
-      contested = contested_ids(serve.attempts.map(&:id))
       latest = latest_revisions([ revision.item_id ])
-      row = row_of(attempt, contested, latest)
+      row = row_of(attempt, latest)
       { attempt: row.merge(grading: grading_of(attempt)),
         served: served_of(serve, shown),
         instance: instance_of(attempt, instance, shown),
         events: events_of(serve),
-        tries: serve.attempts.sort_by(&:try_number).map { |a| row_of(a, contested, latest) },
+        tries: serve.attempts.sort_by(&:try_number).map { |a| row_of(a, latest) },
         draft: draft_of(serve),
         refused_inputs: Teacher::RefusedTries.practice(@student, [ serve.id ])[serve.id].to_a.map { |text, at| { text: text, at: stamp(at) } },
         comments: comments_of(serve, instance, attempt, shown, comment) }
@@ -63,6 +74,25 @@ module Practice
     private
 
     # ---- which tries
+
+    def held(filters)
+      @places.select { |place| (filters.item.nil? || place.item == filters.item) && (filters.comment.nil? || behind?(filters.comment, place)) }
+    end
+
+    # As comment_clause, on a place.
+    def behind?(comment, place)
+      return place.serve_id == comment.practice_serve_id if comment.practice_serve_id
+
+      !comment.item_instance_id.nil? && place.item_instance_id == comment.item_instance_id
+    end
+
+    # The tries of these ids with what their rows read, in id order; each read once.
+    def attempts_of(ids)
+      @attempts ||= {}
+      missing = ids - @attempts.keys
+      load(PracticeAttempt.where(id: missing)).each { |attempt| @attempts[attempt.id] = attempt } if missing.any?
+      @attempts.values_at(*ids.sort).compact
+    end
 
     def matching(filters)
       scope = PracticeAttempt.where(student_id: @student.id)
@@ -93,19 +123,28 @@ module Practice
       scope.preload(:gradings, practice_serve: [ :events, { attempts: :gradings, item_instance: { item_revision: { item: :subject } }, topic_revision: :lesson } ]).order(:id)
     end
 
-    def contested_ids(ids) = PracticeContest.where(practice_attempt_id: ids).pluck(:practice_attempt_id).to_set
+    # The student's tries that he sent to the teacher.
+    def contested_ids = @contested_ids ||= PracticeContest.where(student_id: @student.id).pluck(:practice_attempt_id).to_set
 
-    def latest_revisions(item_ids) = ItemRevision.where(item_id: item_ids).group(:item_id).maximum(:id)
+    def latest_revisions(item_ids)
+      @latest_revisions ||= {}
+      missing = item_ids - @latest_revisions.keys
+      if missing.any?
+        missing |= @attempts.values.map { |a| a.practice_serve.item_instance.item_revision.item_id } if @attempts
+        @latest_revisions.merge!(ItemRevision.where(item_id: missing).group(:item_id).maximum(:id))
+      end
+      @latest_revisions
+    end
 
     # ---- one row
 
-    def row_of(attempt, contested, latest)
+    def row_of(attempt, latest)
       serve = attempt.practice_serve
       instance = serve.item_instance
       revision = instance.item_revision
       item = revision.item
       resolution = resolutions[attempt.id]
-      grade = Instances.grade(attempt, spec_of(instance), contested_ids: contested, resolution: resolution)
+      grade = Instances.grade(attempt, spec_of(instance), contested_ids: contested_ids, resolution: resolution)
       outcome = grade&.outcome || (attempt.latest_grading ? :not_a_try : :ungraded)
       codes = grade&.resolution ? grade.codes : JSON.parse(attempt.latest_grading&.error_codes_json || "[]")
       row = { id: attempt.id, at: stamp(attempt.answered_at), subject: item.subject.key, topic: serve.topic_revision.lesson.key, skill: serve.skill_key,
@@ -117,7 +156,7 @@ module Practice
       row[:latest_revision_id] = latest[item.id] if row[:superseded]
       row[:outcome_before_contest] = Outcome.call(evidence_key: grade.key, aided: attempt.aided, near: grade.near).to_s if grade&.contested
       if grade&.resolution
-        row[:outcome_before_resolution] = Instances.grade(attempt, spec_of(instance), contested_ids: contested)&.outcome.to_s
+        row[:outcome_before_resolution] = Instances.grade(attempt, spec_of(instance), contested_ids: contested_ids)&.outcome.to_s
         row[:resolution] = grade.resolution.to_h_for_api
       end
       row[:counted] = false if grade && !counted_numbers(serve).include?(attempt.try_number)
@@ -133,9 +172,8 @@ module Practice
       @counted ||= {}
       @counted[serve.id] ||= begin
         spec = spec_of(serve.item_instance)
-        contested = contested_ids(serve.attempts.map(&:id))
         tries = serve.attempts.filter_map do |a|
-          g = Instances.grade(a, spec, contested_ids: contested, resolution: resolutions[a.id]) or next
+          g = Instances.grade(a, spec, contested_ids: contested_ids, resolution: resolutions[a.id]) or next
           ServeTry.new(a.try_number, g.outcome, g.contested)
         end
         ServeState.counted(tries).map(&:try_number)

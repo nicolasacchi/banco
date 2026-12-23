@@ -10,12 +10,13 @@ module Teacher
 
     # {revision id => [payload, ...]} for the given revisions (all when nil), oldest first.
     def by_revision(revision_ids = nil)
-      rows = Decision.where(kind: "send_back_item").order(:id).to_a.map { |d| JSON.parse(d.payload_json).merge("at" => d.created_at.utc.iso8601) }
-      rows = rows.select { |p| revision_ids.include?(p["item_revision_id"]) } if revision_ids
-      rows.group_by { |p| p["item_revision_id"] }
+      all = Course::Reads.fetch(:item_send_backs) do
+        Course::Reads.decisions("send_back_item").map { |d| d.payload.merge("at" => d.created_at.utc.iso8601) }.group_by { |p| p["item_revision_id"] }
+      end
+      revision_ids ? all.slice(*(all.keys & revision_ids)) : all
     end
 
-    def sent_back?(revision) = by_revision([ revision.id ]).key?(revision.id)
+    def sent_back?(revision) = by_revision.key?(revision.id)
 
     # What the agent sees for one item: every comment on any of its revisions.
     def for_item(item)

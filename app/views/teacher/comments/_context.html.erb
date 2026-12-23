@@ -1,6 +1,6 @@
 <%# D-380: what the teacher needs to answer this comment, on its card (D-371's `context`, in words): the revision he saw against the newest, his tries and
     his earlier comments. A comment on an exercise always says it, also when there is nothing to show («Nessun tentativo…»). His raw words are the teacher's (D-346). %>
-<% ctx = comment_context(comment) %>
+<% ctx = comment_context(comment, contexts) %>
 <% revision = ctx[:revisions][:item] || ctx[:revisions][:lesson] %>
 <% changed = revision && revision[:changed] %>
 <details class="comment-context" data-comment-context="<%= comment.id %>" data-exercise="<%= ctx[:exercise] %>" data-changed="<%= changed ? "true" : "false" %>" data-tries="<%= ctx[:n_tries] %>" data-earlier="<%= ctx[:earlier].size %>">

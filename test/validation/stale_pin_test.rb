@@ -33,10 +33,10 @@ class StalePinTest < ActionDispatch::IntegrationTest
 
   test "a pinned testlet with sub items on several skills is listed and refuses approval (D-144)" do
     assert_empty Approval::BlueprintGate.multi_skill_testlets(@blueprint)
-    rev = ItemRevision.find(@blueprint.pinned_item_revision_ids.first)
-    body = JSON.parse(rev.body_json).merge("kind" => "testlet", "sub_items" => [ { "skill" => "a.x" }, { "skill" => "a.y" } ])
-    rev.define_singleton_method(:body_json) { JSON.generate(body) }
-    ItemRevision.stub(:where, ->(*) { [ rev ] }) do
+    pinned = ItemRevision.find(@blueprint.pinned_item_revision_ids.first)
+    body = pinned.body.merge("kind" => "testlet", "sub_items" => [ { "skill" => "a.x" }, { "skill" => "a.y" } ])
+    rev = ItemRevision.create!(pinned.attributes.except("id", "created_at").merge("seq" => pinned.item.revisions.maximum(:seq) + 1, "body_json" => JSON.generate(body)))
+    @blueprint.stub(:pinned_item_revision_ids, [ pinned.id, rev.id ]) do
       assert_equal [ { revision: rev.id, skills: %w[a.x a.y] } ], Approval::BlueprintGate.multi_skill_testlets(@blueprint)
     end
   end

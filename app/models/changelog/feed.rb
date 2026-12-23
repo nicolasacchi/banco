@@ -22,6 +22,15 @@ module Changelog
       new(entries: Entries.for(:student), updates: updates, followups: groups, since: since, view: view)
     end
 
+    # Is anything of the student's page newer than +since+ (a moment)? What the dot of the menu asks on every page (D-428): the same three sources
+    # as `student(recent: true)`, without building the page. An older update counts only through a comment of his that it followed.
+    def self.newer?(student, view, since)
+      return true if Entries.for(:student).any? { |entry| entry.at > since }
+
+      updates = ContentUpdates.for_student(view, ContentUpdates.all(since: since, titles: false))
+      ContentUpdates.recent(updates).any? || Followups.for(student, view, updates).any?
+    end
+
     def self.teacher(since: nil)
       new(entries: Entries.for(:teacher), updates: ContentUpdates.all, followups: [], since: since)
     end
@@ -50,15 +59,10 @@ module Changelog
       entries.each_with_index.partition { |entry, index| index < FEATURED_ENTRIES || (since && entry.at > since) }.map { |pairs| pairs.map(&:first) }
     end
 
-    # The moments of everything on the page, to compare with the student's last visit.
-    def moments = entries.map(&:at) + updates.map(&:at) + followups.map(&:revised_at)
-
     # How many things came after +since+ (a moment): the entries by their day, the updates and the replies by their time.
     def new_count(since)
       entries.count { |e| e.at > since } + days.sum { |_, list| list.count { |u| u.at > since } } + followups.count { |f| f.revised_at > since }
     end
-
-    def newer_than?(since) = moments.any? { |at| at > since }
 
     def empty? = entries.empty? && updates.empty? && followups.empty?
   end

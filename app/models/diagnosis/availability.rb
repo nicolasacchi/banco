@@ -14,6 +14,7 @@ module Diagnosis
     end
 
     def rows
+      PlanLoader.preload(@student)
       facts = blueprints.map { |s, b| fact(s, b) }
       today = @clock.date(@clock.now)
       states = DailyPlan.availability(facts.map(&:daily), today)
@@ -43,7 +44,7 @@ module Diagnosis
 
     def fact(subject, blueprint)
       depends = JSON.parse(blueprint.body_json).fetch("depends_on_subjects", [])
-      run = DiagnosisRun.where(student: @student, subject: subject).order(:sequence).last
+      run = PlanLoader.runs_of(@student).select { |r| r.subject_id == subject.id }.max_by(&:sequence)
       return Fact.new(subject, daily(subject, depends, "not_started"), nil, false, false) unless run
       return Fact.new(subject, daily(subject, depends, "to_redo"), run, false, false) if EventLoader.voided?(run)
 

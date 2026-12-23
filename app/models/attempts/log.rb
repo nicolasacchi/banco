@@ -35,6 +35,13 @@ module Attempts
       @sources = { "practice" => Practice::AttemptLog.new(student), "diagnosis" => DiagnosisLog.new(student), "lesson" => LessonLog.new(student) }
     end
 
+    # Reads together the tries behind these comments and on their exercises (D-428), so that `list` with such a filter asks nothing more.
+    # item_keys: the exercises' keys.
+    def hold(comments, item_keys)
+      @sources.each_value { |source| source.hold(comments, item_keys) }
+      self
+    end
+
     # kinds: the kinds to list (all by default); after: a ref (the last row of the previous page) or nil.
     def list(filters = Filters.new, kinds: KINDS, after: nil, limit: DEFAULT_LIMIT)
       entries = kinds.flat_map { |kind| @sources.fetch(kind).index(filters).map { |id, at| [ at, kind, id ] } }

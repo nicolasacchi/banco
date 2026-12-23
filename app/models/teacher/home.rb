@@ -12,7 +12,11 @@ module Teacher
     CourseLine = Data.define(:approved, :total, :open, :awaiting, :in_review, :missing)
 
     def rows
-      @rows ||= Subject.order(:position).map { |s| row(s) }
+      @rows ||= begin
+        subjects = Subject.order(:position).to_a
+        read_together(subjects)
+        subjects.map { |s| row(s) }
+      end
     end
 
     def corrections = corrections_by_subject.values.sum
@@ -24,7 +28,7 @@ module Teacher
 
     def minutes = @minutes ||= Minutes.summary
 
-    def consent_recorded? = Decision.exists?(kind: "record_consent")
+    def consent_recorded? = Course::Reads.decisions("record_consent").any?
 
     def released? = Diagnosis::Release.open?
 
@@ -36,11 +40,18 @@ module Teacher
 
     private
 
+    # What the rows ask of the pinned exercises and of the topics, read once for all the subjects (D-428) and kept in Course::Reads.
+    def read_together(subjects)
+      Course::TopicStage.rows_of(subjects)
+      pinned = ItemRevision.item_ids(subjects.filter_map { |s| Course::State.latest_blueprint(s) }.flat_map(&:pinned_item_revision_ids))
+      ItemRevision.verdicts(ItemSessions.books(pinned.values).values.flat_map { |book| book.revisions.map(&:id) })
+    end
+
     # waiting: [[code, count-or-nil], ...] in the order the teacher should take them.
     def row(subject)
       info = SubjectStage.for(subject)
-      graph = SkillGraphRevision.where(subject: subject).order(:seq).last
-      blueprint = BlueprintRevision.where(subject: subject).order(:seq).last
+      graph = Course::State.latest_graph(subject)
+      blueprint = Course::State.latest_blueprint(subject)
       waiting = []
       waiting << [ :graph_to_approve, nil ] if graph && info[:graph][:approved_revision_id] != graph.id
       review = blueprint && review_for(subject)
@@ -75,9 +86,9 @@ module Teacher
     # list is the test overview's, the pinned revisions): the latest revision of each item that is
     # not a reserve item (D-125), shown without a link.
     def undisposed_without_blueprint(subject)
-      latest = Item.diagnosis.where(subject: subject).where.not(id: Item.reserve(subject).select(:id)).includes(:revisions).filter_map { |i| i.revisions.max_by(&:seq)&.id }
+      latest = Item.latest_diagnosis.fetch(subject.id, []).filter_map(&:revision_id)
       dispositions = ReviewFinding.dispositions
-      ReviewFinding.must_be_disposed.where(item_revision_id: latest).count { |f| !dispositions.key?(f.id) }
+      ReviewFinding.must_be_disposed.where(item_revision_id: latest).pluck(:id).count { |id| !dispositions.key?(id) }
     end
   end
 end

@@ -28,10 +28,11 @@ module Changelog
     def for(student, view, updates)
       return [] unless student && view && updates.any?
 
-      Comment.where(student: student, page_kind: PAGE_KINDS).includes(:subject, :lesson_revision).order(:id).filter_map do |comment|
+      by_topic = updates.group_by(&:topic)
+      Comment.where(student: student, page_kind: PAGE_KINDS).order(:id).filter_map do |comment|
         place = Comments::Place.new(comment)
         topic = place.topic_key && view.find_topic(place.topic_key)&.last or next
-        revised = updates.select { |u| u.topic == topic.key && u.at > comment.created_at }.max_by(&:at) or next
+        revised = by_topic.fetch(topic.key, []).select { |u| u.at > comment.created_at }.max_by(&:at) or next
 
         Followup.new(comment_id: comment.id, title_it: topic.title_it, revised_at: revised.at, topic: topic.key)
       end.sort_by { |f| [ -f.revised_at.to_f, -f.comment_id ] }

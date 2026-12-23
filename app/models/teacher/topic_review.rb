@@ -28,7 +28,7 @@ module Teacher
     def entry = @entry ||= Approval::TopicGate.map_entry(subject, key)
     # Outside the programme (D-324): the kind is the key's prefix.
     def extra? = key.start_with?("extra.")
-    def latest = @latest ||= lesson && lesson.topic_revisions.max_by(&:seq)
+    def latest = @latest ||= lesson && lesson.topic_revisions.order(:seq).last
     def approved_id = @approved_id ||= Course::Decisions.approved_topic_revision_id(key)
     def approved = approved_id && TopicRevision.find_by(id: approved_id)
     def approved_latest? = !latest.nil? && approved_id == latest.id
@@ -82,21 +82,20 @@ module Teacher
 
     def labels
       @labels ||= begin
-        course = CourseRevision.where(subject: subject).order(:seq).last
-        graph = course && JSON.parse(course.skill_graph_revision.body_json)["skills"]
+        course = Course::State.latest(subject)
+        graph = course && Course::State.graph_skills(course)
         (Array(graph) + Array(course&.body&.dig("skills"))).to_h { |s| [ s["key"], s["label_it"] ] }
       end
     end
 
+    # {revision id => ItemCard::Card} of every pinned item, the exercises' and the writing tasks'.
+    def pinned_cards = @pinned_cards ||= ItemCard.cards(latest.pinned_item_revision_ids)
+
     # Per skill of the topic revision: the pinned items as cards with four sample instances each.
     def skill_blocks
       @skill_blocks ||= begin
-        ids = latest.body["practice"].flat_map { |p| p["items"].map { |i| i["revision"] } }
-        revisions = ItemCard.load(ids)
-        dispositions = ReviewFinding.dispositions
-        back = SendBacks.by_revision(ids)
         latest.body["practice"].map do |p|
-          cards = p["items"].filter_map { |i| revisions[i["revision"]] }.map { |rev| ItemCard.build(rev, dispositions, back) }
+          cards = p["items"].filter_map { |i| pinned_cards[i["revision"]] }
           SkillBlock.new(p["skill"], labels[p["skill"]] || p["skill"], cards)
         end
       end
@@ -107,10 +106,7 @@ module Teacher
     def writing_cards
       @writing_cards ||= begin
         ids = latest ? latest.writing_pins.map { |pin| pin["revision"] } : []
-        revisions = ItemCard.load(ids)
-        dispositions = ReviewFinding.dispositions
-        back = SendBacks.by_revision(ids)
-        ids.filter_map { |id| revisions[id] }.map { |rev| ItemCard.build(rev, dispositions, back) }
+        ids.filter_map { |id| pinned_cards[id] }
       end
     end
 
@@ -121,8 +117,8 @@ module Teacher
     def open_findings
       @open_findings ||= begin
         ids = latest.pinned_item_revision_ids
-        found = ReviewFinding.must_be_disposed.where(item_revision_id: ids).order(:id).reject { |f| ReviewFinding.dispositions.key?(f.id) }
-        found.size
+        dispositions = ReviewFinding.dispositions
+        ReviewFinding.must_be_disposed.where(item_revision_id: ids).pluck(:id).count { |id| !dispositions.key?(id) }
       end
     end
 
