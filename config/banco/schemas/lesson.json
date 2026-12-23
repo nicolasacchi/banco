@@ -1,0 +1,4074 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "banco.lesson/1 and banco.lesson/2",
+  "description": "The parsed body of a lesson (what lesson_revisions.body_json stores), by its schema member: $defs.body1 (sections, unchanged) or $defs.body2 (cards of blocks, D-245). The lesson.md front matter is $defs.front_matter (lesson/1) or $defs.front_matter2 (violations are E-SCHEMA with path /front_matter/...).",
+  "type": "object",
+  "required": [
+    "schema"
+  ],
+  "properties": {
+    "schema": {
+      "enum": [
+        "banco.lesson/1",
+        "banco.lesson/2"
+      ]
+    },
+    "schema_version": {
+      "enum": [
+        1,
+        2
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema": {
+            "const": "banco.lesson/1"
+          }
+        },
+        "required": [
+          "schema"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/body1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema": {
+            "const": "banco.lesson/2"
+          }
+        },
+        "required": [
+          "schema"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/body2"
+      }
+    }
+  ],
+  "$defs": {
+    "skill_key": {
+      "type": "string",
+      "pattern": "^(math|italian|english|spanish|history|geography|law_economics|business|computer_science|biology|chemistry|physical_education)\\.[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "lesson_key": {
+      "type": "string",
+      "maxLength": 120,
+      "pattern": "^(ripasso|ponte|lezione|extra)\\.(math|italian|english|spanish|history|geography|law_economics|business|computer_science|biology|chemistry|physical_education)\\.[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "line",
+        "fragment",
+        "role"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fragment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "role": {
+          "enum": [
+            "taught_in",
+            "needed_by"
+          ]
+        }
+      }
+    },
+    "front_matter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "key",
+        "kind",
+        "subject",
+        "title_it",
+        "skills",
+        "refs",
+        "scope",
+        "minutes",
+        "calculator",
+        "finals_it"
+      ],
+      "properties": {
+        "schema": {
+          "const": "banco.lesson/1"
+        },
+        "key": {
+          "$ref": "#/$defs/lesson_key"
+        },
+        "kind": {
+          "enum": [
+            "ripasso",
+            "ponte",
+            "lezione",
+            "extra"
+          ]
+        },
+        "subject": {
+          "enum": [
+            "math",
+            "italian",
+            "english",
+            "spanish",
+            "history",
+            "geography",
+            "law_economics",
+            "business",
+            "computer_science",
+            "biology",
+            "chemistry",
+            "physical_education"
+          ]
+        },
+        "title_it": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/skill_key"
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "uses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/skill_key"
+          },
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ref"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "scope": {
+          "enum": [
+            "studied",
+            "integration_studied",
+            "in_progress",
+            "middle_school",
+            "not_in_prima",
+            "seconda",
+            "extra"
+          ]
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 60
+        },
+        "calculator": {
+          "type": "boolean"
+        },
+        "finals_it": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[a-z0-9-]{1,32}$"
+    },
+    "icon_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "description": "One of our icon names (config/banco/icons.yml; E-LESSON-ICON in Ruby)."
+    },
+    "role_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[a-z]+([_-][a-z]+)*$",
+      "description": "A colour role of the subject's palette (E-LESSON-ROLE in Ruby)."
+    },
+    "tag_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "A step tag of the subject (config/banco/lesson_palette.yml step_tags; E-LESSON-BLOCK in Ruby)."
+    },
+    "line": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The line of lesson.md where the block or card starts (for findings)."
+    },
+    "catalogue_code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+    },
+    "opt_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8,
+      "pattern": "^[a-z][a-z0-9]{0,7}$"
+    },
+    "id_text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text_it"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/opt_id"
+        },
+        "text_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "any_answer": {
+      "not": {
+        "type": "null"
+      }
+    },
+    "front_matter2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "key",
+        "kind",
+        "subject",
+        "title_it",
+        "goals_it",
+        "skills",
+        "refs",
+        "scope",
+        "minutes",
+        "calculator",
+        "why_it"
+      ],
+      "properties": {
+        "schema": {
+          "const": "banco.lesson/2"
+        },
+        "key": {
+          "$ref": "#/$defs/lesson_key"
+        },
+        "kind": {
+          "enum": [
+            "ripasso",
+            "ponte",
+            "lezione",
+            "extra"
+          ]
+        },
+        "subject": {
+          "enum": [
+            "math",
+            "italian",
+            "english",
+            "spanish",
+            "history",
+            "geography",
+            "law_economics",
+            "business",
+            "computer_science",
+            "biology",
+            "chemistry",
+            "physical_education"
+          ]
+        },
+        "title_it": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/skill_key"
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "uses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/skill_key"
+          },
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ref"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "scope": {
+          "enum": [
+            "studied",
+            "integration_studied",
+            "in_progress",
+            "middle_school",
+            "not_in_prima",
+            "seconda",
+            "extra"
+          ]
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 60
+        },
+        "calculator": {
+          "type": "boolean"
+        },
+        "goals_it": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "description": "1 to 3 lines of at most 12 words, each starting with a verb in bold (checked in Ruby)."
+        },
+        "why_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "2 to 4 sentences (W-LESSON-WHY)."
+        },
+        "book_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "At most 30 words; the fixed line is printed by our template."
+        },
+        "hero": {
+          "$ref": "urn:banco:schema:diagram",
+          "description": "Optional: one diagram of the lesson's subject, drawn large on the cover (A1)."
+        },
+        "glossary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "term_it",
+              "def_it"
+            ],
+            "properties": {
+              "term_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "def_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "example_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 12,
+          "description": "At most 12 terms; readability and the apparatus budget apply (1.11)."
+        },
+        "teaches_en": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "minItems": 0,
+          "maxItems": 150,
+          "description": "Target-language words the lesson teaches: outside the first 3000 words they are not W-LANG-LEVEL."
+        },
+        "teaches_es": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "minItems": 0,
+          "maxItems": 150,
+          "description": "Target-language words the lesson teaches: outside the first 3000 words they are not W-LANG-LEVEL."
+        }
+      },
+      "description": "The front matter of a lesson.md with schema banco.lesson/2 (violations are E-SCHEMA with path /front_matter/...)."
+    },
+    "check_errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "answer",
+          "message_it"
+        ],
+        "properties": {
+          "answer": {
+            "$ref": "#/$defs/any_answer"
+          },
+          "code": {
+            "$ref": "#/$defs/catalogue_code"
+          },
+          "message_it": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 8,
+      "description": "Wrong answers that teach: one message per typical error (A9). Never served to the browser."
+    },
+    "check_explain": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "Shown after a right answer or after the second wrong one. Never served up front."
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "input_before": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Text or a formula before the answer box: '$x =$'."
+    },
+    "input_after": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "answer_format": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "check_choice": {
+      "type": "object",
+      "required": [
+        "component",
+        "prompt_it",
+        "options",
+        "answer"
+      ],
+      "properties": {
+        "component": {
+          "const": "choice"
+        },
+        "prompt_it": {
+          "$ref": "#/$defs/prompt"
+        },
+        "errors": {
+          "$ref": "#/$defs/check_errors"
+        },
+        "explain_it": {
+          "$ref": "#/$defs/check_explain"
+        },
+        "answer_format_it": {
+          "$ref": "#/$defs/answer_format"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id_text"
+          },
+          "minItems": 2,
+          "maxItems": 6
+        },
+        "answer": {
+          "$ref": "#/$defs/opt_id"
+        },
+        "listen": {
+          "$ref": "#/$defs/listen"
+        },
+        "verify": {
+          "$ref": "#/$defs/verify"
+        },
+        "reachable_ok_it": {
+          "$ref": "#/$defs/reachable_ok"
+        }
+      },
+      "description": "check component choice"
+    },
+    "check_number": {
+      "type": "object",
+      "required": [
+        "component",
+        "prompt_it",
+        "answer"
+      ],
+      "properties": {
+        "component": {
+          "const": "number"
+        },
+        "prompt_it": {
+          "$ref": "#/$defs/prompt"
+        },
+        "errors": {
+          "$ref": "#/$defs/check_errors"
+        },
+        "explain_it": {
+          "$ref": "#/$defs/check_explain"
+        },
+        "answer_format_it": {
+          "$ref": "#/$defs/answer_format"
+        },
+        "input_before": {
+          "$ref": "#/$defs/input_before"
+        },
+        "input_after": {
+          "$ref": "#/$defs/input_after"
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "verify": {
+          "$ref": "#/$defs/verify"
+        },
+        "reachable_ok_it": {
+          "$ref": "#/$defs/reachable_ok"
+        },
+        "thousands": {
+          "type": "boolean"
+        }
+      },
+      "description": "check component number"
+    },
+    "check_fraction": {
+      "type": "object",
+      "required": [
+        "component",
+        "prompt_it",
+        "answer"
+      ],
+      "properties": {
+        "component": {
+          "const": "fraction"
+        },
+        "prompt_it": {
+          "$ref": "#/$defs/prompt"
+        },
+        "errors": {
+          "$ref": "#/$defs/check_errors"
+        },
+        "explain_it": {
+          "$ref": "#/$defs/check_explain"
+        },
+        "answer_format_it": {
+          "$ref": "#/$defs/answer_format"
+        },
+        "input_before": {
+          "$ref": "#/$defs/input_before"
+        },
+        "input_after": {
+          "$ref": "#/$defs/input_after"
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "mixed": {
+          "type": "boolean"
+        },
+        "verify": {
+          "$ref": "#/$defs/verify"
+        },
+        "reachable_ok_it": {
+          "$ref": "#/$defs/reachable_ok"
+        }
+      },
+      "description": "check component fraction"
+    },
+    "check_normalized_text": {
+      "type": "object",
+      "required": [
+        "component",
+        "prompt_it",
+        "answer"
+      ],
+      "properties": {
+        "component": {
+          "const": "normalized_text"
+        },
+        "prompt_it": {
+          "$ref": "#/$defs/prompt"
+        },
+        "errors": {
+          "$ref": "#/$defs/check_errors"
+        },
+        "explain_it": {
+          "$ref": "#/$defs/check_explain"
+        },
+        "answer_format_it": {
+          "$ref": "#/$defs/answer_format"
+        },
+        "input_before": {
+          "$ref": "#/$defs/input_before"
+        },
+        "input_after": {
+          "$ref": "#/$defs/input_after"
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "accept": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "verify": {
+          "$ref": "#/$defs/verify"
+        },
+        "reachable_ok_it": {
+          "$ref": "#/$defs/reachable_ok"
+        },
+        "profile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "enum": [
+                "binary",
+                "chem_formula"
+              ]
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "leading_zeros": {
+              "enum": [
+                "required",
+                "optional"
+              ]
+            }
+          },
+          "description": "Passthrough to Grading::Spec (D-268). chem_formula is a W2-2 draft."
+        },
+        "input": {
+          "enum": [
+            "bits"
+          ]
+        },
+        "contractions": {
+          "enum": [
+            "en"
+          ]
+        },
+        "formula": {
+          "enum": [
+            "sheet"
+          ],
+          "description": "D-413: the typed answer is a spreadsheet formula. Spaces and the case outside the string literals and a leading = are ignored, a literal is exact, a trailing ; or . is wrong."
+        },
+        "format": {
+          "enum": [
+            "amount_words"
+          ],
+          "description": "D-413: the typed answer is an amount in words as on a cheque: spaces around the slash are nothing and a leading or trailing euro is dropped."
+        }
+      },
+      "description": "check component normalized_text"
+    },
+    "check_matching": {
+      "type": "object",
+      "required": [
+        "component",
+        "prompt_it",
+        "left",
+        "right",
+        "answer"
+      ],
+      "properties": {
+        "component": {
+          "const": "matching"
+        },
+        "prompt_it": {
+          "$ref": "#/$defs/prompt"
+        },
+        "errors": {
+          "$ref": "#/$defs/check_errors"
+        },
+        "explain_it": {
+          "$ref": "#/$defs/check_explain"
+        },
+        "answer_format_it": {
+          "$ref": "#/$defs/answer_format"
+        },
+        "left": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id_text"
+          },
+          "minItems": 2,
+          "maxItems": 8
+        },
+        "right": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id_text"
+          },
+          "minItems": 2,
+          "maxItems": 8
+        },
+        "answer": {
+          "type": "object",
+          "minProperties": 2,
+          "maxProperties": 8,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9]{0,7}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/opt_id"
+          },
+          "description": "left id -> right id"
+        },
+        "reuse_right": {
+          "type": "boolean",
+          "description": "A classification: each category may be used by several items; drawn as rows of chips."
+        },
+        "listen": {
+          "$ref": "#/$defs/listen"
+        },
+        "verify": {
+          "$ref": "#/$defs/verify"
+        },
+        "reachable_ok_it": {
+          "$ref": "#/$defs/reachable_ok"
+        }
+      },
+      "description": "check component matching"
+    },
+    "check_span_select": {
+      "type": "object",
+      "required": [
+        "component",
+        "prompt_it",
+        "spans",
+        "answer"
+      ],
+      "properties": {
+        "component": {
+          "const": "span_select"
+        },
+        "prompt_it": {
+          "$ref": "#/$defs/prompt"
+        },
+        "errors": {
+          "$ref": "#/$defs/check_errors"
+        },
+        "explain_it": {
+          "$ref": "#/$defs/check_explain"
+        },
+        "answer_format_it": {
+          "$ref": "#/$defs/answer_format"
+        },
+        "text_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "text_en": {
+          "$ref": "#/$defs/lang_text"
+        },
+        "text_es": {
+          "$ref": "#/$defs/lang_text"
+        },
+        "spans": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8,
+                "pattern": "^s[0-9]{1,2}$"
+              },
+              "text_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "text_en": {
+                "$ref": "#/$defs/lang_text"
+              },
+              "text_es": {
+                "$ref": "#/$defs/lang_text"
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "text_it"
+                ]
+              },
+              {
+                "required": [
+                  "text_en"
+                ]
+              },
+              {
+                "required": [
+                  "text_es"
+                ]
+              }
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 12
+        },
+        "answer": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8,
+            "pattern": "^s[0-9]{1,2}$"
+          },
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "description": "A set of span ids; graded as a set."
+        },
+        "accept": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8,
+              "pattern": "^s[0-9]{1,2}$"
+            },
+            "minItems": 1,
+            "maxItems": 12,
+            "uniqueItems": true
+          },
+          "minItems": 0,
+          "maxItems": 6,
+          "description": "D-413: other sets of span ids that are right too (the key span alone, or the whole clause that holds it); each is graded as a set, like the answer."
+        },
+        "listen": {
+          "$ref": "#/$defs/listen"
+        },
+        "verify": {
+          "$ref": "#/$defs/verify"
+        },
+        "reachable_ok_it": {
+          "$ref": "#/$defs/reachable_ok"
+        }
+      },
+      "description": "check component span_select; the sentence and its spans are written in one language: text_it, text_en or text_es (D-292)",
+      "anyOf": [
+        {
+          "required": [
+            "text_it"
+          ]
+        },
+        {
+          "required": [
+            "text_en"
+          ]
+        },
+        {
+          "required": [
+            "text_es"
+          ]
+        }
+      ]
+    },
+    "check_spec": {
+      "type": "object",
+      "required": [
+        "component"
+      ],
+      "properties": {
+        "component": {
+          "enum": [
+            "choice",
+            "number",
+            "fraction",
+            "normalized_text",
+            "matching",
+            "span_select",
+            "select",
+            "tiles",
+            "ordering",
+            "amount_words"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "choice"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/check_choice"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "number"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/check_number"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "fraction"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/check_fraction"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "normalized_text"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/check_normalized_text"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "matching"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/check_matching"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "span_select"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/check_span_select"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "select"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/check_select"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "tiles"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/check_tiles"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "ordering"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/check_ordering"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "amount_words"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/check_amount_words"
+          }
+        }
+      ]
+    },
+    "check_closed": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/check_spec"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "blank": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/check_spec"
+        },
+        {
+          "properties": {
+            "component": {
+              "enum": [
+                "choice",
+                "number",
+                "fraction",
+                "normalized_text",
+                "select",
+                "amount_words"
+              ]
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false,
+      "description": "A faded step: a check that gates the steps after it (A2, A9)."
+    },
+    "b_text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "text_it"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "text"
+        },
+        "text_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Paragraphs and lists, markup v2."
+        }
+      }
+    },
+    "b_callout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "kind",
+        "text_it"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "callout"
+        },
+        "kind": {
+          "enum": [
+            "tip",
+            "warning",
+            "remember",
+            "rule"
+          ]
+        },
+        "title_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "text_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "b_math": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "math"
+        },
+        "tex": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tex"
+            ],
+            "properties": {
+              "tex": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "note_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 4
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "tex"
+          ],
+          "not": {
+            "required": [
+              "lines"
+            ]
+          }
+        },
+        {
+          "required": [
+            "lines"
+          ],
+          "not": {
+            "required": [
+              "tex"
+            ]
+          }
+        }
+      ]
+    },
+    "b_procedure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "steps"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "procedure"
+        },
+        "title_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text_it"
+            ],
+            "properties": {
+              "tag": {
+                "$ref": "#/$defs/tag_name"
+              },
+              "text_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "example_tex": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 6
+        }
+      }
+    },
+    "any_diagram_ref": {
+      "$ref": "urn:banco:schema:diagram#/$defs/any_diagram"
+    },
+    "b_cases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "cases"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "cases"
+        },
+        "title_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title_it",
+              "text_it"
+            ],
+            "properties": {
+              "title_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "icon": {
+                "$ref": "#/$defs/icon_name"
+              },
+              "tone": {
+                "$ref": "#/$defs/role_name"
+              },
+              "condition_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "text_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "example_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "diagram": {
+                "$ref": "#/$defs/any_diagram_ref"
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 4
+        }
+      }
+    },
+    "b_legend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "roles"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "legend"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role"
+            ],
+            "properties": {
+              "role": {
+                "$ref": "#/$defs/role_name"
+              },
+              "note_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "question_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 8
+        }
+      }
+    },
+    "b_example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "problem_it",
+        "steps"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "example"
+        },
+        "problem_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "do_it",
+              "why_it"
+            ],
+            "properties": {
+              "tag": {
+                "$ref": "#/$defs/tag_name"
+              },
+              "do_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "why_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "blank": {
+                "$ref": "#/$defs/blank"
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 8
+        },
+        "result_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "diagram": {
+          "$ref": "#/$defs/any_diagram_ref"
+        }
+      }
+    },
+    "b_mistake": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "wrong_it",
+        "right_it",
+        "why_it"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "mistake"
+        },
+        "group_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "wrong_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "right_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "why_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "code": {
+          "$ref": "#/$defs/catalogue_code"
+        }
+      }
+    },
+    "b_check": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/check_spec"
+        },
+        {
+          "properties": {
+            "n": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "line": {
+              "$ref": "#/$defs/line"
+            },
+            "type": {
+              "const": "check"
+            }
+          },
+          "required": [
+            "n",
+            "type"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "b_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "points_it"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "summary"
+        },
+        "points_it": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "minItems": 3,
+          "maxItems": 5
+        }
+      }
+    },
+    "b_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "schema"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "schema"
+        },
+        "schema": {
+          "$ref": "urn:banco:schema:diagram#/$defs/any_schema"
+        }
+      }
+    },
+    "b_diagram": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "diagram"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "diagram"
+        },
+        "diagram": {
+          "$ref": "#/$defs/any_diagram_ref"
+        }
+      }
+    },
+    "b_table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "header",
+        "rows"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "table"
+        },
+        "caption_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "header": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 60
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 160
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "minItems": 1,
+          "maxItems": 10
+        }
+      }
+    },
+    "b_more": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "title_it",
+        "blocks"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "more"
+        },
+        "title_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/more_block"
+          },
+          "minItems": 1,
+          "maxItems": 6
+        }
+      }
+    },
+    "exercise": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": [
+        "n",
+        "text_it"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "text_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "diagram": {
+          "$ref": "#/$defs/any_diagram_ref"
+        },
+        "check": {
+          "$ref": "#/$defs/check_closed"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/check_closed"
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "final_it": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          ]
+        },
+        "solution_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2500
+        },
+        "solution_steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "do_it",
+              "why_it"
+            ],
+            "properties": {
+              "tag": {
+                "$ref": "#/$defs/tag_name"
+              },
+              "do_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "why_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 8
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "solution_it"
+          ],
+          "not": {
+            "required": [
+              "solution_steps"
+            ]
+          }
+        },
+        {
+          "required": [
+            "solution_steps"
+          ],
+          "not": {
+            "required": [
+              "solution_it"
+            ]
+          }
+        }
+      ],
+      "not": {
+        "required": [
+          "check",
+          "checks"
+        ]
+      }
+    },
+    "b_try": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "exercises"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "try"
+        },
+        "intro_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "exercises": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exercise"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "callout",
+            "math",
+            "procedure",
+            "cases",
+            "legend",
+            "example",
+            "mistake",
+            "check",
+            "more",
+            "summary",
+            "schema",
+            "diagram",
+            "table",
+            "try",
+            "source",
+            "reveal",
+            "oral",
+            "dialogue",
+            "image",
+            "page",
+            "code"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "text"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_text"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "callout"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_callout"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "math"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_math"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "procedure"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_procedure"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "cases"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_cases"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "legend"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_legend"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "example"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_example"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "mistake"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_mistake"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "check"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_check"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "more"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_more"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "summary"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_summary"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "schema"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_schema"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "diagram"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_diagram"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "table"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_table"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "try"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_try"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "source"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_source"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "reveal"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_reveal"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "oral"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_oral"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "dialogue"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_dialogue"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "image"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_image"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "page"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_page"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "code"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_code"
+          }
+        }
+      ]
+    },
+    "more_block": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "callout",
+            "math",
+            "diagram",
+            "schema",
+            "table",
+            "procedure",
+            "image"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "text"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_text"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "callout"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_callout"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "math"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_math"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "procedure"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_procedure"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "schema"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_schema"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "diagram"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_diagram"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "table"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_table"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "image"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/b_image"
+          }
+        }
+      ]
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "id",
+        "role",
+        "level",
+        "title_it",
+        "icon",
+        "blocks"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "role": {
+          "enum": [
+            "idea",
+            "example",
+            "mistakes",
+            "try",
+            "summary"
+          ]
+        },
+        "level": {
+          "enum": [
+            "core",
+            "extra"
+          ]
+        },
+        "title_it": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "short_it": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 28,
+          "description": "A short name of the card for the map and the Avanti button (2 to 3 words); the title when absent."
+        },
+        "icon": {
+          "$ref": "#/$defs/icon_name"
+        },
+        "tone": {
+          "$ref": "#/$defs/role_name"
+        },
+        "part": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6,
+          "description": "The n of the part this card belongs to (none for extra cards)."
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        }
+      }
+    },
+    "body1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schema_version",
+        "key",
+        "kind",
+        "subject",
+        "title_it",
+        "skills",
+        "uses",
+        "refs",
+        "scope",
+        "minutes",
+        "calculator",
+        "sections",
+        "try_intro_it",
+        "exercises"
+      ],
+      "properties": {
+        "schema": {
+          "const": "banco.lesson/1"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "key": {
+          "$ref": "#/$defs/lesson_key"
+        },
+        "kind": {
+          "enum": [
+            "ripasso",
+            "ponte",
+            "lezione",
+            "extra"
+          ]
+        },
+        "subject": {
+          "enum": [
+            "math",
+            "italian",
+            "english",
+            "spanish",
+            "history",
+            "geography",
+            "law_economics",
+            "business",
+            "computer_science",
+            "biology",
+            "chemistry",
+            "physical_education"
+          ]
+        },
+        "title_it": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/skill_key"
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "uses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/skill_key"
+          },
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ref"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "scope": {
+          "enum": [
+            "studied",
+            "integration_studied",
+            "in_progress",
+            "middle_school",
+            "not_in_prima",
+            "seconda",
+            "extra"
+          ]
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 60
+        },
+        "calculator": {
+          "type": "boolean"
+        },
+        "sections": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "why_it",
+            "idea_it",
+            "example_it",
+            "mistakes_it",
+            "book_it",
+            "summary_it"
+          ],
+          "properties": {
+            "why_it": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 6000
+            },
+            "idea_it": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 6000
+            },
+            "example_it": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 6000
+            },
+            "mistakes_it": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 6000
+            },
+            "book_it": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 6000
+            },
+            "summary_it": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 6000
+            }
+          }
+        },
+        "try_intro_it": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            }
+          ]
+        },
+        "exercises": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "n",
+              "text_it",
+              "solution_it",
+              "final_it"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "text_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 800
+              },
+              "solution_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2500
+              },
+              "final_it": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "description": "The parsed body of a banco.lesson/1 lesson (unchanged)."
+    },
+    "body2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schema_version",
+        "key",
+        "kind",
+        "subject",
+        "title_it",
+        "goals_it",
+        "why_it",
+        "skills",
+        "uses",
+        "refs",
+        "scope",
+        "minutes",
+        "calculator",
+        "cards",
+        "words"
+      ],
+      "properties": {
+        "schema": {
+          "const": "banco.lesson/2"
+        },
+        "key": {
+          "$ref": "#/$defs/lesson_key"
+        },
+        "kind": {
+          "enum": [
+            "ripasso",
+            "ponte",
+            "lezione",
+            "extra"
+          ]
+        },
+        "subject": {
+          "enum": [
+            "math",
+            "italian",
+            "english",
+            "spanish",
+            "history",
+            "geography",
+            "law_economics",
+            "business",
+            "computer_science",
+            "biology",
+            "chemistry",
+            "physical_education"
+          ]
+        },
+        "title_it": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/skill_key"
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "uses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/skill_key"
+          },
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ref"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "scope": {
+          "enum": [
+            "studied",
+            "integration_studied",
+            "in_progress",
+            "middle_school",
+            "not_in_prima",
+            "seconda",
+            "extra"
+          ]
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 60
+        },
+        "calculator": {
+          "type": "boolean"
+        },
+        "goals_it": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "description": "1 to 3 lines of at most 12 words, each starting with a verb in bold (checked in Ruby)."
+        },
+        "why_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "2 to 4 sentences (W-LESSON-WHY)."
+        },
+        "book_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "At most 30 words; the fixed line is printed by our template."
+        },
+        "hero": {
+          "$ref": "urn:banco:schema:diagram",
+          "description": "Optional: one diagram of the lesson's subject, drawn large on the cover (A1)."
+        },
+        "schema_version": {
+          "const": 2
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "n",
+              "title_it"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
+              },
+              "title_it": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 80
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 6
+        },
+        "cards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/card"
+          },
+          "minItems": 1,
+          "maxItems": 18
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "core",
+            "extra"
+          ],
+          "properties": {
+            "core": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "extra": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0,
+          "maxItems": 0,
+          "description": "Reserved for free pages (release 2): empty in release 1."
+        },
+        "glossary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "term_it",
+              "def_it"
+            ],
+            "properties": {
+              "term_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "def_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "example_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 12,
+          "description": "At most 12 terms; readability and the apparatus budget apply (1.11)."
+        },
+        "teaches_en": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "minItems": 0,
+          "maxItems": 150,
+          "description": "Target-language words the lesson teaches: outside the first 3000 words they are not W-LANG-LEVEL."
+        },
+        "teaches_es": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "minItems": 0,
+          "maxItems": 150,
+          "description": "Target-language words the lesson teaches: outside the first 3000 words they are not W-LANG-LEVEL."
+        }
+      },
+      "description": "The parsed body of a banco.lesson/2 lesson (what lesson_revisions.body_json stores): cards of typed blocks. Text fields hold the source markup, parsed again where drawn."
+    },
+    "lang_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Target-language text (a key ending in _en, _es or _la); at most 12 words in running sentences (E-READ target-language set)."
+    },
+    "target_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^[a-z0-9][a-z0-9_.:-]{0,47}$",
+      "description": "A stored target id of a diagram's select set, as the type names it ('c1.nucleoid'); the student's page only ever sees tN."
+    },
+    "short_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "An id inside a block (a speaker, a hotspot)."
+    },
+    "year": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5,
+      "pattern": "^-?[1-9][0-9]{0,3}$",
+      "description": "A year as an integer string; negative = a.C.; '0' does not exist."
+    },
+    "verify": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fn"
+      ],
+      "properties": {
+        "fn": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40,
+          "pattern": "^[a-z_]+\\.[a-z_0-9]+$"
+        },
+        "args": {
+          "type": "object",
+          "maxProperties": 6,
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      },
+      "description": "Truth at authoring time (D-268): Ruby calls the registered function and refuses the check (E-LESSON-VERIFY) when the answer, or the answer of a coded wrong answer, disagrees. Always dropped from the served body (L1)."
+    },
+    "reachable_ok": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "One Italian sentence saying why the figure's reachable values do not give the answer away (L5); shown to the reviewer and the teacher, never served."
+    },
+    "listen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "text_en": {
+          "$ref": "#/$defs/lang_text"
+        },
+        "text_es": {
+          "$ref": "#/$defs/lang_text"
+        }
+      },
+      "description": "The text a listen check reads aloud, behind 'Mostra il testo' (A8): exactly one of text_en and text_es.",
+      "anyOf": [
+        {
+          "required": [
+            "text_en"
+          ]
+        },
+        {
+          "required": [
+            "text_es"
+          ]
+        }
+      ]
+    },
+    "check_select": {
+      "type": "object",
+      "required": [
+        "component",
+        "prompt_it",
+        "diagram",
+        "targets",
+        "pick",
+        "answer"
+      ],
+      "properties": {
+        "component": {
+          "const": "select"
+        },
+        "prompt_it": {
+          "$ref": "#/$defs/prompt"
+        },
+        "errors": {
+          "$ref": "#/$defs/check_errors"
+        },
+        "explain_it": {
+          "$ref": "#/$defs/check_explain"
+        },
+        "answer_format_it": {
+          "$ref": "#/$defs/answer_format"
+        },
+        "verify": {
+          "$ref": "#/$defs/verify"
+        },
+        "reachable_ok_it": {
+          "$ref": "#/$defs/reachable_ok"
+        },
+        "diagram": {
+          "$ref": "urn:banco:schema:diagram#/$defs/any_diagram",
+          "description": "The check's own figure, of a type that declares target sets (x-banco-targets); drawn in mode select with neutral targets (L3)."
+        },
+        "targets": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[a-z_]+$"
+        },
+        "pick": {
+          "enum": [
+            "one",
+            "many"
+          ]
+        },
+        "answer": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/target_id"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "accept": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/target_id"
+            },
+            "minItems": 1,
+            "maxItems": 12,
+            "uniqueItems": true
+          },
+          "minItems": 0,
+          "maxItems": 6,
+          "description": "D-413: other sets of targets that are right too (the part and the whole it belongs to); each is graded as a set, like the answer. With pick one, a set of one target is already right when it is a member of answer."
+        }
+      },
+      "description": "check component select: tap zones of a drawing (WAVE2 2.11). pick one: any one member of answer is right; many: exactly the set answer."
+    },
+    "check_tiles": {
+      "type": "object",
+      "required": [
+        "component",
+        "prompt_it",
+        "tiles",
+        "answer"
+      ],
+      "properties": {
+        "component": {
+          "const": "tiles"
+        },
+        "prompt_it": {
+          "$ref": "#/$defs/prompt"
+        },
+        "errors": {
+          "$ref": "#/$defs/check_errors"
+        },
+        "explain_it": {
+          "$ref": "#/$defs/check_explain"
+        },
+        "answer_format_it": {
+          "$ref": "#/$defs/answer_format"
+        },
+        "verify": {
+          "$ref": "#/$defs/verify"
+        },
+        "reachable_ok_it": {
+          "$ref": "#/$defs/reachable_ok"
+        },
+        "tiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/opt_id"
+              },
+              "text_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "text_en": {
+                "$ref": "#/$defs/lang_text"
+              },
+              "text_es": {
+                "$ref": "#/$defs/lang_text"
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "text_it"
+                ]
+              },
+              {
+                "required": [
+                  "text_en"
+                ]
+              },
+              {
+                "required": [
+                  "text_es"
+                ]
+              }
+            ]
+          },
+          "minItems": 3,
+          "maxItems": 10
+        },
+        "answer": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/opt_id"
+          },
+          "minItems": 2,
+          "maxItems": 10
+        },
+        "accept": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/opt_id"
+            },
+            "minItems": 2,
+            "maxItems": 10
+          },
+          "minItems": 0,
+          "maxItems": 6
+        },
+        "builds": {
+          "enum": [
+            "sentence"
+          ],
+          "description": "D-310: the tiles build a sentence, so the fixed words say \"La tua frase\" and \"Le parole\"; without it they are neutral (\"La tua risposta\", \"Le tessere\": facts, symbols, words)."
+        }
+      },
+      "description": "check component tiles: build a sentence from tiles (WAVE2 2.11); distractors are the tiles outside the answer; graded as a sequence."
+    },
+    "check_ordering": {
+      "type": "object",
+      "required": [
+        "component",
+        "prompt_it",
+        "items",
+        "answer"
+      ],
+      "properties": {
+        "component": {
+          "const": "ordering"
+        },
+        "prompt_it": {
+          "$ref": "#/$defs/prompt"
+        },
+        "errors": {
+          "$ref": "#/$defs/check_errors"
+        },
+        "explain_it": {
+          "$ref": "#/$defs/check_explain"
+        },
+        "answer_format_it": {
+          "$ref": "#/$defs/answer_format"
+        },
+        "verify": {
+          "$ref": "#/$defs/verify"
+        },
+        "reachable_ok_it": {
+          "$ref": "#/$defs/reachable_ok"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id_text"
+          },
+          "minItems": 3,
+          "maxItems": 8
+        },
+        "answer": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/opt_id"
+          },
+          "minItems": 3,
+          "maxItems": 8
+        }
+      },
+      "description": "check component ordering: put items in order (WAVE2 2.11); graded as a sequence."
+    },
+    "check_amount_words": {
+      "type": "object",
+      "required": [
+        "component",
+        "prompt_it",
+        "amount"
+      ],
+      "properties": {
+        "component": {
+          "const": "amount_words"
+        },
+        "prompt_it": {
+          "$ref": "#/$defs/prompt"
+        },
+        "errors": {
+          "$ref": "#/$defs/check_errors"
+        },
+        "explain_it": {
+          "$ref": "#/$defs/check_explain"
+        },
+        "answer_format_it": {
+          "$ref": "#/$defs/answer_format"
+        },
+        "verify": {
+          "$ref": "#/$defs/verify"
+        },
+        "reachable_ok_it": {
+          "$ref": "#/$defs/reachable_ok"
+        },
+        "amount": {
+          "$ref": "urn:banco:schema:diagram#/$defs/num"
+        }
+      },
+      "description": "check component amount_words: write an amount in words; NumWords builds the accepted forms and the typical wrong ones (W2-2 draft).",
+      "x-banco-draft": true
+    },
+    "source_part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text_it"
+      ],
+      "properties": {
+        "text_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "plain_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "marks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text_it",
+              "role"
+            ],
+            "properties": {
+              "text_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "role": {
+                "$ref": "#/$defs/role_name"
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 6
+        }
+      }
+    },
+    "b_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "kind",
+        "title_it",
+        "parts"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "source"
+        },
+        "kind": {
+          "enum": [
+            "legal",
+            "written",
+            "iconographic",
+            "material"
+          ]
+        },
+        "title_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "open": {
+          "enum": [
+            "plain",
+            "original"
+          ]
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source_part"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "author_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "year": {
+          "$ref": "#/$defs/year"
+        },
+        "about_year": {
+          "$ref": "#/$defs/year"
+        },
+        "for_whom_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "where_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "translation": {
+          "enum": [
+            "simplified",
+            "full",
+            "original"
+          ]
+        },
+        "original": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "guide": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "span_it",
+              "note_it"
+            ],
+            "properties": {
+              "span_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "note_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 6
+        },
+        "compare": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "parts"
+          ],
+          "properties": {
+            "title_it": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "parts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/source_part"
+              },
+              "minItems": 1,
+              "maxItems": 4
+            },
+            "author_it": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "year": {
+              "$ref": "#/$defs/year"
+            },
+            "about_year": {
+              "$ref": "#/$defs/year"
+            },
+            "for_whom_it": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "where_it": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "translation": {
+              "enum": [
+                "simplified",
+                "full",
+                "original"
+              ]
+            },
+            "original": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1500
+            },
+            "guide": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "span_it",
+                  "note_it"
+                ],
+                "properties": {
+                  "span_it": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "note_it": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                }
+              },
+              "minItems": 0,
+              "maxItems": 6
+            }
+          }
+        }
+      },
+      "description": "A source: a legal text with its plain version (W2-1), a historical source (W2-2 draft half). Counts as a visual (1.8). Every part's text is an exact substring of the imported reference (E-QUOTE-REF)."
+    },
+    "b_reveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "reveal"
+        },
+        "prompt_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "answer_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "year": {
+          "$ref": "#/$defs/year"
+        },
+        "who_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "situation_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "text_it",
+              "then_it"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/opt_id"
+              },
+              "text_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "then_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "real": {
+                "type": "boolean"
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 4
+        },
+        "real_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "description": "An ungraded reveal (WAVE2 2.10): a flip card with a question and its answer, or the crossroads with options. Served: teaching content (L8), read aloud only once shown (L10).",
+      "anyOf": [
+        {
+          "required": [
+            "prompt_it",
+            "answer_it"
+          ]
+        },
+        {
+          "required": [
+            "situation_it",
+            "options",
+            "real_it"
+          ]
+        }
+      ]
+    },
+    "b_oral": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "question_it",
+        "outline",
+        "answer",
+        "model_it"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "oral"
+        },
+        "question_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "outline": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id_text"
+          },
+          "minItems": 3,
+          "maxItems": 7
+        },
+        "answer": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/opt_id"
+          },
+          "minItems": 3,
+          "maxItems": 7
+        },
+        "errors": {
+          "$ref": "#/$defs/check_errors"
+        },
+        "connectives": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "model_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 900,
+          "x-banco-withheld": true,
+          "description": "Withheld (L6): served only by the check endpoint after the outline is right or the second try."
+        }
+      },
+      "description": "The oral rehearsal (WAVE2 2.10): a question, an outline to put in order (graded as an ordering), the connectives and terms to say, then the model answer. No microphone, nothing recorded."
+    },
+    "b_dialogue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "title_it",
+        "speakers",
+        "lines"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "dialogue"
+        },
+        "title_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "speakers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/short_id"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12
+              },
+              "voice": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "transcript": {
+          "enum": [
+            "shown",
+            "hidden"
+          ]
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "speaker",
+              "gloss_it"
+            ],
+            "properties": {
+              "speaker": {
+                "$ref": "#/$defs/short_id"
+              },
+              "text_en": {
+                "$ref": "#/$defs/lang_text"
+              },
+              "text_es": {
+                "$ref": "#/$defs/lang_text"
+              },
+              "gloss_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "text_en"
+                ]
+              },
+              {
+                "required": [
+                  "text_es"
+                ]
+              }
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 12
+        }
+      },
+      "description": "A scripted dialogue in the target language (WAVE2 2.6), every line with its Italian gloss one tap away. Counts as a visual in english and spanish lessons."
+    },
+    "b_image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "file",
+        "alt_it",
+        "source_it",
+        "license",
+        "author",
+        "source_url"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "image"
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "alt_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "caption_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "source_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "license": {
+          "enum": [
+            "pd",
+            "cc0",
+            "cc-by-4.0",
+            "cc-by-sa-4.0",
+            "cc-by-3.0",
+            "cc-by-sa-3.0"
+          ]
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "source_url": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 300,
+          "pattern": "^https://"
+        },
+        "text_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "hotspots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "x",
+              "y",
+              "label_it"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/short_id"
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "label_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "note_it": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "tour": {
+          "type": "boolean"
+        }
+      },
+      "description": "A licensed photo (WAVE2 2.7): at most 2 per lesson, 300 KB. W2-2 draft: it needs the lesson_assets migration.",
+      "x-banco-draft": true
+    },
+    "b_page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "page",
+        "revision"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "page"
+        },
+        "page": {
+          "type": "string",
+          "pattern": "^[a-z_]+\\.[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 80,
+          "description": "The key of a free page (SUBJECT.slug); the subject is the lesson's."
+        },
+        "revision": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "const": "latest"
+            }
+          ],
+          "description": "A page revision id. `latest` is resolved to an integer at submit and stored as that integer, like a topic pin."
+        },
+        "caption_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      },
+      "description": "A free page (release 2, D-290): a sandboxed interactive scene on its own origin, embedded in an extra card beside a still visual. Served: the poster, the caption, the page's own texts and a button; the iframe loads only on a click. Never counted for a skill state."
+    },
+    "b_code": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "type",
+        "lang",
+        "text"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "type": {
+          "const": "code"
+        },
+        "lang": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "The language of the program: `vb` (Visual Basic) and nothing else for now (E-LESSON-CODE-LANG). The schema leaves the value open so that a wrong one gets its own code."
+        },
+        "title_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "description": "The whole program, newlines and indentation kept (a YAML `|` block). At most 60 lines of 90 characters, no tab (four spaces), as lesson2.types.code says (E-LESSON-CODE-SIZE, E-LESSON-CODE-TAB). The button «Copia» copies exactly this."
+        },
+        "input_it": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 1,
+          "maxItems": 60,
+          "description": "What S types while the program runs, one entry per line, in order. At most 12 entries of 40 characters."
+        },
+        "output": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "description": "The screen as it looks at the end of the run, newlines kept (a YAML `|` block). At most 30 lines of 90 characters, no tab."
+        },
+        "note_it": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "description": "A whole program in a monospaced box (release 2, D-329): indentation kept, scrolls sideways on a phone and never wraps, a button «Copia» that copies the text exactly, then «Scrivi:» with the input lines and «Sullo schermo vedi:» with the expected output. Never graded, outside the word counts, served whole."
+    }
+  },
+  "unevaluatedProperties": false
+}

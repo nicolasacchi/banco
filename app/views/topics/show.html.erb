@@ -1,0 +1,74 @@
+<% content_for :title, topic_title(@topic) %>
+<% offered = @topic.title_paired? || @intro_tr.present? || @topic.skills.any? { |skill| course_view.label_translation(skill) } || @writing.translations? %>
+<% skill_states = @topic.skills.map { |skill| course_view.state(skill) } %>
+<% done_count = skill_states.count { |s| Practice::Today::DONE.include?(s.state) } %>
+<main class="page course topic-page" style="--subject: var(--accent-<%= @subject_view.subject.key %>, var(--soft-primary))" <%= tr_scope_attrs(offered, topic: @topic) %>>
+  <%= ui_page_header(topic_title_html(@topic), back: [ @subject_view.subject.name_it, spath("/subjects/#{@subject_view.subject.key}") ], &tr_actions(offered)) %>
+  <p class="topic-meta cluster">
+    <%= subject_chip(@subject_view.subject.key) %>
+    <span><%= t("topic.kind.#{@topic.kind}") %></span>
+    <% if @topic.extra? %><span id="extra-badge"><%= ui_pill(t("topic.extra_badge"), :muted) %></span><% end %>
+    <%= ui_tag(t("topic.minutes", n: @topic.minutes), icon: "clock-minutes") %>
+  </p>
+  <% if draft? %><%= ui_notice :info, t("draft.notice"), html: { id: "draft-notice" } %><% end %>
+  <% if @programme.any? %>
+    <section class="programme-box" aria-label="<%= t("topic.programme_title") %>">
+      <ul class="plain" id="programme">
+        <% @programme.each do |ref| %><li><%= t("topic.programme", line: ref["line"], fragment: ref["fragment"]) %></li><% end %>
+      </ul>
+    </section>
+  <% end %>
+  <% if @intro %><p id="intro" lang="<%= @topic.lang %>"><%= @intro %></p><%= tr_node(@intro_tr, tag: :p) if @intro_tr %><% end %>
+
+  <ol class="topic-steps" aria-label="<%= t("topic.steps") %>">
+    <li class="topic-step card<%= ' action' unless @read %>" id="step-lesson" data-comment-anchor="step_lesson" data-state="<%= @read ? 'done' : 'todo' %>">
+      <div class="step-head">
+        <span class="step-number" aria-hidden="true">1</span>
+        <h2 class="card-title"><%= ui_icon("step-lesson") %> <%= t("topic.step_lesson") %></h2>
+        <% if @read %>
+          <span class="pill success" id="lesson-read"><%= ui_icon("check") %><%= t("topic.lesson_read") %></span>
+        <% else %>
+          <%= ui_pill(t("topic.lesson_unread"), :muted) %>
+        <% end %>
+      </div>
+      <a class="button<%= ' secondary' if @read %>" id="lesson-link" href="<%= spath("/topics/#{@topic.key}/lesson") %>"><%= t("topic.lesson") %></a>
+    </li>
+    <li class="topic-step card" id="step-practice" data-state="<%= done_count == skill_states.size && skill_states.any? ? 'done' : 'todo' %>">
+      <%# D-397: the step's own point is its heading line; the skill rows below are points of their own, so no two names in the list start the same way. %>
+      <div class="step-head" data-comment-anchor="step_practice">
+        <span class="step-number" aria-hidden="true">2</span>
+        <h2 class="card-title"><%= ui_icon("step-practice") %> <%= t("topic.step_practice") %></h2>
+        <% if skill_states.any? %>
+          <%= ui_pill(t("topic.practice_progress", done: done_count, total: skill_states.size), done_count == skill_states.size ? :success : (done_count.positive? ? :info : :muted)) %>
+        <% end %>
+      </div>
+      <p id="close-rule"><%= t("practice.close_rule") %></p>
+      <p class="muted"><%= t("topic.step_practice_hint") %></p>
+      <ul class="skills topic-skills" id="skills" aria-label="<%= t("topic.skills") %>">
+        <% @topic.skills.each_with_index do |skill, i| %>
+          <% state = course_view.state(skill) %>
+          <li class="skill" data-skill="<%= skill %>" data-state="<%= state.state %>" data-comment-anchor="skill:<%= i + 1 %>">
+            <div class="skill-main">
+              <span class="skill-name"><span <%= tag.attributes(lang: @topic.lang) if course_view.label_translation(skill) %>><%= course_view.label(skill) %></span><% if (italian = course_view.label_translation(skill)) %><%= tr_node(italian) %><% end %></span>
+              <span class="topic-why"><%= Practice::Messages.why_it(state.why) %></span>
+              <% missing = Practice::Messages.missing_it(state.why) %>
+              <% if missing %><span class="topic-why topic-missing"><%= missing %></span><% end %>
+              <%= recover_note_once(state.state) %>
+            </div>
+            <div class="skill-side">
+              <span class="topic-meta"><%= ui_pill(Practice::Messages.skill_state_it(state), skill_state_tone(state.state)) %></span>
+              <a class="button small" href="<%= spath("/topics/#{@topic.key}/practice/#{skill}") %>"><%= t("topic.practise") %></a>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    </li>
+  </ol>
+  <%# D-407: the writing tasks of the topic, after the exercises; never part of the topic's completion. %>
+  <%= render "topics/writing", block: @writing, topic: @topic if @writing.any? %>
+  <%# D-372: a done topic has its schema, the summary card of the lesson at a glance. %>
+  <% if schema_open?(@topic) %>
+    <p class="topic-schema button-row" id="topic-schema"><a class="button secondary" id="schema-link" href="<%= schema_href(@topic.key) %>"><%= ui_icon("map") %> <%= t("schemas.topic_link") %></a></p>
+  <% end %>
+  <%= render "course/question", topic: @topic.key, lesson_revision_id: @topic.lesson_revision.id %>
+</main>

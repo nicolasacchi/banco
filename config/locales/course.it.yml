@@ -1,0 +1,284 @@
+# Texts of the course and practice pages (Phase 1b, A9.4). The meaning is fixed by the spec; the
+# wording may be polished. Short sentences, no italics, no capitals for emphasis, no emoji.
+it:
+  today:
+    title: "Oggi"
+    nothing: "Per ora non c'è altro da fare qui."
+    entry:
+      title: "Test d'ingresso"
+      title_warmup: "Riscaldamento"
+      not_open: "Il test non è ancora aperto. Il docente ti dice quando."
+      warmup: "Se vuoi, prova i comandi. È facoltativo e ci vogliono pochi minuti."
+      warmup_again: "Hai già fatto la prova dei comandi. Se vuoi, puoi rifarla: è facoltativa."
+      warmup_optional: "Vuoi provare i comandi prima?"
+      warmup_optional_link: "Riscaldamento, facoltativo"
+      all_done: "Hai fatto tutte le materie. Bravo."
+      done_line: "Già fatte: %{subjects}."
+      done_results: "Vedi i risultati"
+    resume: "Riprendi"
+    now: "Ora"
+    start: "Comincia"
+    suggestions: "Per oggi"
+    later: "Dopo"
+    # D-399: on the suggestion of the subject the teacher recommends, shown first.
+    focus: "Il docente ti consiglia di cominciare da qui."
+    reason:
+      to_recover: "Dal test è risultata da ripassare: %{skill}."
+      to_learn: "Nella diagnosi è risultata da imparare: %{skill}."
+      to_review: "La sapevi, ora vacilla: %{skill}."
+      course_next: "È il prossimo argomento del corso."
+      resume: "L'avevi lasciato a metà: riprendi da qui."
+    closed: "Per ora qui non c'è niente da fare. Intanto studia sul libro secondo l'orario."
+    # Oggi, «Riprendi» card: one line, the most useful thing missing to close the topic (D-340).
+    close_line:
+      exercises:
+        one: "Per chiuderlo: in %{skill} fai ancora un esercizio giusto senza aiuto."
+        other: "Per chiuderlo: in %{skill} fai ancora %{count} esercizi giusti senza aiuto."
+  # D-378: a skill (a topic) the entry test showed and nothing since moved; the same words on the subject list, the topic page, the practice page and the counters.
+  # Not one of the engine's states (those are `states`, which test/lib/practice/rules_test.rb pins to Rules::STATES).
+  state_known: "Già sapevi"
+  states:
+    not_seen: "Non ancora vista"
+    to_recover: "Dal test: da ripassare"
+    to_learn: "Da imparare"
+    in_study: "In studio"
+    demonstrated: "Dimostrata"
+    consolidated: "Consolidata"
+    to_review: "Da ripassare"
+  why:
+    not_seen: "Non l'hai ancora provata."
+    seed_demonstrated: "Già sapevi: l'hai dimostrato nel test d'ingresso del %{date}."
+    seed_implied: "Non serviva verificarla: hai dimostrato un'abilità che la usa."
+    seed_to_recover: "Dal test d'ingresso: da ripassare."
+    seed_to_learn: "Nella diagnosi: da imparare."
+    in_study: "Corrette senza aiuto: %{n} su 3."
+    demonstrated: "Dimostrata il %{date}: 3 esercizi giusti senza aiuto."
+    consolidated: "Consolidata il %{date}: l'hai rifatta giusta dopo più di due settimane."
+    to_review: "Un errore senza aiuto il %{date}: servono 2 corrette per tornare %{previous}."
+  subjects:
+    title: "Materie"
+    all: "Tutte le materie"
+  # Educazione civica (D-345): a view over topics of other subjects, by the nuclei of the Linee guida.
+  civics:
+    title: "Educazione civica"
+    badge: "Obbligatoria · in più materie"
+    card_line: "Argomenti di altre materie, per temi."
+    count:
+      one: "%{count} argomento"
+      other: "%{count} argomenti"
+    intro: "Educazione civica è obbligatoria. I suoi argomenti sono dentro le altre materie: qui li trovi raccolti."
+    nuclei:
+      constitution:
+        title: "Costituzione"
+        intro: "Le regole della Repubblica: i principi, i diritti e doveri, le istituzioni, l'Unione europea."
+      sustainability:
+        title: "Sviluppo economico e sostenibilità"
+        intro: "Risorse, ambiente, patrimonio, salute e denaro: come si vive e si produce senza consumare il futuro."
+      digital:
+        title: "Cittadinanza digitale"
+        intro: "Stare in rete in sicurezza: dati, diritti, rispetto degli altri, fonti."
+  # Where S is (D-326): mandatory topics (the programme) and optional ones (fuori programma), done out of all, and the state of the entry test.
+  progress:
+    # Honest progress (D-367): what the entry test showed, what the exercises did, the time still to study in hours; never a percentage.
+    required:
+      one: "Obbligatori: %{count} argomento"
+      other: "Obbligatori: %{count} argomenti"
+    required_none: "Obbligatori: nessuno"
+    optional: "Facoltativi: %{total}. Già sapevi: %{known}. Fatti con gli esercizi: %{exercises}."
+    known: "Già sapevi: %{count}"
+    exercises_done: "Fatti con gli esercizi: %{count}"
+    section_exercises: "Con gli esercizi: %{count}"
+    time_left:
+      one: "Da studiare ancora: circa %{count} ora"
+      other: "Da studiare ancora: circa %{count} ore"
+    time_left_less: "Da studiare ancora: meno di un'ora"
+    time_left_none: "Non resta niente da studiare."
+    correct_exercises:
+      one: "Esercizi giusti: %{count}"
+      other: "Esercizi giusti: %{count}"
+    entry_label: "Test d'ingresso"
+    entry:
+      done: "fatto"
+      unfinished: "da finire"
+      todo: "da fare"
+    entry_results: "Vedi i risultati"
+    filter_label: "Quali argomenti vedere"
+    filter_all: "Tutti"
+    filter_missing: "Solo quello che manca"
+    nothing_missing: "Qui non manca niente. Bravo."
+    today:
+      title: "I tuoi progressi"
+      link: "Vedi le materie"
+  subject:
+    topics: "Obbligatori · programma"
+    no_topic: "Dal test: da ripassare, ancora senza argomento: %{skills}."
+    extra_topics: "Facoltativi · fuori programma"
+    extra_intro: "Argomenti in più, fuori dal programma. Li apri quando vuoi: gli esercizi sono facoltativi."
+  topic:
+    kind:
+      ripasso: "Ripasso di prima"
+      ponte: "Base che serve"
+      lezione: "Programma di seconda"
+      extra: "Argomento facoltativo"
+    extra_badge: "Fuori programma"
+    status:
+      todo: "Da fare"
+      in_progress: "In corso"
+      done: "Fatto"
+      known: "Già sapevi"
+    before: "Prima conviene fare: %{topic}"
+    programme: "Dal programma, riga %{line}: «%{fragment}»"
+    tag_recover: "Dal test: da ripassare"
+    tag_review: "Da ripassare"
+    # The first time a tag shows on a page (D-348): what it means, in one line.
+    recover_note:
+      to_recover: "Vuol dire che nel test d'ingresso questa parte non era sicura: si chiude con gli esercizi."
+      to_review: "Vuol dire che l'avevi capita, ma di recente hai sbagliato: si chiude con gli esercizi."
+    minutes: "%{n} minuti"
+    lesson: "Leggi la lezione"
+    lesson_read: "Lezione letta"
+    lesson_unread: "Da leggere"
+    step_lesson: "Lezione"
+    step_practice: "Esercizi"
+    practice_progress: "%{done} su %{total}"
+    step_practice_hint: "Scegli un'abilità ed esercitati."
+    steps: "I due passi"
+    programme_title: "Dal programma"
+    skills: "Che cosa eserciti"
+    practise: "Esercitati"
+    to_subject: "Torna alla materia"
+    draft: "Bozza"
+  lesson:
+    sections:
+      why_it: "Perché ti serve"
+      idea_it: "L'idea in breve"
+      example_it: "Esempio svolto"
+      mistakes_it: "Errori da evitare"
+      try: "Prova tu"
+      book_it: "Sul libro"
+      summary_it: "In sintesi"
+    exercise: "Esercizio %{n}"
+    solution_title: "Soluzione"
+    loading_solution: "Un momento."
+    error: "Non riesco a mostrare la soluzione. Riprova."
+    back: "Torna all'argomento"
+    try: "Fai l'esercizio sul foglio, poi controlla."
+    show_solution: "Mostra la soluzione"
+  practice:
+    paper: "Il procedimento sul foglio, qui solo il risultato."
+    close_rule: "Per chiudere l'argomento: in ogni abilità, 3 esercizi giusti senza aiuto, almeno 2 da scrivere, abbinare o mettere in ordine."
+    # What a skill not yet demonstrated still needs (D-340), from the fold's why.
+    missing:
+      exercises:
+        one: "Ti manca un esercizio giusto senza aiuto."
+        other: "Ti mancano %{count} esercizi giusti senza aiuto."
+      # Hard to guess (DEMONSTRATE_MIN_LOW_GUESS): a written answer, an ordering or a matching of 4 rows or more; never «longer».
+      long:
+        one: "Ti manca un esercizio giusto senza aiuto, da scrivere, abbinare o mettere in ordine: quelli a scelta si possono indovinare e non bastano."
+        other: "Ti mancano %{count} esercizi giusti senza aiuto, da scrivere, abbinare o mettere in ordine: quelli a scelta si possono indovinare e non bastano."
+      long_among:
+        one: "Uno deve essere da scrivere, abbinare o mettere in ordine: quelli non si possono indovinare."
+        other: "%{count} devono essere da scrivere, abbinare o mettere in ordine: quelli non si possono indovinare."
+    # D-390: every exercise of the skill is «Fatto» and the skill is still not shown: what to do, in one line.
+    all_done:
+      plain:
+        one: "Hai fatto tutti gli esercizi. Per chiudere ne serve ancora uno giusto senza aiuto: premi «%{next}», ne arriva uno nuovo."
+        other: "Hai fatto tutti gli esercizi. Per chiudere ne servono ancora %{count} giusti senza aiuto: premi «%{next}», ne arrivano di nuovi."
+      long:
+        one: "Hai fatto tutti gli esercizi. Per chiudere ne serve ancora uno giusto da scrivere, abbinare o mettere in ordine: premi «%{next}», ne arriva uno nuovo."
+        other: "Hai fatto tutti gli esercizi. Per chiudere ne servono ancora %{count} giusti da scrivere, abbinare o mettere in ordine: premi «%{next}», ne arrivano di nuovi."
+    submit: "Controlla"
+    hint: "Mostra un aiuto (%{n} di %{total})"
+    solution: "Mostrami la soluzione"
+    correct: "Corretto."
+    correct_aided: "Corretto, con un aiuto."
+    accents_note: "Attento agli accenti."
+    unrecognised: "Non è ancora giusta. Leggi l'aiuto e riprova."
+    unrecognised_no_hint: "Non è ancora giusta. Riprova."
+    form: "La forma della risposta non è quella richiesta: rileggi la consegna e riprova."
+    second_wrong: "Non è ancora giusta. Guarda la soluzione, poi prova un esercizio simile."
+    near_miss: "Controlla come l'hai scritta: forse c'è un errore di battitura."
+    undetermined: "Non riesco a correggere questa risposta da solo: la vedrà il docente."
+    contest_note: "Pensi di avere ragione? Premi «Per me va bene così»: l'esercizio si chiude e lo guarda il docente."
+    contest_button: "Per me va bene così"
+    contested: "Ho mandato la tua risposta al docente. Intanto ecco la soluzione: confrontala con la tua."
+    same_answer: "È la stessa risposta di prima: cambiala, oppure chiedi un aiuto."
+    near_typo: "Ci sei quasi: controlla come l'hai scritta, forse c'è un errore di battitura."
+    near_one_word: "Ci sei quasi: manca una parola, oppure ce n'è una in più."
+    era_swap: "Il numero dell'anno va bene, ma controlla se è prima di Cristo (a.C.) o dopo Cristo (d.C.)."
+    # D-363: after a try that is not right on an item with rows, how many were right (never which)
+    rows_right: "Giuste: %{right} su %{total}."
+    full_sentence_note: "Bastava scrivere solo le parole che mancano: %{part}."
+    # D-386: a right number written with a unit word the exercise itself uses
+    unit_word_note: "Il numero è giusto. La prossima volta scrivi solo il numero, senza «%{word}»."
+    # D-358: the line above an exercise that declares a typical error the student made lately; the item's own message follows.
+    reminder_label: "Ricorda:"
+    try_this: "Prova questo"
+    try_this_reason: "Un esercizio simile, per lo stesso errore."
+    after_solution: "Prova un esercizio simile"
+    next: "Un altro esercizio"
+    back: "Torna all'argomento"
+    not_counted: "Questo esercizio non conta per dimostrare l'abilità."
+    reseen: "Questo esercizio l'hai già visto: non conta per dimostrare l'abilità."
+    # D-348, D-366: the exercise is of the same kind as the one before (the rule keeps the student on an item until one is right without help).
+    same_item: "Ti propongo un esercizio simile: per passare al prossimo ne serve uno giusto."
+    # D-348: every exercise of the skill was seen, none is open: nothing is served on its own and the teacher is told (practice_pool_exhaustions).
+    exhausted: "Hai visto tutti gli esercizi di questa abilità. Ne stiamo preparando altri."
+    exhausted_note: "Puoi rifare un esercizio dalla lista: non conta per dimostrare l'abilità."
+    # D-366: every skill of the topic is demonstrated: the page says so instead of serving another exercise; it speaks of this topic only.
+    topic_done:
+      title: "Hai finito questo argomento!"
+      offer: "Vuoi farne un altro? Eccolo:"
+      next: "Vai al prossimo argomento"
+      today: "Torna a Oggi"
+      schema: "Vedi lo schema"
+    closed: "Questo esercizio è chiuso: scegline un altro."
+    # D-377: the topic was revised while an exercise of it was open: the answer is not graded and the new version of the exercise comes with this line.
+    replaced: "Questo esercizio è stato aggiornato: eccolo nella versione nuova."
+    loading: "Un momento."
+    saving: "Controllo la risposta."
+    empty: "Scrivi prima una risposta."
+    blocked: "Non riesco a salvare ora. Riprovo da solo, non perdi la risposta."
+    error: "Qualcosa non ha funzionato. Ricarica la pagina."
+    skill_now: "Ora questa abilità è: %{state}."
+    hints_title: "Aiuti"
+    right: "Giusto"
+    nearly: "Quasi giusto"
+    earlier: "La risposta di prima"
+    right_note: "Giusto, con una nota"
+    clean_of: "Senza aiuto: %{n} su 3"
+    leave: "Esci"
+    hint_n: "Aiuto %{n}"
+    solution_title: "Soluzione"
+    final: "Risultato"
+    skill: "Abilità"
+    exercise: "Esercizio"
+    skip: "Salta"
+    exercises: "Esercizi"
+    exercises_count: "%{done} fatti su %{total}"
+    exercises_count_one: "1 fatto su %{total}"
+    # D-378: the topic is done (the exercises were not needed, or all are): the list says so instead of «0 fatti su 3».
+    exercises_topic_known: "Questo argomento lo sapevi già"
+    exercises_topic_done: "Argomento fatto"
+    status_optional: "Facoltativo"
+    exercise_n: "Esercizio %{n}"
+    status_todo: "Da fare"
+    status_done: "Fatto"
+    status_finished: "Finito"
+    status_finished_solution: "Finito: con la soluzione"
+    status_contested: "Mandato al docente"
+    status_unfinished: "Da finire"
+    done_group: "Già fatti (%{n})"
+    status_opened: "Aperto"
+    now: "Adesso"
+    redo: "Rifai"
+    draft_restored: "Ho ripreso quello che avevi scritto."
+  question:
+    button: "Non ho capito"
+    label: "Che cosa non ti è chiaro? (facoltativo, una riga)"
+    sent: "Fatto: il docente lo vedrà."
+    send: "Invia"
+    close: "Chiudi"
+    error: "Non sono riuscito a inviarlo. Riprova."
+  draft:
+    notice: "Bozza in prova: il docente non l'ha ancora approvata. Puoi provarla lo stesso."

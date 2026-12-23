@@ -1,0 +1,77 @@
+<% content_for :title, t("teacher.practice.title", subject: @subject.name_it) %>
+<main class="page wide">
+  <%= ui_page_header t("teacher.practice.title", subject: @subject.name_it) %>
+  <%= render "teacher/student_picker" %>
+  <% progress = @progress %>
+  <% if !progress.present? %>
+    <%= ui_notice :info, t("teacher.practice.no_student"), html: { id: "practice-no-student" } %>
+  <% else %>
+    <p class="hint"><%= t("teacher.practice.intro", student: student_name(progress.student)) %></p>
+    <% if progress.rows.empty? %>
+      <%= ui_notice :info, t("teacher.practice.no_course") %>
+    <% end %>
+    <% progress.topics.each do |topic| %>
+      <section class="topic-progress"  data-topic="<%= topic.topic %>" data-status="<%= topic.status %>">
+        <h2><a href="<%= teacher_topic_path(key: @subject.key, topic: topic.topic) %>"><%= topic.topic %></a>
+          <span class="hint">· <%= t("topic.status.#{topic.status}") %> · <%= t("teacher.course.stage.#{topic.stage}") %></span></h2>
+        <% line = lesson_progress_line(progress.student, progress.rows[topic.topic]&.latest) %>
+        <% if line %><p class="hint lesson-line" data-lesson-line><%= line %></p><% end %>
+        <% topic.skills.each do |row| %>
+          <article class="card skill-progress" data-skill="<%= row.skill %>" data-state="<%= row.state %>">
+            <% tone = { "demonstrated" => :success, "in_study" => :info, "to_revisit" => :nearly }.fetch(row.state.to_s, :muted) %>
+            <div class="cluster skill-head">
+              <h3><a href="<%= with_student(teacher_practice_skill_path(key: @subject.key, skill: row.skill)) %>"><%= row.label_it %></a> <span class="key">(<%= row.skill %>)</span></h3>
+              <span class="pill <%= tone %>"><strong data-state-label><%= t("states.#{row.state}") %></strong></span>
+            </div>
+            <p class="skill-why"><%= row.why_it %></p>
+            <p class="hint">
+              <%= t("teacher.practice.counts", tries: t("teacher.practice.tries", count: row.counts[:tries]), serves: t("teacher.practice.serves", count: row.counts[:serves]), unaided: t("teacher.practice.unaided", count: row.counts[:correct_unaided]), aided: t("teacher.practice.aided", count: row.counts[:correct_aided]), wrong: t("teacher.practice.wrong", count: row.counts[:wrong])) %>
+              · <%= t("teacher.practice.unrecognised", count: row.counts[:unrecognised]) %>
+              · <%= t("teacher.practice.hints", count: row.counts[:hints]) %>
+              · <%= t("teacher.practice.solutions", count: row.counts[:solutions_requested]) %>
+              · <%= minutes_text(row.minutes) %>
+              · <%= row.last_at ? t("teacher.practice.last", at: teacher_time(row.last_at)) : t("teacher.practice.never") %>
+            </p>
+            <% if row.pool_exhausted_at %><p class="hint pool-exhausted" data-pool-exhausted><%= t("teacher.practice.pool_exhausted", at: teacher_time(row.pool_exhausted_at)) %></p><% end %>
+            <% translation = progress.translation_line(row.skill) %>
+            <% if translation %><p class="hint translation-opened" data-translation-opened><%= translation %></p><% end %>
+            <% if row.seed %><p class="hint"><%= t("teacher.practice.seed", state: t("states.#{row.seed.state}")) %></p><% end %>
+            <% if row.typical.any? %>
+              <ul class="plain typical">
+                <% row.typical.each do |e| %><li data-code="<%= e.code %>"><strong><%= e.code %></strong> (<%= e.count %>)<% if e.description_it %>: <%= e.description_it %><% end %></li><% end %>
+              </ul>
+            <% end %>
+          </article>
+        <% end %>
+      </section>
+    <% end %>
+
+    <% if progress.without_topic.any? %>
+      <section id="practice-without-topic">
+        <h2><%= t("teacher.practice.without_topic") %></h2>
+        <ul class="plain"><% progress.without_topic.each do |key, label, state| %><li data-skill="<%= key %>"><%= label %> <span class="key">(<%= key %>)</span> · <%= t("states.#{state}") %></li><% end %></ul>
+      </section>
+    <% end %>
+
+    <section id="practice-questions">
+      <h2><%= t("teacher.practice.questions") %></h2>
+      <% if progress.questions.empty? %>
+        <p class="hint"><%= t("teacher.practice.no_questions") %></p>
+      <% else %>
+        <ul class="plain questions">
+          <% progress.questions.each do |q| %>
+            <li data-question>
+              <%= teacher_time(q.at) %> · <%= q.topic %>
+              <% if q.section %> · <%= t("teacher.topic.section.#{q.section}", default: q.section) %><% end %>
+              <% if q.card_label %> · <span data-card><%= q.card_label %></span><% end %>
+              <% if q.exercise %> · <%= t("teacher.topic.review.exercise", n: q.exercise) %><% end %>
+              <% if q.text_it.present? %>
+                <br><% if reader_only? %><span class="hint" data-hidden-text><%= t("teacher.practice.text_teacher_only") %></span><% else %><q data-question-text><%= q.text_it %></q><% end %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+  <% end %>
+</main>

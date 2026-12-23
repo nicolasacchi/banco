@@ -1,0 +1,87 @@
+module Diagnosis
+  # The list of subjects on the student's Diagnosi screen: for each, its state in
+  # words (B-11), whether it can be started now, and which ones the screen
+  # proposes. The rules (dependencies; no daily cap, D-294) are DailyPlan's; this reads
+  # the runs of the student and hands DailyPlan its facts.
+  class Availability
+    Row = Data.define(:subject, :label_key, :label_args, :startable, :suggested, :done, :status, :run_id)
+
+    def self.for(student, clock: Clock.new) = new(student, clock).rows
+
+    def initialize(student, clock)
+      @student = student
+      @clock = clock
+    end
+
+    def rows
+      facts = blueprints.map { |s, b| fact(s, b) }
+      today = @clock.date(@clock.now)
+      states = DailyPlan.availability(facts.map(&:daily), today)
+      proposed = false
+      by_key = facts.to_h { |f| [ f.daily.key, f ] }
+      states.map do |key, availability|
+        f = by_key.fetch(key)
+        # A sitting that closed today leaves the rest of the subject for tomorrow.
+        startable = availability[:state] == :to_do && f.daily.status != "completed" && !f.closed_today
+        # The screen proposes the sittings in progress and the first subject to begin.
+        suggested = startable && (f.daily.status == "in_progress" || !proposed)
+        proposed ||= suggested
+        label_key, args = label(f, availability, by_key)
+        Row.new(subject: f.subject, label_key: label_key, label_args: args, startable: startable, suggested: suggested,
+                done: f.daily.status == "completed", status: f.daily.status, run_id: f.run&.id)
+      end
+    end
+
+    Fact = Data.define(:subject, :daily, :run, :checking, :closed_today)
+
+    private
+
+    # The subjects that have a blueprint for this student, with it, looked up once.
+    def blueprints
+      Subject.order(:position).filter_map { |s| (b = Conductor.blueprint_for(@student, s)) && [ s, b ] }
+    end
+
+    def fact(subject, blueprint)
+      depends = JSON.parse(blueprint.body_json).fetch("depends_on_subjects", [])
+      run = DiagnosisRun.where(student: @student, subject: subject).order(:sequence).last
+      return Fact.new(subject, daily(subject, depends, "not_started"), nil, false, false) unless run
+      return Fact.new(subject, daily(subject, depends, "to_redo"), run, false, false) if EventLoader.voided?(run)
+
+      conductor = Conductor.new(run)
+      state = conductor.state
+      # A run held open for pending answers, or one whose next move is to close, has nothing left to ask: for the list it is done (D-298).
+      status = if conductor.completed? then "completed"
+      elsif state.open_sitting then "in_progress"
+      elsif state.sittings.any? then "continue_next_day"
+      else "not_started"
+      end
+      dates = state.sittings.map { |s| @clock.date(s.started_at) }
+      seconds = state.sittings.group_by { |s| @clock.date(s.started_at) }.transform_values { |ss| ss.sum { |s| state.sitting_counted_seconds(s) } }
+      daily = DailyPlan::Subject.new(key: subject.key, depends_on: depends, status: status,
+                                     sittings_closed: status == "completed" ? [ state.sittings.count(&:closed_at), 1 ].max : state.sittings.count(&:closed_at), sitting_dates: dates,
+                                     counted_seconds_by_date: seconds)
+      checking = status == "completed" && PlanLoader.light_skills(run).any? { |r| r[:state] == "pending" }
+      last = state.sittings.last
+      closed_today = status == "continue_next_day" && last&.closed_at && @clock.date(last.closed_at) == @clock.date(@clock.now)
+      Fact.new(subject, daily, run, checking, closed_today ? true : false)
+    end
+
+    def daily(subject, depends, status)
+      DailyPlan::Subject.new(key: subject.key, depends_on: depends, status: status, sittings_closed: 0, sitting_dates: [],
+                             counted_seconds_by_date: {})
+    end
+
+    def label(fact, availability, by_key)
+      case availability[:state]
+      when :done then [ fact.checking ? "diagnosis.states.done_checking" : "diagnosis.states.done", {} ]
+      when :after_dependency
+        names = availability[:waiting_for].map { |k| by_key[k]&.subject&.name_it || k }
+        [ "diagnosis.states.after_dependency", { subjects: names.to_sentence } ]
+      when :continue_next_day then [ "diagnosis.states.continue_next_day", {} ]
+      else
+        key = { "in_progress" => "paused", "continue_next_day" => "continue_next_day", "to_redo" => "to_redo" }.fetch(fact.daily.status, "to_do")
+        [ "diagnosis.states.#{key}", {} ]
+      end
+    end
+  end
+end

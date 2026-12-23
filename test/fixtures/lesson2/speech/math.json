@@ -1,0 +1,128 @@
+{
+  "pitagora": [
+    {
+      "lang": "it",
+      "text": "Pitagora, per equivalenza"
+    },
+    {
+      "lang": "it",
+      "text": "Due quadrati uguali, di lato a più b. Dentro ci sono sempre gli stessi quattro triangoli. Premi Passo avanti."
+    },
+    {
+      "lang": "it",
+      "text": "Passo 1. Quattro triangoli e il quadrato sull'ipotenusa. Una figura di geometria. Il quadrato PQRS. Il triangolo rettangolo PEH. Il triangolo rettangolo QFE. Il triangolo rettangolo RGF. Il triangolo rettangolo SHG. Il quadrato EFGH, con la scritta «c al quadrato». Il segmento PE: «a». Il segmento PH: «b». Il segmento EF: «c». L'angolo in E è retto. In evidenza: il quadrato EFGH."
+    }
+  ],
+  "settore": [
+    {
+      "lang": "it",
+      "text": "Il settore circolare e il suo arco"
+    },
+    {
+      "lang": "it",
+      "text": "Un settore è la parte di cerchio tra due raggi. Il suo arco è un pezzo della circonferenza."
+    },
+    {
+      "lang": "it",
+      "text": "Una figura di geometria. La circonferenza di centro O, per il punto A, tratteggiata. Il settore circolare di centro O, tra i punti A e B, con la scritta «S». L'arco AB della circonferenza di centro O, con la scritta «l». Il segmento OA: «r = 6». Il segmento OB: «r». Un angolo in O (AOB): «60°»."
+    }
+  ],
+  "parallele": [
+    {
+      "lang": "it",
+      "text": "Rette parallele e una trasversale"
+    },
+    {
+      "lang": "it",
+      "text": "Le due rette r e s sono parallele. La trasversale t le taglia. Gli angoli alfa e beta sono uguali."
+    },
+    {
+      "lang": "it",
+      "text": "Una figura di geometria. La retta AB, con la scritta «r». La retta CD, con la scritta «s». La retta TU, con la scritta «t». Un angolo in P (APT): «α». Un angolo in Q (CQP): «β». Sono uguali gli angoli in P e in Q. I segmenti AB e CD sono paralleli."
+    }
+  ],
+  "isoscele": [
+    {
+      "lang": "it",
+      "text": "Il triangolo rettangolo isoscele"
+    },
+    {
+      "lang": "it",
+      "text": "Due lati hanno lo stesso segno: sono uguali. I due angoli con due archetti sono uguali."
+    },
+    {
+      "lang": "it",
+      "text": "Una figura di geometria. Il triangolo rettangolo ABC, con la scritta «T». Il segmento AB: «4». Il segmento AC: «4». Il segmento BC: «4 radice di 2». Sono uguali i segmenti AB e AC. L'angolo in A è retto. Un angolo in B (ABC). Un angolo in C (BCA). Sono uguali gli angoli in B e in C."
+    }
+  ],
+  "altezza": [
+    {
+      "lang": "it",
+      "text": "L'altezza di un triangolo ottuso"
+    },
+    {
+      "lang": "it",
+      "text": "L'altezza cade fuori dal triangolo: si prolunga la base."
+    },
+    {
+      "lang": "it",
+      "text": "Una figura di geometria. Il triangolo ABC. L'altezza CH sulla base AB, ad angolo retto in H, con la scritta «h». Il segmento AB: «b = 6 cm»."
+    }
+  ],
+  "corda": [
+    {
+      "lang": "it",
+      "text": "La corda e i raggi"
+    },
+    {
+      "lang": "it",
+      "text": "Una corda unisce due punti della circonferenza. I raggi sono tutti uguali."
+    },
+    {
+      "lang": "it",
+      "text": "Una figura di geometria. La circonferenza di centro O, per il punto A. La corda AB, con la scritta «corda». Il segmento OA. Il segmento OB. Il segmento OC, con la scritta «r». Sono uguali i segmenti OA, OB e OC. Un angolo in O (AOB): «φ»."
+    }
+  ],
+  "talete": [
+    {
+      "lang": "it",
+      "text": "Talete: una parallela a un lato"
+    },
+    {
+      "lang": "it",
+      "text": "La retta DE è parallela a BC. Divide i lati AB e AC in parti uguali. Premi Passo avanti per vedere il triangolo piccolo."
+    },
+    {
+      "lang": "it",
+      "text": "Passo 1. Il triangolo e la parallela. Una figura di geometria. Il triangolo rettangolo ABC. Il triangolo rettangolo ADE. Il segmento AD: «4». Il segmento DB: «4». Il segmento AE: «3». Il segmento EC: «3». Sono uguali i segmenti AD e DB. Sono uguali i segmenti AE e EC. L'angolo in A è retto. I segmenti DE e BC sono paralleli."
+    }
+  ],
+  "parabola": [
+    {
+      "lang": "it",
+      "text": "Una parabola con i suoi punti"
+    },
+    {
+      "lang": "it",
+      "text": "La parabola y uguale x al quadrato meno 4 x più 3 taglia l'asse x in 1 e in 3. Il vertice è in apri parentesi 2 meno 1 chiudi parentesi."
+    },
+    {
+      "lang": "it",
+      "text": "Un piano cartesiano: la x va da −1 a 6, la y da −2 a 6. C'è la curva di equazione y uguale x al quadrato meno 4 x più 3, tra x = −1 e x = 6. C'è il punto (1, 0) sulla curva. C'è il punto (3, 0) sulla curva. C'è il punto (2, −1) sulla curva, V."
+    }
+  ],
+  "retta-parabola": [
+    {
+      "lang": "it",
+      "text": "Una retta e una parabola"
+    },
+    {
+      "lang": "it",
+      "text": "La parabola sale di due: la retta resta dov'è. Premi Passo avanti."
+    },
+    {
+      "lang": "it",
+      "text": "Passo 1 (La retta e la parabola). Un piano cartesiano: la x va da −1 a 6, la y da −2 a 8. C'è la curva retta, di equazione y uguale 0,5 x più 1, tra x = −1 e x = 6. C'è la curva parabola, di equazione y uguale x al quadrato meno 4 x più 3, tra x = −1 e x = 6. Passo 2 (La parabola sale di due). Un piano cartesiano: la x va da −1 a 6, la y da −2 a 8. C'è la curva retta, di equazione y uguale 0,5 x più 1, tra x = −1 e x = 6. C'è la curva di equazione y uguale x al quadrato meno 4 x più 3, tra x = −1 e x = 6. C'è la curva nuova, di equazione y uguale x al quadrato meno 4 x più 5, tra x = −1 e x = 6."
+    }
+  ]
+}

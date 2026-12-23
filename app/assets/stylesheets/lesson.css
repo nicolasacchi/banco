@@ -1,0 +1,941 @@
+/*
+ * The lesson of version 2 (R2, A10): cards, the lesson map, blocks, diagrams, checks, print.
+ * Calm: one idea per card, colour roles with an icon, no red and no green for right and wrong, ink on cream.
+ * Every size is in em of .l2 (1rem = 20 px by default, never under 18), so the teacher's preview box can scale
+ * the text on its own. The colours of roles come from lesson_roles.css (generated from the palette).
+ */
+@font-face { font-family: "Banco Digits"; font-weight: 400; font-display: swap; unicode-range: U+0030-0039; src: url("/vendor/katex@0.19.0/fonts/KaTeX_SansSerif-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Banco Digits"; font-weight: 700; font-display: swap; unicode-range: U+0030-0039; src: url("/vendor/katex@0.19.0/fonts/KaTeX_SansSerif-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Banco Digits"; font-weight: 800; font-display: swap; unicode-range: U+0030-0039; src: url("/vendor/katex@0.19.0/fonts/KaTeX_SansSerif-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Banco Symbols"; font-weight: 400; font-display: swap; unicode-range: U+2260; src: url("/vendor/banco-symbols@1/banco-symbols-400.woff2") format("woff2"); }
+@font-face { font-family: "Banco Symbols"; font-weight: 700; font-display: swap; unicode-range: U+2260; src: url("/vendor/banco-symbols@1/banco-symbols-700.woff2") format("woff2"); }
+@font-face { font-family: "Banco Symbols"; font-weight: 800; font-display: swap; unicode-range: U+2260; src: url("/vendor/banco-symbols@1/banco-symbols-700.woff2") format("woff2"); }
+.l2 { font-family: "Banco Digits", "Atkinson Hyperlegible", "Banco Symbols", Verdana, "Segoe UI", system-ui, sans-serif; font-size: 1rem; line-height: 1.6; color: var(--text); text-align: left; position: relative; --radius: 1.2em; --pad: clamp(1em, 4vw, 2.2em); --rule: var(--line); --soft: color-mix(in srgb, var(--surface) 70%, var(--bg)); }
+.l2 *, .l2 *::before, .l2 *::after { box-sizing: border-box; }
+.l2 [hidden] { display: none !important; }
+.l2 em, .l2 i, .l2 cite { font-style: normal; }
+.l2 p { margin: 0.5em 0; }
+.l2 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.l2 .ic { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.l2 button, .l2 .button { font: inherit; }
+.l2 .button { min-height: 2.75em; display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; text-decoration: none; border-radius: 0.7em; padding: 0.45em 1.1em; }
+.l2 .button.small { min-height: 2.4em; padding: 0.3em 0.8em; }
+.l2 .hint { color: var(--muted); }
+
+
+/* the frame: one slim top bar (title, card counter, notices chip, icon buttons), the thin positional bar, shell, bottom bar */
+.l2 { --m1: var(--r-math-left-fg); --m1-bg: var(--r-math-left-tint); --m1-mark: var(--r-math-left-mark); --m2: var(--r-math-right-fg); --m2-bg: var(--r-math-right-tint); --m2-mark: var(--r-math-right-mark);
+  --x: var(--r-math-unknown-fg); --xfill: var(--r-math-unknown-mark); --num: var(--r-math-known-fg); --brass: #c79a38; --brass-dark: #8a6119; --metal: #1d3b5c;
+  --soft-primary: color-mix(in srgb, var(--primary) 13%, var(--surface)); --paper: color-mix(in srgb, var(--surface) 55%, var(--bg)); --card-shadow: 0 1px 0 rgba(60, 45, 10, 0.05), 0 0.7em 1.7em -0.8em rgba(60, 45, 10, 0.3); }
+@media not print { [data-theme="dark"] .l2, .l2-box[data-theme="dark"] .l2 { --metal: #8fb0d9; --card-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 0.9em 2em -0.9em rgba(0, 0, 0, 0.7); } }
+body.student:has(.l2-top) { background-image: linear-gradient(rgba(38, 58, 92, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(38, 58, 92, 0.06) 1px, transparent 1px); background-size: 1.3rem 1.3rem; }
+[data-theme="dark"] body.student:has(.l2-top) { background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px); }
+/* in a lesson the layout's own notices and menu fold into the bar (a chip and a "Menu" button) */
+body.student:has(.l2-top) #student-menu, body.student:has(.l2-top) .topbar, body.student:has(.l2-top) #trial-notice, body.student:has(.l2-top) #draft-notice, body.student:has(.l2-top) .l2-back { display: none; }
+.lesson2-page { margin: 0 auto; padding: 0 1rem 5.5rem; max-width: 100rem; }
+.l2-top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); border-bottom: 1px solid var(--rule); backdrop-filter: blur(8px); margin: 0 -1rem 1rem; padding: 0.35em 1rem 0; }
+.l2-top-in { display: flex; align-items: center; gap: 0.6em; max-width: 80em; margin: 0 auto; }
+.l2-brand { width: 2.3em; height: 2.3em; border-radius: 0.7em; background: var(--primary); color: var(--primary-text); display: grid; place-items: center; flex: none; }
+.l2-brand .ic { width: 1.4em; height: 1.4em; }
+.l2-titles { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; flex: 1; }
+.l2-titles small { font-size: 0.75em; color: var(--muted); font-weight: 700; }
+.l2-titles strong { font-size: 0.95em; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.l2-counter { margin: 0; font-weight: 800; font-size: 0.9em; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.l2-chip { display: inline-flex; align-items: center; gap: 0.3em; font-size: 0.78em; font-weight: 800; padding: 0.15em 0.7em; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); white-space: nowrap; }
+.l2-chip .ic { width: 1em; height: 1em; }
+.l2-tools { display: flex; gap: 0.35em; }
+.l2-ibtn { min-height: 2.4em; min-width: 2.4em; padding: 0 0.5em; border-radius: 0.7em; border: 2px solid var(--rule); background: var(--surface); color: var(--text); cursor: pointer; font: inherit; font-size: 0.85em; font-weight: 700; position: relative; }
+.l2-ibtn:hover { border-color: var(--primary); }
+.l2-ib { display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; }
+.l2-ibl { display: none; }
+.l2-ibtn:focus-visible::after { content: attr(title); position: absolute; top: calc(100% + 0.3em); right: 0; z-index: 30; background: var(--text); color: var(--bg); padding: 0.2em 0.7em; border-radius: 0.5em; white-space: nowrap; font-size: 0.9em; }
+.l2-progress { display: flex; gap: 0.2em; max-width: 80em; margin: 0.35em auto 0; padding-bottom: 0.4em; }
+.l2-progress span { flex: 1; height: 0.3em; border-radius: 0.2em; background: var(--rule); transition: background 0.3s; }
+.l2-progress span.seen { background: color-mix(in srgb, var(--primary) 45%, var(--rule)); }
+.l2-progress span.now { background: var(--primary); }
+.l2-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5em; max-width: 80em; margin: 0 auto; }
+.l2-sidemap { display: none; }
+@media (min-width: 1100px) {
+  .l2-shell { grid-template-columns: 16em minmax(0, 1fr); }
+  .l2-sidemap { display: block; position: sticky; top: 4.6em; align-self: start; max-height: calc(100vh - 6em); overflow: auto; padding-right: 0.5em; }
+  .l2 .l2-mapbtn { display: none; }
+  .l2-ibl { display: inline; }
+  .l2-ibtn { padding: 0 0.8em; }
+}
+.l2-menulist { list-style: none; padding: 0; display: grid; gap: 0.5em; margin: 0.6em 0; }
+.l2-menulist .button { width: 100%; justify-content: flex-start; }
+.l2-stage { min-width: 0; min-height: 60vh; }
+.l2-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 0.5em; padding: 0.5em 1rem; background: color-mix(in srgb, var(--bg) 94%, transparent); border-top: 1px solid var(--rule); backdrop-filter: blur(8px); }
+.l2-bar-count { color: var(--muted); font-weight: 700; text-align: center; flex: 1; font-size: 0.9em; }
+.l2-bar .button { max-width: 60%; text-align: left; line-height: 1.25; min-height: 2.8em; border-radius: 0.8em; }
+.l2-next { margin-left: auto; }
+.l2-next > span, .l2-prev > span { display: inline-flex; align-items: center; gap: 0.4em; }
+.l2-prev > span { white-space: nowrap; }
+.l2-next .ic { flex: none; }
+.l2[data-view="scroll"] .l2-bar { display: none; }
+.l2[data-view="scroll"] .l2-progress { display: none; }
+.l2 .button { border: 2px solid var(--primary); background: var(--primary); color: var(--primary-text); font-weight: 700; cursor: pointer; }
+.l2 .button.secondary { background: var(--surface); color: var(--text); border-color: var(--rule); font-weight: 700; }
+.l2 .button:disabled { opacity: 0.55; cursor: default; }
+.l2 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 0.3em; }
+.l2 [tabindex="-1"]:focus { outline: none; }
+
+/* map */
+.map-title { font-size: 1em; margin: 0 0 0.3em; color: var(--muted); }
+.map-group { font-size: 0.85em; margin: 1em 0 0.2em; color: var(--muted); }
+.map-list { list-style: none; margin: 0; padding: 0; }
+.map-item { display: block; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 0.7em; padding: 0.35em 0.5em; color: var(--text); cursor: pointer; font-size: 0.9em; line-height: 1.3; }
+.map-item:hover { background: var(--soft); }
+.map-line { display: flex; align-items: center; gap: 0.5em; }
+.map-item .mn { flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; display: grid; place-items: center; font-size: 0.85em; font-weight: 700; border: 2px solid var(--rule); color: var(--muted); }
+.map-item .map-ic { color: var(--muted); }
+.map-item .map-text { flex: 1; }
+.map-item .mv { opacity: 0; color: var(--text); }
+.map-item.seen .mv { opacity: 1; }
+.map-item[aria-current="step"] { background: var(--soft); font-weight: 700; box-shadow: inset 0.25em 0 0 var(--primary); }
+.map-item[aria-current="step"] .mn { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.l2-dialog { max-width: min(32em, 94vw); width: 100%; max-height: 90vh; overflow: auto; border: 2px solid var(--text); border-radius: var(--radius); background: var(--surface); color: var(--text); padding: 1em 1.2em; font-size: 1rem; }
+.l2-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+.l2-dialog fieldset { border: 0; margin: 0.6em 0; padding: 0; }
+.l2-dialog legend { font-weight: 700; margin-bottom: 0.2em; }
+.l2-dialog .option { display: flex; gap: 0.6em; align-items: center; padding: 0.25em 0; }
+.l2-dialog input[type="radio"], .l2-dialog input[type="checkbox"] { width: 1.3em; height: 1.3em; }
+
+/* cards: a sheet of the notebook, one idea, the picture first */
+.l2-card, .l2-cover { background: var(--surface); border: 1px solid var(--rule); border-radius: 1.2em; box-shadow: var(--card-shadow); padding: 0 var(--pad) var(--pad); max-width: 46em; margin: 0 auto 1.2em; overflow: hidden; scroll-margin-top: 5em; }
+.l2 { --pad: clamp(1em, 3.6vw, 2.2em); }
+.l2[data-motion="full"] .l2-card, .l2[data-motion="full"] .l2-cover { animation: l2-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes l2-in { from { opacity: 0; transform: translateY(0.5em); } to { opacity: 1; transform: none; } }
+/* The head wraps: on a phone the title (with «Ascolta», D-359) takes a line of at least 12em and the buttons go below it, instead of squeezing the title into a column narrower than its longest word (D-364). */
+.card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9em; margin: 0 0 0.8em; padding: 1.1em 0 0; background: none; border: 0; }
+.badge { width: 3em; height: 3em; border-radius: 0.9em; background: var(--primary); color: var(--primary-text); border: 0; display: grid; place-items: center; flex: none; box-shadow: inset 0 -0.18em 0 rgba(0, 0, 0, 0.18); }
+.badge .ic { width: 1.7em; height: 1.7em; }
+.card-titles { min-width: 0; flex: 1 1 12em; }
+.kicker { margin: 0; font-size: 0.8em; font-weight: 800; color: var(--muted); }
+.l2-card h2 { margin: 0; font-size: clamp(1.4em, 3.4vw, 1.8em); line-height: 1.12; letter-spacing: -0.01em; font-weight: 800; overflow-wrap: break-word; }
+.l2-card h3, .l2-cover h2, .l2-cover h3 { margin: 0.8em 0 0.3em; font-size: 1.1em; line-height: 1.3; font-weight: 800; }
+.card-legend { display: flex; flex-wrap: wrap; gap: 0.3em 0.9em; align-items: center; margin: 0 0 0.6em; padding: 0.25em 0.8em; background: var(--soft-primary); border-radius: 999px; font-size: 0.8em; width: fit-content; max-width: 100%; }
+.card-legend.map-legend { border-radius: 0.8em; font-size: 0.85em; margin-left: 0.4em; }
+.card-body { container-type: inline-size; container-name: card; }
+.card-body > .block { margin: 0.9em 0; max-width: 40em; }
+.card-body > .block.block-diagram, .card-body > .block.example, .card-body > .block.try, .card-body > .block.cases, .card-body > .mistakes-grid, .card-body > .block.procedure, .card-body > .block.callout, .card-body > .block.summary-points, .card-body > .block.block-math { max-width: none; }
+.card-body > .block-diagram:first-child { margin-top: 0.2em; }
+.card-foot { margin-top: 1.2em; }
+.l2 .lead, .block-text > p:first-child { font-size: 1.08em; }
+.card-body.is-split { display: flex; flex-direction: column; }
+.card-body.is-split > .block-diagram { order: -1; }
+.l2 .block-diagram { padding: 0.5em; background-color: var(--paper); border: 1px solid var(--rule); border-radius: 1em; background-image: linear-gradient(rgba(38, 58, 92, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(38, 58, 92, 0.05) 1px, transparent 1px); background-size: 22px 22px; }
+.l2 .block-diagram { container-type: inline-size; container-name: dgb; }
+.l2 .block-diagram .dg { margin: 0; }
+.l2 .case .block-diagram, .l2 .exercise .block-diagram { background: none; border: 0; padding: 0; }
+
+/* the cover: title, why in one line, a large picture, what you will learn */
+.l2-cover { padding-top: calc(var(--pad) * 0.9); }
+.l2-cover h1 { margin: 0.1em 0 0.3em; font-size: clamp(1.9em, 5.6vw, 3em); line-height: 1.05; letter-spacing: -0.02em; font-weight: 800; }
+.cover-lead { font-size: 1.15em; margin: 0.4em 0 0.6em; max-width: 34em; }
+.cover-hero { margin: 0.6em 0; padding: 0.3em; border-radius: 1.2em; background: radial-gradient(120% 90% at 50% 10%, color-mix(in srgb, var(--surface) 70%, var(--r-math-unknown-tint, #ece4fb)) 0%, var(--soft-primary) 80%); }
+.cover-hero .dg-top, .cover-hero .dg-controls, .cover-hero .dg-desc { display: none; }
+.cover-hero .dg-caption { text-align: center; margin: 0 0 0.4em; }
+.goals { list-style: none; padding: 0; margin: 0.4em 0 0.4em; display: grid; gap: 0.6em; }
+@media (min-width: 52em) { .goals { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.goals li { display: flex; gap: 0.6em; align-items: flex-start; padding: 0.7em 0.8em; border-radius: 0.9em; background: var(--paper); border: 1px solid var(--rule); max-width: none; }
+.goals .goal-ic { width: 2em; height: 2em; padding: 0.35em; border-radius: 0.6em; background: var(--primary); color: var(--primary-text); margin-top: 0.1em; }
+.goals p { margin: 0; }
+.why, .cover-all { margin: 0.8em 0; border: 1px solid var(--rule); border-radius: 0.8em; padding: 0.3em 1em; background: var(--paper); }
+.why summary, details.more summary, .cover-all summary { cursor: pointer; font-weight: 800; padding: 0.4em 0; }
+.cover-cards { list-style: none; padding: 0; margin: 0 0 0.5em; }
+.cover-start { margin: 0.8em 0; }
+.l2-start { font-size: 1.1em; padding: 0.6em 1.6em; }
+.cover-book { margin-top: 1em; padding-top: 0.6em; border-top: 1px solid var(--rule); font-size: 0.9em; color: var(--muted); }
+
+/* text and callouts: an icon, a tint, a short text */
+.block-text p, .block-text li { max-width: 36em; }
+.block-text ul, .block-text ol { padding-left: 1.3em; }
+.callout { display: grid; grid-template-columns: auto 1fr; gap: 0.8em; align-items: start; border-radius: 1em; background: var(--soft-primary); border-left: 0.4em solid var(--primary); padding: 0.8em 1em; }
+.l2 .callout-ic { width: 2.1em; height: 2.1em; color: var(--primary); margin-top: 0.1em; }
+[data-theme="dark"] .callout-ic { color: var(--text); }
+.callout-head { margin: 0; font-size: 0.8em; color: var(--muted); font-weight: 800; }
+.callout-title { margin: 0.05em 0 0.1em; font-weight: 800; line-height: 1.3; }
+.callout-body p { margin: 0.2em 0; }
+.callout-warning { background: color-mix(in srgb, var(--brass) 18%, var(--surface)); border-left-color: var(--brass-dark); }
+.callout-warning .callout-ic { color: var(--brass-dark); }
+.callout-remember { background: color-mix(in srgb, var(--r-math-unknown-mark) 8%, var(--surface)); border-left-color: var(--r-math-unknown-mark); }
+.callout-remember .callout-ic { color: var(--r-math-unknown-fg); }
+.callout-rule { background: var(--soft-primary); }
+
+/* formulas: the unknown and the numbers in their colours, a displayed equation as two member tiles */
+.block-math { overflow-x: auto; overflow-y: hidden; padding-block: 0.4em; }  /* overflow-x: auto alone makes overflow-y auto: KaTeX's tall boxes (a fraction with a root) would draw a vertical scrollbar; the padding is the room they need, so nothing is cut */
+.mathline { text-align: center; font-size: 1.5em; padding: 0.15em 0; line-height: 1.8; }
+.chain { list-style: none; padding: 0.4em 0; margin: 0.8em 0; }
+.chain-line { text-align: center; }
+.chain-note { display: flex; align-items: center; justify-content: center; gap: 0.5em; color: var(--muted); font-weight: 700; font-size: 0.9em; }
+.legend { list-style: none; padding: 0; }
+.legend-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2em 0.9em; padding: 0.3em 0; border-bottom: 1px dashed var(--rule); }
+.legend-sample, .role { white-space: nowrap; font-weight: 700; }
+.legend-sample .ic, .role .ic { margin-right: 0.25em; }
+.role-ic { width: 0.95em; height: 0.95em; }
+.legend-question { color: var(--muted); }
+.marker { width: 1.1em; height: 1.1em; vertical-align: -0.2em; margin-right: 0.3em; }
+.l2 .katex { font-size: 1.1em; font-family: inherit; font-weight: inherit; }
+.l2 .katex .mathnormal, .l2 .katex .mathit, .l2 .katex .mord:not(.mathbf), .l2 .katex .mbin, .l2 .katex .mopen, .l2 .katex .mclose, .l2 .katex .mpunct, .l2 .katex .minner { font-family: "Banco Digits", "Atkinson Hyperlegible", "Banco Symbols", KaTeX_Main, Verdana, sans-serif; font-style: normal; }
+/* mhchem's invisible \rlap{\phantom{X}} (every \ce{} that has a subscript, 3 to 6 px) is out of the flow and transparent: it only adds width past the formula's end, which a line-end formula
+   in a lesson read as an overflow of a few px (D-412; the items do the same since D-393). Not drawn, so that no trailing \; is needed before a mark (W-MATH-SPACE-PUNCT). */
+.l2 .katex .rlap > .katex-inner > [style*="transparent"] { display: none; }
+.l2 .katex .mrel { font-family: "Banco Digits", "Atkinson Hyperlegible", "Banco Symbols", KaTeX_Main, Verdana, sans-serif; font-style: normal; }
+.l2 .katex .mord.text { font-family: "Banco Digits", "Atkinson Hyperlegible", "Banco Symbols", sans-serif; font-weight: inherit; }
+.l2 .katex .mathbf { font-weight: 700; }
+.l2 .katex-display { margin: 0.2em 0; }
+.l2 .eqd .katex-display { display: inline-block; margin: 0; }
+.l2 .eq-chain { display: inline; line-height: 1.9; }
+.l2 .eq-chain .katex { display: inline-block; }
+.l2 .eq-arrow { margin: 0 0.15em; }
+/* a formula with the mark next to it (span.nowrap, D-335): an inline-block that breaks inside only when it is wider than the line, so that the
+   mark cannot be left alone at the start of the next line; a chain of equations breaks between its pieces as before */
+.l2 .nowrap .math:not(.eq-chain) .katex-html { display: inline-block; white-space: normal; max-width: calc(100% - 3em); }
+.l2 .nowrap .eq-chain { white-space: normal; }
+.l2 .eqd, .l2 .step-do .math, .l2 .example-problem .math { font-weight: 700; }
+.l2 .role-unknown { color: var(--r-math-unknown-fg); font-weight: 800; }
+.l2 .role-known { color: var(--r-math-known-fg); font-weight: 800; }
+.l2 .dg-label .role-unknown, .l2 .dg-label .role-known { font-weight: inherit; }
+/* a member tile is a box of its own that grows with what it holds: as an inline span its background was only the line's height, so a fraction (-6/-2) hung out of it above and below, cut by its edge */
+.l2 .eqd .role-left, .l2 .eqd .role-right { display: inline-block; padding: 0.04em 0.3em 0.1em; border-radius: 0.38em; }
+/* a lone formula that is wider than its box scrolls sideways inside it, like .block-math, instead of being cut at the card's edge; the render check still reports it (E-LESSON-OVERFLOW) */
+.l2 p.eq-display, .l2 p.mistake-text { overflow-x: auto; overflow-y: hidden; }
+.l2 .eqd .role-left { background: var(--r-math-left-tint); box-shadow: inset 0 -0.14em 0 var(--r-math-left-mark); color: var(--text); }
+.l2 .eqd .role-right { background: var(--r-math-right-tint); box-shadow: inset 0 -0.14em 0 var(--r-math-right-mark); color: var(--text); }
+.l2 .eqd .role-unknown { color: var(--r-math-unknown-fg); }
+.l2 .eqd .role-known { color: var(--r-math-known-fg); }
+.l2 .eqd .role-highlight, .l2 .katex .role-highlight { background: var(--r-common-highlight-tint); border-radius: 0.25em; box-shadow: 0 0 0 0.08em var(--r-common-highlight-tint); }
+.l2 p.eq-display { text-align: center; font-size: min(1.45em, 7.5cqw); margin: 0.3em 0; line-height: 1.8; max-width: none; }
+
+/* procedure */
+.block-title { margin: 0 0 0.3em; font-size: 1.1em; }
+.mnemonic { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4em; margin: 0 auto 0.4em; }
+.mn-pill { padding: 0.1em 0.8em; border-radius: 999px; background: var(--primary); color: var(--primary-text); font-weight: 800; font-size: 0.85em; }
+.mn-arrow { color: var(--muted); display: inline-flex; }
+.l2 ol.steps { list-style: none; padding: 0; margin: 0.5em 0; display: grid; gap: 0.5em; align-items: stretch; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 52em) { .l2 ol.steps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.step { position: relative; display: block; padding: 0.55em 0.9em 0.55em 3.3em; background: var(--paper); border-radius: 1em; border: 1px solid var(--rule); }
+.step-no { position: absolute; left: 0.7em; top: 0.55em; width: 2em; height: 2em; border-radius: 0.7em; display: grid; place-items: center; font-weight: 800; font-size: 1.1em; background: var(--primary); color: var(--primary-text); }
+.step-main { min-width: 0; }
+.step-tag, .mistake-tag, .example-label { display: flex; align-items: center; gap: 0.4em; margin: 0; }
+.step-tag strong { font-size: 1.1em; }
+.step-tag .ic { color: var(--primary); }
+[data-theme="dark"] .step-tag .ic { color: var(--text); }
+.step-text { margin: 0.1em 0; font-size: 0.95em; line-height: 1.45; }
+.step-example { margin: 0.3em 0 0; color: var(--text); display: flex; flex-direction: column; align-items: flex-start; gap: 0.1em; }
+.step-example-label { font-size: 0.8em; font-weight: 800; color: var(--muted); }
+.step-example .eqd { font-size: 1.05em; }
+
+/* cases: compact rows (name, condition tile, one line, a small balance); one stepper on top sets x in all of them */
+.cases-try { display: flex; align-items: center; justify-content: center; gap: 0.5em 0.8em; flex-wrap: wrap; margin: 0.3em 0 0.8em; padding: 0.4em 0.9em; border-radius: 1em; background: color-mix(in srgb, var(--r-math-unknown-tint, #ece4fb) 75%, var(--surface)); border: 2px solid color-mix(in srgb, var(--x) 40%, var(--surface)); }
+.cases-try .dg-trylabel { flex: none; font-size: 1em; color: var(--text); margin-right: 0.3em; }
+.cases-try .dg-tryvalue { min-width: 3.4em; }
+.cases-try .button.dg-round { font-size: 1em; }
+.cases-grid { display: grid; gap: 0.8em; grid-template-columns: minmax(0, 1fr); container-type: inline-size; container-name: cases; }
+.case { display: grid; gap: 0.3em 1.2em; align-items: center; border: 2px solid var(--rule); border-radius: 1.1em; padding: 0.7em 1em; background: var(--surface); min-width: 0; overflow: hidden; }
+@container cases (min-width: 34em) { .case { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.case-info { min-width: 0; display: flex; flex-direction: column; gap: 0.15em; }
+.case-head { display: flex; align-items: center; gap: 0.6em; margin: 0; padding: 0; background: none; font-size: 1.15em; }
+.case-head .case-title { flex: 1; min-width: 0; }
+.case-head .ic { width: 2.2em; height: 2.2em; padding: 0.45em; border-radius: 0.8em; background: var(--soft-primary); color: var(--primary); }
+[data-theme="dark"] .case-head .ic { color: var(--text); }
+.case-condition { font-weight: 800; margin: 0; font-size: 1.25em; }
+.case-text p { margin: 0.1em 0; font-size: 0.98em; }
+.case-example { font-size: 0.95em; color: var(--muted); }
+.case-fig.block-diagram { padding: 0.2em; background: none; border: 0; }
+.case-fig .dg-compact .dg-stage { max-width: 17em; margin: 0 auto; }
+.case-fig .dg-compact { display: flex; flex-direction: column; }
+.dg-compact .dg-pill, .dg-compact .dg-eq, .dg-compact .dg-controls, .dg-compact .dg-desc { display: none; }
+.dg-compact .dg-top { order: 5; justify-content: center; margin: 0.2em 0 0; }
+.dg-compact .dg-caption { text-align: center; font-size: 0.85em; margin: 0.1em 0 0; }
+
+/* example: the problem, then the steps one by one, the new one marked */
+.example { border: 0; padding: 0; background: none; }
+.example-problem { display: flex; flex-direction: column; align-items: center; gap: 0.2em; padding: 0.8em; border-radius: 1em; background: var(--paper); border: 1px solid var(--rule); margin: 0 0 0.8em; }
+.example-label { font-size: 0.8em; color: var(--muted); font-weight: 800; }
+.example-problem p { margin: 0; }
+.l2 ol.example-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7em; counter-reset: s; }
+.example-step { counter-increment: s; position: relative; padding: 0.8em 1em 0.7em 3.4em; border-radius: 1em; background: var(--surface); border: 2px solid var(--rule); }
+.example-step::before { content: counter(s); position: absolute; left: 0.8em; top: 0.8em; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--soft-primary); border: 2px solid var(--rule); display: grid; place-items: center; font-weight: 800; font-size: 0.85em; color: var(--muted); }
+.example-step.is-current { border-color: var(--primary); }
+.example-step.is-current::before { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
+.example-step.is-new { animation: l2-in 0.45s ease-out; }
+.example-step .step-tag { font-size: 0.8em; font-weight: 800; background: var(--soft-primary); padding: 0.15em 0.7em; border-radius: 999px; width: fit-content; }
+.step-do { font-size: 1.1em; }
+.l2 .step-do p.eq-display { font-size: min(1.3em, 5.6cqw); }
+.l2 .case p.eq-display, .l2 .exercise p.eq-display { font-size: min(1.3em, 6cqw); }
+.step-do p { margin: 0.2em 0; }
+.step-why { color: var(--text); font-size: 0.95em; }
+.why-label { font-weight: 800; color: var(--muted); }
+.example-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; margin: 0.8em 0 0.3em; }
+.reveal-count { margin-left: auto; font-size: 0.85em; font-weight: 800; color: var(--muted); }
+.example-result { margin-top: 0.8em; padding: 0.6em 0.9em; border-radius: 1em; background: var(--soft-primary); border: 2px solid var(--primary); }
+.step-blank { margin-top: 0.4em; padding: 0.5em 0.8em; border: 2px dashed var(--primary); border-radius: 0.8em; }
+.step-blank .check { border: 0; padding: 0; background: none; }
+/* the check of a step has no box of its own inside the dashed one (`.l2 .check` pads it later in this file): on a phone that padding left an option 181 px (D-402) */
+.l2 .step-blank .check { padding: 0.2em 0 0.3em; }
+/* a word of another language in an option wraps inside the option rather than widen it (a nowrap word in a narrow step made the fieldset overflow) */
+.l2 .option-text .lang-word { white-space: normal; overflow-wrap: anywhere; }
+.blank-label { display: flex; align-items: center; gap: 0.4em; margin: 0 0 0.3em; }
+
+/* mistakes: cards to turn, a uniform grid with equal heights */
+.mistakes-intro { margin: 0 0 0.4em; font-weight: 700; max-width: 36em; }
+.mistakes-grid { display: grid; gap: 0.8em; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+@container card (min-width: 34em) { .mistakes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mistake { display: flex; flex-direction: column; }
+.mistake-toggle { flex: 1; }
+.mistake { border: 2px solid var(--rule); border-radius: 1.1em; background: var(--surface); overflow: hidden; transition: border-color 0.2s, transform 0.15s; }
+.mistake:hover { border-color: var(--primary); }
+.mistake-toggle { display: flex; flex-direction: column; align-items: stretch; gap: 0.4em; width: 100%; text-align: left; padding: 0.8em 1em; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.mistake-text { margin: 0.2em 0; font-size: 1.05em; max-width: 100%; }
+.mistake-text .eqd { font-size: 1.05em; }
+.mistake-wrong .mistake-ic, .mistake-tag { color: var(--muted); }
+.mistake-hint { display: inline-flex; align-items: center; gap: 0.4em; font-size: 0.8em; font-weight: 800; color: var(--primary); }
+[data-theme="dark"] .mistake-hint { color: var(--text); }
+.mistake-back { display: none; padding: 0 1em 0.8em; margin-top: -0.2em; border-top: 2px dashed var(--rule); padding-top: 0.6em; }
+.mistake[data-open="true"] .mistake-back { display: block; }
+.mistake[data-open="true"] { border-color: var(--primary); }
+.mistake[data-open="true"] .mistake-hint { display: none; }
+.l2[data-motion="full"] .mistake[data-open="true"] .mistake-back { animation: l2-in 0.3s ease-out; }
+.mistake-right { color: var(--primary); }
+[data-theme="dark"] .mistake-right { color: var(--text); }
+.mistake-why { color: var(--text); font-size: 0.95em; }
+
+/* checks */
+.check { border: 2px solid var(--rule); border-radius: 1em; padding: 0.7em 1em 0.9em; background: var(--surface); display: flex; flex-wrap: wrap; align-items: center; gap: 0.2em 0.9em; }
+.check > .check-prompt, .check > .hint, .check > .feedback, .check > .teacher-notes, .check > .check-sentence { flex: 1 0 100%; }
+/* a check's own sentence (D-402): the form material it is about, above the options */
+.check-sentence { margin: 0.2em 0; font-size: 1.15em; font-weight: 700; overflow-wrap: anywhere; }
+.check-sentence > p { margin: 0; }
+/* the accent keyboard of a typed gap with text around the box sits under the whole sentence, never inside it (D-402) */
+.check > .accent-keys { flex: 1 0 100%; margin: 0 0 0.3em; }
+.check > .check-actions { margin: 0; }
+.block-check { max-width: 42em; }
+.check-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 0.6em; margin: 0.4em 0; }
+.check-row .answer, .check-row .field { margin: 0; }
+.check .fraction label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.check .fraction .answer-input { width: 4.2em; min-height: 2.2em; text-align: center; }
+.check .fraction { gap: 0.15em; }
+.check .answer-input { font: inherit; min-height: 2.5em; width: 7em; padding: 0.2em 0.5em; border: 2px solid var(--text); background: var(--bg); color: var(--text); border-radius: 0.5em; }
+.check .answer-input.wide { width: 16em; max-width: 100%; }
+.check .fraction { display: inline-grid; justify-items: center; gap: 0.2em; }
+.check .frac-line { width: 100%; border-top: 3px solid var(--text); }
+.check .hint { margin: 0.2em 0; font-size: 0.9em; }
+.check .options { border: 0; padding: 0; margin: 0.4em 0; }
+.check .option { display: flex; align-items: center; gap: 0.7em; padding: 0.6em 0.9em; min-height: 3em; border: 2px solid var(--rule); border-radius: 0.9em; margin: 0.4em 0; cursor: pointer; font-size: 1.1em; background: var(--paper); }
+.check .option:hover { border-color: var(--primary); }
+.check .option:has(input:checked) { border-color: var(--primary); background: var(--soft-primary); }
+.check .option-key { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border: 2px solid var(--muted); border-radius: 0.4em; font-size: 0.85em; }
+.check .option input { width: 1.2em; height: 1.2em; }
+.verdict { display: flex; align-items: center; gap: 0.4em; margin: 0.4em 0 0.2em; }
+.feedback { min-height: 1.5em; }
+.verdict-right strong, .verdict-wrong strong { font-size: 1.05em; }
+.verdict-ic { width: 1.3em; height: 1.3em; }
+.verdict-text, .verdict-explain { padding: 0.4em 0.9em; border-left: 0.3em solid var(--primary); background: var(--soft-primary); border-radius: 0.3em 0.8em 0.8em 0.3em; margin: 0.3em 0; }
+.verdict-right strong { color: var(--m1); }
+.verdict-wrong .verdict-ic { color: var(--brass-dark); }
+.verdict-right .verdict-ic { color: var(--m1); }
+[data-theme="dark"] .verdict-wrong .verdict-ic { color: var(--brass); }
+.matching-chips { display: grid; gap: 0.6em; }
+.match-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 1em; padding: 0.3em 0; border-bottom: 1px dashed var(--rule); }
+.match-item { margin: 0; flex: 1 1 12em; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4em; }
+.chip { position: relative; }
+.chip-input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.chip-label { display: inline-block; padding: 0.3em 0.9em; border: 2px solid var(--text); border-radius: 2em; background: var(--surface); min-height: 2.4em; line-height: 1.7; }
+.chip-input:checked + .chip-label { background: var(--text); color: var(--bg); }
+.chip-input:focus-visible + .chip-label { outline: 3px solid var(--focus); outline-offset: 2px; }
+.spans { font-size: 1.15em; line-height: 2.4; }
+.span-chip { font: inherit; padding: 0.1em 0.5em; margin: 0 0.1em; border: 2px dashed var(--text); border-radius: 0.5em; background: transparent; color: var(--text); cursor: pointer; }
+.span-chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-style: solid; }
+.check.is-done { opacity: 0.95; }
+
+/* try: one exercise at a time, big option buttons, a gentle "Sì." / "Non ancora." */
+.try-intro { margin-bottom: 0.6em; }
+.try-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; flex-wrap: wrap; margin: 0.5em 0; }
+.try-counter { margin: 0; font-weight: 800; color: var(--muted); }
+.try-dots { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0.6em 0 0.2em; }
+.l2 .try-dot { width: 2.4em; height: 2.4em; border-radius: 0.8em; border: 2px solid var(--rule); background: var(--surface); color: var(--text); font: inherit; font-weight: 800; cursor: pointer; }
+.l2 .try-dot[aria-current="true"] { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
+.l2[data-view="scroll"] .try-dots { display: none; }
+.l2 ol.exercises { list-style: none; padding: 0; margin: 0; }
+.exercise { border: 1px solid var(--rule); border-radius: 1.1em; padding: 0.4em 1em 1em; margin: 0 0 0.8em; background: var(--paper); }
+.exercise-head { display: flex; align-items: center; gap: 0.5em; margin: 0.4em 0; font-size: 1.1em; }
+.exercise-head .ic { width: 2em; height: 2em; padding: 0.4em; border-radius: 0.6em; background: var(--primary); color: var(--primary-text); }
+.exercise-sub { color: var(--muted); font-weight: 700; font-size: 0.8em; }
+.exercise-text { font-size: 1.1em; }
+.exercise-text .eq-display, .exercise-text .math { background: var(--surface); }
+.exercise-text p.eq-display { border-radius: 1em; border: 1px solid var(--rule); padding: 0.4em; }
+.l2[data-view="cards"] .try .exercise:not(.is-current) { display: none; }
+.l2[data-view="scroll"] .try-nav { display: none; }
+.part-label { font-weight: 800; margin-bottom: 0; }
+.exercise-check { margin: 0.6em 0; }
+.solution { margin-top: 0.6em; padding: 0.4em 0.8em; background: var(--surface); border-radius: 0.8em; border: 1px solid var(--rule); }
+.solution-title { margin: 0.2em 0; font-size: 1em; }
+.solution-final { font-weight: 800; }
+.question { margin-top: 0.6em; }
+.question form[hidden] { display: none; }
+.question .answer-input { font: inherit; min-height: 2.5em; padding: 0.2em 0.5em; border: 2px solid var(--text); background: var(--bg); color: var(--text); border-radius: 0.5em; width: 100%; max-width: 24em; }
+.status { color: var(--muted); }
+
+/* summary and the end: icon rows, then the schema */
+.summary-points { list-style: none; padding: 0; display: grid; gap: 0.6em; }
+@media (min-width: 52em) { .summary-points { grid-template-columns: 1fr 1fr; } }
+.summary-points li { display: grid; grid-template-columns: 2.6em 1fr; gap: 0.7em; align-items: center; padding: 0.6em 0.8em; border-radius: 1em; background: var(--paper); border: 1px solid var(--rule); max-width: none; }
+.l2 .point-ic { width: 2.6em; height: 2.6em; padding: 0.55em; border-radius: 0.8em; background: var(--primary); color: var(--primary-text); margin: 0; }
+.point-text { font-size: 0.98em; }
+.l2-end { margin-top: 1.4em; padding: 1em 1.2em; border-radius: 1em; background: color-mix(in srgb, var(--brass) 14%, var(--surface)); border: 2px solid var(--brass-dark); }
+.l2-end h3 { margin-top: 0; }
+.end-actions { display: flex; flex-wrap: wrap; gap: 0.6em; }
+
+/* tables */
+.dg-table { border-collapse: collapse; width: 100%; font-size: 0.95em; }
+.dg-table caption { text-align: left; font-weight: 700; padding: 0.3em 0; }
+.dg-table th, .dg-table td { border: 1px solid var(--rule); padding: 0.4em 0.7em; text-align: left; vertical-align: top; }
+.dg-table thead th { background: var(--soft); }
+/* the column's name at the start of a stacked cell (blocks/table.js): drawn from the header with its markup, shown only when the rows stack */
+.dg-table .cell-label { display: none; font-weight: 700; }
+/* a narrow table (.dg-keep, keepsGrid in blocks/table.js) stays a grid on a phone, with its head and without the cell labels; a wider one stacks (D-331).
+   The rules name the <table>: the figure of type table also carries the class dg-table. */
+@media (max-width: 600px) {
+  /* a kept grid scrolls sideways inside its own box when its columns do not fit the card (D-335); render_host does not count that as overflow */
+  .block-table.dg-scroll { overflow-x: auto; max-width: 100%; }
+  table.dg-table:not(.dg-keep) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.dg-table:not(.dg-keep), table.dg-table:not(.dg-keep) tbody, table.dg-table:not(.dg-keep) tr, table.dg-table:not(.dg-keep) th, table.dg-table:not(.dg-keep) td { display: block; width: 100%; }
+  /* a caption in a table that is no longer a table would shrink to its longest word: it is the full width, as a line above the rows (D-310) */
+  table.dg-table:not(.dg-keep) caption { display: block; width: 100%; }
+  table.dg-table:not(.dg-keep) tr { border: 1px solid var(--rule); border-radius: 0.8em; margin: 0.5em 0; padding: 0.3em 0; }
+  table.dg-table:not(.dg-keep) th, table.dg-table:not(.dg-keep) td { border: 0; padding: 0.2em 0.8em; }
+  table.dg-table:not(.dg-keep) .cell-label { display: inline; }
+}
+
+/* more */
+details.more { border: 1px solid var(--rule); border-radius: 0.8em; padding: 0 1em; background: var(--soft); }
+.more-ic { margin-right: 0.3em; }
+.more-body { padding-bottom: 0.6em; }
+.teacher-notes { margin-top: 0.6em; padding: 0.4em 0.8em; border: 2px dashed var(--text); border-radius: 0.8em; background: var(--surface); font-size: 0.9em; }
+.teacher-notes summary { font-weight: 700; cursor: pointer; }
+
+/* diagrams */
+.dg { margin: 0.6em 0; max-width: 100%; }
+.dg-stage { position: relative; width: 100%; max-width: 100%; }
+.dg-svg { display: block; max-width: 100%; overflow: visible; }
+.dg-labels { position: absolute; inset: 0; pointer-events: none; }
+.dg-label { position: absolute; line-height: 1.4; white-space: nowrap; }
+.dg-label.dg-wrap { white-space: normal; }
+.dg-a-middle { text-align: center; }
+.dg-a-end { text-align: right; }
+.dg-a-start { text-align: left; }
+.dg-label .katex { font-size: 1em; }
+.dg-measure { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; line-height: 1.4; }
+.dg-chiptext, .dg-celltext { font-size: 1.15em; }
+.dg-note { font-size: 1em; }
+.dg-tablewrap { position: static; pointer-events: auto; }
+.dg-hit { position: absolute; pointer-events: auto; background: transparent; border: 2px solid transparent; border-radius: 0.7em; padding: 0; cursor: pointer; }
+.dg-hit:hover { border-color: var(--muted); }
+.dg-hit[aria-pressed="true"] { border-color: var(--text); }
+.dg-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em; margin: 0.4em 0; }
+.dg-counter { color: var(--muted); font-weight: 700; }
+.dg-op, .dg-question { margin: 0.3em 0; font-weight: 700; min-height: 1.4em; }
+.dg-question { color: var(--text); }
+.dg-readout { margin: 0.2em 0; flex-basis: 100%; }
+.dg-try { display: flex; align-items: center; gap: 0.5em; flex-wrap: wrap; }
+.dg-trylabel { font-weight: 700; }
+.dg-tryvalue { display: inline-block; min-width: 2em; text-align: center; font-size: 1.3em; font-weight: 700; }
+.dg-step { min-width: 2.75em; padding: 0.2em 0.6em; font-size: 1.2em; }
+/* the figure's own controls (chips) and what a change announces; new shapes of a state fade in (300 ms, a swap under reduced motion) */
+.dg-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em; flex-basis: 100%; }
+.dg-chips-label { font-weight: 700; }
+.dg-chips-hint { flex-basis: 100%; color: var(--muted); font-size: 0.9em; }
+.dg-chipbtn { min-height: 2.4em; padding: 0.2em 0.8em; border: 2px solid var(--line); border-radius: 1.4em; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; text-align: left; }
+.dg-chipbtn:hover { border-color: var(--text); }
+.dg-chipbtn[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--primary-text); font-weight: 700; }
+.dg-chipbtn[aria-pressed="true"]::before { content: "\2713\00a0"; }
+.dg-live { margin: 0.2em 0; min-height: 0; color: var(--muted); }
+@keyframes dg-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.dg-enter { animation: dg-fade-in 300ms ease-out; }
+.dg-desc { margin-top: 0.3em; font-size: 0.9em; color: var(--muted); }
+.dg-desc summary { cursor: pointer; }
+.dg-caption { margin-top: 0.3em; color: var(--muted); font-size: 0.9em; }
+.dg-fallback { padding: 0.6em 0.9em; border: 2px dashed var(--text); border-radius: 0.8em; }
+.dg-size-s { max-width: 22em; }
+.dg-size-l { max-width: none; }
+.dg-hero { margin: 0.5em auto; }
+/* shapes */
+.dg-hollow { fill: var(--surface); stroke-width: 3; }
+.dg-knob { stroke-width: 0; }
+.dg-axis { stroke: var(--text); stroke-width: 3; }
+.dg-tick { stroke: var(--text); stroke-width: 2; }
+.dg-interval { stroke-width: 9; fill: none; }
+.dg-jump { stroke-width: 3; fill: none; }
+.dg-cross { stroke-width: 3; }
+.dg-open { fill: var(--surface); stroke-width: 3; }
+.dg-ring { fill: none; stroke-width: 2; }
+.dg-chip { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.dg-chip[class*="fl-"] { stroke: var(--line); }
+.dg-bracket { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dg-plot { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.dg-grid { stroke: var(--line); stroke-width: 1; opacity: 0.55; }
+.dg-line { stroke-width: 4; fill: none; stroke-linecap: round; }
+.dg-segment { stroke-width: 4; fill: none; }
+/* a function of cartesian (D-414): a smooth curve, optionally dashed */
+.dg-curve { stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dg-curve.dg-dashed { stroke-dasharray: 10 7; }
+.dg-point { stroke: var(--surface); stroke-width: 2; }
+/* a tint-only role (highlight) on a line, segment or point: ink on a marker-pen band */
+.dg-halo { stroke: var(--role-highlight-tint); stroke-width: 15; stroke-linecap: round; fill: none; }
+.dg-halo-dot { stroke: none; }
+.dg-line.dg-ink, .dg-segment.dg-ink, .dg-curve.dg-ink { stroke: var(--text); fill: none; }
+.dg-point.dg-ink { fill: var(--text); }
+.dg-cell { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.dg-cell-empty { fill: none; stroke-dasharray: 5 5; stroke: var(--muted); }
+.dg-node { fill: var(--surface); stroke-width: 3; }
+.dg-decision { stroke-dasharray: none; }
+.dg-ref { stroke-dasharray: 6 5; }
+.dg-implied { stroke-dasharray: 6 5; }
+.dg-implied-text { }
+.dg-bar { stroke-width: 5; stroke-linecap: round; fill: none; }
+.dg-connector { stroke: var(--line); stroke-width: 2; fill: none; }
+.dg-thick { stroke-width: 3; stroke: var(--muted); }
+.dg-edge { fill: none; stroke: var(--muted); stroke-width: 3; }
+.dg-link { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 6; }
+.dg-icon { overflow: visible; }
+.dg-icon use { stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dg-svg .role-subject, .dg-svg .role-predicate, .dg-svg .role-object, .dg-svg .role-complement { background: none; }
+.dg-tick-label { color: var(--text); }
+.dg-axis-name { color: var(--text); font-weight: 700; } /* the name of an axis of a cartesian plane (D-412) */
+
+/* the balance (E7): a beam on a stand, rounded pans in the member colours, boxes (the unknown) as purple squares with an x,
+   units as brass bells with a 1. Right and wrong use no red and no green. */
+.dg-balance .dg-svg { max-width: 100%; }
+.dg-balance:not(.dg-hero) .dg-stage { max-width: 36em; margin: 0 auto; }
+.dg-side { display: contents; }
+@container dgb (min-width: 38em) {
+  .dg-balance:not(.dg-hero):not(.dg-compact):has(.dg-controls > *) { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(16em, 1fr); grid-template-areas: "top top" "stage side" "cap cap" "desc desc"; column-gap: 1.2em; align-items: center; }
+  .dg-balance:not(.dg-hero):not(.dg-compact):has(.dg-controls > *) > .dg-top { grid-area: top; }
+  .dg-balance:not(.dg-hero):not(.dg-compact):has(.dg-controls > *) > .dg-stage { grid-area: stage; max-width: none; }
+  .dg-balance:not(.dg-hero):not(.dg-compact):has(.dg-controls > *) > .dg-side { grid-area: side; display: flex; flex-direction: column; justify-content: center; gap: 0.2em; min-width: 0; }
+  .dg-balance:not(.dg-hero):not(.dg-compact):has(.dg-controls > *) > .dg-caption { grid-area: cap; }
+  .dg-balance:not(.dg-hero):not(.dg-compact):has(.dg-controls > *) > .dg-desc { grid-area: desc; }
+}
+.bl-shadow { fill: rgba(0, 0, 0, 0.1); }
+.bl-beam, .bl-stand, .bl-pan, .bl-box, .bl-bell { filter: drop-shadow(0 2px 2px rgba(40, 30, 10, 0.28)); }
+.bl-stand, .bl-beam { fill: var(--metal); }
+.bl-post { fill: var(--metal); }
+.bl-needle { fill: var(--brass); }
+.bl-pivot { fill: var(--brass); stroke: var(--brass-dark); stroke-width: 2; }
+.bl-pan-left { fill: var(--m1-mark); }
+.bl-pan-right { fill: var(--m2-mark); }
+.bl-box { fill: var(--xfill); stroke: color-mix(in srgb, var(--xfill) 60%, #000); stroke-width: 2; }
+.bl-shine { fill: #fff; opacity: 0.22; }
+.bl-x { fill: #fff; font-weight: 800; }
+.bl-bell { fill: var(--brass); stroke: var(--brass-dark); stroke-width: 1.5; stroke-linejoin: round; }
+.bl-knob { fill: var(--brass); stroke: var(--brass-dark); stroke-width: 1.5; }
+.bl-one { fill: #3a2800; font-weight: 800; }
+.dg-move { transition: transform 0.9s cubic-bezier(0.34, 1.5, 0.6, 1); }
+.dg-group { fill: none; stroke: var(--line); stroke-dasharray: 5 5; stroke-width: 2; }
+.dg-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.4em 0.8em; margin: 0 0 0.3em; }
+.dg-pill, .dg-status { white-space: nowrap; display: inline-flex; align-items: center; gap: 0.3em; font-size: 0.8em; font-weight: 800; padding: 0.25em 0.8em; border-radius: 999px; background: var(--surface); border: 2px solid var(--rule); }
+.dg-pill:empty { display: none; }
+.dg-status .ic { width: 1.1em; height: 1.1em; }
+.dg-status.is-level { border-color: var(--m1-mark); color: var(--m1); }
+.dg-status.is-tilt { border-color: var(--m2-mark); color: var(--text); }
+.dg-eq { flex: 1; text-align: center; font-size: 1.5em; line-height: 1.7; min-width: 8em; }
+.dg-eq .katex-display { margin: 0; display: inline-block; }
+.dg-eq .eqd { font-weight: 800; }
+.dg-hero.dg-balance .dg-svg { margin: 0 auto; }
+.dg-controls { gap: 0.6em; }
+.dg-controls .button { min-height: 3em; padding: 0.4em 1.2em; border-radius: 0.9em; font-size: 1.05em; }
+.dg-try { display: flex; align-items: center; gap: 0.7em; flex-wrap: wrap; justify-content: center; width: 100%; }
+.dg-trylabel { flex-basis: 100%; text-align: center; font-weight: 800; color: var(--muted); font-size: 0.9em; }
+.dg-tryvalue { min-width: 4.4em; text-align: center; font-size: 1.6em; font-weight: 800; color: var(--x); }
+.dg-round, .l2 .button.dg-round { width: 2.6em; height: 2.6em; min-height: 0; padding: 0; border-radius: 50%; font-size: 1.4em; line-height: 1; }
+.dg-readout { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5em; margin: 0.2em 0; flex-basis: 100%; }
+.dg-rd { display: flex; flex-direction: column; padding: 0.4em 0.8em; border-radius: 0.8em; }
+.dg-rd small { font-size: 0.8em; font-weight: 800; color: var(--muted); }
+.dg-rd strong { font-size: 1.3em; }
+.dg-rd-left { background: var(--m1-bg); box-shadow: inset 0 -0.2em 0 var(--m1-mark); }
+.dg-rd-right { background: var(--m2-bg); box-shadow: inset 0 -0.2em 0 var(--m2-mark); }
+.dg-verdict { grid-column: 1 / -1; padding: 0.5em 0.9em; border-radius: 0.8em; background: var(--surface); border: 2px solid var(--rule); font-weight: 700; }
+.dg-verdict.is-level { border-color: var(--m1-mark); background: var(--m1-bg); }
+.dg-balance .dg-counter { display: none; }
+.dg-op { text-align: center; }
+.dg-op:empty, .dg-question:empty, .dg-readout:empty { display: none; }
+
+
+/* the schema (flow): ink-blue outlines, steps on the page colour, decisions tinted, ends on paper */
+.dg-flow .dg-node { stroke: var(--primary); stroke-width: 2.5; fill: var(--surface); }
+.dg-flow .dg-decision { fill: color-mix(in srgb, var(--brass) 22%, var(--surface)); stroke-linejoin: round; } /* a rhombus (D-383): its points do not spike out of the box */
+.dg-flow .dg-loop { stroke-linejoin: round; }
+.dg-flow .dg-end { fill: var(--paper); stroke-width: 3; }
+.dg-flow .dg-edge { stroke: var(--primary); stroke-width: 2.5; }
+.dg-flow .dg-arrowhead { fill: var(--primary); stroke: none; }
+.dg-flow .dg-start { fill: var(--primary); }
+.l2 .dg-label.dg-starttext, .l2 .dg-starttext .role-unknown, .l2 .dg-starttext .role-known { color: var(--primary-text); font-weight: 800; }
+.dg-flow .dg-nodetext { text-align: center; }
+
+/* reduced motion */
+.l2[data-motion="reduced"] *, .l2[data-motion="reduced"] *::before, .l2[data-motion="reduced"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+
+@media (prefers-reduced-motion: reduce) { .l2 *, .l2 *::before, .l2 *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* forced colours: colours and tints drop out; icons, shapes, labels and the legend stay */
+@media (forced-colors: active) {
+  .l2-card, .l2-cover, .callout, .case, .example, .check, .mistake, .exercise { border: 2px solid CanvasText; }
+  .card-head { background: Canvas; border-bottom: 2px solid CanvasText; }
+  .dg-beam, .dg-axis, .dg-tick, .dg-edge, .dg-line, .dg-bar, .dg-curve { stroke: CanvasText; }
+  .dg-hollow, .dg-node, .dg-chip, .dg-cell, .dg-plot { fill: Canvas; stroke: CanvasText; }
+  .map-item[aria-current="step"] { outline: 3px solid Highlight; }
+  .role, .role-subject, .role-predicate, .role-unknown { forced-color-adjust: auto; }
+}
+
+/* print: all core cards in order, one block never split, Atkinson at 13 pt; "Stampa riassunto e schema" one page */
+@media print {
+  .l2-top, .l2-bar, .l2-sidemap, .l2-back, .site-menu, .student-menu, .question, .dg-controls, .dg-hit, .mistake-toggle, .example-controls, .try-nav, .l2-end .button, .exercise-actions, .l2-printbtn, .l2-view, .l2-settingsbtn, .l2-mapbtn, .card-foot, #draft-notice, .teacher-notes { display: none !important; }
+  body.student { background: #fff; color: #000; }
+  .lesson2-page { padding: 0; max-width: none; }
+  .l2 { font-size: 13pt; color: #000; }
+  .l2-shell { display: block; }
+  .l2-card, .l2-cover { box-shadow: none; border: 1px solid #000; page-break-after: auto; max-width: none; margin: 0 0 0.8em; overflow: visible; }
+  .l2-card.card-extra { display: none; }
+  .l2[data-print="all-extra"] .l2-card.card-extra { display: block; }
+  .l2 .block, .l2 .check, .l2 .mistake, .l2 .case, .l2 figure, .l2 .step { break-inside: avoid; }
+  .l2-card { break-before: auto; }
+  .l2 .try .exercise { display: block !important; }
+  .l2 .mistake-back { display: block !important; }
+  .l2 details.more:not([open]) > :not(summary) { display: none; }
+  .l2 .example-step[hidden], .l2 .example-result[hidden] { display: block !important; }
+  .l2 .l2-placeholder { display: none; }
+  .l2 .check input, .l2 .check .answer-input { border-bottom: 1px solid #000; }
+  .l2[data-print="summary"] .l2-cover, .l2[data-print="summary"] .l2-card:not([data-role="summary"]), .l2[data-print="summary"] .l2-placeholder, .l2[data-print="summary"] .l2-end, .l2[data-print="summary"] .card-legend { display: none !important; }
+  .l2[data-print="summary"] .l2-card[data-role="summary"] { border: 0; }
+  /* the summary and its schema on one A4 page: compact rows, no tints */
+  .l2 .card-head { padding-top: 0; margin-bottom: 0.3em; }
+  .l2 .summary-points { grid-template-columns: 1fr 1fr; gap: 0.3em; }
+  .l2 .summary-points li { padding: 0.2em 0.4em; grid-template-columns: 1.6em 1fr; gap: 0.4em; background: none; }
+  .l2 .point-ic { width: 1.6em; height: 1.6em; padding: 0.3em; background: none; color: #000; border: 1px solid #000; }
+  .l2 .block-diagram { padding: 0; background: none; border: 0; }
+  .l2 .badge { display: none; }
+}
+
+/* the teacher's page (the box): the same renderer in a container whose width and theme the teacher picks */
+.l2-box { box-sizing: border-box; max-width: 100%; border: 2px solid var(--text); border-radius: 1em; padding: 0.6em; margin: 0.6em 0; background: var(--bg); color: var(--text); overflow: auto; resize: horizontal; }
+.l2-box .l2-bar { position: static; margin-top: 0.6em; border: 1px solid var(--rule); border-radius: 0.8em; }
+.l2-box .l2-top { position: static; margin: 0 0 0.6em; }
+.l2-box .l2-sidemap { display: none; }
+.l2-box .l2-mapbtn { display: inline-flex; }
+.l2-box .l2-shell { display: block; }
+.l2-box .lesson2-page { padding: 0; }
+.l2-box[data-size="minimum"] .l2 { font-size: 0.6rem; }
+.l2-box[data-size="tiny"] .l2 { font-size: 0.7rem; }
+.l2-box[data-size="smallest"] .l2 { font-size: 0.8rem; }
+.l2-box[data-size="small"] .l2 { font-size: 0.9rem; }
+.l2-box[data-size="large"] .l2 { font-size: 1.2rem; }
+.l2-box[data-size="larger"] .l2 { font-size: 1.4rem; }
+.l2-box[data-theme="light"] { --bg: #ffffff; --text: #161616; --muted: #3f3f3f; --line: #767676; --primary: #1d3b5c; --primary-text: #ffffff; --surface: #f5f5f3; --focus: #0b3d91; color-scheme: light; }
+.l2-box[data-theme="cream"] { --bg: #fbf3df; --text: #1c1a14; --muted: #4a4536; --line: #8a826a; --primary: #1d3b5c; --primary-text: #ffffff; --surface: #fffaf0; --focus: #0b3d91; color-scheme: light; }
+.l2-box[data-theme="dark"] { --bg: #1b1a17; --text: #f3ecdc; --muted: #d3cbb6; --line: #8c846e; --primary: #f0dfae; --primary-text: #1b1a17; --surface: #25231f; --focus: #9cc3ff; color-scheme: dark; }
+.l2-box-tools { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; align-items: center; margin: 0.6em 0; }
+.l2-box-tools fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.2em 0.6em; align-items: center; }
+.l2-box-tools legend { float: left; margin-right: 0.5em; font-weight: 700; }
+
+/* weight for easy reading: prompts, step labels and the check button at a readable scale */
+.dg-counter { font-size: 1.1em; }
+.dg-op, .dg-question { font-size: 1.15em; }
+.dg-controls .button, .check .button { min-height: 2.9em; font-size: 1.05em; }
+.check .button.small { padding: 0.4em 1.2em; }
+.check-prompt { font-size: 1.1em; font-weight: 700; }
+.dg-desc { font-size: 1em; } /* the text alternative is read by the student who needs it: the base size, not smaller */
+.dg-desc[open] p { max-height: 8em; overflow: auto; }
+.question .status:empty { display: none; min-height: 0; }
+
+/* phones: the bar is one row (title folds away), the card starts in the first screen, the bottom bar may grow so no label is clipped */
+@media (max-width: 600px) {
+  .lesson2-page { padding-bottom: 7rem; }
+  .l2-top { margin-bottom: 0.5rem; }
+  .l2-brand, .l2-titles { display: none; }
+  .badge { width: 2.4em; height: 2.4em; }
+  .l2 .badge .ic { width: 1.4em; height: 1.4em; }
+  .l2 .eqd { font-size: 0.95em; }
+  .step { padding-left: 3.4em; }
+  .summary-points li { grid-template-columns: 2em 1fr; }
+  .l2 .point-ic { width: 2em; height: 2em; padding: 0.4em; }
+  .exercise-sub { display: none; }
+  .example-step { padding-left: 2.8em; padding-right: 0.6em; }
+  .example-step::before { left: 0.5em; }
+  .step-blank { padding: 0.4em; }
+  .l2-counter { flex: 1; }
+  .l2-chip span { display: none; }
+  .l2-top .l2-printbtn { display: none; }
+  .l2-bar { padding: 0.4em 0.6em; }
+  .l2-bar .button { font-size: 0.9em; }
+  .l2-bar .l2-next { max-width: 70%; }
+  .l2-bar-count { display: none; }
+  .cases-try .dg-trylabel { flex-basis: 100%; text-align: center; margin: 0; }
+  .cases-try { padding: 0.3em 0.6em 0.5em; }
+  .cases-try .button.dg-round { font-size: 0.8em; }
+  .cases-try .dg-tryvalue { min-width: 3em; font-size: 1.4em; }
+  .cases-try { gap: 0.3em 0.5em; }
+  .cases-try .dg-trylabel { flex: 1 0 100%; }
+  .l2-card, .l2-cover { scroll-margin-top: 4em; --pad: 0.9em; }
+  .card-head { padding-top: 0.8em; }
+  .l2 .block-diagram { padding: 0.2em; }
+  .dg-eq { font-size: 1.3em; min-width: 100%; order: 3; }
+}
+
+/* ---- round 2 of the pilot look (D-258) ---- */
+/* the top bar never overflows: the counter gives way, the buttons keep their size; a long name has a short form on a phone */
+.l2-counter { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.l2-chip, .l2-tools, .l2-ibtn, .l2-brand { flex: none; }
+.l2-counter .cn-s { display: none; }
+@media (max-width: 600px) { .l2-counter .cn-l { display: none; } .l2-counter .cn-s { display: inline; } }
+@media (max-width: 420px) { .l2-next-pre { display: none; } }
+
+/* callouts: a tint, one or two lines, after the picture */
+.callout { padding: 0.5em 0.9em; gap: 0.7em; align-items: center; }
+.l2 .callout-ic { width: 1.8em; height: 1.8em; margin-top: 0; }
+.callout-head { font-size: 0.75em; line-height: 1.2; }
+.callout-body p { margin: 0.05em 0 0; }
+.callout-rule { background: color-mix(in srgb, var(--r-math-left-mark) 13%, var(--surface)); border-left-color: var(--r-math-left-mark); }
+.callout-rule .callout-ic { color: var(--r-math-left-mark); }
+[data-theme="dark"] .callout-rule .callout-ic { color: var(--text); }
+.callout-tip { background: color-mix(in srgb, var(--r-common-highlight-tint) 55%, var(--surface)); border-left-color: var(--brass-dark); }
+.callout-tip .callout-ic { color: var(--brass-dark); }
+
+/* the legend chip sits under the card's content, small */
+.card-body > .card-legend { margin: 0.9em 0 0; font-size: 0.78em; }
+
+/* the steps of a balance are small and quiet: the bottom bar is the one big "Avanti" */
+.dg-controls .dg-prev, .dg-controls .dg-next { min-height: 2.4em; padding: 0.2em 0.9em; font-size: 0.95em; border-radius: 0.8em; }
+.dg-controls .dg-counter { font-size: 0.85em; color: var(--muted); font-weight: 700; }
+
+/* the problem of a worked example is the picture: the equation as two big tiles */
+.problem-big { display: flex; flex-direction: column; align-items: center; gap: 0; width: 100%; }
+.problem-lead { margin: 0; font-weight: 800; font-size: 1.1em; }
+.l2 .problem-eq { font-size: clamp(1.15em, 5.6cqw, 2.4em); line-height: 1.7; text-align: center; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: 0.45em; }
+.example-problem { padding: 0.8em 0.6em; }
+
+/* mistakes: compact flip cards, the group is the tag of the card, the hint an icon */
+.mistakes-grid { gap: 0.6em; }
+.mistake-toggle { position: relative; gap: 0.15em; padding: 0.5em 0.8em 0.55em; }
+.mistake-tag { font-size: 0.82em; }
+.mistake-text { margin: 0.1em 0; font-size: 1em; }
+.mistake-hint { position: absolute; top: 0.5em; right: 0.7em; }
+.mistake-hint .ic { width: 1.25em; height: 1.25em; }
+.mistake-back { padding: 0.4em 0.8em 0.6em; margin-top: 0; }
+
+/* "Non ho capito": a quiet text button at the foot of the card */
+.card-foot { margin-top: 0.8em; text-align: right; }
+.card-foot .question > .button { border-color: transparent; background: none; font-size: 0.85em; min-height: 2.6em; padding: 0.2em 0.5em; text-decoration: underline; text-underline-offset: 0.2em; color: var(--muted); }
+
+/* the summary: the key word of each tile is bold and in the primary colour */
+.summary-points strong { font-weight: 800; color: var(--primary); }
+[data-theme="dark"] .summary-points strong { color: var(--text); }
+@media (max-width: 600px) {
+  .dg-controls .dg-prev, .dg-controls .dg-next { flex: 1 1 0; padding: 0.2em 0.3em; font-size: 0.9em; white-space: nowrap; }
+  .dg-controls .dg-counter { flex: 1 0 100%; order: 3; text-align: center; margin: 0; }
+  .l2-top-in { gap: 0.4em; }
+}
+
+/* ---- round 4 of the pilot look (D-259) ---- */
+/* try: the exercise first under ONE compact pager (arrows and number chips on a row), no card inside the card, no
+   instruction box: the answer is a line "x = [  ] - / Controlla" */
+.try-nav { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 0.4em; margin: 0.5em 0 0.7em; }
+.try-dots { display: flex; flex-wrap: nowrap; flex: 0 1 auto; min-width: 0; gap: 0.35em; margin: 0; }
+.l2 .try-dot { flex: 1 1 0; min-width: 1.9em; max-width: 2.6em; width: auto; height: 2.6em; border-radius: 0.8em; }
+.l2 .try-arrow { flex: none; display: inline-grid; place-items: center; width: 2.6em; height: 2.6em; padding: 0; border: 2px solid var(--primary); border-radius: 0.8em; background: var(--surface); color: var(--primary); cursor: pointer; }
+.l2 .try-arrow:disabled { border-color: var(--rule); color: var(--muted); opacity: 0.55; cursor: default; }
+.try-arrow-in { display: inline-grid; place-items: center; }
+.try-arrow .ic { width: 1.3em; height: 1.3em; }
+[data-theme="dark"] .l2 .try-arrow { color: var(--text); border-color: var(--text); }
+.try .exercise { border: 0; border-radius: 0; background: none; padding: 0; margin: 0; }
+.exercise-text { font-size: 1.1em; }
+.exercise-text p { margin: 0.2em 0 0.5em; }
+.exercise-check { margin: 0.5em 0; }
+.try .exercise .check { border: 0; padding: 0; background: none; display: block; }
+.try .check-row.is-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.6em; margin: 0; padding: 0.6em 0.8em; border: 2px solid var(--rule); border-radius: 1em; background: var(--surface); }
+.check-row.is-line .check-before { font-size: 1.25em; font-weight: 800; }
+.check-row.is-line .answer-line { flex: 1 1 6em; min-width: 5em; max-width: 16em; margin: 0; }
+/* the box and its keys stay on one line: the input takes what the keys leave */
+.check-row.is-line > .answer:not(.answer-line) { flex: 1 1 100%; min-width: 0; }
+.check-row.is-line > .answer:not(.answer-line) > .hint { white-space: normal; }
+.check-row.is-line .field { flex-wrap: nowrap; align-items: center; }
+.check-row.is-line .field .answer-input { width: auto; flex: 1 1 4em; min-width: 3em; max-width: 14em; }
+.check-row.is-line .line-input, .check-row.is-line .answer-input { width: 100%; min-height: 2.8em; font-size: 1.1em; text-align: left; }
+.l2 .helper-key { min-width: 2.6em; min-height: 0; height: 2.6em; padding: 0; border: 2px solid var(--rule); border-radius: 0.7em; background: var(--paper); color: var(--text); font: inherit; font-size: 1.15em; font-weight: 800; cursor: pointer; }
+.check-row.is-line .check-go { min-height: 3.2em; padding: 0.4em 1.6em; font-size: 1.15em; font-weight: 800; margin-left: auto; }
+.check .line-hint { margin: 0.4em 0 0; color: var(--muted); }
+.try .check-row.is-line .field, .try .check-row.is-line .answer { margin: 0; }
+.try .exercise .feedback:empty { display: none; }
+@media (max-width: 600px) {
+  .try-nav { gap: 0.25em; }
+  .try-dots { gap: 0.25em; flex: 1 1 auto; }
+  .try-intro { font-size: 0.92em; color: var(--muted); }
+  .l2 .helper-key { min-width: 2.2em; min-height: 0; height: 2.4em; font-size: 1.05em; }
+  .check-row.is-line .answer-line { flex: 1 1 4em; min-width: 4em; }
+  .check-row.is-line .field { gap: 0.35em; }
+  .l2 .try-dot { min-width: 0; height: 2.4em; border-radius: 0.6em; font-size: 0.95em; }
+  .l2 .try-arrow { width: 2.2em; height: 2.4em; }
+  .check-row.is-line .check-go { flex: 1 1 100%; margin-left: 0; }
+}
+
+/* the options of an answer in a lesson: full width buttons, no numbered badges */
+.l2 .check .option-key { display: none; }
+.l2 .check .options { display: grid; gap: 0.5em; }
+.l2 .check .option { margin: 0; width: 100%; box-sizing: border-box; }
+.l2 .check .option { font-weight: 700; }
+.l2 .check .option:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* mistakes: the intro is one full-width line with only "Tocca una carta" bold; the kinds are headings over their cards,
+   and every card says in words that it turns */
+.mistakes-intro { max-width: none; font-weight: 400; margin: 0 0 0.5em; }
+.mistakes-intro strong { font-weight: 800; }
+.l2 .mistakes-group { grid-column: 1 / -1; margin: 0.6em 0 0; padding: 0; display: flex; align-items: center; gap: 0.4em; border-bottom: 2px solid var(--rule); padding-bottom: 0.2em; font-size: 1.05em; font-weight: 800; color: var(--text); }
+.l2 .mistakes-group:first-child { margin-top: 0.2em; }
+.l2 .mistakes-group-title { min-width: 0; }
+.mistake-toggle { padding-bottom: 2.2em; }
+.mistake-hint { top: auto; right: 0.8em; bottom: 0.45em; font-size: 0.85em; }
+.mistake-hint-text { color: var(--primary); }
+[data-theme="dark"] .mistake-hint-text { color: var(--text); }
+.mistake[data-open="true"] .mistake-toggle { padding-bottom: 0.55em; }
+.mistake-tag.mistake-wrong strong { color: var(--text); }
+
+/* phones: a balance and its controls fit one screen. Pills and the equation on top, then the stepper "- x = N +" in one
+   row, then the drawing (shorter), then both members in one line; the steps buttons side by side. */
+@media (max-width: 600px) {
+  .dg-balance:not(.dg-hero):not(.dg-compact) { display: flex; flex-direction: column; margin: 0.2em 0; }
+  .dg-balance:not(.dg-hero):not(.dg-compact) .dg-top { margin: 0; gap: 0.2em 0.5em; justify-content: space-between; }
+  .dg-balance .dg-eq { font-size: 1.15em; line-height: 1.45; }
+  .dg-balance:not(.dg-hero) .dg-stage { max-width: 100%; height: auto !important; }
+  .dg-balance:not(.dg-hero) .dg-svg { max-height: 9.5em; width: 100%; height: auto; }
+  .dg-balance .dg-op, .dg-balance .dg-question { margin: 0.1em 0; min-height: 0; font-size: 1em; text-align: center; }
+  .dg-balance .dg-controls { margin: 0.2em 0; gap: 0.4em; }
+  .dg-balance .dg-controls .dg-prev, .dg-balance .dg-controls .dg-next { flex: 1 1 40%; min-height: 2.3em; padding: 0.2em 0.4em; font-size: 0.9em; white-space: normal; text-align: center; }
+  /* a balance with a number to try: the stepper goes above the drawing */
+  .dg-balance:has(.dg-try) > * { order: 6; }
+  .dg-balance:has(.dg-try) > .dg-top { order: 1; }
+  .dg-balance:has(.dg-try) .dg-controls { display: contents; }
+  .dg-balance:has(.dg-try) .dg-try { order: 2; flex-wrap: nowrap; gap: 0.5em; justify-content: center; margin: 0.1em 0 0.2em; }
+  .dg-balance:has(.dg-try) .dg-stage { order: 3; }
+  .dg-balance:has(.dg-try) .dg-readout { order: 4; }
+  .dg-balance:has(.dg-try) .dg-op, .dg-balance:has(.dg-try) .dg-question { order: 5; }
+  .dg-balance .dg-trylabel { display: none; }
+  .dg-balance .dg-try .dg-round, .l2 .dg-balance .button.dg-round { width: 2.4em; height: 2.4em; font-size: 1.2em; }
+  .dg-balance .dg-tryvalue { min-width: 2.6em; font-size: 1.5em; }
+  .dg-balance .dg-readout { grid-template-columns: 1fr 1fr; gap: 0.3em; margin: 0.2em 0; }
+  .dg-balance .dg-rd { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 0.4em; padding: 0.2em 0.6em; }
+  .dg-balance .dg-rd small { font-size: 0.72em; }
+  .dg-balance .dg-rd strong { font-size: 1.1em; }
+  .dg-balance .dg-verdict { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; padding: 0; border: 0; } /* the status pill on top says it already; kept for the reader of the screen */
+  .dg-balance .dg-readout .dg-rd { min-width: 0; }
+  .dg-balance .dg-caption { margin: 0.2em 0 0; font-size: 0.82em; }
+  .dg-balance .dg-desc { margin-top: 0.1em; }
+}
+
+/* examples: before the first step is asked for, the first one shows greyed (a preview, not clickable, no reason) */
+.l2 .example-step.is-ghost { opacity: 0.5; filter: grayscale(1); pointer-events: none; user-select: none; }
+.l2 .example-step.is-ghost .step-why { display: none; }
+
+/* the answer card of a check: the whole card width; the options are full-width buttons */
+.l2 .check { padding: 0.8em 0.9em 0.9em; }
+.l2 .check > .answer, .l2 .check > .check-row:not(.is-line) { flex: 1 0 100%; width: 100%; min-width: 0; box-sizing: border-box; }
+.l2 .check .check-row:not(.is-line) > .answer { width: 100%; }
+/* text before and after the box (D-310): the box is as wide as itself, so the formula, the box and the rest read as one line where it fits */
+.l2 .check .check-row.is-around > .answer { width: auto; flex: 0 1 auto; min-width: 0; }
+.l2 .check .check-row.is-around .answer-input { max-width: 100%; }
+/* a lone mark of punctuation after (or before) the box is glued to it: one no-wrap run, the box gives way (D-402: «.» alone under the box at 390 px) */
+.l2 .check .check-row .check-glue { display: inline-flex; flex-wrap: nowrap; align-items: baseline; gap: 0.15em; max-width: 100%; min-width: 0; }
+.l2 .check .check-row .check-glue > .answer { width: auto; flex: 0 1 auto; min-width: 0; }
+.l2 .check .check-row .check-glue > .check-before, .l2 .check .check-row .check-glue > .check-after { flex: 0 0 auto; }
+/* the helper keys (D-335) sit after the box on that same line: the box is narrower and gives way, the keys do not wrap under it */
+.l2 .check .check-row.is-around .field { flex-wrap: nowrap; align-items: center; gap: 0.35em; }
+.l2 .check .check-row.is-around .field .answer-input { width: 5em; flex: 0 1 5em; min-width: 3em; }
+@media (max-width: 600px) {
+  .l2 .check .check-row.is-around .field .answer-input { width: 4em; flex-basis: 4em; }
+  .l2 .check .check-row.is-around .helper-key { min-width: 2em; height: 2.2em; font-size: 1em; }
+}
+.l2 .check > label.hint { margin: 0.3em 0 0; }
+.l2 .check .options { width: 100%; margin: 0.3em 0; min-width: 0; }
+.l2 .check .options > legend { padding: 0; }
+@media (max-width: 600px) {
+  .l2 .check { padding: 0.6em 0.6em 0.8em; }
+  .l2 .check .option { padding: 0.5em 0.8em; font-size: 1.05em; }
+}
+
+/* "Commenta" (D-304) added a button to the top bar: on a phone the bar's buttons and gaps are a little tighter, so it still never overflows */
+@media (max-width: 420px) { .l2-top-in { gap: 0.3em; } .l2-tools { gap: 0.2em; } .l2-ibtn { min-width: 2.2em; padding: 0 0.3em; } }
+
+/* code (D-329): a whole program in a monospaced box. Every space and newline is kept and a line never wraps: a long line scrolls sideways inside the
+   box, which takes the keyboard focus so that it can be scrolled. The copy button, what S types and what the screen shows come under it. */
+.block-code { margin: 0.9em 0; min-width: 0; }
+.block-code .code-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.3em 0.8em; margin: 0 0 0.4em; }
+.block-code .code-title { margin: 0; font-weight: 800; min-width: 0; }
+.block-code .code-copy { flex: none; }
+.block-code .code-copy.is-copied { background: var(--soft-primary); border-color: var(--text); font-weight: 800; }
+.block-code .code-status { flex: 1 0 100%; min-height: 0; margin: 0; font-size: 0.9em; font-weight: 700; color: var(--muted); }
+.block-code .code-status:empty { display: none; }
+.block-code .code-box, .block-code .code-screen { display: block; margin: 0; padding: 0.7em 0.9em; max-width: 100%; box-sizing: border-box; overflow-x: auto; overflow-y: hidden;
+  white-space: pre; word-wrap: normal; overflow-wrap: normal; tab-size: 4; -moz-tab-size: 4; text-align: left; border-radius: 0.8em; border: 2px solid var(--rule);
+  font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "DejaVu Sans Mono", monospace; font-size: 1em; line-height: 1.5; color: var(--text); font-variant-ligatures: none; }
+.block-code .code-box { background: var(--soft); }
+.block-code .code-screen { background: var(--surface); border-style: dashed; }
+.block-code .code-box code, .block-code .code-screen code { font: inherit; background: none; padding: 0; border: 0; white-space: inherit; }
+/* On a phone the side padding is slimmer (D-379): a screen's longest line was 8 px wider than the box at 390 px, so its last digit touched the border and the 8 px
+   of scroll had no cue. The border still keeps the text off the edge, and a longer line scrolls as before. */
+@media (max-width: 30em) { .block-code .code-box, .block-code .code-screen { padding-inline: 0.45em; } }
+/* A line that does not fit scrolls sideways (the text stays whole and copyable) and says so (D-378): a soft shadow on the side where more text waits
+   (it goes when the edge is reached) and a scrollbar that is always drawn, also on a phone, where scrollbars otherwise hide until touched. */
+.block-code .code-box { --cover: var(--soft); }
+.block-code .code-screen { --cover: var(--surface); }
+.block-code .code-box, .block-code .code-screen {
+  background-image: linear-gradient(to right, var(--cover), var(--cover)), linear-gradient(to left, var(--cover), var(--cover)),
+    linear-gradient(to right, color-mix(in srgb, var(--text) 32%, transparent), transparent), linear-gradient(to left, color-mix(in srgb, var(--text) 32%, transparent), transparent);
+  background-position: left center, right center, left center, right center; background-repeat: no-repeat; background-size: 1.6em 100%, 1.6em 100%, 1em 100%, 1em 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+.block-code .code-box::-webkit-scrollbar, .block-code .code-screen::-webkit-scrollbar { height: 0.7em; }
+.block-code .code-box::-webkit-scrollbar-track, .block-code .code-screen::-webkit-scrollbar-track { background: color-mix(in srgb, var(--text) 10%, transparent); border-radius: 0.4em; }
+.block-code .code-box::-webkit-scrollbar-thumb, .block-code .code-screen::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 0.4em; border: 0.12em solid transparent; background-clip: padding-box; }
+@supports not selector(::-webkit-scrollbar) {
+  .block-code .code-box, .block-code .code-screen { scrollbar-width: auto; scrollbar-color: var(--muted) transparent; }
+}
+.block-code .code-box:focus-visible, .block-code .code-screen:focus-visible { outline: 3px solid var(--focus, var(--text)); outline-offset: 2px; }
+.block-code .code-io { margin: 0.8em 0 0; }
+.block-code .code-label { margin: 0 0 0.3em; }
+.block-code .code-typed { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4em 0.6em; }
+.block-code .code-key { display: inline-block; max-width: 100%; box-sizing: border-box; padding: 0.15em 0.6em; border: 2px solid var(--rule); border-bottom-width: 4px; border-radius: 0.5em; background: var(--surface); color: var(--text);
+  font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "DejaVu Sans Mono", monospace; font-size: 1em; white-space: pre-wrap; overflow-wrap: anywhere; vertical-align: middle; }
+.block-code .code-hint { margin: 0.35em 0 0; font-size: 0.9em; color: var(--muted); }
+.block-code .code-note { margin: 0.7em 0 0; }
+.block-code .code-note p { margin: 0.2em 0; }
+@media (forced-colors: active) {
+  .block-code .code-box, .block-code .code-screen, .block-code .code-key { border: 2px solid CanvasText; background: Canvas; color: CanvasText; }
+}
+@media print {
+  .block-code .code-copy, .block-code .code-status, .block-code .code-hint { display: none !important; }
+  .block-code .code-box, .block-code .code-screen { white-space: pre-wrap; overflow: visible; background: #fff; color: #000; border-color: #000; font-size: 10pt; }
+}
+
+/* A touch screen (D-350): every target of a lesson is 44 CSS px at least at any size, also the smallest (12 px at the root, where 2.4 em is 29 px).
+   With a mouse the em sizes above stand, and they follow the size the student chose. A size set by min-height keeps max(that, 44px); a size set
+   by width and height takes a floor, which wins over a max-width that is smaller. */
+@media (pointer: coarse) {
+  .l2 .button { min-height: max(2.75em, 44px); }
+  .l2 .button.small { min-height: max(2.4em, 44px); }
+  .l2-ibtn { min-height: max(2.4em, 44px); min-width: max(2.4em, 44px); }
+  .l2 .try-dot, .l2 .try-arrow, .l2 .helper-key, .l2 .check .check-row.is-around .helper-key { min-width: 44px; min-height: 44px; }
+  .l2 .dg-chipbtn, .l2 .chip-label { min-height: max(2.4em, 44px); }
+  .l2 .check .option { min-height: max(3em, 44px); }
+  .l2 .tile { min-height: max(2.6em, 44px); min-width: max(2.6em, 44px); }
+  .l2 .select-fallback .span-chip { min-height: max(2.6em, 44px); }
+  .l2 .check .answer-input, .l2 .question .answer-input { min-height: max(2.5em, 44px); }
+  .l2 .card-listen .button, .l2 .card-listen .speak-slower { min-height: max(2.75rem, 44px); }
+  .l2 summary { padding-block: 12px; }
+}
+/* «Per me va bene così» on a check (D-396): under the feedback, a small line and a text button; once sent, «Mandato al docente» */
+.l2 .check-contest { flex: 1 0 100%; min-width: 0; margin-top: 0.6em; }
+.l2 .check-contest .contest-note { margin: 0; font-size: 0.85em; color: var(--muted); overflow-wrap: anywhere; }
+.l2 .check-contest .contest-button { width: auto; max-width: 100%; margin: 0.2em 0 0; }
+.l2 .check-contest .contest-error { margin: 0.3em 0 0; font-weight: 700; }
+.l2 .check-contest .verdict-sent .verdict-ic { color: var(--m1); }

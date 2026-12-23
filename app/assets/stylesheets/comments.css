@@ -1,0 +1,319 @@
+/*
+ * Comments anywhere (D-304), look of D-305: the «Commenta» control, the comment mode, the box, the confirmation,
+ * "I miei commenti" and the teacher's inbox. Only the app's variables (--bg --surface --text --muted --line --primary
+ * --focus, the subject accents of lesson_roles.css) and one small set of reason hues that follows the theme. Big
+ * targets (at least 2.75rem), no colour alone (every colour comes with an icon and a word), reduced motion respected.
+ */
+:root {
+  --ch-not_understood: #2b66a8; --ch-error: #a8620d; --ch-not_working: #6f4fb0; --ch-like: #1f7a52; --ch-other: #5d6670;
+  --cs-sent: #a8620d; --cs-read: #2b66a8; --cs-answered: #1f7a52; --cs-closed: #5d6670;
+}
+:root[data-theme="dark"] {
+  --ch-not_understood: #8fb8ee; --ch-error: #f0b45c; --ch-not_working: #bda4f0; --ch-like: #6fd0a0; --ch-other: #b3bcc6;
+  --cs-sent: #f0b45c; --cs-read: #8fb8ee; --cs-answered: #6fd0a0; --cs-closed: #b3bcc6;
+}
+
+.comment-icon { width: 1.2em; height: 1.2em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; }
+
+/* ---- the «Commenta» control: icon and word, at the right end of the menu bar, in a sitting also beside the question ---- */
+.comment-open {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 1rem; box-sizing: border-box;
+  font: inherit; font-weight: 700; color: var(--primary-text); background: var(--primary); border: 2px solid var(--primary); border-radius: 1.4rem; cursor: pointer;
+}
+.comment-open:hover { filter: brightness(1.12); }
+.comment-open.secondary { background: transparent; color: var(--text); border-color: var(--line); }
+.comment-open.secondary:hover { filter: none; border-color: var(--text); }
+.comment-open:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* ---- the comment mode: a banner and calm outlines ---- */
+.comment-banner { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 3px solid var(--focus); box-shadow: 0 0.4rem 1rem -0.6rem rgba(0, 0, 0, 0.5); }
+.comment-banner[hidden] { display: none; }
+.comment-banner-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; max-width: 70ch; margin: 0 auto; padding: 0.6rem 1rem; box-sizing: content-box; }
+.comment-banner-title { display: flex; align-items: center; gap: 0.6rem; margin: 0; font-size: 1.1rem; }
+.comment-banner-title .comment-icon { width: 1.6em; height: 1.6em; color: var(--focus); }
+.comment-banner-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.comment-banner .button { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+body.comment-mode [data-comment-anchor] { cursor: pointer; outline: 1px dotted color-mix(in srgb, var(--focus) 55%, transparent); outline-offset: 2px; }
+body.comment-mode [data-comment-anchor]:hover:not(:has([data-comment-anchor]:hover)),
+body.comment-mode [data-comment-anchor]:focus-visible,
+.comment-picked {
+  outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 0.3rem;
+  background-image: linear-gradient(color-mix(in srgb, var(--focus) 10%, transparent), color-mix(in srgb, var(--focus) 10%, transparent));
+}
+body.comment-mode [data-comment-ui] [data-comment-anchor] { outline: none; }
+
+/* ---- the box: a bottom sheet on phones, a card near the chosen part on wide screens ---- */
+.comment-box {
+  width: min(34rem, 96vw); max-width: 96vw; max-height: 92dvh; overflow: auto; padding: 0; box-sizing: border-box;
+  border: 2px solid var(--line); border-radius: 1.1rem; background: var(--bg); color: var(--text); box-shadow: 0 1.5rem 3rem -1rem rgba(0, 0, 0, 0.55);
+}
+.comment-box::backdrop { background: rgba(0, 0, 0, 0.4); }
+.comment-box form { padding: 0.75rem 1.25rem 0.75rem; display: grid; gap: 0.9rem; }
+.comment-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.comment-head h2 { display: flex; align-items: center; gap: 0.6rem; margin: 0; font-size: 1.3rem; }
+.comment-head h2 .comment-icon { width: 1.5em; height: 1.5em; color: var(--primary); }
+.comment-x { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 2px solid var(--line); border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; }
+.comment-x:hover { border-color: var(--text); }
+.comment-x:focus-visible, .comment-open:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.comment-clock { display: flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.4rem 0.8rem; border-radius: 0.7rem; border: 2px solid var(--cs-read); background: color-mix(in srgb, var(--cs-read) 14%, var(--surface)); font-weight: 700; }
+.comment-clock[hidden] { display: none; }
+.comment-place { display: grid; gap: 0.25rem; padding: 0.6rem 0.8rem; border-radius: 0.7rem; background: var(--surface); border-left: 0.4rem solid var(--focus); }
+.comment-place label { color: var(--muted); font-size: 0.9rem; }
+.comment-place select { font-weight: 700; min-height: 2.75rem; }
+.comment-excerpt { margin: 0; color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.comment-excerpt[hidden] { display: none; }
+.comment-selected { margin: 0; }
+.comment-selected q { font-weight: 700; }
+.comment-selected .option { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; }
+.comment-reasons { border: 0; margin: 0; padding: 0; min-width: 0; }
+.comment-reasons legend { font-weight: 700; padding: 0; margin-bottom: 0.4rem; }
+.comment-chips { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.comment-chip {
+  position: relative; display: flex; align-items: center; gap: 0.6rem; min-height: 3.25rem; padding: 0.4rem 0.9rem; box-sizing: border-box; cursor: pointer;
+  border: 2px solid color-mix(in srgb, var(--ch) 60%, var(--line)); border-radius: 0.9rem; background: color-mix(in srgb, var(--ch) 10%, var(--surface));
+  --ch: var(--ch-other);
+}
+.comment-chip[data-reason="not_understood"] { --ch: var(--ch-not_understood); }
+.comment-chip[data-reason="error"] { --ch: var(--ch-error); }
+.comment-chip[data-reason="not_working"] { --ch: var(--ch-not_working); }
+.comment-chip[data-reason="like"] { --ch: var(--ch-like); }
+.comment-chip[data-reason="other"] { --ch: var(--ch-other); }
+.comment-chip .comment-icon { width: 1.7em; height: 1.7em; color: var(--ch); }
+.comment-chip input {
+  appearance: none; -webkit-appearance: none; flex: none; display: grid; place-content: center; width: 1.5rem; height: 1.5rem; margin: 0; cursor: pointer;
+  border: 2px solid var(--ch); border-radius: 50%; background: var(--bg);
+}
+.comment-chip input::before { content: ""; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--ch); transform: scale(0); }
+.comment-chip input:checked::before { transform: scale(1); }
+.comment-chip input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.comment-chip:has(input:checked) { border-width: 3px; padding: calc(0.4rem - 1px) calc(0.9rem - 1px); border-color: var(--ch); background: color-mix(in srgb, var(--ch) 26%, var(--surface)); font-weight: 700; }
+.comment-write { display: grid; gap: 0.3rem; }
+.comment-write label { font-weight: 700; }
+.comment-write textarea { min-height: 4.5rem; resize: vertical; }
+.comment-count { justify-self: end; color: var(--muted); font-size: 0.9rem; }
+.comment-error { margin: 0; min-height: 0; font-weight: 700; }
+.comment-error:empty { display: none; }
+.comment-footer { display: flex; flex-wrap: wrap; gap: 0.6rem; position: sticky; bottom: 0; z-index: 1; padding: 0.6rem 0 0.25rem; background: var(--bg); box-shadow: 0 -0.5rem 0.5rem -0.5rem rgba(0, 0, 0, 0.25); }
+.comment-footer .button { min-height: 3rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
+.comment-send { flex: 1 1 10rem; }
+@media (max-width: 40rem) {
+  .comment-box { width: 100%; max-width: 100%; margin: auto 0 0 0; border-radius: 1.25rem 1.25rem 0 0; border-width: 2px 0 0 0; }
+  .comment-footer .button { flex: 1 1 8rem; }
+}
+@media (min-width: 40.01rem) { .comment-box[data-placed] { inset: auto; margin: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .comment-box[open] { animation: comment-up 0.18s ease-out; }
+  @keyframes comment-up { from { transform: translateY(1.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
+  .comment-toast { transition: opacity 0.4s ease, transform 0.4s ease; }
+}
+
+/* ---- the confirmation: a pill that appears and fades; also the live region ---- */
+.comment-toast {
+  position: fixed; left: 50%; bottom: 1.25rem; z-index: 80; display: inline-flex; align-items: center; gap: 0.6rem; margin: 0; max-width: 92vw; padding: 0.7rem 1.2rem;
+  transform: translate(-50%, 0.5rem); opacity: 0; pointer-events: none; border: 2px solid var(--cs-answered); border-radius: 2rem; background: var(--surface); color: var(--text); font-weight: 700;
+  box-shadow: 0 0.8rem 1.6rem -0.8rem rgba(0, 0, 0, 0.5);
+}
+.comment-toast .comment-icon { color: var(--cs-answered); width: 1.5em; height: 1.5em; }
+.comment-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- «I miei commenti» ---- */
+.menu-badge { display: inline-block; min-width: 1.5rem; padding: 0 0.4rem; margin-left: 0.25rem; border: 2px solid currentColor; border-radius: 1rem; text-align: center; font-weight: 700; }
+.comment-place-badge { display: inline-grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 0.8rem; background: var(--comment-badge, var(--bg)); color: var(--text); border: 2px solid var(--line); }
+.comment-state, .comment-pill {
+  display: inline-flex; align-items: center; gap: 0.35rem; flex: none; padding: 0.1rem 0.7rem; margin: 0; border: 2px solid var(--pill, var(--line)); border-radius: 2rem; font-weight: 700; font-size: 0.9rem;
+  background: color-mix(in srgb, var(--pill, var(--line)) 14%, var(--surface)); color: var(--text);
+}
+.comment-state[data-state="sent"] { --pill: var(--cs-sent); }
+.comment-state[data-state="read"] { --pill: var(--cs-read); }
+.comment-state[data-state="answered"] { --pill: var(--cs-answered); }
+.comment-state[data-state="closed"] { --pill: var(--cs-closed); }
+.comment-state[data-state="withdrawn"] { --pill: var(--cs-closed); }
+.comment-state .comment-icon { width: 1em; height: 1em; color: var(--pill); }
+.comment-reason { --pill: var(--ch-other); }
+.comment-reason[data-reason="not_understood"] { --pill: var(--ch-not_understood); }
+.comment-reason[data-reason="error"] { --pill: var(--ch-error); }
+.comment-reason[data-reason="not_working"] { --pill: var(--ch-not_working); }
+.comment-reason[data-reason="like"] { --pill: var(--ch-like); }
+.comment-reason .comment-icon { width: 1.1em; height: 1.1em; color: var(--pill); }
+.comment-quote { margin: 0; padding: 0.3rem 0.8rem; border-left: 3px solid var(--line); color: var(--muted); overflow-wrap: anywhere; }
+.comment-empty { display: grid; justify-items: start; gap: 0.5rem; max-width: 70ch; padding: 1.2rem; border: 2px dashed var(--line); border-radius: 1rem; background: var(--surface); }
+.comment-empty .comment-icon { width: 2.6rem; height: 2.6rem; color: var(--primary); }
+.comment-empty p { margin: 0; }
+
+/* ---- «I miei commenti» (D-349): the list like a mailbox and the conversation like a chat. Single pane on a phone (the list, or
+   the conversation with a back arrow), two panes from 1000 px (62.5rem). The conversation fills the screen: its messages scroll,
+   the composer stays at the bottom. ---- */
+.page.cm-page { max-width: 72rem; padding: 0.75rem 1rem 1rem; }
+.cm-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.cm-shell[data-view="list"] .cm-thread-pane { display: none; }
+.cm-shell[data-view="thread"] { height: max(calc(100dvh - 5.5rem), 22rem); }
+.cm-shell[data-view="thread"] .cm-list-pane { display: none; }
+.cm-list-pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.cm-list-title { margin: 0 0 0.25rem; font-size: var(--text-h1, 1.75rem); line-height: 1.2; }
+.cm-window { margin: 0 0 0.75rem; color: var(--muted); font-size: 0.95rem; }
+.cm-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.75rem; }
+.cm-tab {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0.2rem 0.9rem; box-sizing: border-box;
+  border: 2px solid var(--line); border-radius: 2rem; color: var(--text); text-decoration: none; background: transparent;
+}
+.cm-tab:hover { border-color: var(--text); }
+.cm-tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cm-tab[aria-current="page"] { background: var(--primary); border-color: var(--primary); color: var(--primary-text); font-weight: 700; }
+.cm-tab-n { display: inline-block; min-width: 1.5rem; padding: 0 0.35rem; text-align: center; font-weight: 700; font-size: 0.85rem; border: 2px solid currentColor; border-radius: 1rem; }
+.cm-tab[data-tab="new"] .cm-tab-n:not(.zero) { background: var(--cs-answered); border-color: var(--cs-answered); color: var(--bg); }
+.cm-rows { list-style: none; margin: 0 0 1rem; padding: 0; min-height: 0; border-top: 1px solid var(--line); }
+.cm-row { margin: 0; border-bottom: 1px solid var(--line); }
+.cm-row-link { display: flex; align-items: center; gap: 0.75rem; min-height: 4rem; padding: 0.6rem 0.5rem; box-sizing: border-box; border-left: 0.35rem solid transparent; color: var(--text); text-decoration: none; }
+.cm-row-link:hover { background: var(--surface); }
+.cm-row-link:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.cm-row-link[aria-current="page"] { background: color-mix(in srgb, var(--primary) 13%, var(--surface)); border-left-color: var(--primary); }
+.cm-row-main { display: grid; flex: 1; gap: 0.15rem; min-width: 0; }
+.cm-row-top, .cm-row-bottom { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.cm-row-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-row-time { flex: none; color: var(--muted); font-size: 0.85rem; }
+.cm-n, .comment-number { flex: none; color: var(--muted); font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+.cm-preview { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.cm-who { font-weight: 700; }
+.cm-row[data-unread="true"] .cm-row-title, .cm-row[data-unread="true"] .cm-preview, .cm-row[data-unread="true"] .cm-row-time { color: var(--text); font-weight: 700; }
+.cm-dot { flex: none; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--cs-answered); }
+.cm-row .comment-state { padding: 0 0.5rem; font-size: 0.8rem; }
+.cm-today { margin-top: auto; }
+.cm-thread-pane {
+  display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden;
+  border: 2px solid var(--line); border-radius: 1.2rem; background: var(--surface);
+}
+.cm-thread-none { display: none; align-items: center; justify-content: center; gap: 0.5rem; color: var(--muted); text-align: center; }
+.cm-thread-none .comment-icon { width: 2.6rem; height: 2.6rem; }
+.cm-thread-head { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.75rem; border-bottom: 2px solid var(--line); background: var(--bg); }
+.cm-back { display: inline-grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border: 2px solid var(--line); border-radius: 50%; color: var(--text); }
+.cm-back:hover { border-color: var(--text); }
+.cm-back:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cm-back .comment-icon { width: 1.4rem; height: 1.4rem; }
+.cm-thread-title { flex: 1 1 0; min-width: 0; }
+.cm-thread-title h1 { margin: 0; font-size: 1.1rem; line-height: 1.25; overflow-wrap: break-word; }
+.cm-thread-title .cm-window { margin: 0.1rem 0 0.3rem; font-size: 0.85rem; line-height: 1.3; }
+.cm-thread-title .comment-state { font-size: 0.8rem; padding: 0 0.5rem; }
+.cm-quote { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; padding: 0.5rem 0.9rem; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+.cm-quote p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.cm-place-link { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
+.cm-messages { display: flex; flex: 1; flex-direction: column; gap: 0.6rem; min-height: 0; padding: 0.9rem 0.75rem; overflow-y: auto; }
+.cm-day { align-self: center; margin: 0.3rem 0; }
+.cm-day span { display: inline-block; padding: 0.1rem 0.8rem; border: 1px solid var(--line); border-radius: 2rem; background: var(--bg); color: var(--muted); font-size: 0.85rem; font-weight: 700; }
+.cm-msg { display: flex; flex-direction: column; gap: 0.15rem; max-width: min(85%, 34rem); }
+.cm-msg[data-from="student"] { align-self: flex-end; align-items: flex-end; }
+.cm-msg[data-from="teacher"] { align-self: flex-start; align-items: flex-start; }
+.cm-bubble { padding: 0.55rem 0.85rem; border: 2px solid var(--line); overflow-wrap: anywhere; }
+.cm-msg[data-from="student"] .cm-bubble { border-color: var(--primary); border-radius: 1rem 1rem 0.2rem 1rem; background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
+.cm-msg[data-from="teacher"] .cm-bubble { border-color: var(--cs-answered); border-radius: 1rem 1rem 1rem 0.2rem; background: color-mix(in srgb, var(--cs-answered) 14%, var(--surface)); }
+.cm-text { margin: 0; white-space: pre-wrap; }
+.cm-bubble .comment-pill + .cm-text { margin-top: 0.35rem; }
+.cm-time { margin: 0; color: var(--muted); font-size: 0.8rem; }
+.cm-msg[data-pending] .cm-bubble { border-style: dashed; opacity: 0.8; }
+.cm-msg[data-pending="failed"] .cm-bubble { border-color: var(--cs-sent); }
+.cm-retry { min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.cm-retry:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cm-composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.4rem 0.5rem; align-items: end; padding: 0.6rem 0.75rem; border-top: 2px solid var(--line); background: var(--bg); }
+.cm-input {
+  box-sizing: border-box; width: 100%; min-height: 2.75rem; max-height: 9rem; padding: 0.55rem 0.9rem; overflow-y: auto; resize: none;
+  border: 2px solid var(--line); border-radius: 1.4rem; background: var(--surface); color: var(--text); font: inherit; line-height: 1.4;
+}
+.cm-input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cm-send { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; border-radius: 1.4rem; }
+/* A phone: the header keeps the back arrow and the title (the place's icon is dropped), «Invia» is a round icon so the field has the width. */
+@media (max-width: 62.49rem) {
+  .cm-thread-head .comment-place-badge { display: none; }
+  .cm-composer { grid-template-columns: minmax(0, 1fr) 2.75rem; }
+  .cm-input { min-width: 0; }
+  .cm-send { width: 2.75rem; padding: 0; border-radius: 50%; }
+  .cm-send-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+}
+.cm-count, .cm-error { grid-column: 1 / -1; margin: 0; }
+.cm-count { justify-self: end; color: var(--muted); font-size: 0.85rem; }
+.cm-count[hidden], .cm-error:empty { display: none; }
+.cm-error { font-weight: 700; }
+.cm-waiting { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.8rem 0.9rem; border-top: 2px solid var(--line); background: var(--bg); font-weight: 700; }
+.cm-waiting .comment-icon { color: var(--cs-sent); width: 1.4rem; height: 1.4rem; }
+.cm-withdraw { margin: 0; padding: 0.5rem 0.9rem 0.8rem; background: var(--bg); }
+.cm-withdraw > summary { display: inline-block; cursor: pointer; list-style: none; }
+.cm-withdraw > summary::-webkit-details-marker { display: none; }
+.cm-withdraw form { display: grid; gap: 0.5rem; justify-items: start; margin-top: 0.5rem; }
+.cm-withdraw p { margin: 0; font-weight: 700; }
+.cm-thread-pane > .notice { margin: 0.5rem 0.75rem 0; }
+@media (min-width: 62.5rem) {
+  .cm-shell { grid-template-columns: minmax(19rem, 25rem) minmax(0, 1fr); height: max(calc(100dvh - 5.5rem), 24rem); }
+  .cm-shell[data-view] .cm-list-pane, .cm-shell[data-view] .cm-thread-pane { display: flex; }
+  .cm-rows { flex: 1; overflow-y: auto; }
+  .cm-back { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) { .cm-messages { scroll-behavior: smooth; } }
+
+/* ---- the teacher's inbox ---- */
+.comment-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; margin: 1rem 0 0.5rem; padding: 0; border-bottom: 2px solid var(--line); }
+.comment-tabs li { margin: 0; }
+.comment-tabs a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.2rem 1rem; border: 2px solid transparent; border-bottom: 0; border-radius: 0.7rem 0.7rem 0 0; color: var(--text); text-decoration: none; }
+.comment-tabs a:hover { border-color: var(--line); }
+.comment-tabs a[aria-current="page"] { background: var(--primary); color: var(--primary-text); font-weight: 700; border-color: var(--primary); }
+.comment-tabs a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.comment-tab-n { display: inline-block; min-width: 1.6rem; padding: 0 0.4rem; text-align: center; font-weight: 700; border-radius: 1rem; border: 2px solid currentColor; font-size: 0.9rem; }
+.comment-tabs [data-tab="sent"] .comment-tab-n:not(.zero) { background: var(--cs-sent); border-color: var(--cs-sent); color: #111; }
+.comment-chiprow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.4rem 0; }
+.comment-chiprow-label { color: var(--muted); font-size: 0.9rem; min-width: 5rem; }
+.comment-fchip { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.25rem; padding: 0.2rem 0.8rem; border: 2px solid var(--line); border-radius: 2rem; color: var(--text); text-decoration: none; background: transparent; font-size: 0.95rem; }
+.comment-fchip:hover { border-color: var(--text); }
+.comment-fchip[aria-current="true"] { background: var(--primary); border-color: var(--primary); color: var(--primary-text); font-weight: 700; }
+.comment-fchip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.comment-fchip .comment-icon { width: 1.05em; height: 1.05em; }
+.comment-inbox { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+/* One column that may shrink (minmax(0, 1fr)): an `auto` track is as wide as its widest unbroken word (a selection, a reply), which pushed the card past a phone's edge. */
+.comment-row {
+  --comment-accent: var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; min-width: 0; box-sizing: border-box; padding: 0.9rem 1rem; border: 2px solid var(--line); border-left: 0.6rem solid var(--comment-accent);
+  border-radius: 0.9rem; background: var(--surface); max-width: 62rem;
+}
+.comment-row[data-state="sent"] { border-color: var(--cs-sent); border-left-color: var(--cs-sent); }
+.comment-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.comment-row-head .comment-who { flex: 1; min-width: min(12rem, 100%); color: var(--muted); font-size: 0.9rem; }
+.comment-place-line { margin: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline; overflow-wrap: anywhere; }
+.comment-text { margin: 0; padding: 0.6rem 0.9rem; border-radius: 1rem 1rem 1rem 0.2rem; background: var(--bg); border: 2px solid var(--line); overflow-wrap: anywhere; }
+.comment-meta { margin: 0; color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+.comment-thread { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.comment-thread li { margin: 0; padding: 0.4rem 0.8rem; border-radius: 0.8rem; border: 1px solid var(--line); background: var(--bg); font-size: 0.95rem; overflow-wrap: anywhere; }
+.comment-thread li[data-event="reply"] { border: 2px solid var(--cs-answered); background: color-mix(in srgb, var(--cs-answered) 14%, var(--surface)); margin-left: 1.5rem; }
+.comment-thread li[data-event="student_reply"] { border: 2px solid var(--line); margin-right: 1.5rem; }
+@media (max-width: 40rem) { .comment-thread li[data-event="reply"] { margin-left: 0.5rem; } .comment-thread li[data-event="student_reply"] { margin-right: 0.5rem; } }
+.comment-thread li[data-event="reply_seen"] { color: var(--muted); }
+.comment-thread p { margin: 0.2rem 0 0; }
+.comment-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+.comment-actions form { margin: 0; }
+.comment-actions .button, .comment-reply-form .button { min-height: 2.75rem; display: inline-flex; align-items: center; gap: 0.4rem; }
+.comment-reply-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
+.comment-reply-form textarea { box-sizing: border-box; width: 100%; max-width: 100%; }
+.comment-reply-form label { font-weight: 700; }
+.comment-reply-form textarea { min-height: 4.5rem; }
+.comment-reply-form .button { justify-self: start; }
+.comment-history { margin: 0.25rem 0; }
+.comment-counts-guest { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; }
+.comment-counts-guest li { margin: 0; padding: 0.3rem 0.9rem; border: 2px solid var(--line); border-radius: 2rem; background: var(--surface); }
+.comment-late-note { margin: 0.5rem 0; font-weight: 700; }
+.comment-late-note span { font-weight: 400; color: var(--muted); }
+.comment-late-note[data-late]:not([data-late="0"]) { color: var(--cs-sent); }
+.comment-waited { color: var(--muted); font-size: 0.9rem; }
+.comment-late { --pill: var(--cs-sent); }
+.comment-late .comment-icon { width: 1.1em; height: 1.1em; color: var(--pill); }
+.comment-due ul { list-style: none; padding: 0; margin: 0.25rem 0 0.75rem; }
+.comment-due li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin: 0.25rem 0; }
+.comment-due-left { font-weight: 700; }
+.comment-due li[data-due-late="true"] .comment-due-left { color: var(--cs-sent); }
+.comment-followup { --pill: var(--cs-sent); }
+
+@media print { .comment-banner, .comment-box, .comment-toast, .comment-open { display: none !important; } }
+
+/* the lesson's own bar carries the control (the page hides the student menu) */
+.l2-ibtn.l2-commentbtn { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.l2-ibtn.l2-commentbtn .l2-ibl { font-weight: 700; }
+
+/* D-380: the context of a comment on the teacher's card (the revision he saw, his tries, his earlier comments). */
+.comment-context { margin: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+.comment-context > summary { cursor: pointer; font-weight: 700; min-height: 2.75rem; display: flex; align-items: center; }
+.comment-context p { margin: 0.3rem 0; }
+.comment-context ol, .comment-context ul { margin: 0.2rem 0 0.5rem; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+.comment-context li { padding: 0.3rem 0.7rem; border: 1px solid var(--line); border-radius: 0.6rem; background: var(--bg); }

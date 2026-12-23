@@ -1,0 +1,46 @@
+# Texts of the render check of a lesson/2 (R4, D-249): the one line on the teacher's topic page and the page of the pictures.
+# Short sentences, bold only on keywords, no italics, no emoji.
+it:
+  teacher:
+    render:
+      label: "Controllo grafico"
+      ok: "nessun errore (%{count} immagini)"
+      pending: "non ancora fatto. Parte da solo dopo l'invio della lezione."
+      error: "non è riuscito (il browser del server non risponde). Riprova tra poco."
+      failed:
+        one: "1 errore."
+        other: "%{count} errori."
+      card_link: "Scheda %{n}: %{title}"
+      # D-359: the clips of the server's voices for the revision's «Ascolta»
+      audio:
+        label: "Audio"
+        ready:
+          one: "%{ready} di %{count} frase pronta"
+          other: "%{ready} di %{count} frasi pronte"
+      cover: "Copertina"
+      whole: "Tutta la lezione"
+      page: "Vedi le immagini"
+      codes:
+        E-LESSON-RENDER: "la scheda non si disegna"
+        E-LESSON-OVERFLOW: "qualcosa esce dalla pagina"
+        E-DIAGRAM-LAYOUT: "le scritte del disegno non stanno"
+        E-DIAGRAM-SMALL-TEXT: "scritte troppo piccole"
+        E-DIAGRAM-TARGET: "le zone da toccare sono troppo piccole"
+      shots:
+        title: "Immagini della lezione, revisione %{seq}"
+        intro: "Ogni scheda come la vede lo studente, a tre misure. Ogni esercizio di «Prova tu» anche da solo, sul telefono. Le immagini senza risposte: sono quelle del controllo grafico."
+        none: "Non ci sono ancora immagini per questa revisione."
+        removed: "immagine rimossa"
+        viewport: "%{width} px, %{theme}"
+        theme_cream: "chiaro"
+        theme_dark: "scuro"
+        alt: "Scheda %{n}, %{viewport}"
+        alt_cover: "Copertina, %{viewport}"
+        # the further states of a card (D-311): another exercise of Prova tu, the parts that open (Descrizione, Mostra il testo) opened
+        state_ex: "esercizio %{n}"
+        state_open: "con le parti chiuse aperte"
+        state_ex_open: "esercizio %{n}, con le parti chiuse aperte"
+        state_tr: "con la traduzione in italiano aperta"
+        state_ex_tr: "esercizio %{n}, con la traduzione in italiano aperta"
+        back: "Torna all'argomento"
+        extra: "approfondimento"

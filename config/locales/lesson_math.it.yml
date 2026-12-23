@@ -1,0 +1,6 @@
+# Italian texts of the lesson/2 family math (geometry, D-414). The figure writes its own description in lesson/diagrams/math/geometry.js (describe), the way
+# cartesian does, so the page needs no text of its own here yet; the family has the file like every family (a test holds it), and a text for a control or a
+# hint goes under `scene`, as the other families' do.
+it:
+  lesson_math:
+    scene: {}

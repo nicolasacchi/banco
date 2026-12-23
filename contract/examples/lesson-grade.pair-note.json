@@ -1,0 +1,115 @@
+{
+  "command": "lesson grade",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/lesson-revisions/3/grade",
+    "body": {
+      "answers": [
+        {
+          "check": "1.1",
+          "answer": {
+            "a1": "b1",
+            "a2": "b2",
+            "a3": "b3",
+            "a4": "b1"
+          }
+        },
+        {
+          "check": "1.1",
+          "answer": {
+            "a1": "b1",
+            "a2": "b2",
+            "a3": "b3",
+            "a4": "b4"
+          }
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "revision_id": 1,
+      "lesson": "ripasso.english.matching-pair-note",
+      "read_only": true,
+      "results": [
+        {
+          "check": "1.1",
+          "component": "matching",
+          "answer": {
+            "a1": "b1",
+            "a2": "b2",
+            "a3": "b3",
+            "a4": "b1"
+          },
+          "verdict": "right",
+          "matched": {
+            "kind": "key",
+            "value": {
+              "a1": "b1",
+              "a2": "b2",
+              "a3": "b3",
+              "a4": "b4"
+            }
+          },
+          "normalized": "{\"pairs\":{\"a1\":\"b1\",\"a2\":\"b2\",\"a3\":\"b3\",\"a4\":\"b1\"},\"correct_pairs\":3,\"off_pair\":{\"left\":\"a4\",\"given\":\"b1\",\"key\":\"b4\"}}",
+          "message": {
+            "message_it": "Giusto, tranne una coppia: «riga 4» va con «scelta 4», non con «scelta 1»."
+          },
+          "shown_order": {
+            "left": [
+              "a1",
+              "a2",
+              "a4",
+              "a3"
+            ],
+            "right": [
+              "b3",
+              "b1",
+              "b2",
+              "b4"
+            ]
+          },
+          "note_it": "Giusto, tranne una coppia: «riga 4» va con «scelta 4», non con «scelta 1».",
+          "pair_note_it": "Giusto, tranne una coppia: «riga 4» va con «scelta 4», non con «scelta 1»."
+        },
+        {
+          "check": "1.1",
+          "component": "matching",
+          "answer": {
+            "a1": "b1",
+            "a2": "b2",
+            "a3": "b3",
+            "a4": "b4"
+          },
+          "verdict": "right",
+          "matched": {
+            "kind": "key",
+            "value": {
+              "a1": "b1",
+              "a2": "b2",
+              "a3": "b3",
+              "a4": "b4"
+            }
+          },
+          "normalized": "{\"pairs\":{\"a1\":\"b1\",\"a2\":\"b2\",\"a3\":\"b3\",\"a4\":\"b4\"},\"correct_pairs\":4}",
+          "shown_order": {
+            "left": [
+              "a1",
+              "a2",
+              "a4",
+              "a3"
+            ],
+            "right": [
+              "b3",
+              "b1",
+              "b2",
+              "b4"
+            ]
+          }
+        }
+      ],
+      "next": "nothing was stored: no answer, no event; to file a finding quote the verdict and the matched value"
+    }
+  }
+}

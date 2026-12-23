@@ -1,0 +1,11 @@
+{
+  "description": "D-359 (round 17): whether a text has anything to say: a letter, a digit or a symbol that is read aloud (math and currency signs, pictographs, % ‰ & @ # §). A text of marks alone is never a segment and has no clip (the voice finds no phonemes in it). lesson/speech_math.js hasSpeech and Speech::Plan.speakable? read this file.",
+  "spoken": [
+    "Ciao.", "¿Cómo estás?", "«Hola»", "a", "7", "3,5", "5 %", "€", "$", "%", "‰", "°", "+", "=", "×", "÷", "<", ">", "−", "√", "π", "&", "@", "#", "§",
+    "(a)", "— sí", "x = 5", "😀", "→", "ñ", "日本"
+  ],
+  "silent": [
+    "", " ", "«", "»", "» «", "¿", "¡", "¡¿", "»?", "».", "—¿", "—", "–", "-", ".", ",", ";", ":", "?", "!", ")", "(", "(…)", "…", "...", "\"", "'", "“ ”", "‘’",
+    "*", "_", "^", "`", "/", "\\", "[ ]", "  »  ", "\u00a0"
+  ]
+}

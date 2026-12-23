@@ -1,0 +1,131 @@
+<% content_for :title, t("teacher.course.title", subject: @subject.name_it) %>
+<main class="page wide">
+  <%= ui_page_header t("teacher.course.title", subject: @subject.name_it) do %>
+    <a class="button secondary small" id="course-practice-link" href="<%= with_student(teacher_practice_path(key: @subject.key)) %>"><%= t("teacher.course.practice_link") %></a>
+  <% end %>
+  <% review = @review %>
+  <% if !review.present? %>
+    <%= ui_empty t("teacher.course.none") %>
+  <% else %>
+    <% counts = review.counts %>
+    <p id="course-summary" class="course-summary" data-open="<%= review.open? %>" data-ready="<%= review.ready_count %>">
+      <%= t("teacher.path.summary.ready", count: review.ready_count) %> ·
+      <%= t("teacher.path.summary.approved", count: counts[:approved]) %> ·
+      <%= t("teacher.path.summary.missing", count: counts[:missing]) %> ·
+      <strong><%= review.open? ? t("teacher.path.summary.open", to: student_dative(Student.official)) : t("teacher.path.summary.closed", to: student_dative(Student.official)) %></strong>
+    </p>
+    <p class="hint"><%= t("teacher.course.summary", seq: review.latest.seq, topics: t("teacher.course.topics_count", count: counts[:in_map]), approved: t("teacher.course.approved_count", count: counts[:approved])) %></p>
+    <p class="hint" id="course-practice-note"><%= t("teacher.course.practice_note") %></p>
+
+    <% review.warnings.each do |w| %>
+      <p class="notice nearly" data-warning="<%= w["code"] %>"><strong><%= w["code"] %></strong> <%= t("teacher.course.warning.#{w["code"]}", default: w["message"]) %></p>
+    <% end %>
+    <% review.notes.each do |note| %><p class="hint" data-course-note><%= note %></p><% end %>
+
+    <section id="course-topics">
+      <h2><%= t("teacher.path.title") %></h2>
+      <p class="hint"><%= t("teacher.path.intro") %></p>
+      <p class="path-filter">
+        <% if @only_ready %><a class="button secondary small" id="path-filter" data-active="true" href="<%= teacher_course_path(key: @subject.key) %>"><%= t("teacher.path.filter_off") %></a>
+        <% else %><a class="button secondary small" id="path-filter" data-active="false" href="<%= teacher_course_path(key: @subject.key, only: "ready") %>"><%= t("teacher.path.filter_ready") %></a><% end %>
+      </p>
+      <% shown = review.programme_steps.select { |st| !@only_ready || st.ready? } %>
+      <% shown_extra = review.extra_steps.select { |st| !@only_ready || st.ready? } %>
+      <% if shown.empty? && shown_extra.empty? %><%= ui_notice :info, t("teacher.path.none_ready"), html: { id: "path-empty" } %><% end %>
+      <ol class="path">
+        <% shown.each do |step| %><%= render "teacher/courses/step", step: step %><% end %>
+      </ol>
+    </section>
+
+    <% if shown_extra.any? %>
+      <section id="course-extra-topics">
+        <h2><%= t("teacher.path.extra_title") %></h2>
+        <p class="hint"><%= t("teacher.path.extra_intro") %></p>
+        <ol class="path">
+          <% shown_extra.each do |step| %><%= render "teacher/courses/step", step: step %><% end %>
+        </ol>
+      </section>
+    <% end %>
+
+    <section id="course-release" class="card" data-open="<%= review.open? %>" data-releasable="<%= review.releasable? %>">
+      <h2 class="card-title"><%= t("teacher.path.release.title") %></h2>
+      <p><%= t("teacher.path.release.needs") %></p>
+      <ul class="plain checks" data-release-checks>
+        <% review.release_checks.each do |name, done| %>
+          <li data-check="<%= name %>" data-done="<%= done %>"><span class="tick" aria-hidden="true"><%= done ? "\u2713" : "\u25CB" %></span> <%= t("teacher.path.release.check.#{name}") %> <strong><%= done ? t("teacher.path.done") : t("teacher.path.todo") %></strong></li>
+        <% end %>
+      </ul>
+      <p class="hint" id="trial-note"><%= t("teacher.path.release.trial") %></p>
+      <% blocker = decision_blocker %>
+      <% if review.open? %>
+        <p><%= review.released_latest? ? t("teacher.course.release.is_open") : t("teacher.course.release.open_older") %></p>
+        <%= decision_form("/teacher/subjects/#{@subject.key}/course-release", id: "course-close-form") do %>
+          <%= hidden_field_tag :open, "0", id: "course-close-open" %>
+          <button type="submit" class="button secondary" <%= "disabled" if blocker %>><%= t("teacher.course.release.close") %></button>
+        <% end %>
+      <% end %>
+      <% unless review.released_latest? %>
+        <%= decision_form("/teacher/subjects/#{@subject.key}/course-release", id: "course-open-form") do %>
+          <%= hidden_field_tag :open, "1", id: "course-open-open" %>
+          <button type="submit" class="button" <%= "disabled" if blocker || !review.releasable? %> aria-describedby="course-release-why"><%= review.open? ? t("teacher.course.release.reopen") : t("teacher.course.release.open") %></button>
+        <% end %>
+        <div id="course-release-why" class="hint">
+          <% if review.releasable? %>
+            <p><%= t("teacher.course.release.hint") %></p>
+          <% else %>
+            <p><%= t("teacher.course.release.cannot_yet") %></p>
+            <ul class="plain reasons"><% review.release_reasons.each do |reason| %><li><%= Teacher::Wording.italian(reason) %></li><% end %></ul>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+
+    <%# D-399: the subject the student starts from. One for the whole app; the latest decision counts. %>
+    <section id="course-focus" class="card" data-focus="<%= @focus&.key %>" data-this="<%= @focus&.id == @subject.id %>">
+      <h2 class="card-title"><%= t("teacher.course.focus.title") %></h2>
+      <% if @focus.nil? %>
+        <p><%= t("teacher.course.focus.none") %></p>
+      <% elsif @focus.id == @subject.id %>
+        <p><strong><%= t("teacher.course.focus.this") %></strong></p>
+      <% else %>
+        <p><%= t("teacher.course.focus.other", subject: @focus.name_it) %></p>
+      <% end %>
+      <p class="hint"><%= t("teacher.course.focus.hint") %></p>
+      <% unless @focus&.id == @subject.id %>
+        <%= decision_form("/teacher/focus", id: "course-focus-form") do %>
+          <%= hidden_field_tag :subject, @subject.key, id: "course-focus-subject" %>
+          <button type="submit" class="button" <%= "disabled" if blocker || !review.open? %>><%= t("teacher.course.focus.set") %></button>
+        <% end %>
+        <% unless review.open? %><p class="hint"><%= t("teacher.course.focus.needs_open") %></p><% end %>
+      <% end %>
+      <% if @focus %>
+        <%= decision_form("/teacher/focus", id: "course-focus-clear-form") do %>
+          <%= hidden_field_tag :subject, "", id: "course-focus-clear-subject" %>
+          <button type="submit" class="button secondary" <%= "disabled" if blocker %>><%= t("teacher.course.focus.clear") %></button>
+        <% end %>
+      <% end %>
+    </section>
+
+    <% if review.skills.any? %>
+      <details class="disclosure" id="course-skills">
+        <summary><%= t("teacher.course.skills") %></summary>
+        <p class="hint"><%= t("teacher.course.skills_intro") %></p>
+        <% review.skills.each do |skill| %>
+          <article class="card" data-skill="<%= skill.key %>">
+            <h3><%= skill.label_it %> <span class="key">(<%= skill.key %>)</span></h3>
+            <ul class="plain refs">
+              <% skill.refs.each do |r| %>
+                <li><%= t("teacher.course.ref.#{r.role}", line: r.line) %>
+                  <q><%= r.fragment %></q><% if r.text %><br><span class="hint"><%= t("teacher.course.programme_line") %></span> <%= r.text %><% end %></li>
+              <% end %>
+            </ul>
+            <% if skill.errors.any? %>
+              <p><strong><%= t("teacher.course.errors") %></strong></p>
+              <ul class="plain"><% skill.errors.each do |e| %><li><strong><%= e["code"] %></strong>: <%= e["description_it"] %></li><% end %></ul>
+            <% end %>
+          </article>
+        <% end %>
+      </details>
+    <% end %>
+  <% end %>
+</main>

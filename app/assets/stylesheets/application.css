@@ -1,0 +1,573 @@
+/*
+ * The student's pages (B-11, E-10). High readability for every reader: a sans-serif face at 20 px (never under 18), line height 1.6,
+ * text aligned left, lines of at most 70 characters, no italics, no capitals for
+ * emphasis, bold only on keywords, no alarm colours. Themes of contrast at
+ * least 7:1: cream (the default), light (white), dark and auto (the device's own: cream by day, dark by night), by the student's
+ * choice; seven text sizes, 12 to 28 px at the root, and every length below is in rem, so a size scales the whole page (D-350).
+ */
+/* Atkinson Hyperlegible, SIL Open Font License 1.1 (public/vendor/atkinson-hyperlegible@5.3.0/LICENSE). */
+@font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("/vendor/atkinson-hyperlegible@5.3.0/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("/vendor/atkinson-hyperlegible@5.3.0/fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("/vendor/atkinson-hyperlegible@5.3.0/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("/vendor/atkinson-hyperlegible@5.3.0/fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+
+:root {
+  --bg: #fbf3df;
+  --text: #1c1a14;
+  --muted: #4a4536;
+  --line: #8a826a;
+  --primary: #1d3b5c;
+  --primary-text: #ffffff;
+  --surface: #fffaf0;
+  --focus: #0b3d91;
+  --tone-nearly: #8a6119;
+  --shadow-rgb: 60, 45, 10;
+  color-scheme: light;
+}
+
+/* The student's own choice, kept on the server: cream (the default), light, dark or auto (D-350). The layout puts on <html> the
+   theme in force as data-theme (cream, light or dark) and the choice as data-theme-choice; for auto a script in the head
+   (shared/_theme_script) sets data-theme from prefers-color-scheme before the first paint and again when the device changes.
+   Cream is the base above; light is white with neutral greys (the same contrast: text 17:1, muted 10:1, button 11:1). */
+:root[data-theme="light"] {
+  --bg: #ffffff; --text: #161616; --muted: #3f3f3f; --line: #767676; --primary: #1d3b5c; --primary-text: #ffffff;
+  --surface: #f5f5f3; --focus: #0b3d91; --tone-nearly: #8a6119; --shadow-rgb: 20, 20, 20; color-scheme: light;
+}
+/* Print is always light (D-378): a dark block is for the screen only, so on paper every theme draws with the cream tokens above (dark boxes with
+   grey text were unreadable). The same wrapper holds the other dark blocks (lesson.css, lesson/science.css; lesson_roles.css has its own print block). */
+@media not print {
+  :root[data-theme="dark"] {
+    --bg: #1b1a17; --text: #f3ecdc; --muted: #d3cbb6; --line: #8c846e; --primary: #f0dfae; --primary-text: #1b1a17;
+    --surface: #25231f; --focus: #9cc3ff; --tone-nearly: #e0b862; --shadow-rgb: 0, 0, 0; color-scheme: dark;
+  }
+}
+
+/* Design tokens (D-306, docs/ui.md). One place for every page; the themes above only change colours.
+   Components live in components.css and read these, never raw values. The lessons' own scale (.l2, em) stays inside .l2. */
+:root {
+  /* spacing, a 5 px step at the 20 px base. A page is built of these and of rem only, so a smaller size makes the gaps, the cards,
+     the buttons and the icons smaller in the same proportion as the text. A desktop window takes tighter values (student_scale.css). */
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.5rem; --space-6: 2rem; --space-7: 3rem; --space-8: 4rem;
+  --page-w: 70ch;
+  /* type: nothing under 0.9rem (18 px at the base size) */
+  --text-s: 0.9rem; --text-m: 1rem; --text-l: 1.15rem; --text-h2: 1.4rem; --text-h1: 1.75rem; --text-display: 2.25rem;
+  --leading-tight: 1.3; --leading-body: 1.6;
+  /* shape and depth */
+  --radius-s: 0.35rem; --radius-m: 0.7rem; --radius-l: 1.2rem; --radius-pill: 999px;
+  --shadow-1: 0 1px 0 rgba(var(--shadow-rgb), 0.05), 0 0.3rem 0.8rem -0.4rem rgba(var(--shadow-rgb), 0.28);
+  --shadow-2: 0 1px 0 rgba(var(--shadow-rgb), 0.06), 0 0.7rem 1.7rem -0.8rem rgba(var(--shadow-rgb), 0.38);
+  --border: 2px solid var(--line);
+  --border-soft: 1px solid var(--line);
+  /* targets and focus: 2.75 rem (55 px at the base size), and never under 44 px where a finger touches (pointer: coarse, below) */
+  --tap: 2.75rem; --tap-small: 2.25rem;
+  --focus-ring: 3px solid var(--focus); --focus-offset: 2px;
+  /* motion: both are 0 under prefers-reduced-motion (below) */
+  --dur-1: 120ms; --dur-2: 240ms; --ease: ease-out;
+  /* the surface tint a card or a row takes on hover */
+  --soft-primary: color-mix(in srgb, var(--primary) 13%, var(--surface));
+  /* The palette roles of the lessons, as tones for notices, pills and chips (never red and green for right and wrong).
+     Each is a text and stroke colour with 3:1 or more on --bg and --surface; the tint is a mix, the ink stays --text. */
+  --tone-info: var(--primary);
+  --tone-success: var(--r-math-left-fg, #0f5757);
+  --tone-error: var(--r-math-right-fg, #7d3718);
+  --tone-hint: var(--r-math-unknown-fg, #592d86);
+  --tone-muted: var(--muted);
+}
+/* A touch screen: a target keeps 44 CSS px at every size, also the smallest; a mouse may have smaller ones. */
+@media (pointer: coarse) {
+  :root { --tap: max(2.75rem, 44px); --tap-small: max(2.25rem, 44px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 0ms; --dur-2: 0ms; }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* The text size the student chooses is the root size; everything else is in rem (or em of it), so it scales the whole page. */
+html { font-size: 20px; }
+html[data-size="minimum"] { font-size: 12px; }
+html[data-size="tiny"] { font-size: 14px; }
+html[data-size="smallest"] { font-size: 16px; }
+html[data-size="small"] { font-size: 18px; }
+html[data-size="large"] { font-size: 24px; }
+html[data-size="larger"] { font-size: 28px; }
+
+body.student {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible", Verdana, "Segoe UI", system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  text-align: left;
+  font-style: normal;
+  text-transform: none;
+}
+
+.student em, .student i, .student cite { font-style: normal; }
+.student strong, .student b { font-weight: 700; }
+
+.page {
+  max-width: var(--page-w);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-8);
+}
+
+h1 { font-size: var(--text-h1); line-height: var(--leading-tight); margin: 0 0 var(--space-4); }
+h2 { font-size: var(--text-h2); line-height: var(--leading-tight); margin: var(--space-6) 0 var(--space-2); }
+h3 { font-size: var(--text-m); margin: var(--space-4) 0 var(--space-1); }
+p, ul, ol { margin: 0 0 1rem; }
+ul.plain { padding-left: 1.25rem; }
+ul.plain li { margin-bottom: 0.75rem; }
+
+a { color: var(--text); text-underline-offset: 0.2em; }
+
+
+/* Buttons, fields, cards, notices, chips, dialogs: components.css (D-306). */
+.apart { margin-left: 2.5rem; }
+form.inline { display: inline; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* A heading the script focuses (tabindex -1: «Hai finito questo argomento!») takes the screen reader to the new text; it is not a control, and a ring on it looks like an error box (D-379). */
+:is(h1, h2, h3, h4, h5, h6)[tabindex="-1"]:focus-visible { outline: none; }
+
+.answer-input, select.answer-input, textarea.answer-input {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 0.25rem;
+  padding: 0.4rem 0.6rem;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+}
+.answer-input.small { width: 6rem; text-align: center; }
+.answer-input.wide { width: 100%; }
+.hint { color: var(--muted); display: block; margin-bottom: 0.25rem; }
+.field { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem; }
+.unit { padding-bottom: 0.5rem; }
+
+/* An author rule such as .button { display: inline-block } would otherwise show a hidden element. */
+[hidden] { display: none !important; }
+
+/* Supports: steps, answer format, help, formula sheet (D-216) ---------------------- */
+.steps-box { margin: 0.5rem 0 1rem; }
+.steps-title { margin-bottom: 0.25rem; }
+ol.do-steps { margin: 0; padding-left: 1.5rem; color: var(--muted); }
+ol.do-steps li { margin-bottom: 0.25rem; }
+.answer-format { color: var(--muted); margin: 0.5rem 0 0; }
+details.help { border-top: 1px solid var(--line); padding-top: 0.5rem; margin-top: 1rem; }
+.help-heading { margin-top: 0.75rem; }
+.sheet { background: var(--surface); border: 2px solid var(--line); padding: 0.5rem 1rem; margin-top: 1rem; }
+.sheet h2 { margin-top: 0.5rem; }
+
+/* The subject list ---------------------------------------------------------- */
+ul.subjects { list-style: none; padding: 0; }
+li.subject {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+  padding: 0.75rem 0; border-bottom: 1px solid var(--line);
+}
+li.subject.suggested { border-left: 6px solid var(--primary); padding-left: 0.75rem; }
+.subject-name { font-weight: 700; flex: 1 1 12rem; }
+.subject-state { flex: 1 1 14rem; }
+
+/* The sitting ---------------------------------------------------------------- */
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.bar h1 { margin: 0; }
+.actions { margin: 1.5rem 0 0.5rem; }
+.status { min-height: 1.6em; color: var(--muted); }
+.prompt p { margin-bottom: 0.75rem; }
+.instance-stem { font-size: 1.15rem; margin-bottom: 1rem; }
+.quote { border-left: 4px solid var(--line); margin: 0 0 1rem; padding: 0 0 0 1rem; }
+.table-wrap { overflow-x: auto; margin-bottom: 1rem; }
+table.data { border-collapse: collapse; }
+table.data th, table.data td { border: 1px solid var(--line); padding: 0.25rem 0.75rem; text-align: left; }
+/* A word breaks inside itself only when it alone is wider than the room it has: `anywhere` (the .markup default below) lets the table's columns shrink to
+   one letter, so «CInt(Console.ReadLine())» broke as «ReadLi / ne()» and the header «N.» as «N / .» at 390 px (D-335). `break-word` keeps each column as
+   wide as its longest word; a table wider than the card scrolls inside .table-wrap, as it was designed to. Only an item's prompt: the teacher's tables
+   have no .table-wrap and keep breaking anywhere. */
+.prompt table.data th, .prompt table.data td { overflow-wrap: break-word; word-break: normal; }
+/* A program line in an item (the stem, an option, a table cell): [[code:..]], drawn as a lesson draws it (lesson/text.css): the body font on a calm tint, never
+   monospace, whole when it fits and broken at its spaces when it does not. */
+.code-span { font-family: inherit; font-weight: 650; font-size: 0.95em; padding: 0.06em 0.4em 0.1em; border-radius: 0.35em; white-space: pre-wrap; overflow-wrap: break-word;
+  background: color-mix(in srgb, var(--text) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--text) 22%, var(--surface)); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.prompt figure { margin: 0 0 1rem; }
+img.figure { display: block; max-width: 100%; max-height: min(26rem, 60vh); width: auto; height: auto; margin: 0 auto; background: #fff; border-radius: 4px; }
+
+fieldset.options { border: 0; padding: 0; margin: 0; }
+.option { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.5rem 0.25rem; cursor: pointer; }
+/* An item's choice: one option per line, so a radio sits beside its own words only. Stronger than the inline radio label of
+   components.css (label:has(> input[type=radio])), which put short options side by side since D-306. */
+fieldset.answer.options > label.option { display: flex; }
+.option input { width: 1.4rem; height: 1.4rem; margin-top: 0.25rem; flex: none; }
+.option-key { color: var(--muted); min-width: 1rem; }
+.fraction { display: inline-flex; flex-direction: column; align-items: center; }
+.fraction .frac-line { width: 100%; border-top: 3px solid var(--text); margin: 0.25rem 0; display: block; }
+.whole { margin-right: 0.5rem; }
+
+/* D-421: a flex row draws no list number, so each row carries its own place (.row-pos, kept in step by items/ordering.js): a badge like the lesson check's. */
+ol.ordering { list-style: none; margin: 0; padding: 0; }
+/* D-392: a word goes to the next line whole. The text asks for a line of its own (12rem) and the Su/Giù pair wraps under it when the row is
+   narrow, so «Gerusalemme» is no longer squeezed beside two buttons and cut in the middle. */
+.order-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; padding: 0.35rem 0; }
+.order-row .row-pos { display: inline-grid; place-items: center; flex: none; align-self: flex-start; box-sizing: border-box; min-width: 1.8em; height: 1.8em; padding: 0 0.3em; border: 2px solid var(--muted); border-radius: 0.4em; font-size: 0.9em; font-weight: 800; color: var(--text); background: var(--surface); }
+.order-row .row-text { flex: 1 1 12rem; }
+.order-row .row-moves { display: flex; flex: none; gap: 0.5rem; }
+.match-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 0.75rem; }
+.match-left { flex: 1 1 10rem; }
+.accent-keys { margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+math-field.math-input {
+  display: block;
+  font-size: 1.5rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--line);
+  border-radius: 0.25rem;
+  padding: 0.35rem 0.6rem;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+}
+.echo { margin-top: 0.75rem; min-height: 2rem; }
+
+.sub-item { border-top: 1px solid var(--line); padding: 1rem 0; }
+.sub-item.given-up .answer { opacity: 0.5; }
+.passage { background: var(--surface); padding: 0.5rem 1rem; margin-bottom: 1rem; }
+/* The Italian translation of a bilingual item (D-402; the node, its state and the buttons are translation.css). Always stacked under the target text. In an option
+   the Italian sits under the option's text inside the same label (the tap target is unchanged); in a matching or an ordering row it takes a line of its own. */
+.option-body { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.match-row > .tr, .order-row > .tr { flex: 1 1 100%; margin-top: 0; }
+.tr-block { min-width: 0; }
+/* A translation after a stem or a sentence is a block of its own: a little air above it, and the room of a paragraph below, so it never touches the next text
+   (the target's paragraph has its margin below it; the translation, a div, had none). A closed one takes no room. */
+.tr-block > .tr { margin: var(--space-2, 0.5rem) 0 var(--space-3, 0.75rem); }
+.passage > .tr { margin: var(--space-2, 0.5rem) 0 0; }
+figure > figcaption.tr { margin-top: var(--space-1, 0.25rem); }
+.do-steps li > .tr { margin-top: 0.15rem; }
+/* The Italian of a matching's right-hand labels (they sit in a native select, which holds text only): a small legend under the rows, open with the exercise's
+   translation like a .tr (same state, same rule on the left, same size). */
+.match-legend {
+  display: var(--tr-display, none); margin: var(--space-2) 0 0; padding: 0 0 0 0.6em; list-style: none;
+  border-left: 0.22em solid var(--line); color: var(--muted); font-size: 0.92em; line-height: 1.5; overflow-wrap: anywhere;
+}
+.match-legend li + li { margin-top: var(--space-1); }
+/* Italian words quoted inside target-language text ([[it:..]]): the same ink as a lesson's language span */
+.lang-it { color: var(--primary); font-weight: 650; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* The end of a subject ------------------------------------------------------- */
+.solution { border-top: 1px solid var(--line); padding-top: 0.75rem; margin-top: 1rem; }
+.closing { margin-top: 2rem; font-weight: 700; }
+
+/* The teacher's pages ---------------------------------------------------------- */
+.page.wide { max-width: 96rem; }
+.flash { margin: 0.75rem 1rem; }
+.teacher .links, .teacher .skill-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.teacher-subjects li.subject { display: block; }
+.subject-head { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.counts { margin: 0.25rem 0; }
+.key { font-weight: 400; color: var(--muted); }
+.approve { border: 2px solid var(--line); background: var(--surface); padding: 0.75rem 1rem; margin: 1rem 0; }
+.approve form.decide, .approve form.inline { display: inline-block; margin-right: 0.75rem; }
+.hint.reasons, ul.reasons { margin-top: 0.5rem; }
+article.skill, article.correction { border-top: 2px solid var(--line); padding-top: 0.5rem; margin-top: 1rem; }
+mark { background: var(--primary); color: var(--primary-text); padding: 0 0.15em; text-decoration: underline; font-weight: 400; }
+.card h2 { margin-top: 0; }
+.sample { border-top: 1px solid var(--line); padding-top: 0.5rem; margin-top: 0.5rem; }
+.finding { border-left: 6px solid var(--line); padding-left: 0.75rem; margin-bottom: 1rem; }
+.finding[data-severity="blocker"] { border-left-color: var(--primary); }
+.decided { color: var(--muted); }
+form.decide label.hint { margin-top: 0.5rem; }
+form.decide .answer-input.small { width: 5rem; }
+details { margin: 0.5rem 0; }
+summary { cursor: pointer; font-weight: 700; }
+q.example { display: block; margin-bottom: 0.25rem; }
+
+/* All the questions of a test, for the teacher ---------------------------------- */
+.all-questions .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; margin: 1rem 0; }
+.all-questions .badge { display: inline-block; border: 2px solid var(--line); padding: 0 0.5rem; font-size: 0.9em; font-weight: 400; margin-right: 0.5rem; }
+.all-questions .q-item { margin: 1rem 0; }
+.all-questions .q-instance { border-top: 1px solid var(--line); padding-top: 0.5rem; margin-top: 0.75rem; }
+.all-questions .q-render [disabled], .all-questions .q-render math-field[disabled] { opacity: 1; color: inherit; cursor: default; }
+.all-questions .q-answers { background: var(--surface); }
+@media print {
+  .no-print, .teacher-nav, .flash, .ref-info, .ref-card { display: none !important; }
+  .all-questions .q-item, .all-questions .q-instance { break-inside: avoid; page-break-inside: avoid; }
+  .all-questions.page.wide { max-width: none; }
+}
+
+/* References: the name, the key and the card of a skill or an item (D-218) ------------- */
+.ref { display: inline; }
+.ref-name { font-weight: 700; }
+.ref-info { font: inherit; font-size: 0.85em; font-weight: 700; min-width: 1.6rem; min-height: 1.6rem; padding: 0 0.4rem; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); color: inherit; cursor: pointer; vertical-align: baseline; }
+.ref-info:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.ref-card { box-sizing: border-box; width: min(34rem, 92vw); max-height: 80vh; overflow: auto; padding: 0.75rem 1rem; border: 2px solid var(--line); background: var(--surface); color: inherit; }
+.ref-card::backdrop { background: rgba(0, 0, 0, 0.3); }
+.ref-card-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.ref-facts dt { font-weight: 700; margin-top: 0.5rem; }
+.ref-facts dd { margin: 0; overflow-wrap: anywhere; }
+.ref-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.ref-page .ref-facts { max-width: 48rem; }
+
+ul.subjects .button { margin-top: 0.25rem; }
+#entry-test { margin-bottom: 1rem; }
+/* The course pages: Oggi, subjects, topic, lesson, practice (Phase 1b) --------------------------------- */
+ul.topics, ol.topics, ul.skills { list-style: none; padding: 0; margin: 0 0 1rem; }
+li.topic, li.skill { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+li.skill .button { align-self: flex-start; margin-top: 0.5rem; }
+.topic-title, .skill-name { font-weight: 700; }
+.topic-meta, .topic-why { color: var(--muted); font-size: 0.9rem; }
+.markup p, .markup ul, .markup ol { margin-bottom: 0.75rem; }
+.markup ul ul { margin-bottom: 0; }
+.markup { overflow-wrap: anywhere; }
+.markup .katex-display { max-width: 100%; overflow-x: auto; }
+/* A long formula (a \ce{} equation of 300-550 px) scrolls inside its card instead of overflowing it. span.math is inline, so max-width and
+   overflow only work as an inline-block (its baseline becomes its bottom edge, hence vertical-align: middle). Every place item markup is
+   drawn: the prompt, the options, matching and ordering rows, the steps, text that the server put in the page (data-markup), and the v1
+   lesson body (.markup). Not the lesson renderer (.l2): it handles its own overflow (.block-math, .problem-eq). */
+:is(.markup, .prompt, .option-text, .match-left, .row-text, .do-steps, [data-markup]) .math:not(.l2 *) {
+  display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle;
+  /* KaTeX draws parts of a formula past its last glyph: mhchem's invisible \rlap{\phantom{X}} (every \ce{} with a subscript, 3-6 px), the negative
+     margin of a root's index (\sqrt[4]{}). Past the end of this scrolling box that is scrollable width, so a short formula drew a scrollbar of its
+     own (D-393). The overhang is clipped where KaTeX's own box ends (.katex is made an inline-block that clips sideways: clip is not a scroll box,
+     and a box that clips is how the box above measures the formula): a formula that fits never scrolls, a longer one still does. */
+}
+:is(.markup, .prompt, .option-text, .match-left, .row-text, .do-steps, [data-markup]) .math:not(.l2 *) > .katex { display: inline-block; overflow-x: clip; overflow-clip-margin: 3px; }
+/* mhchem's invisible \rlap{\phantom{X}} is out of the flow (an absolutely placed child of a zero-width box) and transparent: it adds nothing but width
+   past the formula's end (14 px at the item's size), which a checker reads as a box that cuts its content. Not drawn at all. */
+:is(.markup, .prompt, .option-text, .match-left, .row-text, .do-steps, [data-markup]) .math:not(.l2 *) .rlap > .katex-inner > [style*="transparent"] { display: none; }
+/* A formula of an item is drawn as small as a lesson's (D-412): KaTeX's own 1.21em made a five-group formula wider than the 283 px of a matching row, where the same formula in a
+   lesson (.l2 .katex, 1.1em) fits. */
+:is(.markup, .prompt, .option-text, .match-left, .row-text, .do-steps, [data-markup]) .math:not(.l2 *) > .katex { font-size: 1.1em; }
+/* A formula and the mark next to it (a full stop, «?», a closing bracket; an opening one before it) never part at a line end (D-335,
+   items/formula_punct.js draws them in one span.nowrap). The formula keeps its own way of fitting: in an item it is the scrolling box above,
+   which keeps room for the mark (3em) and breaks inside as before; in a lesson (lesson.css) it is an inline-block that breaks between its
+   parts when it is wider than the line. An inline-block is one unit for the line breaker, which is why nowrap then holds it with the mark. */
+.nowrap { white-space: nowrap; }
+:is(.markup, .prompt, .option-text, .match-left, .row-text, .do-steps, [data-markup]) .nowrap > .math:not(.l2 *) { max-width: calc(100% - 3em); white-space: normal; }
+/* the flex items that hold such a formula may shrink under its width (min-width auto would keep them as wide as the formula).
+   D-392: the card's `overflow-wrap: anywhere` (components.css) would cut a word wherever the line is short; here a word breaks only when it is
+   longer than the whole line, and then with a hyphen. A URL or a code keeps `anywhere` where it is shown (.markup, the card itself). */
+.option-text, .match-left, .row-text { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+ol.exercises { padding-left: 1.5rem; }
+li.exercise { margin-bottom: 1.5rem; }
+.exercise-solution { background: var(--surface); padding: 0.25rem 0.75rem; margin: 0.5rem 0; }
+.exercise-solution:empty { display: none; }
+.question { margin: 0.75rem 0; }
+.feedback { min-height: 1.6em; margin: 1rem 0; font-weight: 700; }
+.feedback:focus { outline: none; }
+.practice #hints ol { padding-left: 1.5rem; }
+.practice .actions .button { margin: 0 0.5rem 0.5rem 0; }
+.practice .solution { background: var(--surface); border: 2px solid var(--line); padding: 0.25rem 1rem; }
+@media (max-width: 30rem) {
+  .course.page { padding: 1rem 0.75rem 3rem; }
+  .course .button { width: 100%; text-align: center; box-sizing: border-box; margin-bottom: 0.5rem; }
+  .course .button.small { width: auto; }
+}
+/* The map of a skill graph (D-221). Fill says the scope or the state; shape says the rest; nothing is colour alone. */
+.graph-map {
+  --gm-studied: #cfe2f3; --gm-integration_studied: #c4e8da; --gm-in_progress: #f6e7a8; --gm-middle_school: #e2e0d8; --gm-not_in_prima: #f4d2bd;
+  --gm-demonstrated: #c4e8da; --gm-to_recover: #f4d2bd; --gm-to_learn: #e6d3ee; --gm-pending: #f6e7a8; --gm-not_assessed: #e2e0d8; --gm-not_needed: #f3f1ea;
+  --gm-stub: #f3f1ea; --gm-seconda: #fffaf0; --gm-none: #ffffff; --gm-ink: #1c1a14; --gm-edge: #5d5640; --gm-up: #0b5cad; --gm-down: #8a5200;
+}
+:root[data-theme="dark"] .graph-map {
+  --gm-studied: #23405c; --gm-integration_studied: #1f4a3d; --gm-in_progress: #5a4d17; --gm-middle_school: #3a3832; --gm-not_in_prima: #5a3520;
+  --gm-demonstrated: #1f4a3d; --gm-to_recover: #5a3520; --gm-to_learn: #46304f; --gm-pending: #5a4d17; --gm-not_assessed: #3a3832; --gm-not_needed: #2c2a26;
+  --gm-stub: #2c2a26; --gm-seconda: #25231f; --gm-none: #1b1a17; --gm-ink: #f3ecdc; --gm-edge: #b9b095; --gm-up: #9cc3ff; --gm-down: #ffb774;
+}
+.gm-title { margin: 0.25rem 0 0.2rem; font-size: 1.1rem; }
+.gm-pick-hint { font-size: 0.8em; font-weight: 400; margin-left: 0.5rem; }
+.gm-legend { font-size: 0.9rem; line-height: 1.5; margin-bottom: 0.3rem; }
+.gm-strip, .gm-legend-list { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; padding: 0; margin: 0 0 0.3rem; }
+.gm-strip li, .gm-legend-list li { display: inline-flex; align-items: center; gap: 0.3rem; margin: 0; }
+.gm-strip .gm-swatch { width: 1.2rem; height: 0.85rem; }
+.gm-legend-title { cursor: pointer; font-weight: 700; }
+.gm-howto { margin: 0; font-size: 0.9rem; }
+.gm-howto[open] { border: 1px solid var(--line); padding: 0.25rem 0.75rem; background: var(--surface); }
+.gm-filters { position: relative; }
+.gm-filters > summary { cursor: pointer; font-weight: 700; padding: 0.45rem 0.5rem; }
+.gm-filters-body { position: absolute; z-index: 6; top: 100%; left: 0; width: max-content; max-width: min(36rem, 90vw); background: var(--surface); border: 2px solid var(--line); padding: 0.5rem 1rem; }
+.gm-scroll-hint { margin: 0.25rem 0; }
+.gm-swatch { display: inline-block; width: 1.6rem; height: 1.1rem; border: 2px solid var(--gm-ink); border-radius: 4px; }
+.gm-swatch-dashed { border-style: dashed; }
+.gm-swatch-dotted { border-style: dotted; }
+.gm-sample-badge { display: inline-block; min-width: 1.4rem; text-align: center; border-radius: 50%; background: var(--gm-ink); color: var(--bg); font-weight: 700; font-size: 0.85em; }
+.gm-sample-tab { display: inline-block; padding: 0 0.35rem; border-radius: 4px; background: var(--gm-ink); color: var(--bg); font-size: 0.85em; }
+.gm-sample-dot { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--gm-up); border: 2px solid var(--gm-ink); }
+.gm-sample-line { width: 2.5rem; height: 0.6rem; }
+.gm-sample-line .gm-edge { fill: none; stroke: var(--gm-edge); stroke-width: 2; }
+.gm-sample-line .gm-edge-composite { stroke-dasharray: 6 4; }
+.gm-fill-studied { background: var(--gm-studied); fill: var(--gm-studied); }
+.gm-fill-integration_studied { background: var(--gm-integration_studied); fill: var(--gm-integration_studied); }
+.gm-fill-in_progress { background: var(--gm-in_progress); fill: var(--gm-in_progress); }
+.gm-fill-middle_school { background: var(--gm-middle_school); fill: var(--gm-middle_school); }
+.gm-fill-not_in_prima { background: var(--gm-not_in_prima); fill: var(--gm-not_in_prima); }
+.gm-fill-demonstrated { background: var(--gm-demonstrated); fill: var(--gm-demonstrated); }
+.gm-fill-to_recover { background: var(--gm-to_recover); fill: var(--gm-to_recover); }
+.gm-fill-to_learn { background: var(--gm-to_learn); fill: var(--gm-to_learn); }
+.gm-fill-pending { background: var(--gm-pending); fill: var(--gm-pending); }
+.gm-fill-not_assessed { background: var(--gm-not_assessed); fill: var(--gm-not_assessed); }
+.gm-fill-not_needed { background: var(--gm-not_needed); fill: var(--gm-not_needed); }
+.gm-fill-stub { fill: var(--gm-stub); }
+.gm-fill-seconda { fill: var(--gm-seconda); }
+.gm-fill-none { background: var(--gm-none); fill: var(--gm-none); }
+.gm-controls { font-size: 0.9em; margin-bottom: 0.4rem; }
+.gm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
+.gm-search { width: 12rem; min-height: 0; padding: 0.2rem 0.5rem; }
+.gm-zoom { display: inline-flex; gap: 0.35rem; }
+.gm-count { margin-left: auto; }
+.gm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.25rem; margin: 0.4rem 0; border: 0; padding: 0; }
+.gm-row legend { font-weight: 700; padding: 0; margin-right: 0.75rem; float: left; }
+.gm-check { display: inline-flex; align-items: center; gap: 0.35rem; }
+.graph-map:not(.gm-ready) .gm-needs-js { display: none; }
+.gm-layout { position: relative; }
+.gm-scroll { overflow: auto; max-height: 75vh; min-height: 22rem; border: 2px solid var(--line); background: var(--surface); }
+.gm-has-selection .gm-scroll { padding-right: var(--gm-panel-w); }
+.gm-svg { display: block; max-width: none; touch-action: pan-x pan-y; cursor: default; }
+.graph-map { --gm-panel-w: 22rem; }
+.gm-panel { position: absolute; top: 0; right: 0; bottom: 0; width: var(--gm-panel-w); box-sizing: border-box; z-index: 5; font-size: 0.9em; overflow: auto; border: 2px solid var(--line); background: var(--surface); padding: 0.5rem 1rem; box-shadow: -4px 0 8px rgb(0 0 0 / 12%); }
+.gm-panel:focus { outline: 3px solid var(--focus); outline-offset: -3px; }
+.gm-close { float: right; margin-left: 0.5rem; }
+.gm-panel h3 { margin-top: 0.25rem; }
+.gm-link { font: inherit; background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; text-align: left; }
+.gm-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.gm-chips li { list-style: none; }
+.gm-chips { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; padding: 0; }
+.gm-svg text { font-family: "Atkinson Hyperlegible", sans-serif; fill: var(--gm-ink); }
+.gm-group { font-weight: 700; }
+.gm-box { stroke: var(--gm-ink); stroke-width: 1.5; }
+.gm-inferred { stroke-dasharray: 6 4; stroke-width: 2; }
+.gm-stub .gm-box, .gm-sec .gm-box { stroke-dasharray: 2 3; }
+.gm-node { cursor: pointer; }
+.gm-node:focus { outline: none; }
+.gm-node:focus-visible .gm-box { stroke: var(--focus); stroke-width: 4; }
+.gm-badge { fill: var(--gm-ink); }
+.gm-svg .gm-badge-text { fill: var(--bg); font-weight: 700; }
+.gm-tab { fill: var(--gm-ink); }
+.gm-svg .gm-tab-text { fill: var(--bg); }
+.gm-dot { fill: var(--gm-up); stroke: var(--gm-ink); stroke-width: 2; }
+.gm-edge { fill: none; stroke: var(--gm-edge); stroke-width: 1.6; marker-end: url(#gm-arrow); }
+.gm-edge-composite { stroke-dasharray: 7 5; }
+.gm-edge-warning { stroke-dasharray: 2 4; stroke-width: 2.4; }
+.gm-edge-stub { stroke-dasharray: 2 4; }
+.gm-edge-seconda { stroke-width: 1; opacity: 0.7; }
+.gm-arrow { fill: var(--gm-edge); }
+.gm-arrow-hot { fill: var(--gm-ink); }
+.gm-seconda-part { display: none; }
+.graph-map.gm-show-seconda .gm-seconda-part { display: inline; }
+.graph-map.gm-show-seconda g.gm-edges .gm-seconda-part, .graph-map.gm-show-seconda a.gm-seconda-part { display: inline; }
+.gm-hidden, .graph-map.gm-show-seconda .gm-hidden { display: none; }
+.gm-has-selection .gm-node { opacity: 0.38; }
+.gm-has-selection .gm-svg .gm-edge { opacity: 0.1; }
+.gm-has-selection .gm-node.gm-sel, .gm-has-selection .gm-node.gm-up, .gm-has-selection .gm-node.gm-down { opacity: 1; }
+.gm-has-selection .gm-svg .gm-edge.gm-hot { opacity: 1; stroke: var(--gm-ink); stroke-width: 2.6; marker-end: url(#gm-arrow-hot); }
+.gm-node.gm-sel .gm-box { stroke-width: 4.5; }
+.gm-node.gm-up .gm-box { stroke: var(--gm-up); stroke-width: 3.5; }
+.gm-node.gm-down .gm-box { stroke: var(--gm-down); stroke-width: 3.5; }
+@media (max-width: 60rem) {
+  .gm-scroll { box-sizing: border-box; min-height: 0; }
+  .gm-has-selection .gm-scroll { padding-right: 0; }
+  .gm-panel { position: static; width: 100%; margin-top: 0.5rem; box-shadow: none; max-height: none; }
+  .gm-count { margin-left: 0; }
+  .gm-strip { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; padding-bottom: 0.3rem; }
+  .gm-pick-hint { display: block; margin: 0; }
+  .gm-search { flex: 1 1 8rem; width: auto; min-width: 0; }
+  .gm-bar > label[for=gm-search] { display: none; }
+}
+@media print {
+  .graph-map { break-inside: avoid; }
+  .gm-layout { display: block; }
+  .gm-scroll { overflow: visible; border: 0; max-height: none; min-height: 0; }
+  .gm-svg { width: 100%; height: auto; }
+  .gm-panel, .gm-controls, .gm-scroll-hint { display: none !important; }
+  .gm-has-selection .gm-node, .gm-has-selection .gm-svg .gm-edge { opacity: 1; }
+}
+.gm-note { font-weight: 400; }
+
+/* The course path and the guided review of a topic (D-241). State is always words and a mark, never colour alone. */
+ol.path { list-style: none; padding: 0; margin: 0 0 1rem; counter-reset: none; }
+li.path-step { display: grid; grid-template-columns: 3rem 1fr; gap: 0 1rem; align-items: start; position: relative; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.step-number, .step-no { display: inline-flex; align-items: center; justify-content: center; min-width: 2.25rem; height: 2.25rem; border: 3px solid var(--text); border-radius: 50%; font-weight: 700; box-sizing: border-box; }
+.step-body h3 { margin: 0 0 0.25rem; }
+.step-body p { margin: 0.25rem 0; }
+li.path-step[data-badge="ready"] .badge, li.path-step[data-badge="newer"] .badge { border-color: var(--text); background: var(--primary); color: var(--primary-text); }
+li.path-step[data-badge="ready"] { background: var(--surface); }
+.step-counts { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding: 0; margin: 0.25rem 0; }
+.step-missing { font-weight: 700; }
+.path-filter a { font-weight: 700; }
+ul.checks { padding: 0; list-style: none; }
+ul.checks li { padding: 0.25rem 0; }
+.tick { display: inline-block; min-width: 1.5rem; font-weight: 700; }
+.review-progress { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 2px solid var(--line); padding: 0.5rem 0; margin-bottom: 1rem; }
+.review-progress .progress-line { margin: 0 0 0.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.review-progress progress { width: 12rem; height: 1rem; }
+.review-steps { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; list-style: none; padding: 0; margin: 0; }
+.review-steps a { font-weight: 700; }
+.review-steps a[data-done="true"]::after { content: " \2713"; }
+.review-step { border-top: 3px solid var(--line); padding-top: 0.5rem; margin-top: 1.5rem; scroll-margin-top: 6rem; }
+.review-step h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.step-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.lesson-review { border: 2px solid var(--line); background: var(--surface); padding: 0.5rem 1rem; position: sticky; top: 7rem; }
+.lesson.as-student .student-view { border: 2px solid var(--line); padding: 0.5rem 1rem; max-width: 46rem; }
+.lesson.as-student .exercise-solution { display: block; }
+.lesson.as-student .student-view h2 { font-size: 1.25rem; }
+.review-progress #go-approve { margin-left: auto; }
+.other-samples { margin: 0.5rem 0; }
+.exercise-cards { grid-template-columns: repeat(auto-fit, minmax(min(40rem, 100%), 1fr)); }
+.samples-render { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 0 1rem; }
+.exercise-card[data-seen="true"] { border-color: var(--text); }
+.sample-render { border-top: 1px solid var(--line); padding-top: 0.5rem; margin-top: 0.5rem; }
+.sample-render h4 { margin: 0 0 0.25rem; }
+.exercise-card .card-actions .button { margin: 0 0.5rem 0.5rem 0; }
+.next-topic { margin: 1rem 0; }
+@media (max-width: 48rem) {
+  .step-grid { grid-template-columns: minmax(0, 1fr); }
+  .lesson-review { position: static; }
+  /* D-380: on a phone the progress bar (255 px of steps) scrolls away with the text instead of covering a third of the screen. */
+  .review-progress { position: static; }
+  li.path-step { grid-template-columns: 2.5rem 1fr; gap: 0 0.5rem; }
+  .review-progress .progress-line progress { width: 100%; }
+  .review-steps { gap: 0.25rem 1rem; }
+}
+/* The teacher's dashboard (D-242) --------------------------------------------- */
+.dash-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.5rem 0 1rem; }
+.dash-tools .hint { margin: 0; }
+.dash-toggle { display: inline-flex; align-items: center; gap: 0.4rem; }
+.todo-list { padding-left: 1.5rem; }
+.todo-list li { margin-bottom: 0.4rem; }
+.dash-row { flex-direction: column; align-items: stretch; }
+.dash-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.5rem 1.5rem; }
+.dash-cell h3 { font-size: 1rem; margin: 0 0 0.25rem; }
+.dash-cell p, .dash-cell ul { margin: 0 0 0.25rem; }
+.dash-students li { margin-bottom: 0.25rem; }
+.just-updated { outline: 2px solid var(--primary); outline-offset: 2px; }
+.updated-badge { display: inline-block; margin-right: 0.5rem; padding: 0 0.5rem; border: 2px solid var(--primary); font-weight: 700; }
+
+/* The teacher's menu, breadcrumb and subject switcher: teacher.css (D-308). */
+
+/* the voices of the settings page */
+.voices { margin-top: 2rem; }
+.voice-list { list-style: none; padding: 0; margin: 0 0 1rem; }
+.voice-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.voice-name { font-weight: 700; flex: 1 1 14rem; }
+.voice-status { color: var(--muted); }
+.voice-row [aria-pressed="true"] { background: var(--primary); color: var(--primary-text); }
+
+/* A refused answer shown twice: the message and the answer format above the input (D-298) */
+.refusal-notice { border: 2px solid var(--line); background: var(--surface); padding: 0.5rem 1rem; margin: 0.5rem 0; }
+.refusal-notice p { margin: 0.25rem 0; }
+.words-hint:empty { display: none; }
+.words-hint p { margin: 0.35rem 0; font-size: 0.95rem; border-left: 4px solid var(--tone-hint, var(--line)); padding-left: 0.6rem; }
+.refusal-format { font-weight: bold; }

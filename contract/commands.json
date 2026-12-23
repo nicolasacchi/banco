@@ -1,0 +1,806 @@
+{
+  "contract_version": 1,
+  "exit_codes": {
+    "0": "ok",
+    "2": "usage",
+    "3": "validation",
+    "4": "authentication or permission",
+    "5": "conflict",
+    "6": "server or network"
+  },
+  "commands": [
+    {
+      "name": "version",
+      "local": true,
+      "method": null,
+      "path": null,
+      "args": [],
+      "error_codes": []
+    },
+    {
+      "name": "schema",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/schema",
+      "args": [],
+      "error_codes": ["E-AUTH"]
+    },
+    {
+      "name": "brief show",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/briefs/:name",
+      "args": ["name"],
+      "error_codes": ["E-AUTH", "E-BRIEF-UNKNOWN"]
+    },
+    {
+      "name": "diagnosis simulate",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/diagnosis/simulate",
+      "args": [],
+      "flags": ["--blueprint", "--subject", "--script"],
+      "error_codes": ["E-AUTH", "E-SIMULATE-INPUT", "E-GRAPH-CYCLE", "E-BLUEPRINT-UNKNOWN"]
+    },
+    {
+      "name": "diagnosis report",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/diagnosis/report",
+      "args": [],
+      "flags": ["--subject", "--student"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "health",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/health",
+      "args": [],
+      "flags": ["--no-chrome"],
+      "error_codes": ["E-AUTH"]
+    },
+    {
+      "name": "status",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/status",
+      "args": [],
+      "error_codes": ["E-AUTH"]
+    },
+    {
+      "name": "items list",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/items",
+      "args": [],
+      "flags": ["--subject", "--current", "--kind"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "syllabus lines",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/syllabus/:source/lines",
+      "args": [],
+      "flags": ["--source", "--from", "--to"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-FILES"]
+    },
+    {
+      "name": "reference list",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/references",
+      "args": [],
+      "flags": [],
+      "error_codes": ["E-AUTH"]
+    },
+    {
+      "name": "reference show",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/references/:key",
+      "args": [],
+      "flags": ["--key"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "search",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/search",
+      "args": ["query"],
+      "flags": ["--subject", "--kind", "--status", "--like", "--limit", "--student", "--json"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-FILES"]
+    },
+    {
+      "name": "work open",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/work/items/:item",
+      "args": ["item"],
+      "flags": ["--role", "--dir"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-FILES", "E-SESSION", "E-SESSION-ROLE", "E-SESSION-NOT-INDEPENDENT"]
+    },
+    {
+      "name": "work submit",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/work/submit",
+      "args": ["dir"],
+      "flags": ["--item", "--base", "--dry-run"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-TOO-LARGE", "E-STALE-BASE", "E-NOT-FOUND", "E-CHROME-BUSY", "E-CHROME-UNAVAILABLE", "E-SOURCE", "E-SCHEMA", "E-SKILL-UNKNOWN", "E-ASSET", "E-COMPOSITE", "E-TESTLET-SKILLS", "E-CODE-GLOBAL", "E-GEN-NONDETERMINISTIC", "E-GEN-THROW", "E-GEN-TIMEOUT", "E-GEN-SCHEMA", "E-GEN-POOL", "E-COMPONENT-NUMERIC", "E-EXPONENT-MULTIDIGIT", "E-ROUNDTRIP", "E-ERROR-NEVER-GENERATED", "E-ACCEPTS-RANDOM", "E-STEP-INCONSISTENT", "E-VERIFY-MISSING", "E-VERIFY-STALE", "E-VERIFY-AUTHOR", "E-VERIFY-REJECTS", "E-VERIFY-VACUOUS", "E-SESSION", "E-SESSION-ROLE", "E-SESSION-NOT-INDEPENDENT", "E-DISPLAY-KEY", "E-SOLUTION-IN-DISPLAY", "E-CHOICE-OPTIONS", "E-DISTRACTOR-UNCODED", "E-OPTION-DUPLICATE", "E-MATCHING-SIZE", "E-ACCENT-POLICY", "E-PROVA-A-PARAMS", "E-READ", "E-PHRASE", "E-MESSAGE", "E-QUOTE-REF", "E-HINTS", "E-HINT-KEY", "E-PRACTICE-POOL"]
+    },
+    {
+      "name": "work status",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/work/revisions/:revision",
+      "args": ["revision"],
+      "flags": ["--wait"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "work retry",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/work/revisions/:revision/retry",
+      "args": ["revision"],
+      "flags": ["--dry-run"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-RETRY-REFUSED"]
+    },
+    {
+      "name": "skill-graph open",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/subjects/:subject/skill-graph",
+      "args": [],
+      "flags": ["--subject"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "skill-graph submit",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/subjects/:subject/skill-graph",
+      "args": ["file"],
+      "flags": ["--subject", "--dry-run"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-SCHEMA", "E-GRAPH-CYCLE", "E-SOURCE", "E-SCOPE", "E-NEEDED-BY", "E-GRAPH-EDGE-UNAPPROVED", "E-SKILL-UNKNOWN", "E-SESSION", "E-SESSION-ROLE"]
+    },
+    {
+      "name": "skill-graph coverage",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/subjects/:subject/skill-graph/coverage",
+      "args": [],
+      "flags": ["--subject"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "blueprint open",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/subjects/:subject/blueprint",
+      "args": [],
+      "flags": ["--subject"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "blueprint submit",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/subjects/:subject/blueprint",
+      "args": ["file"],
+      "flags": ["--subject", "--dry-run"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-SCHEMA", "E-BLUEPRINT-ENTRIES", "E-POOL-REDO", "E-ITEM-NOT-PASSED", "E-BLUEPRINT-UNPINNED-DESCENT", "E-BLUEPRINT-PRACTICE-ITEM", "E-SKILL-UNKNOWN", "E-SESSION", "E-SESSION-ROLE"]
+    },
+    {
+      "name": "session new",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/sessions",
+      "args": [],
+      "flags": ["--role", "--agent", "--model", "--id"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-PROVIDER-NOT-ALLOWED", "E-SESSION-ROLE"]
+    },
+    {
+      "name": "review open",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/revisions/:revision/review",
+      "args": ["revision"],
+      "flags": ["--json", "--dir"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-SESSION", "E-SESSION-ROLE", "E-PROVIDER-NOT-ALLOWED", "E-SESSION-NOT-INDEPENDENT", "E-CHROME-BUSY", "E-CHROME-UNAVAILABLE"]
+    },
+    {
+      "name": "review submit",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/revisions/:revision/review",
+      "args": ["revision"],
+      "flags": ["--file", "--dry-run"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-STALE-BASE", "E-SCHEMA", "E-REVIEW-EMPTY", "E-QUOTE-NOT-FOUND", "E-REVIEW-CHECKLIST", "E-ITEM-NOT-PASSED", "E-SESSION", "E-SESSION-ROLE", "E-PROVIDER-NOT-ALLOWED", "E-SESSION-NOT-INDEPENDENT"]
+    },
+    {
+      "name": "solve open",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/revisions/:revision/solve",
+      "args": ["revision"],
+      "flags": ["--json", "--dir"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-SESSION", "E-SESSION-ROLE", "E-PROVIDER-NOT-ALLOWED", "E-SESSION-NOT-INDEPENDENT", "E-CHROME-BUSY", "E-CHROME-UNAVAILABLE"]
+    },
+    {
+      "name": "solve submit",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/revisions/:revision/solve",
+      "args": ["revision"],
+      "flags": ["--file", "--dry-run"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-STALE-BASE", "E-SCHEMA", "E-ITEM-NOT-PASSED", "E-CHROME-UNAVAILABLE", "E-SESSION", "E-SESSION-ROLE", "E-PROVIDER-NOT-ALLOWED", "E-SESSION-NOT-INDEPENDENT"]
+    },
+    {
+      "name": "findings list",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/subjects/:subject/findings",
+      "args": [],
+      "flags": ["--subject", "--open", "--all", "--kind", "--lesson", "--topic"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "findings respond",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/findings/:finding/responses",
+      "args": ["finding"],
+      "flags": ["--file", "--dry-run"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-READ", "E-PHRASE", "E-SESSION", "E-SESSION-ROLE", "E-PROVIDER-NOT-ALLOWED", "E-SESSION-NOT-INDEPENDENT"]
+    },
+    {
+      "name": "course open",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/subjects/:subject/course",
+      "args": [],
+      "flags": ["--subject"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "course submit",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/subjects/:subject/course",
+      "args": ["file"],
+      "flags": ["--subject", "--dry-run"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-SCHEMA", "E-SOURCE", "E-SKILL-UNKNOWN", "E-GRAPH-CYCLE", "E-COURSE-SKILL-DUPLICATE", "E-COURSE-TOPIC", "E-COURSE-EXTRA-SKILL", "E-READ", "E-PHRASE", "E-SESSION", "E-SESSION-ROLE"]
+    },
+    {
+      "name": "lessons list",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/subjects/:subject/lessons",
+      "args": [],
+      "flags": ["--subject"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "lesson open",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/lessons/:lesson",
+      "args": ["lesson"],
+      "flags": ["--dir", "--schema"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-FILES"]
+    },
+    {
+      "name": "lesson submit",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/lessons/submit",
+      "args": ["dir"],
+      "flags": ["--base", "--dry-run", "--allow-reserved"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-TOO-LARGE", "E-NOT-FOUND", "E-STALE-BASE", "E-SCHEMA", "E-SOURCE", "E-SKILL-UNKNOWN", "E-LESSON-PARSE", "E-LESSON-SECTIONS", "E-LESSON-MARKUP", "E-LESSON-WORDS", "E-LESSON-BOLD", "E-LESSON-EXERCISES", "E-LESSON-FINALS", "E-LESSON-BOOK", "E-LESSON-PAGE", "E-LESSON-SUMMARY", "E-LESSON-REFS", "E-LESSON-CARD", "E-LESSON-CARDS", "E-CARD-WORDS", "E-CARD-BLOCKS", "E-CARD-NO-VISUAL", "E-CARD-ROLES", "E-LESSON-BLOCK", "E-LESSON-EXTRA-WORDS", "E-LESSON-MAP", "E-LESSON-CHECK", "E-LESSON-CHECKS", "E-LESSON-VISUALS", "E-LESSON-PARTS", "E-LESSON-DIAGRAM", "E-LESSON-ALT", "E-LESSON-ROLE", "E-LESSON-ICON", "E-LESSON-LINK", "E-LESSON-SIZE", "E-LESSON-SCHEMA", "E-READ", "E-PHRASE", "E-LESSON-DATA", "E-LESSON-VERIFY", "E-CHECK-ANSWER-IN-ALT", "W-CHECK-ANSWER-IN-DIAGRAM", "E-CHECK-ANSWER-BY-SIMULATION", "E-DIAGRAM-REACHABLE-CAP", "E-SELECT-MARKED", "W-TYPE-RESERVED", "W-TYPE-DRAFT", "E-LESSON-APPARATUS-WORDS", "E-CHEM-SYMBOL", "W-ES-TILDE", "E-LESSON-LANG", "E-LESSON-CODE-LANG", "E-LESSON-CODE-SIZE", "E-LESSON-CODE-TAB", "W-LANG-LEVEL", "E-QUOTE-REF", "E-SESSION", "E-SESSION-ROLE"]
+    },
+    {
+      "name": "lesson status",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/lesson-revisions/:revision",
+      "args": ["revision"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "lesson render",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/lesson-revisions/:revision/render",
+      "args": ["revision"],
+      "flags": ["--retry", "--dry-run"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-RETRY-REFUSED"]
+    },
+    {
+      "name": "lesson shots",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/lesson-revisions/:revision/shots",
+      "args": ["revision"],
+      "flags": ["--dir"],
+      "flag_help": {
+        "--dir": "the folder for the images; each file is named revREV-card-NN_WIDTHxHEIGHT-theme.webp (revREV-card-NN-STATE_... for a further state), so the shots of two revisions in one folder never overwrite each other; look only at the files this command lists"
+      },
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "item shots",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/item-revisions/:revision/shots",
+      "args": ["revision"],
+      "flags": ["--dir", "--wait", "--force", "--timeout", "--progress"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-ITEM-NOT-PASSED", "E-CHROME-UNAVAILABLE", "E-BUSY"]
+    },
+    {
+      "name": "item grade",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/item-revisions/:revision/grade",
+      "args": ["revision"],
+      "flags": ["--instance", "--answer", "--answers-file", "--file"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-CHROME-UNAVAILABLE"]
+    },
+    {
+      "name": "lesson grade",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/lesson-revisions/:revision/grade",
+      "args": ["revision"],
+      "flags": ["--check", "--answer", "--answers-file", "--ids", "--file"],
+      "flag_help": {
+        "--ids": "the word lesson or shown, never a list of ids: it says which ids a tiles, ordering or matching answer is written in. lesson: the ids as lesson.md names them (a1, b2). shown: the ids of the preview's shuffle (e1.., l1.. and r1..: the place of a tile or a row as the student's page shows it, counted from 1). Without --ids an answer is read as shown ids when they fit, else as the lesson's own. A matching is graded with --ids lesson --answer '{\"l1\":\"r1\",\"l2\":\"r2\"}' (the object left id to right id); a tiles or ordering answer is the ids in the order built, a,b,c or a JSON list",
+        "--check": "CARD.BLOCK, CARD.BLOCK.stepN, CARD.BLOCK.exN or CARD.BLOCK.exN.P: the n of the card and of the block, counted from 1, as the `place` of a finding says them"
+      },
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND"]
+    },
+    {
+      "name": "lesson-review open",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/lesson-revisions/:revision/review",
+      "args": ["revision"],
+      "flags": ["--json"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-SESSION", "E-SESSION-ROLE", "E-PROVIDER-NOT-ALLOWED", "E-SESSION-NOT-INDEPENDENT"]
+    },
+    {
+      "name": "lesson-review submit",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/lesson-revisions/:revision/review",
+      "args": ["revision"],
+      "flags": ["--file", "--dry-run"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-SCHEMA", "E-REVIEW-EMPTY", "E-REVIEW-CHECKLIST", "E-QUOTE-NOT-FOUND", "E-LESSON-REVIEW-RECOMPUTED", "E-SESSION", "E-SESSION-ROLE", "E-PROVIDER-NOT-ALLOWED", "E-SESSION-NOT-INDEPENDENT"]
+    },
+    {
+      "name": "pages list",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/subjects/:subject/pages",
+      "args": [],
+      "flags": ["--subject"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "page open",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/pages/:key",
+      "args": ["key"],
+      "flags": ["--dir"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-FILES"]
+    },
+    {
+      "name": "page submit",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/pages/submit",
+      "args": ["dir"],
+      "flags": ["--base", "--dry-run"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-TOO-LARGE", "E-NOT-FOUND", "E-STALE-BASE", "E-SCHEMA", "E-PAGE-FILES", "E-PAGE-SIZE", "E-PAGE-LIBS", "E-PAGE-TEXT", "E-PAGE-CSS", "E-PAGE-API", "E-PAGE-IMPORT", "E-PAGE-HYGIENE", "W-PAGE-A11Y", "E-READ", "E-PHRASE", "E-MESSAGE", "E-SESSION", "E-SESSION-ROLE"]
+    },
+    {
+      "name": "page status",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/page-revisions/:revision",
+      "args": ["revision"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "page shots",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/page-revisions/:revision/shots",
+      "args": ["revision"],
+      "flags": ["--dir"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "page diff",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/page-revisions/:revision/diff",
+      "args": ["revision"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "page-review open",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/page-revisions/:revision/review",
+      "args": ["revision"],
+      "flags": ["--json"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-SESSION", "E-SESSION-ROLE", "E-PROVIDER-NOT-ALLOWED", "E-SESSION-NOT-INDEPENDENT"]
+    },
+    {
+      "name": "page-review submit",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/page-revisions/:revision/review",
+      "args": ["revision"],
+      "flags": ["--file", "--dry-run"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-STALE-BASE", "E-SCHEMA", "E-REVIEW-EMPTY", "E-QUOTE-NOT-FOUND", "E-SESSION", "E-SESSION-ROLE", "E-PROVIDER-NOT-ALLOWED", "E-SESSION-NOT-INDEPENDENT"]
+    },
+    {
+      "name": "topics list",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/subjects/:subject/topics",
+      "args": [],
+      "flags": ["--subject"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "topic open",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/topics/:topic",
+      "args": ["topic"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "topic submit",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/topics/:topic",
+      "args": ["file"],
+      "flags": ["--dry-run"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-SCHEMA", "E-TOPIC-UNKNOWN", "E-TOPIC-PIN", "E-TOPIC-SKILLS", "E-TOPIC-ITEM-KIND", "E-TOPIC-POOL", "E-ITEM-NOT-PASSED", "E-READ", "E-PHRASE", "E-SESSION", "E-SESSION-ROLE"]
+    },
+    {
+      "name": "practice progress",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/subjects/:subject/practice/progress",
+      "args": [],
+      "flags": ["--subject", "--student"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "findings assess",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/findings/:finding/assessments",
+      "args": ["finding"],
+      "flags": ["--file", "--dry-run"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-READ", "E-PHRASE", "E-SESSION", "E-SESSION-ROLE", "E-PROVIDER-NOT-ALLOWED", "E-SESSION-NOT-INDEPENDENT"]
+    },
+    {
+      "name": "submissions",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/submissions/pending",
+      "args": [],
+      "flags": ["--pending", "--student"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-SESSION", "E-SESSION-ROLE", "E-PROVIDER-NOT-ALLOWED"]
+    },
+    {
+      "name": "grade propose",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/attempts/:attempt/grade-proposals",
+      "args": ["attempt"],
+      "flags": ["--file", "--dry-run"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-GRADE-POINT", "E-GRADE-QUOTE", "E-QUOTE-NOT-FOUND", "E-GRADER-IS-AUTHOR", "E-PROPOSAL-EXISTS", "E-SESSION", "E-SESSION-ROLE", "E-PROVIDER-NOT-ALLOWED"]
+    },
+    {
+      "name": "teacher home",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/teacher/home",
+      "args": [],
+      "flags": ["--student"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "teacher course",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/teacher/subjects/:subject/course",
+      "args": ["subject"],
+      "flags": ["--only-ready"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "teacher topic",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/teacher/subjects/:subject/topics/:topic",
+      "args": ["subject", "topic"],
+      "flags": ["--lesson"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "teacher test",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/teacher/subjects/:subject/test",
+      "args": ["subject"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "progress",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/students/:student/progress",
+      "args": [],
+      "flags": ["--student"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "decide",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/decisions",
+      "args": ["kind"],
+      "flags": ["--params", "--params-file", "--reason", "--attest", "--confirm"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-TEACHER-REFUSED", "E-DECISION-INVALID"]
+    },
+    {
+      "name": "decisions",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/decisions",
+      "args": [],
+      "flags": ["--since", "--limit", "--kind"],
+      "error_codes": ["E-AUTH", "E-FILES"]
+    },
+    {
+      "name": "comments list",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/comments",
+      "args": [],
+      "flags": ["--state", "--subject", "--who", "--reason", "--kind", "--limit"],
+      "error_codes": ["E-AUTH", "E-FILES"]
+    },
+    {
+      "name": "comments show",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/comments/:id",
+      "args": ["id"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "comments reply",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/comments/:id/reply",
+      "args": ["id"],
+      "flags": ["--text", "--confirm"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-TEACHER-REFUSED", "E-COMMENT-INVALID"]
+    },
+    {
+      "name": "comments resolve",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/comments/:id/resolve",
+      "args": ["id"],
+      "flags": ["--reason", "--confirm"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-TEACHER-REFUSED", "E-COMMENT-INVALID"]
+    },
+    {
+      "name": "comments reopen",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/comments/:id/reopen",
+      "args": ["id"],
+      "flags": ["--reason", "--confirm"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-TEACHER-REFUSED", "E-COMMENT-INVALID"]
+    },
+    {
+      "name": "comments read",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/comments/:id/read",
+      "args": ["id"],
+      "flags": ["--confirm"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-TEACHER-REFUSED", "E-COMMENT-INVALID"]
+    },
+    {
+      "name": "ratings list",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/ratings",
+      "args": [],
+      "flags": ["--subject", "--topic", "--kind", "--target", "--since", "--student", "--limit"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND"]
+    },
+    {
+      "name": "writings list",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/writings",
+      "args": [],
+      "flags": ["--status", "--subject", "--topic", "--student", "--limit"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND"]
+    },
+    {
+      "name": "writings show",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/writings/:id",
+      "args": ["id"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "grading review",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/grading/review",
+      "args": [],
+      "flags": ["--since", "--subject", "--student"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND"]
+    },
+    {
+      "name": "answers pending",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/answers/pending",
+      "args": [],
+      "flags": ["--subject", "--student"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "attempts",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/students/:student/attempts",
+      "args": [],
+      "flags": ["--student", "--kind", "--subject", "--topic", "--skill", "--item", "--since", "--until", "--outcome", "--serve", "--comment", "--limit", "--after"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND"]
+    },
+    {
+      "name": "attempts show",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/students/:student/attempts/:id",
+      "args": ["id"],
+      "flags": ["--student", "--comment"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "next",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/students/:student/next",
+      "args": [],
+      "flags": ["--student", "--subject"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "digest",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/digest",
+      "args": [],
+      "flags": ["--student"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "activity",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/activity",
+      "args": [],
+      "flags": ["--since", "--actor", "--limit"],
+      "error_codes": ["E-AUTH", "E-FILES"]
+    },
+    {
+      "name": "view-link new",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/view-links",
+      "args": [],
+      "flags": ["--path", "--minutes"],
+      "error_codes": ["E-AUTH", "E-VIEW-DISABLED", "E-VIEW-PATH", "E-VIEW-LIMIT"]
+    },
+    {
+      "name": "view-link list",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/view-links",
+      "args": [],
+      "error_codes": ["E-AUTH"]
+    },
+    {
+      "name": "view-link revoke",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/view-links/:id/revoke",
+      "args": ["id"],
+      "flags": ["--all"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "view-link revoke-all",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/view-links/revoke-all",
+      "args": [],
+      "error_codes": ["E-AUTH"]
+    },
+    {
+      "name": "token",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/token",
+      "args": [],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "changelog",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/changelog",
+      "args": [],
+      "flags": ["--since", "--audience", "--student"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND"]
+    },
+    {
+      "name": "changes",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/updates",
+      "args": [],
+      "flags": ["--since"],
+      "error_codes": ["E-FILES"]
+    },
+    {
+      "name": "changes show",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/updates/decisions/:number",
+      "args": ["number"],
+      "flags": ["--text"],
+      "error_codes": ["E-NOT-FOUND"]
+    },
+    {
+      "name": "docs show",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/docs/:name",
+      "args": ["name"],
+      "error_codes": ["E-NOT-FOUND"]
+    },
+    {
+      "name": "self-update",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/updates",
+      "args": [],
+      "flags": ["--check"],
+      "error_codes": ["E-NOT-FOUND"]
+    }
+  ]
+}

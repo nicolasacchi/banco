@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# Public-repository hygiene: fails when private material is tracked, named, or carried by a commit.
+#   bin/hygiene                    the tree, and the commits that origin does not have yet
+#   bin/hygiene --history          the tree, and every commit of HEAD (CI)
+#   bin/hygiene --push REF COMMIT  what a push of COMMIT to REF would publish (.githooks/pre-push)
+# Run before every commit and before every push. The logs of CI are public too: a finding names
+# the place and never shows the text.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+fail=0
+found() { echo "hygiene: $what in $1" >&2; fail=1; }
+# Reads its input to the end: grep -q (or grep to /dev/null) stops at the first match, the command before it dies of
+# a closed pipe, and pipefail turns the match into a miss.
+matches() { [ "$(grep -c "$@")" -ne 0 ]; }
+
+mode="${1:-}"
+case "$mode" in
+  "" | --history) ;;
+  --push) [ "$#" -eq 3 ] || { echo "usage: bin/hygiene --push REF COMMIT" >&2; exit 2; } ;;
+  *) echo "usage: bin/hygiene [--history | --push REF COMMIT]" >&2; exit 2 ;;
+esac
+
+if [ "$mode" != --push ]; then
+  if [ "$(git ls-files prep | wc -l)" -ne 0 ]; then
+    echo "hygiene: files under prep/ are tracked" >&2; fail=1
+  fi
+  if ! grep -qx '/prep/' .gitignore; then
+    echo "hygiene: /prep/ is missing from .gitignore" >&2; fail=1
+  fi
+  if git ls-files | matches -i -E '(^|/)programma-(prima|seconda)'; then
+    echo "hygiene: a programme file is tracked" >&2; fail=1
+  fi
+fi
+
+# Forbidden terms (case-insensitive) are private, so they are not in this file or
+# anywhere in git. They come from HYGIENE_TERMS (a CI secret; whitespace or
+# newline separated) and from the untracked file prep/hygiene-terms (one per line), of this
+# worktree or else of the main checkout. Without either, the term check is skipped with a notice.
+terms=()
+if [ -n "${HYGIENE_TERMS:-}" ]; then
+  read -r -a from_env <<<"$(echo "$HYGIENE_TERMS" | tr '\n' ' ')"
+  terms+=("${from_env[@]}")
+fi
+terms_file=prep/hygiene-terms
+[ -f "$terms_file" ] || terms_file="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/prep/hygiene-terms"
+if [ -f "$terms_file" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    [ -n "$line" ] && terms+=("$line")
+  done < "$terms_file"
+fi
+# Vendored third-party libraries (vendor/pages, D-290) are not ours to edit: those that carry a SHA256SUMS
+# (checked by bin/vendor-pages) are left out.
+vendored=()
+while IFS= read -r sums; do
+  [ -n "$sums" ] && vendored+=(":(exclude)$(dirname "$sums")")
+done < <(git ls-files 'vendor/pages/*/SHA256SUMS')
+
+# The commits to read, as arguments of git rev-list.
+commits=()
+case "$mode" in
+  --push) commits=("$3" --not --remotes=origin) ;;
+  --history)
+    if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+      echo "hygiene: --history needs every commit, this clone is shallow (fetch-depth: 0)" >&2; exit 1
+    fi
+    commits=(HEAD) ;;
+  *) if git rev-parse --quiet --verify HEAD >/dev/null; then commits=(HEAD --not --remotes=origin); fi ;;
+esac
+
+# A check is: what (the words of a finding), pattern (in the files), word (in the commits), fold (-i or nothing), keep (a
+# filter that takes out of a line what is allowed in it) and excludes. check_commits takes the arguments of git rev-list.
+check_files() {
+  local place
+  while IFS= read -r place; do
+    found "$place"
+  done < <(git grep -n -I $fold -E "$pattern" -- . "${excludes[@]}" | "$keep" | { grep $fold -E "$pattern" || true; } | cut -d: -f1,2)
+}
+check_commits() {
+  local sha file
+  # The trailers with an author's name are the public identity that every commit has anyway.
+  while IFS= read -r sha; do
+    if git log -1 --format=%B "$sha" | grep -v -i -E '^(co-authored|signed-off)-by:' | "$keep" | matches $fold -E "$word"; then
+      found "the message of commit ${sha:0:12}"
+    fi
+  done < <(git log --format=%H $fold -E --grep="$word" "$@")
+  # Only what a commit adds: the one that takes a term out is the remedy. A merge shows what its own resolution adds.
+  while IFS= read -r file; do
+    case "$file" in
+      "") ;;
+      commit:*) sha="${file#commit:}" ;;
+      *) if git show --remerge-diff --format= --unified=0 "$sha" -- ":(top,literal)$file" | sed -n 's/^+//p' | "$keep" | matches $fold -E "$word"; then
+           found "commit ${sha:0:12}, $file"
+         fi ;;
+    esac
+  done < <(git -c core.quotePath=false log --remerge-diff --format=commit:%H --name-only $fold -G"$word" "$@" -- . "${excludes[@]}")
+}
+
+check() {
+  if [ "$mode" != --push ]; then check_files; fi
+  if [ "${#commits[@]}" -ne 0 ]; then check_commits "${commits[@]}"; fi
+}
+
+if [ "${#terms[@]}" -eq 0 ]; then
+  echo "hygiene: no forbidden-term list (HYGIENE_TERMS or prep/hygiene-terms); term check skipped" >&2
+else
+  what="forbidden term"
+  pattern=$(IFS='|'; echo "${terms[*]}")
+  # In commits a term counts as a whole word: a file can be reworded, an old commit cannot, and a
+  # longer word may hold a term by chance.
+  word="(^|[^[:alnum:]_])($pattern)([^[:alnum:]_]|$)"
+  fold=-i
+  keep=cat
+  excludes=(':(exclude)bin/hygiene' "${vendored[@]}")
+  if [ "$mode" = --push ]; then
+    if matches -i -E "$word" <<<"$2"; then found "the name of the ref"; fi
+  elif git ls-files | matches -i -E "$pattern"; then
+    found "the name of a tracked file"
+  fi
+  check
+fi
+
+# Two shapes that need no private list (D-427): an e-mail address that is not an invented or a no-reply one, and the home
+# path of a machine (/home/<name>, /Users/<name>). An address in an example ends in example.com, .test or the like.
+without_public_addresses() {
+  local domain='([[:alnum:]-]+\.)*example\.(com|org|net)|([[:alnum:]-]+\.)+(invalid|test|example)|users\.noreply\.github\.com|noreply(\.[[:alnum:]-]+)+'
+  sed -E "s/@($domain)(\.*([^[:alnum:].-]|\$))/ \7/g"
+}
+what="e-mail address or home path"
+pattern='[[:alnum:]_%+-]@([[:alnum:]-]+\.)+[[:alpha:]]{2,}|(^|[^[:alnum:]_.~-])/(home|Users)/[[:alnum:]_]'
+word="$pattern"
+fold=
+keep=without_public_addresses
+# The Compute Engine, copied as released, names the author of a library inside it: two copies, one for the browser and
+# one for the grader, both with a SHA256SUMS that a test checks.
+excludes=("${vendored[@]}" ':(exclude)public/vendor/compute-engine@*' ':(exclude)app/javascript/grader/vendor/compute-engine')
+check
+exit $fail

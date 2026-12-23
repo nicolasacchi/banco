@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# A push publishes: CI would find a private term when it is already on GitHub, so the commits are checked here first.
+# bin/setup turns it on (core.hooksPath).
+set -euo pipefail
+hygiene="$(cd "$(dirname "$0")/.." && pwd)/bin/hygiene"
+while read -r _ commit ref _; do
+  [[ "$commit" =~ ^0+$ ]] && continue # the ref is being deleted
+  "$hygiene" --push "$ref" "$commit"
+done

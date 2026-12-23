@@ -1,0 +1,1 @@
+The Atkinson Hyperlegible fonts in */fonts/ are unmodified files of @fontsource/atkinson-hyperlegible 5.3.0, Copyright 2020 Braille Institute of America, Inc., under the SIL Open Font License 1.1: see FONTS-LICENSE.

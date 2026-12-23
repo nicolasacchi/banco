@@ -1,0 +1,287 @@
+{
+  "command": "lesson submit",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/lessons/submit",
+    "dry_run": true,
+    "body": {
+      "lesson": "ripasso.math.demo-equations",
+      "base": null,
+      "files": {
+        "lesson.md": "---\nschema: banco.lesson/2\nkey: ripasso.math.demo-equations\nkind: ripasso\nsubject: math\ntitle_it: \"Equazioni di primo grado: risolvere e verificare\"\ngoals_it:\n  - \"**Risolvere** un'equazione di primo grado intera\"\n  - \"**Verificare** il risultato nell'equazione di partenza\"\nskills: [math.linear-equation-integer]\nuses: [math.integer-operations]\nrefs:\n  - {source: seconda-2025-26, line: 2, fragment: \"equazioni di primo grado numeriche\", role: needed_by}\n  - {source: prima-2025-26, line: 1, fragment: \"equazioni di primo grado\", role: taught_in}\nscope: studied\nminutes: 30\ncalculator: false\nwhy_it: \"Molti argomenti di quest'anno finiscono con un'equazione come $ax = b$. Se la sai risolvere, il resto è più semplice.\"\n---\n\n## Un'equazione è una bilancia {idea icon=scale id=bilancia}\n\nI due membri sono i due piatti. parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola parola. Una **soluzione** è il numero che, al posto di $\\role{unknown}{x}$, tiene i piatti in equilibrio.\n\n::: diagram balance\nalt_it: \"Bilancia: a sinistra due scatole x e tre pesi da 1, a destra sette pesi da 1. Puoi provare un numero nella scatola.\"\nleft: {x: 2, units: 3}\nright: {units: 7}\nx_value: '2'\ntry: {from: 0, to: 5}\n:::\n\n::: check choice\nprompt_it: 'Quale numero tiene in equilibrio la bilancia $2x + 3 = 7$?'\noptions:\n  - {id: a, text_it: '$x = 5$'}\n  - {id: b, text_it: '$x = 2$'}\n  - {id: c, text_it: '$x = 4$'}\nanswer: b\nerrors:\n  - {answer: a, code: math_eval_wrong, message_it: 'Con $x = 5$ il primo membro vale 13, non 7.'}\nexplain_it: 'Con $x = 2$: $2 \\cdot 2 + 3 = 7$. I piatti sono uguali.'\n:::\n\n## Togli lo stesso peso dai due piatti {idea icon=scale}\n\n::: callout rule \"Primo principio\"\nPuoi aggiungere o togliere lo stesso termine ai due membri.\n:::\n\n::: diagram balance\nalt_it: \"Dalla bilancia 2x + 3 = 7 si tolgono tre pesi da ogni piatto: resta 2x = 4.\"\nx_value: '2'\nstates:\n  - {left: {x: 2, units: 3}, right: {units: 7}, op_it: \"Partenza\"}\n  - {left: {x: 2}, right: {units: 4}, op_it: \"Togli 3 pesi da ogni piatto\"}\n:::\n\n## Segui sempre la stessa procedura {idea icon=list-checks}\n\n::: procedure \"La procedura\"\nsteps:\n  - {tag: move, text_it: \"Porta la x a sinistra e i numeri a destra.\", example_tex: '3x - 3 = 6 \\to 3x = 6 + 3'}\n  - {tag: divide, text_it: \"Dividi per il numero davanti alla x.\", example_tex: 'x = 9 : 3 = 3'}\n:::\n\n::: check number\nprompt_it: 'Da $2x = 6$ dividi per 2. Quanto vale $x$?'\ninput_before: '$x =$'\nanswer: '3'\nerrors:\n  - {answer: '12', code: math_divide_missing, message_it: 'Hai moltiplicato per 2 invece di dividere.'}\nexplain_it: 'Dividi tutti e due i membri per 2: $6 : 2 = 3$.'\n:::\n\n## Un esempio passo per passo {example icon=pencil-ruler}\n\n::: example\nproblem_it: 'Risolvi $3x - 1 = 2x + 4$.'\nsteps:\n  - tag: move\n    do_it: '$3x - 2x = 4 + 1$'\n    why_it: \"Sposti i termini cambiando segno.\"\n  - tag: add\n    do_it: '$x = 5$'\n    why_it: '$3 - 2 = 1$.'\n    blank:\n      component: number\n      prompt_it: 'Quanto vale il coefficiente di $x$ dopo la somma?'\n      input_before: '$\\role{unknown}{x}$ ha coefficiente'\n      answer: '1'\n      explain_it: '$3 - 2 = 1$.'\n  - tag: verify\n    do_it: '$3 \\cdot 5 - 1 = 14 = 2 \\cdot 5 + 4$'\n    why_it: \"Tornano 14 e 14.\"\nresult_it: \"La soluzione è $x = 5$.\"\n:::\n\n## Errori da evitare {mistakes}\n\n::: mistake\ngroup_it: \"Segni\"\nwrong_it: '$2x - 3 = 7 \\to 2x = 7 - 3$'\nright_it: '$2x = 7 + 3$'\nwhy_it: 'Spostando, $-3$ diventa $+3$.'\ncode: math_sign_move\n:::\n\n::: mistake\ngroup_it: \"Segni\"\nwrong_it: '$-(x - 2) = -x - 2$'\nright_it: '$-(x - 2) = -x + 2$'\nwhy_it: 'Il meno cambia il segno di tutti i termini.'\ncode: math_sign_bracket\n:::\n\n::: mistake\ngroup_it: \"Dividere\"\nwrong_it: '$3x = 9 \\to x = 9 - 3$'\nright_it: '$x = 9 : 3 = 3$'\nwhy_it: 'Il 3 moltiplica la $x$: si toglie dividendo.'\ncode: math_divide_missing\n:::\n\n## Prova tu {try}\n\n::: try\nintro_it: \"Fai i conti sul quaderno, poi scrivi qui il risultato.\"\nexercises:\n  - text_it: 'Risolvi e verifica: $3x - 7 = 2$.'\n    check:\n      component: number\n      prompt_it: 'Quanto vale $x$?'\n      input_before: '$x =$'\n      answer: '3'\n      errors:\n        - {answer: '-5/3', code: math_sign_move, message_it: 'Guarda il segno di $-7$ quando cambia membro.'}\n    solution_steps:\n      - {tag: move, do_it: '$3x = 2 + 7 = 9$', why_it: 'Sposta $-7$ cambiando segno.'}\n      - {tag: divide, do_it: '$x = 9 : 3 = 3$', why_it: 'Dividi per 3.'}\n  - text_it: 'Risolvi: $4x - 1 = 15$.'\n    check:\n      component: number\n      prompt_it: 'Quanto vale $x$?'\n      input_before: '$x =$'\n      answer: '4'\n    solution_it: 'Sposti $-1$: $4x = 16$, quindi $x = 4$.'\n  - text_it: 'Risolvi: $2x + 3 = x + 9$.'\n    check:\n      component: number\n      prompt_it: 'Quanto vale $x$?'\n      input_before: '$x =$'\n      answer: '6'\n    solution_it: 'Le x a sinistra: $x = 6$.'\n  - text_it: 'Risolvi: $3x = 7$.'\n    check:\n      component: fraction\n      prompt_it: 'Scrivi $x$ come frazione.'\n      input_before: '$x =$'\n      answer: '7/3'\n    final_it: '$x = \\frac{7}{3}$'\n    solution_it: 'Dividi per 3 i due membri: $x = \\frac{7}{3}$.'\n:::\n\n## In sintesi {summary}\n\n::: summary\n- Sposta cambiando segno, somma, dividi per il coefficiente.\n- $0 \\cdot x = b$ con $b \\neq 0$: impossibile. $0 \\cdot x = 0$: indeterminata.\n- Verifica sempre nell'equazione di partenza.\n:::\n\n::: schema flow\nalt_it: \"Da ax = b: se a è diverso da 0 è determinata; se a = 0 e b è diverso da 0 è impossibile; se a = 0 e b = 0 è indeterminata.\"\nnodes:\n  - {id: s, kind: step, text_it: 'Arrivi a $ax = b$'}\n  - {id: q1, kind: decision, text_it: '$a \\neq 0$?'}\n  - {id: det, kind: end, text_it: 'Determinata'}\n  - {id: q2, kind: decision, text_it: '$b \\neq 0$?'}\n  - {id: imp, kind: end, text_it: \"Impossibile\"}\n  - {id: ind, kind: end, text_it: \"Indeterminata\"}\nedges:\n  - [s, q1]\n  - [q1, det, \"sì\"]\n  - [q1, q2, \"no\"]\n  - [q2, imp, \"sì\"]\n  - [q2, ind, \"no\"]\n:::\n"
+      }
+    }
+  },
+  "response": {
+    "status": 422,
+    "body": {
+      "code": "E-CARD-WORDS",
+      "field": "/cards/0",
+      "message": "card 1: the card has 126 words of prose (at most 90)",
+      "next": "fix lesson.md and run banco lesson submit DIR --dry-run again",
+      "dry_run": true,
+      "words": {
+        "core": {
+          "words": 233,
+          "max": 500
+        },
+        "extra": {
+          "words": 0,
+          "max": 1000
+        },
+        "cards": [
+          {
+            "n": 1,
+            "id": "bilancia",
+            "level": "core",
+            "title_words": 4,
+            "words": 126,
+            "blocks": [
+              {
+                "n": 1,
+                "type": "text",
+                "words": 122
+              }
+            ],
+            "max": 90,
+            "more": 0
+          },
+          {
+            "n": 2,
+            "id": "c2",
+            "level": "core",
+            "title_words": 7,
+            "words": 17,
+            "blocks": [
+              {
+                "n": 1,
+                "type": "callout",
+                "words": 10,
+                "max": 40
+              }
+            ],
+            "max": 90,
+            "more": 0
+          },
+          {
+            "n": 3,
+            "id": "c3",
+            "level": "core",
+            "title_words": 5,
+            "words": 22,
+            "blocks": [
+              {
+                "n": 1,
+                "type": "procedure",
+                "words": 17
+              }
+            ],
+            "max": 90,
+            "more": 0
+          },
+          {
+            "n": 4,
+            "id": "c4",
+            "level": "core",
+            "title_words": 5,
+            "words": 15,
+            "blocks": [
+              {
+                "n": 1,
+                "type": "example",
+                "words": 10
+              }
+            ],
+            "max": 90,
+            "more": 0
+          },
+          {
+            "n": 5,
+            "id": "c5",
+            "level": "core",
+            "title_words": 3,
+            "words": 30,
+            "blocks": [
+              {
+                "n": 1,
+                "type": "mistake",
+                "words": 6
+              },
+              {
+                "n": 2,
+                "type": "mistake",
+                "words": 11
+              },
+              {
+                "n": 3,
+                "type": "mistake",
+                "words": 10
+              }
+            ],
+            "max": 90,
+            "more": 0
+          },
+          {
+            "n": 6,
+            "id": "c6",
+            "level": "core",
+            "title_words": 2,
+            "words": 2,
+            "blocks": [],
+            "max": 90,
+            "more": 0
+          },
+          {
+            "n": 7,
+            "id": "c7",
+            "level": "core",
+            "title_words": 2,
+            "words": 21,
+            "blocks": [
+              {
+                "n": 1,
+                "type": "summary",
+                "words": 19
+              }
+            ],
+            "max": 90,
+            "more": 0
+          }
+        ],
+        "counted": "counted: the card title; text and callout text_it; summary points_it; mistake wrong_it, right_it and why_it; example step why_it; procedure step text_it; cases text_it, condition_it and example_it of each case; legend role note_it. Never counted: a check and its hints, errors and explanations, the «Prova tu» exercises (their text, why_it, hints and solution), an example's problem_it, do_it and result_it, a mistake's group_it, a code block, a table, a diagram or schema and its labels, source, dialogue, reveal and oral blocks, the glossary, the front matter. A `more` block counts toward the extra depth only. core = the core cards; extra = the extra cards plus the more blocks of the core cards."
+      },
+      "place": "card 1",
+      "codes": [
+        "E-CARD-WORDS",
+        "E-READ"
+      ],
+      "findings": [
+        {
+          "code": "E-CARD-WORDS",
+          "severity": "error",
+          "field": "/cards/0",
+          "place": "card 1",
+          "message": "card 1: the card has 126 words of prose (at most 90)",
+          "detail": {
+            "line": 23,
+            "rule": "E-CARD-WORDS/cards/0"
+          }
+        },
+        {
+          "code": "E-READ",
+          "severity": "error",
+          "field": "/cards/0/blocks/0/text_it",
+          "place": "card 1, block 1",
+          "message": "card 1, block 1: a sentence has 100 words (at most 25)",
+          "detail": {
+            "rule": "sentence_length-23-0",
+            "words": 100,
+            "line": 23
+          }
+        },
+        {
+          "code": "W-MISTAKE-CODE",
+          "severity": "warning",
+          "field": "/cards/0/blocks/2/errors/0/code",
+          "place": "card 1, block 3, error 1",
+          "message": "card 1, block 3, error 1: math_eval_wrong is not an error code of the lesson's skills",
+          "detail": {
+            "rule": "W-MISTAKE-CODE/cards/0/blocks/2/errors/0/code",
+            "line": 41
+          }
+        },
+        {
+          "code": "W-MISTAKE-CODE",
+          "severity": "warning",
+          "field": "/cards/2/blocks/1/errors/0/code",
+          "place": "card 3, block 2, error 1",
+          "message": "card 3, block 2, error 1: math_divide_missing is not an error code of the lesson's skills",
+          "detail": {
+            "rule": "W-MISTAKE-CODE/cards/2/blocks/1/errors/0/code",
+            "line": 72
+          }
+        },
+        {
+          "code": "W-ABSOLUTE",
+          "severity": "warning",
+          "field": "/cards/2/blocks/1/explain_it",
+          "place": "card 3, block 2",
+          "message": "card 3, block 2: an absolute word (tutti) needs a counterexample check",
+          "detail": {
+            "word": "tutti",
+            "line": 73,
+            "rule": "-73-0"
+          }
+        },
+        {
+          "code": "W-MISTAKE-CODE",
+          "severity": "warning",
+          "field": "/cards/4/blocks/0/code",
+          "place": "card 5, block 1",
+          "message": "card 5, block 1: math_sign_move is not an error code of the lesson's skills",
+          "detail": {
+            "rule": "W-MISTAKE-CODE/cards/4/blocks/0/code",
+            "line": 106
+          }
+        },
+        {
+          "code": "W-MISTAKE-CODE",
+          "severity": "warning",
+          "field": "/cards/4/blocks/1/code",
+          "place": "card 5, block 2",
+          "message": "card 5, block 2: math_sign_bracket is not an error code of the lesson's skills",
+          "detail": {
+            "rule": "W-MISTAKE-CODE/cards/4/blocks/1/code",
+            "line": 114
+          }
+        },
+        {
+          "code": "W-ABSOLUTE",
+          "severity": "warning",
+          "field": "/cards/4/blocks/1/why_it",
+          "place": "card 5, block 2",
+          "message": "card 5, block 2: an absolute word (tutti) needs a counterexample check",
+          "detail": {
+            "word": "tutti",
+            "line": 113,
+            "rule": "-113-0"
+          }
+        },
+        {
+          "code": "W-MISTAKE-CODE",
+          "severity": "warning",
+          "field": "/cards/4/blocks/2/code",
+          "place": "card 5, block 3",
+          "message": "card 5, block 3: math_divide_missing is not an error code of the lesson's skills",
+          "detail": {
+            "rule": "W-MISTAKE-CODE/cards/4/blocks/2/code",
+            "line": 122
+          }
+        },
+        {
+          "code": "W-MISTAKE-CODE",
+          "severity": "warning",
+          "field": "/cards/5/blocks/0/exercises/0/check/errors/0/code",
+          "place": "card 6, block 1, exercise 1, error 1",
+          "message": "card 6, block 1, exercise 1, error 1: math_sign_move is not an error code of the lesson's skills",
+          "detail": {
+            "rule": "W-MISTAKE-CODE/cards/5/blocks/0/exercises/0/check/errors/0/code",
+            "line": 137
+          }
+        },
+        {
+          "code": "W-ABSOLUTE",
+          "severity": "warning",
+          "field": "/cards/6/blocks/0/points_it/2",
+          "place": "card 7, block 1",
+          "message": "card 7, block 1: an absolute word (sempre) needs a counterexample check",
+          "detail": {
+            "word": "sempre",
+            "line": 170,
+            "rule": "-170-0"
+          }
+        }
+      ]
+    }
+  }
+}

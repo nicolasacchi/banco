@@ -1,0 +1,6869 @@
+{
+ "version": 1,
+ "type": "floor_plan",
+ "status": "available",
+ "batch": "w2-2",
+ "track": "T14",
+ "provisional": false,
+ "description": "Vectors of the floor plan (D-420, round 14c), invented content: 'schema' valid or invalid; 'semantic' ok or {code, path} of the first finding (Ruby Lessons::Diagrams::FloorPlan and lesson/diagrams/maps/floor_plan.js give the same one); 'layout' ok at every width (290, 360, 738, 1250 px) and text size (18, 20, 26 px), in every state; 'printed' the strings of the first state (and 'printed_last' of the last), sorted, the same in Ruby and JS (L4); 'targets' the stored ids of each select set in reading order (rows first), the `given` ones left out.",
+ "vectors": [
+  {
+   "name": "floor-plan-flat",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "TV",
+    "The plan",
+    "bathroom",
+    "bathtub",
+    "bed",
+    "bedroom",
+    "fridge",
+    "kitchen",
+    "lamp",
+    "living room",
+    "sofa"
+   ],
+   "printed_last": [
+    "TV",
+    "The kitchen",
+    "bathroom",
+    "bathtub",
+    "bed",
+    "bedroom",
+    "fridge",
+    "kitchen",
+    "lamp",
+    "living room",
+    "sofa"
+   ],
+   "targets": {
+    "rooms": [
+     "kitchen",
+     "living",
+     "bedroom",
+     "bathroom"
+    ],
+    "items": [
+     "fridge",
+     "sofa",
+     "tv",
+     "bed",
+     "lamp",
+     "bath"
+    ]
+   }
+  },
+  {
+   "name": "floor-plan-one-room",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "Una camera sola con il letto contro il muro in alto e la lampada in basso, vista dall'alto.",
+    "cols": 1,
+    "rows": 1,
+    "rooms": [
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "items": [
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "edge": "n"
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "edge": "s"
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "bed",
+    "bedroom",
+    "lamp"
+   ],
+   "targets": {
+    "rooms": [
+     "bedroom"
+    ],
+    "items": [
+     "bed",
+     "lamp"
+    ]
+   }
+  },
+  {
+   "name": "floor-plan-four-by-four",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "Una casa su una griglia di quattro per quattro: otto stanze, alcune lunghe, con le porte e qualche oggetto.",
+    "cols": 4,
+    "rows": 4,
+    "rooms": [
+     {
+      "id": "hall",
+      "label_it": "entrance hall",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 2
+     },
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "dining",
+      "label_it": "dining room",
+      "x": 1,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "study",
+      "label_it": "study",
+      "x": 3,
+      "y": 0,
+      "w": 1,
+      "h": 2
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 0,
+      "y": 2,
+      "w": 2,
+      "h": 2
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 2,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "master bedroom",
+      "x": 3,
+      "y": 2,
+      "w": 1,
+      "h": 2
+     },
+     {
+      "id": "laundry",
+      "label_it": "laundry room",
+      "x": 2,
+      "y": 3,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "hall",
+       "outside"
+      ],
+      "side": "w"
+     },
+     {
+      "between": [
+       "hall",
+       "kitchen"
+      ]
+     },
+     {
+      "between": [
+       "kitchen",
+       "dining"
+      ]
+     },
+     {
+      "between": [
+       "dining",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "study",
+       "dining"
+      ]
+     },
+     {
+      "between": [
+       "bathroom",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "bedroom",
+       "bathroom"
+      ]
+     },
+     {
+      "between": [
+       "laundry",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "refrigerator",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "table",
+      "label_it": "table",
+      "in": "dining",
+      "cell": [
+       2,
+       1
+      ]
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       0,
+       3
+      ]
+     },
+     {
+      "id": "washer",
+      "label_it": "washing machine",
+      "icon": "washing-machine",
+      "in": "laundry"
+     },
+     {
+      "id": "bed",
+      "label_it": "double bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       3,
+       3
+      ]
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "bathroom",
+    "dining room",
+    "double bed",
+    "entrance hall",
+    "kitchen",
+    "laundry room",
+    "living room",
+    "master bedroom",
+    "refrigerator",
+    "sofa",
+    "study",
+    "table",
+    "washing machine"
+   ],
+   "targets": {
+    "rooms": [
+     "hall",
+     "kitchen",
+     "study",
+     "dining",
+     "living",
+     "bathroom",
+     "bedroom",
+     "laundry"
+    ],
+    "items": [
+     "fridge",
+     "table",
+     "sofa",
+     "washer",
+     "bed"
+    ]
+   }
+  },
+  {
+   "name": "floor-plan-roles",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "role": "muted"
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1,
+      "role": "highlight"
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "TV",
+    "The plan",
+    "bathroom",
+    "bathtub",
+    "bed",
+    "bedroom",
+    "fridge",
+    "kitchen",
+    "lamp",
+    "living room",
+    "sofa"
+   ],
+   "printed_last": [
+    "TV",
+    "The kitchen",
+    "bathroom",
+    "bathtub",
+    "bed",
+    "bedroom",
+    "fridge",
+    "kitchen",
+    "lamp",
+    "living room",
+    "sofa"
+   ],
+   "targets": {
+    "rooms": [
+     "kitchen",
+     "living",
+     "bedroom",
+     "bathroom"
+    ]
+   }
+  },
+  {
+   "name": "floor-plan-spanish",
+   "subject": "spanish",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento con la cucina a sinistra, il salotto a destra e il bagno sotto.",
+    "cols": 2,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "cocina",
+      "label_it": "la cocina",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "salon",
+      "label_it": "el salón",
+      "x": 1,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "bano",
+      "label_it": "el baño",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "cocina",
+       "salon"
+      ]
+     },
+     {
+      "between": [
+       "salon",
+       "bano"
+      ],
+      "at": 0
+     }
+    ],
+    "items": [
+     {
+      "id": "nevera",
+      "label_it": "la nevera",
+      "icon": "refrigerator",
+      "in": "cocina"
+     },
+     {
+      "id": "sofa",
+      "label_it": "el sofá",
+      "icon": "sofa",
+      "in": "salon"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "La casa"
+     },
+     {
+      "op_it": "La cocina",
+      "highlight": [
+       "cocina"
+      ]
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "La casa",
+    "el baño",
+    "el salón",
+    "el sofá",
+    "la cocina",
+    "la nevera"
+   ],
+   "printed_last": [
+    "La cocina",
+    "el baño",
+    "el salón",
+    "el sofá",
+    "la cocina",
+    "la nevera"
+   ],
+   "targets": {
+    "rooms": [
+     "cocina",
+     "salon",
+     "bano"
+    ],
+    "items": [
+     "nevera",
+     "sofa"
+    ]
+   }
+  },
+  {
+   "name": "floor-plan-classroom-pairs",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "Un'aula vista dall'alto, con la lavagna in alto, due banchi, la cattedra e l'armadio a destra.",
+    "cols": 2,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "class",
+      "label_it": "classroom",
+      "x": 0,
+      "y": 0,
+      "w": 2,
+      "h": 2
+     }
+    ],
+    "items": [
+     {
+      "id": "board",
+      "label_it": "board",
+      "in": "class",
+      "cell": [
+       0,
+       0
+      ],
+      "edge": "n"
+     },
+     {
+      "id": "desk",
+      "label_it": "desk",
+      "in": "class",
+      "cell": [
+       0,
+       0
+      ],
+      "edge": "s"
+     },
+     {
+      "id": "shelf",
+      "label_it": "shelf",
+      "icon": "library",
+      "in": "class",
+      "cell": [
+       1,
+       0
+      ],
+      "edge": "w"
+     },
+     {
+      "id": "window",
+      "label_it": "window",
+      "icon": "blinds",
+      "in": "class",
+      "cell": [
+       1,
+       0
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "chair",
+      "label_it": "chair",
+      "icon": "armchair",
+      "in": "class",
+      "cell": [
+       0,
+       1
+      ]
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "board",
+    "chair",
+    "classroom",
+    "desk",
+    "shelf",
+    "window"
+   ],
+   "targets": {
+    "rooms": [
+     "class"
+    ],
+    "items": [
+     "board",
+     "shelf",
+     "window",
+     "desk",
+     "chair"
+    ]
+   }
+  },
+  {
+   "name": "floor-plan-l-shape",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "Una pianta a forma di elle con una cella vuota: il garage, il corridoio e la camera, con due porte verso l'esterno.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "garage",
+      "label_it": "garage",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 2
+     },
+     {
+      "id": "hall",
+      "label_it": "hall",
+      "x": 1,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "room",
+      "label_it": "room",
+      "x": 1,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "garage",
+       "outside"
+      ],
+      "side": "w",
+      "at": 1
+     },
+     {
+      "between": [
+       "room",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "hall",
+       "outside"
+      ],
+      "side": "s",
+      "at": 1
+     },
+     {
+      "between": [
+       "garage",
+       "hall"
+      ]
+     },
+     {
+      "between": [
+       "room",
+       "hall"
+      ]
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "garage",
+    "hall",
+    "room"
+   ],
+   "targets": {
+    "rooms": [
+     "garage",
+     "room",
+     "hall"
+    ]
+   }
+  },
+  {
+   "name": "floor-plan-rooms-only",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "Una pianta con tre stanze in fila, senza porte e senza oggetti, solo i nomi delle stanze.",
+    "cols": 3,
+    "rows": 1,
+    "rooms": [
+     {
+      "id": "a",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "b",
+      "label_it": "hall",
+      "x": 1,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "c",
+      "label_it": "bedroom",
+      "x": 2,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "bedroom",
+    "hall",
+    "kitchen"
+   ],
+   "targets": {
+    "rooms": [
+     "a",
+     "b",
+     "c"
+    ]
+   }
+  },
+  {
+   "name": "floor-plan-given-room",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "given": [
+     "kitchen"
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "TV",
+    "bathroom",
+    "bathtub",
+    "bed",
+    "bedroom",
+    "fridge",
+    "kitchen",
+    "lamp",
+    "living room",
+    "sofa"
+   ],
+   "targets": {
+    "rooms": [
+     "living",
+     "bedroom",
+     "bathroom"
+    ],
+    "items": [
+     "fridge",
+     "sofa",
+     "tv",
+     "bed",
+     "lamp",
+     "bath"
+    ]
+   }
+  },
+  {
+   "name": "floor-plan-given-items",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "given": [
+     "fridge",
+     "bathroom"
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "TV",
+    "bathroom",
+    "bathtub",
+    "bed",
+    "bedroom",
+    "fridge",
+    "kitchen",
+    "lamp",
+    "living room",
+    "sofa"
+   ],
+   "targets": {
+    "rooms": [
+     "kitchen",
+     "living",
+     "bedroom"
+    ],
+    "items": [
+     "sofa",
+     "tv",
+     "bed",
+     "lamp",
+     "bath"
+    ]
+   }
+  },
+  {
+   "name": "floor-plan-lit-states",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "Both rooms",
+      "highlight": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "op_it": "The sofa",
+      "highlight": [
+       "sofa"
+      ]
+     }
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "Both rooms",
+    "TV",
+    "bathroom",
+    "bathtub",
+    "bed",
+    "bedroom",
+    "fridge",
+    "kitchen",
+    "lamp",
+    "living room",
+    "sofa"
+   ],
+   "printed_last": [
+    "TV",
+    "The sofa",
+    "bathroom",
+    "bathtub",
+    "bed",
+    "bedroom",
+    "fridge",
+    "kitchen",
+    "lamp",
+    "living room",
+    "sofa"
+   ],
+   "targets": {
+    "rooms": [
+     "kitchen",
+     "living",
+     "bedroom",
+     "bathroom"
+    ],
+    "items": [
+     "fridge",
+     "sofa",
+     "tv",
+     "bed",
+     "lamp",
+     "bath"
+    ]
+   }
+  },
+  {
+   "name": "floor-plan-top-highlight",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "highlight": [
+     "bath"
+    ]
+   },
+   "semantic": "ok",
+   "layout": "ok",
+   "printed": [
+    "TV",
+    "bathroom",
+    "bathtub",
+    "bed",
+    "bedroom",
+    "fridge",
+    "kitchen",
+    "lamp",
+    "living room",
+    "sofa"
+   ],
+   "targets": {
+    "items": [
+     "fridge",
+     "sofa",
+     "tv",
+     "bed",
+     "lamp",
+     "bath"
+    ]
+   }
+  },
+  {
+   "name": "floor-plan-room-id-twice",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "kitchen",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/rooms/1/id"
+   }
+  },
+  {
+   "name": "floor-plan-room-named-outside",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "outside",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/rooms/3/id"
+   }
+  },
+  {
+   "name": "floor-plan-room-label-long",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "the very big kitchen of the house",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/rooms/0/label_it"
+   }
+  },
+  {
+   "name": "floor-plan-room-label-twice",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "Kitchen",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/rooms/1/label_it"
+   }
+  },
+  {
+   "name": "floor-plan-room-leaves-plan",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 3,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/rooms/1"
+   }
+  },
+  {
+   "name": "floor-plan-rooms-overlap",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 3,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/rooms/3"
+   }
+  },
+  {
+   "name": "floor-plan-role-unknown",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "role": "zzz"
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-ROLE",
+    "path": "/rooms/0/role"
+   }
+  },
+  {
+   "name": "floor-plan-door-room-unknown",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "hall",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/doors/0/between/0"
+   }
+  },
+  {
+   "name": "floor-plan-door-second-unknown",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "hall"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/doors/0/between/1"
+   }
+  },
+  {
+   "name": "floor-plan-door-same-room",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "kitchen"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/doors/0/between"
+   }
+  },
+  {
+   "name": "floor-plan-door-no-shared-wall",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "bathroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/doors/0/between"
+   }
+  },
+  {
+   "name": "floor-plan-door-side-between-rooms",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/doors/0/side"
+   }
+  },
+  {
+   "name": "floor-plan-door-outside-without-side",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/doors/2/side"
+   }
+  },
+  {
+   "name": "floor-plan-door-outside-blocked-side",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "w"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/doors/2/side"
+   }
+  },
+  {
+   "name": "floor-plan-door-at-too-big",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ],
+      "at": 2
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/doors/1/at"
+   }
+  },
+  {
+   "name": "floor-plan-door-twice",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "bathroom",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/doors/4"
+   }
+  },
+  {
+   "name": "floor-plan-item-id-twice",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "bedroom",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/items/0/id"
+   }
+  },
+  {
+   "name": "floor-plan-item-label-long",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "the biggest fridge in the whole world",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/items/0/label_it"
+   }
+  },
+  {
+   "name": "floor-plan-item-icon-unknown",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "zzz-unknown",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-ICON",
+    "path": "/items/0/icon"
+   }
+  },
+  {
+   "name": "floor-plan-item-icon-not-of-subject",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "ruler",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-ICON",
+    "path": "/items/0/icon"
+   }
+  },
+  {
+   "name": "floor-plan-item-room-unknown",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "garage",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/items/0/in"
+   }
+  },
+  {
+   "name": "floor-plan-item-cell-outside-room",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/items/1/cell"
+   }
+  },
+  {
+   "name": "floor-plan-item-same-slot",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/items/2"
+   }
+  },
+  {
+   "name": "floor-plan-item-centre-and-edge",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ],
+      "edge": "n"
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/items/2"
+   }
+  },
+  {
+   "name": "floor-plan-item-two-on-a-side",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ],
+      "edge": "n"
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/items/2"
+   }
+  },
+  {
+   "name": "floor-plan-given-unknown",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ],
+    "given": [
+     "garage"
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/given/0"
+   }
+  },
+  {
+   "name": "floor-plan-highlight-unknown",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "garage"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/states/1/highlight/0"
+   }
+  },
+  {
+   "name": "floor-plan-top-highlight-unknown",
+   "subject": "english",
+   "schema": "valid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "highlight": [
+     "garage"
+    ]
+   },
+   "semantic": {
+    "code": "E-LESSON-DIAGRAM",
+    "path": "/highlight/0"
+   }
+  },
+  {
+   "name": "floor-plan-unknown-field",
+   "subject": "english",
+   "schema": "invalid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ],
+    "zzz_unknown_field": true
+   },
+   "semantic": "ok"
+  },
+  {
+   "name": "floor-plan-too-many-columns",
+   "subject": "english",
+   "schema": "invalid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 5,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": "ok"
+  },
+  {
+   "name": "floor-plan-room-without-size",
+   "subject": "english",
+   "schema": "invalid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": "ok"
+  },
+  {
+   "name": "floor-plan-door-side-letter",
+   "subject": "english",
+   "schema": "invalid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "x"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": "ok"
+  },
+  {
+   "name": "floor-plan-item-edge-centre",
+   "subject": "english",
+   "schema": "invalid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "c"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": "ok"
+  },
+  {
+   "name": "floor-plan-one-state",
+   "subject": "english",
+   "schema": "invalid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "Only one"
+     }
+    ]
+   },
+   "semantic": "ok"
+  },
+  {
+   "name": "floor-plan-door-three-rooms",
+   "subject": "english",
+   "schema": "invalid",
+   "data": {
+    "type": "floor_plan",
+    "alt_it": "La pianta di un appartamento: la cucina e il soggiorno sopra, la camera da letto e il bagno sotto.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+     {
+      "id": "kitchen",
+      "label_it": "kitchen",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "id": "living",
+      "label_it": "living room",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bedroom",
+      "label_it": "bedroom",
+      "x": 0,
+      "y": 1,
+      "w": 2,
+      "h": 1
+     },
+     {
+      "id": "bathroom",
+      "label_it": "bathroom",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1
+     }
+    ],
+    "doors": [
+     {
+      "between": [
+       "kitchen",
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "bedroom"
+      ]
+     },
+     {
+      "between": [
+       "living",
+       "outside"
+      ],
+      "side": "e"
+     },
+     {
+      "between": [
+       "living",
+       "bathroom"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "fridge",
+      "label_it": "fridge",
+      "icon": "refrigerator",
+      "in": "kitchen",
+      "edge": "n"
+     },
+     {
+      "id": "sofa",
+      "label_it": "sofa",
+      "icon": "sofa",
+      "in": "living",
+      "cell": [
+       1,
+       0
+      ]
+     },
+     {
+      "id": "tv",
+      "label_it": "TV",
+      "icon": "tv",
+      "in": "living",
+      "cell": [
+       2,
+       0
+      ]
+     },
+     {
+      "id": "bed",
+      "label_it": "bed",
+      "icon": "bed",
+      "in": "bedroom",
+      "cell": [
+       0,
+       1
+      ]
+     },
+     {
+      "id": "lamp",
+      "label_it": "lamp",
+      "icon": "lamp",
+      "in": "bedroom",
+      "cell": [
+       1,
+       1
+      ],
+      "edge": "e"
+     },
+     {
+      "id": "bath",
+      "label_it": "bathtub",
+      "icon": "bath",
+      "in": "bathroom"
+     }
+    ],
+    "states": [
+     {
+      "op_it": "The plan"
+     },
+     {
+      "op_it": "The bed",
+      "highlight": [
+       "bed"
+      ]
+     },
+     {
+      "op_it": "The kitchen",
+      "highlight": [
+       "kitchen",
+       "fridge"
+      ]
+     }
+    ]
+   },
+   "semantic": "ok"
+  }
+ ]
+}

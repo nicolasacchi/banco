@@ -1,0 +1,255 @@
+{
+  "floor-plan-given-room": {
+    "type": "floor_plan",
+    "alt_it": "Una pianta con stanze e oggetti, senza i nomi: tocca la parte che la domanda chiede.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1,
+        "id": "r1",
+        "label_it": "kitchen"
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "w": 2,
+        "h": 1,
+        "id": "r2",
+        "label_it": "·"
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "w": 2,
+        "h": 1,
+        "id": "r3",
+        "label_it": "·"
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "w": 1,
+        "h": 1,
+        "id": "r4",
+        "label_it": "·"
+      }
+    ],
+    "doors": [
+      {
+        "between": [
+          "r1",
+          "r2"
+        ]
+      },
+      {
+        "between": [
+          "r2",
+          "r3"
+        ]
+      },
+      {
+        "between": [
+          "r2",
+          "outside"
+        ],
+        "side": "e"
+      },
+      {
+        "between": [
+          "r2",
+          "r4"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "icon": "refrigerator",
+        "edge": "n",
+        "id": "i1",
+        "label_it": "·",
+        "in": "r1"
+      },
+      {
+        "icon": "sofa",
+        "cell": [
+          1,
+          0
+        ],
+        "id": "i2",
+        "label_it": "·",
+        "in": "r2"
+      },
+      {
+        "icon": "tv",
+        "cell": [
+          2,
+          0
+        ],
+        "id": "i3",
+        "label_it": "·",
+        "in": "r2"
+      },
+      {
+        "icon": "bed",
+        "cell": [
+          0,
+          1
+        ],
+        "id": "i4",
+        "label_it": "·",
+        "in": "r3"
+      },
+      {
+        "icon": "lamp",
+        "cell": [
+          1,
+          1
+        ],
+        "edge": "e",
+        "id": "i5",
+        "label_it": "·",
+        "in": "r3"
+      },
+      {
+        "icon": "bath",
+        "id": "i6",
+        "label_it": "·",
+        "in": "r4"
+      }
+    ],
+    "given": [
+      "r1"
+    ]
+  },
+  "floor-plan-given-items": {
+    "type": "floor_plan",
+    "alt_it": "Una pianta con stanze e oggetti, senza i nomi: tocca la parte che la domanda chiede.",
+    "cols": 3,
+    "rows": 2,
+    "rooms": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1,
+        "id": "r1",
+        "label_it": "·"
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "w": 2,
+        "h": 1,
+        "id": "r2",
+        "label_it": "·"
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "w": 2,
+        "h": 1,
+        "id": "r3",
+        "label_it": "·"
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "w": 1,
+        "h": 1,
+        "id": "r4",
+        "label_it": "bathroom"
+      }
+    ],
+    "doors": [
+      {
+        "between": [
+          "r1",
+          "r2"
+        ]
+      },
+      {
+        "between": [
+          "r2",
+          "r3"
+        ]
+      },
+      {
+        "between": [
+          "r2",
+          "outside"
+        ],
+        "side": "e"
+      },
+      {
+        "between": [
+          "r2",
+          "r4"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "icon": "refrigerator",
+        "edge": "n",
+        "id": "i1",
+        "label_it": "fridge",
+        "in": "r1"
+      },
+      {
+        "icon": "sofa",
+        "cell": [
+          1,
+          0
+        ],
+        "id": "i2",
+        "label_it": "·",
+        "in": "r2"
+      },
+      {
+        "icon": "tv",
+        "cell": [
+          2,
+          0
+        ],
+        "id": "i3",
+        "label_it": "·",
+        "in": "r2"
+      },
+      {
+        "icon": "bed",
+        "cell": [
+          0,
+          1
+        ],
+        "id": "i4",
+        "label_it": "·",
+        "in": "r3"
+      },
+      {
+        "icon": "lamp",
+        "cell": [
+          1,
+          1
+        ],
+        "edge": "e",
+        "id": "i5",
+        "label_it": "·",
+        "in": "r3"
+      },
+      {
+        "icon": "bath",
+        "id": "i6",
+        "label_it": "·",
+        "in": "r4"
+      }
+    ],
+    "given": [
+      "i1",
+      "r4"
+    ]
+  }
+}

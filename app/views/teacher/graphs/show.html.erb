@@ -1,0 +1,126 @@
+<% content_for :title, t("teacher.graph.title", subject: @subject.name_it) %>
+<main class="page wide">
+  <%= ui_page_header t("teacher.graph.title", subject: @subject.name_it) do %>
+    <% if @review.present? %><%= @review.approved_latest? ? ui_pill(t("teacher.dashboard.approved"), :success, icon: "circle-check") : ui_pill(t("teacher.dashboard.to_approve"), :nearly) %><% end %>
+  <% end %>
+  <% if !@review.present? %>
+    <%= ui_empty t("teacher.graph.none") %>
+  <% else %>
+    <% review = @review %>
+    <%= render "teacher/graphs/map", review: review, ctx: @map_ctx, rows: nil %>
+
+    <p id="graph-summary" class="hint">
+      <%= t("teacher.graph.summary", count: review.skills.size, seq: review.revision.seq, share: review.inferred_share) %>
+      <%= review.approved_latest? ? t("teacher.graph.is_approved") + ((origin = SubjectStage.approval_origin(review.revision.subject, "approve_skill_graph")) ? " #{t("teacher.from_#{origin}")}" : "") : (review.first_revision? ? t("teacher.graph.first_revision") : t("teacher.graph.newer_than_approved")) %>
+    </p>
+
+    <section id="graph-approve" class="approve card action">
+      <% blocker = decision_blocker %>
+      <% allowed = !review.approved_latest? && blocker.nil? %>
+      <%= decision_form("/teacher/skill-graph-revisions/#{review.revision.id}/approve") do %>
+        <button type="submit" class="button" <%= "disabled" unless allowed %> aria-describedby="graph-approve-why">
+          <%= t("teacher.graph.approve") %>
+        </button>
+      <% end %>
+      <p id="graph-approve-why" class="hint">
+        <% if review.approved_latest? %><%= t("teacher.graph.already") %>
+        <% elsif blocker %><%= t("teacher.cannot_decide.#{blocker}") %>
+        <% else %><%= t("teacher.graph.approve_hint") %><% end %>
+      </p>
+    </section>
+
+    <% if review.previous %>
+      <section id="graph-diff">
+        <h2><%= t("teacher.graph.diff_title", seq: review.approved.seq) %></h2>
+        <% if review.changed? %>
+          <ul class="plain">
+            <% review.skills.reject { |s| s.change == :same }.each do |s| %>
+              <li data-change="<%= s.change %>"><strong><%= t("teacher.graph.change.#{s.change}") %></strong> <%= ref_for(s.key, href: "#skill-#{s.key.parameterize}") %>
+                <% if s.changes.any? %> · <%= s.changes.map { |c| t("teacher.graph.field.#{c}") }.join(", ") %><% end %></li>
+            <% end %>
+            <% review.removed.each do |s| %>
+              <li data-change="removed"><strong><%= t("teacher.graph.change.removed") %></strong> <%= s["label_it"] %> <span class="key">(<%= s["key"] %>)</span></li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="hint"><%= t("teacher.graph.no_changes") %></p>
+        <% end %>
+      </section>
+    <% end %>
+
+    <% if review.notes.any? %>
+      <h2><%= t("teacher.graph.notes_title") %></h2>
+      <ul class="plain" id="graph-notes">
+        <% review.notes.each do |note| %><li><%= note %></li><% end %>
+      </ul>
+    <% end %>
+
+    <h2 id="graph-list"><%= t("teacher.graph.skills") %></h2>
+    <% review.skills.each do |skill| %>
+      <article class="skill" id="skill-<%= skill.key.parameterize %>" data-skill="<%= skill.key %>" data-scope="<%= skill.scope %>">
+        <h3><%= ref_for(skill.key) %></h3>
+        <p><strong><%= scope_text(skill.scope) %></strong> · <%= t("teacher.graph.layer.#{skill.layer}") %>
+          <% if skill.scope_reason_it %><br><%= skill.scope_reason_it %><% end %></p>
+        <% skill.flags.each do |flag| %>
+          <p class="notice nearly" data-flag="<%= flag %>"><%= t("teacher.graph.flags.#{flag}") %></p>
+        <% end %>
+        <% if skill.inferred %>
+          <p class="notice" data-inferred="true"><%= t("teacher.graph.inferred") %></p>
+        <% end %>
+        <details class="disclosure skill-detail">
+          <summary><%= t("teacher.graph.more") %></summary>
+        <% if skill.prerequisites.any? || skill.composite_of.any? %>
+          <p class="edges">
+            <% if skill.prerequisites.any? %><%= t("teacher.graph.requires") %> <%= safe_join(skill.prerequisites.map { |k| ref_for(k, href: "#skill-#{k.parameterize}") }, ", ") %>.<% end %>
+            <% if skill.composite_of.any? %><%= t("teacher.graph.composed_of") %> <%= safe_join(skill.composite_of.map { |k| ref_for(k, href: "#skill-#{k.parameterize}") }, ", ") %>.<% end %>
+          </p>
+        <% else %>
+          <p class="edges"><%= t("teacher.graph.no_prerequisites") %></p>
+        <% end %>
+        <% if skill.deferred.any? || skill.refs.any? %>
+          <div class="skill-more">
+        <% if skill.deferred.any? %>
+          <ul class="plain deferred">
+            <% skill.deferred.each do |d| %>
+              <li data-deferred="<%= d[:skill] %>"><strong><%= t("teacher.graph.deferred.#{d[:where]}") %></strong> <%= ref_for(d[:skill]) %><% if d[:error] %> (<%= d[:error] %>)<% end %>: <%= d[:reason_it] %><% if d[:ready] %> <em class="deferred-ready" data-deferred-ready="<%= d[:skill] %>"><%= t("teacher.graph.deferred.ready") %></em><% end %></li>
+            <% end %>
+          </ul>
+        <% end %>
+        <% if skill.refs.any? %>
+          <ul class="plain refs">
+            <% skill.refs.each do |ref| %>
+              <li data-ref="<%= ref.source %>:<%= ref.line %>"><strong><%= t("teacher.graph.role.#{ref.role}") %></strong>
+                <%= ref.source %>, <%= t("teacher.graph.line") %> <%= ref.line %><% if ref.section %> (<%= t("teacher.graph.section") %> <%= ref.section %>)<% end %>:
+                <% if ref.other_subject %><span class="notice" data-other-subject="true"><%= t("teacher.graph.other_subject") %></span><% end %>
+                <% if ref.text %><q><%= ref.text %></q><% else %><%= t("teacher.graph.line_missing") %><% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+          </div>
+        <% end %>
+        <% if skill.errors.any? %>
+          <details class="disclosure">
+            <summary><%= t("teacher.graph.errors", count: skill.errors.size) %></summary>
+            <ul class="plain">
+              <% skill.errors.each do |error| %>
+                <li><strong><%= error["code"] %></strong>: <%= error["description_it"] %>
+                  <% if error["implicates"].any? %> (<%= t("teacher.graph.implicates") %> <%= safe_join(error["implicates"].map { |k| ref_for(k) }, ", ") %>)<% end %></li>
+              <% end %>
+            </ul>
+          </details>
+        <% end %>
+        </details>
+      </article>
+    <% end %>
+
+    <% if review.excluded.any? %>
+      <h2><%= t("teacher.graph.excluded_title") %></h2>
+      <ul class="plain" id="graph-excluded">
+        <% review.excluded.each do |e| %>
+          <li><%= t("teacher.graph.line") %> <%= e[:line] %><% if e[:fragment] %>: <q><%= e[:fragment] %></q> (<%= t("teacher.graph.excluded_part") %>)<% elsif e[:text] %>: <q><%= e[:text] %></q><% end %>. <%= e[:reason_it] %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+</main>

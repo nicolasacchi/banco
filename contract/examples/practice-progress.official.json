@@ -1,0 +1,81 @@
+{
+  "command": "practice progress",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/subjects/math/practice/progress"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "subject": "math",
+      "student": "student",
+      "trial": false,
+      "rules_version": "practice/6",
+      "topics": [
+        {
+          "topic": "ripasso.math.demo-equations",
+          "status": "in_progress",
+          "visible": false
+        },
+        {
+          "topic": "lezione.math.demo-systems",
+          "status": "todo",
+          "visible": false
+        }
+      ],
+      "skills": [
+        {
+          "skill": "math.linear-equation-integer",
+          "label_it": "Equazioni lineari intere",
+          "state": "in_study",
+          "since": "<time>",
+          "demonstrated_at": null,
+          "consolidated_at": null,
+          "seed": null,
+          "counts": {
+            "serves": 1,
+            "tries": 1,
+            "correct_unaided": 0,
+            "correct_aided": 0,
+            "wrong": 1,
+            "unrecognised": 1,
+            "near_miss": 0,
+            "undetermined": 0,
+            "hints": 0,
+            "solutions_requested": 0,
+            "abandoned": 0,
+            "seconds": 0
+          },
+          "typical": {},
+          "pool_exhausted_at": null
+        },
+        {
+          "skill": "math.linear-system-substitution",
+          "label_it": "Sistemi lineari: sostituzione",
+          "state": "not_seen",
+          "since": null,
+          "demonstrated_at": null,
+          "consolidated_at": null,
+          "seed": null,
+          "counts": {
+            "serves": 0,
+            "tries": 0,
+            "correct_unaided": 0,
+            "correct_aided": 0,
+            "wrong": 0,
+            "unrecognised": 0,
+            "near_miss": 0,
+            "undetermined": 0,
+            "hints": 0,
+            "solutions_requested": 0,
+            "abandoned": 0,
+            "seconds": 0
+          },
+          "typical": {},
+          "pool_exhausted_at": null
+        }
+      ],
+      "to_recover_without_topic": []
+    }
+  }
+}

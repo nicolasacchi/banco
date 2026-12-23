@@ -1,0 +1,31 @@
+# Educazione civica (D-345): the three nuclei of the 2024 Linee guida (DM 183/2024, L. 92/2019), each a list of topics that
+# already exist in other subjects. Not a subject and no content of its own: Course::Civics reads this list through what
+# Course::StudentView shows the student, and skips a key she cannot see. A key is a lesson key (kind.subject.slug); the order
+# is the order on the page. The nuclei's titles and intros are the student's words, in the locale files (course.it.yml and course.en.yml, `civics.nuclei.KEY.title|intro`), not here (D-364).
+nuclei:
+  - key: constitution
+    topics:
+      - ripasso.law_economics.constitution-origins-structure
+      - ripasso.law_economics.constitution-fundamental-principles
+      - lezione.law_economics.rights-duties
+      - lezione.law_economics.parliament-lawmaking
+      - lezione.law_economics.government-president
+      - lezione.law_economics.judiciary-constitutional-court
+      - lezione.law_economics.european-union
+      - extra.geography.europe
+      - extra.law_economics.legality-citizenship
+      - extra.law_economics.manners-work
+  - key: sustainability
+    topics:
+      - ripasso.geography.resources-environment
+      - extra.geography.heritage-sustainability
+      - extra.business.financial-literacy
+      - extra.biology.health-safety
+      - extra.biology.earth-phenomena
+  - key: digital
+    topics:
+      - extra.computer_science.online-safety
+      - extra.computer_science.privacy-copyright
+      - extra.computer_science.cyberbullying
+      - extra.computer_science.sources-communication
+      - lezione.italian.digital-ai-oral-writing

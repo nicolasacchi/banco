@@ -1,0 +1,43 @@
+{
+  "command": "findings list",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/subjects/math/findings"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "subject": "math",
+      "rows": [
+        {
+          "finding_id": 1,
+          "kind": "item",
+          "item": "fa-1",
+          "item_kind": "diagnosis_item",
+          "revision_id": 1,
+          "seq": 1,
+          "current": true,
+          "severity": "major",
+          "source": "review",
+          "problem_it": "Ambiguo.",
+          "fix_it": "Chiarisci."
+        },
+        {
+          "finding_id": 2,
+          "kind": "item",
+          "item": "fa-1",
+          "item_kind": "diagnosis_item",
+          "revision_id": 1,
+          "seq": 1,
+          "current": true,
+          "severity": "blocker",
+          "source": "blind_solve",
+          "instance": 2,
+          "problem_it": "Diversa.",
+          "fix_it": "Controlla."
+        }
+      ],
+      "next": "answer each open row: banco findings respond FINDING_ID --file response.json (an item: banco brief show diagnosis-item; a lesson: banco brief show lesson for lesson/2, banco brief show lesson-v1 for lesson/1)"
+    }
+  }
+}

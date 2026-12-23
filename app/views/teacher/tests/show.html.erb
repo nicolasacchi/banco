@@ -1,0 +1,166 @@
+<% content_for :title, t("teacher.test.title", subject: @subject.name_it) %>
+<main class="page wide">
+  <%= ui_page_header t("teacher.test.title", subject: @subject.name_it) do %>
+    <% if @review.present? %><%= @review.approved_latest? ? ui_pill(t("teacher.dashboard.approved"), :success, icon: "circle-check") : ui_pill(t("teacher.dashboard.to_approve"), :nearly) %><% end %>
+  <% end %>
+  <% if !@review.present? %>
+    <%= ui_empty t(@subject.entry_test? ? "teacher.test.none" : "teacher.test.no_entry_test") %>
+  <% else %>
+    <% review = @review %>
+    <% gate = review.gate %>
+    <p id="test-summary" class="hint">
+      <%= t("teacher.test.summary", seq: review.blueprint.seq, skills: review.skill_rows.size, items: review.pinned_count) %>
+      <%= review.approved_latest? ? t("teacher.test.is_approved") + ((origin = SubjectStage.approval_origin(review.blueprint.subject, "approve_blueprint")) ? " #{t("teacher.from_#{origin}")}" : "") : t("teacher.test.not_approved") %>
+    </p>
+    <% if review.approved_latest? && (words = SubjectStage.blueprint_attestation(review.blueprint.subject)) %><p class="hint" id="test-attested" data-attested><%= t("teacher.test.attested", words: words) %></p><% end %>
+
+    <section id="test-approve" class="approve card action" data-approvable="<%= gate.approvable %>">
+      <% blocker = decision_blocker %>
+      <% allowed = gate.approvable && !review.approved_latest? && blocker.nil? %>
+      <%= decision_form("/teacher/blueprint-revisions/#{review.blueprint.id}/approve") do %>
+        <button type="submit" class="button" <%= "disabled" unless allowed %> aria-describedby="test-approve-why"><%= t("teacher.test.approve") %></button>
+      <% end %>
+      <% unless reader_only? %><%= button_to t("teacher.test.play_all"), "/teacher/preview/subjects/#{@subject.key}", class: "button secondary", form: { class: "inline" } %><% end %>
+      <a class="button secondary" id="test-all-link" href="<%= teacher_test_all_path(key: @subject.key) %>"><%= t("teacher.test.all_link") %></a>
+      <div id="test-approve-why" class="hint">
+        <% if review.approved_latest? %>
+          <p><%= t("teacher.test.already") %></p>
+        <% elsif !gate.approvable %>
+          <p><%= t("teacher.test.cannot_yet") %></p>
+          <ul class="plain reasons">
+            <% gate_sentences(gate.reasons).each do |sentence| %><li><%= sentence %></li><% end %>
+          </ul>
+        <% elsif blocker %>
+          <p><%= t("teacher.cannot_decide.#{blocker}") %></p>
+        <% else %>
+          <p><%= t("teacher.test.approve_hint") %></p>
+        <% end %>
+      </div>
+    </section>
+
+    <% open_list = review.open_finding_list %>
+    <% clear = review.clear_open_list %>
+    <section id="open-findings" data-open-findings="<%= open_list.size %>" data-clear-findings="<%= clear.size %>">
+      <% if open_list.any? %>
+        <h2><%= t("teacher.test.to_decide_with", open: open_list.size, count: clear.size) %></h2>
+      <% else %>
+        <h2><%= t("teacher.test.to_decide", count: 0) %></h2>
+      <% end %>
+      <% if open_list.any? %>
+        <ul class="plain">
+          <% open_list.each do |entry| %>
+            <% f = entry.finding %>
+            <li data-open-finding="<%= f.id %>">
+              <a href="<%= skill_screen_path(@subject, entry.skill) %>#finding-<%= f.id %>"><%= t("teacher.skill.severity.#{f.severity}") %> · <%= entry.label_it %> · <%= entry.item_key %><% if f.instance %> · <%= t("teacher.skill.instance", n: f.instance) %><% end %></a>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+      <% if clear.any? %>
+        <h3><%= t("teacher.test.clear_list_title", count: clear.size) %></h3>
+        <p class="hint"><%= t("teacher.test.clear_list_intro") %></p>
+        <ul class="plain" id="clear-list">
+          <% clear.each do |entry| %>
+            <% f = entry.finding %>
+            <li data-clear-finding="<%= f.id %>">
+              <a href="<%= skill_screen_path(@subject, entry.skill) %>#finding-<%= f.id %>"><%= entry.item_key %><% if f.instance %> · <%= t("teacher.skill.instance", n: f.instance) %><% end %></a>:
+              <%= f.problem_it.to_s.truncate(110) %> <strong><%= t("teacher.skill.verdict.#{entry.opinion.verdict}") %>.</strong>
+            </li>
+          <% end %>
+        </ul>
+        <%= decision_form("/teacher/subjects/#{@subject.key}/follow-opinions", id: "follow-opinions-form") do %>
+          <% clear.each do |entry| %><%= hidden_field_tag "pairs[]", "#{entry.finding.id}:#{entry.opinion.verdict}", id: nil %><% end %>
+          <button type="submit" class="button" <%= "disabled" if decision_blocker %>><%= t("teacher.test.follow_all", count: clear.size) %></button>
+        <% end %>
+      <% end %>
+    </section>
+
+    <h2><%= t("teacher.test.skills") %></h2>
+    <ul class="row-list skill-list">
+      <% review.skill_rows.each do |row| %>
+        <li class="subject row" data-skill="<%= row.skill %>">
+          <div class="row-main">
+            <span class="subject-name row-title"><%= ref_for(row.skill, href: skill_screen_path(@subject, row.skill)) %></span>
+            <span class="subject-state row-meta">
+              <%= t("teacher.test.role.#{row.role}") %> ·
+              <% if row.item_ids.any? %>
+                <%= t("teacher.test.items", count: row.item_ids.size) %>
+              <% else %>
+                <%= row.not_assessed_reason_it %>
+              <% end %>
+              <% if row.choice_only_reason_it.present? %> · <%= t("teacher.test.choice_only") %> <%= row.choice_only_reason_it %><% end %>
+            </span>
+          </div>
+          <span class="row-end">
+            <% if row.item_ids.any? && row.open_findings.positive? %><strong class="pill error"><%= t("teacher.test.open_findings", count: row.open_findings) %></strong><% end %>
+            <% if row.item_ids.any? && !row.worked %><span class="pill nearly"><%= t("teacher.test.not_reviewed") %></span><% end %>
+            <% if row.redo_reserve == false %><strong class="pill nearly" data-redo-reserve="false"><%= t("teacher.test.no_redo_reserve") %></strong><% end %>
+            <% if row.item_ids.any? && row.open_findings.zero? && row.worked %><%= ui_pill(t("teacher.test.skill_clear"), :success, icon: "circle-check") %><% end %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+
+    <% settings = review.settings %>
+    <details class="disclosure" id="test-settings">
+      <summary><%= t("teacher.test.settings.title") %></summary>
+      <dl>
+        <dt><%= t("teacher.test.settings.not_measured") %></dt><dd id="test-not-measured"><%= settings[:not_measured_it] %></dd>
+        <dt><%= t("teacher.test.settings.intro_note") %></dt><dd id="test-intro-note"><%= settings[:intro_note_it] %></dd>
+        <dt><%= t("teacher.test.settings.calculator") %></dt><dd><%= t("teacher.test.settings.calculator_#{settings[:calculator]}", default: settings[:calculator].to_s) %></dd>
+        <dt><%= t("teacher.test.settings.budget") %></dt><dd><%= t("teacher.test.settings.budget_value", minutes: settings[:budget]&.dig("sitting_minutes"), sittings: settings[:budget]&.dig("sittings")) %></dd>
+        <dt><%= t("teacher.test.settings.depends") %></dt><dd><%= settings[:depends_on_subjects].presence&.join(", ") || t("teacher.test.settings.none") %></dd>
+        <dt><%= t("teacher.test.settings.overrides") %></dt>
+        <dd id="test-overrides">
+          <% if settings[:kind_overrides].empty? %><%= t("teacher.test.settings.none") %>
+          <% else %><ul class="plain"><% settings[:kind_overrides].each do |o| %><li><%= ref_for(o["skill"]) %> → <%= t("teacher.refs.kind.#{o["kind"]}", default: o["kind"]) %>: <%= o["reason_it"] %></li><% end %></ul><% end %>
+        </dd>
+      </dl>
+    </details>
+
+    <% sheet = review.formula_sheet %>
+    <details class="disclosure" id="test-formula-sheet" data-enabled="<%= sheet[:enabled] %>" data-controller="markup">
+      <summary><%= t("teacher.test.sheet.title") %></summary>
+      <% if sheet[:text] || sheet[:enabled] %>
+        <p class="hint"><%= t("teacher.test.sheet.intro") %></p>
+        <p><strong><%= sheet[:enabled] ? t("teacher.test.sheet.state_on") : t("teacher.test.sheet.state_off") %></strong></p>
+        <%= decision_form("/teacher/subjects/#{@subject.key}/formula-sheet", id: "formula-sheet-form") do %>
+          <%= hidden_field_tag :enabled, !sheet[:enabled], id: "formula-sheet-enabled" %>
+          <button type="submit" class="button secondary" <%= "disabled" if decision_blocker || (!sheet[:enabled] && !sheet[:offerable]) %>>
+            <%= sheet[:enabled] ? t("teacher.test.sheet.turn_off") : t("teacher.test.sheet.turn_on") %></button>
+        <% end %>
+        <% if sheet[:text] %>
+          <p><strong><%= t("teacher.test.sheet.text") %></strong></p>
+          <div class="sheet" id="formula-sheet-text" data-markup="inline"><%= sheet[:text] %></div>
+        <% end %>
+      <% else %>
+        <p><%= t("teacher.test.sheet.none") %></p>
+      <% end %>
+    </details>
+
+    <details class="disclosure" id="test-traces-box">
+      <summary><%= t("teacher.test.traces") %></summary>
+      <p class="hint"><%= t("teacher.test.traces_hint") %></p>
+    <%= ui_table_wrap(label: t("teacher.test.traces")) do %>
+    <table class="data" id="test-traces">
+      <thead><tr><th><%= t("teacher.test.trace.script") %></th><th><%= t("teacher.test.trace.end") %></th><th><%= t("teacher.test.trace.served") %></th><th><%= t("teacher.test.trace.minutes") %></th><th><%= t("teacher.test.trace.states") %></th></tr></thead>
+      <tbody>
+        <% review.traces.each do |trace| %>
+          <tr data-script="<%= trace[:script] %>">
+            <td><%= t("teacher.test.script.#{trace[:script].tr('-', '_')}") %></td>
+            <% if trace[:error] %>
+              <td colspan="4"><%= trace[:error] %></td>
+            <% else %>
+              <td><%= trace[:end_reason] || t("teacher.test.trace.open") %></td>
+              <td><%= trace[:served] %></td>
+              <td><%= trace[:minutes] %></td>
+              <td><%= trace[:states].map { |state, n| "#{t("teacher.test.state.#{state}", default: state)} #{n}" }.join(", ") %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <% end %>
+    </details>
+  <% end %>
+</main>

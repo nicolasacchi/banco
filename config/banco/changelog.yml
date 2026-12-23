@@ -1,0 +1,929 @@
+# «Novità» (D-375): what a student or a teacher can see that is new, written by hand, one entry per change, in the same commit as the change.
+# Checked by Changelog::Entries (test/models/changelog/entries_test.rb). Nothing of it is made by a model: every word is read here.
+#
+#   id         unique, lower case words and hyphens
+#   date       the day the change went live
+#   audience   student, teacher or both: who reads it (the teacher's page lists every entry)
+#   kind       software (the app), content (lessons, exercises) or fix (a mistake of ours)
+#   title_it, body_it   Italian: a short title and 1 to 3 short sentences in plain words, what is new for the reader, never what was wrong with him
+#   title_en, body_en   the English twin, required when the audience includes the student (the student may read the app in English)
+#   decisions  optional: the decisions of docs/decisions.md behind it, shown to the teacher only
+#   topics     optional: the keys of the topics it is about
+#   link       optional: a page of the app, for example /schemas
+#
+# The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
+entries:
+  - id: listen-no-lone-marks
+    date: 2026-12-22
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-424]
+    title_it: "«Ascolta» più regolare in spagnolo"
+    body_it: "Nelle lezioni di spagnolo «Ascolta» non prova più a leggere una virgoletta o un segno come ¿ da soli. Legge le parole e va avanti."
+    title_en: "A smoother «Listen» in Spanish"
+    body_en: "In the Spanish lessons, «Listen» no longer tries to read a quotation mark or a sign like ¿ on its own. It reads the words and goes on."
+  - id: formulas-whole-on-the-phone
+    date: 2026-12-19
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-423]
+    title_it: "Formule intere sul telefono"
+    body_it: "Nelle lezioni le formule alte, con frazioni e radici, non hanno più la barra di scorrimento accanto, e le formule con i due lati colorati non vengono più tagliate sul bordo della scheda. Negli esercizi di programmazione, la riga intera con un testo tra virgolette ora riceve il suo messaggio."
+    title_en: "Whole formulas on the phone"
+    body_en: "In the lessons, tall formulas with fractions and roots no longer have a scroll bar beside them, and formulas with two coloured sides are no longer cut at the edge of the card. In the programming exercises, a whole line with a text in quotes now gets its own message."
+  - id: grader-era-swap
+    date: 2026-12-09
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-421]
+    title_it: "Anno giusto, era sbagliata"
+    body_it: "Se scrivi il numero giusto di un anno ma con l'era sbagliata (a.C. al posto di d.C.), la risposta è sbagliata e il messaggio ti dice di controllare l'era: non è più un errore di battitura."
+    title_en: "Right year, wrong era"
+    body_en: "If you write the right number of a year with the wrong era (a.C. instead of d.C.), the answer is wrong and the message tells you to check the era: it is no longer called a typo."
+  - id: grader-round15
+    date: 2026-12-09
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-421]
+    title_it: "Più modi giusti di scrivere, e i numeri negli esercizi da ordinare"
+    body_it: "Una risposta giusta vale anche se scrivi «è il…», «si chiama…» o l'articolo, il simbolo tra parentesi, «circa» o un punto alla fine, o il numero con la parola dell'esercizio (5 uccelli). Negli esercizi da mettere in ordine ogni riga mostra il suo numero: 1 è in alto."
+    title_en: "More ways to write it right, and numbers in the ordering exercises"
+    body_en: "A right answer also counts if you write «è il…», «si chiama…» or the article, the symbol in brackets, «circa» or a full stop at the end, or the number with the exercise's word (5 uccelli). In the exercises where you put rows in order, each row shows its number: 1 is at the top."
+  - id: geography-europe-ripassi
+    date: 2026-12-08
+    audience: [student, teacher]
+    kind: content
+    title_it: "Due ripassi di geografia sull'Europa"
+    body_it: "Nel percorso di geografia ci sono due ripassi nuovi: uno sull'Europa (confini, popolazione, economia) e uno sull'Unione europea. La lezione più lunga sull'Europa resta come approfondimento facoltativo."
+    title_en: "Two geography reviews on Europe"
+    body_en: "Your geography path has two new reviews: one on Europe (borders, population, economy) and one on the European Union. The longer lesson on Europe stays as an optional extra."
+    topics: [ripasso.geography.europe, ripasso.geography.european-union, extra.geography.europe]
+  - id: grader-round14a
+    date: 2026-12-08
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-418]
+    title_it: "Numeri e frasi: più modi giusti di scrivere"
+    body_it: "Un numero si può scrivere anche con lo spazio tra le migliaia (5 100), dove l'esercizio permette i punti, con «di euro» dopo miliardi, milioni o mila, e l'unità si può scrivere con la maiuscola o al singolare (45 Anni). Se scrivi tutta la frase e ti dimentichi la ñ, ti diciamo in quale parola manca."
+    title_en: "Numbers and sentences: more ways to write them right"
+    body_en: "A number can also be written with a space between the thousands (5 100), where the exercise allows the dots, with «di euro» after billions, millions or thousands, and the unit may be written with a capital or in the singular (45 Anni). If you write the whole sentence and leave out an ñ, we tell you which word is missing it."
+  - id: bar-values-round14b
+    date: 2026-12-08
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-419]
+    title_it: "Numeri leggibili nelle barre colorate"
+    body_it: "Nelle barre divise in parti colorate, il numero scritto dentro una parte si legge ora bene su ogni sfondo, chiaro, crema o scuro."
+    title_en: "Readable numbers in coloured bars"
+    body_en: "In bars split into coloured parts, the number written inside a part is now easy to read on every background: light, cream or dark."
+  - id: floor-plans-round14c
+    date: 2026-12-08
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-420]
+    title_it: "Le piante di casa nelle lezioni"
+    body_it: "Nelle lezioni di inglese e di spagnolo ci sono ora le piante di una casa o di un'aula, con le stanze, le porte e i mobili. In alcune domande tocchi la stanza o l'oggetto giusto sulla pianta."
+    title_en: "Floor plans in lessons"
+    body_en: "English and Spanish lessons now have plans of a home or a classroom, with rooms, doors and furniture. In some questions you tap the right room or object on the plan."
+  - id: map-bubbles-round13b
+    date: 2026-12-05
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-417]
+    title_it: "I numeri sulle carte, sul telefono"
+    body_it: "Su una carta con tanti luoghi, sul telefono, ogni numero sta ora dalla parte del suo luogo e una linea lo unisce a quel luogo. I numeri non coprono il percorso né si coprono tra loro."
+    title_en: "Numbers on maps, on a phone"
+    body_en: "On a map with many places, on a phone, each number now stays on the side of its place and a line joins it to that place. The numbers cover neither the route nor each other."
+  - id: map-costantinopoli-round13b
+    date: 2026-12-05
+    audience: [student, teacher]
+    kind: content
+    decisions: [D-417]
+    title_it: "Costantinopoli sulle carte di storia"
+    body_it: "Le carte del Medioevo possono ora scrivere «Costantinopoli», e non più «Bisanzio (poi Costantinopoli)»: la città è la stessa, il nome cambia con l'epoca."
+    title_en: "Constantinople on history maps"
+    body_en: "Maps of the Middle Ages can now say «Costantinopoli», and no longer «Bisanzio (poi Costantinopoli)»: the city is the same, the name changes with the age."
+  - id: molecules-round13b
+    date: 2026-12-05
+    audience: [student, teacher]
+    kind: content
+    decisions: [D-417]
+    title_it: "Molecole con rami e anelli"
+    body_it: "Nelle lezioni di chimica si possono ora disegnare il butano, l'isobutano, il cicloesano e il benzene, con tutti i loro atomi e legami. Nel benzene i legami doppi sono disegnati a turno, come nella struttura di Kekulé."
+    title_en: "Molecules with branches and rings"
+    body_en: "Chemistry lessons can now draw butane, isobutane, cyclohexane and benzene, with all their atoms and bonds. In benzene the double bonds are drawn in turn, as in the Kekulé structure."
+  - id: ring-long-words-round13b
+    date: 2026-12-05
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-417]
+    title_it: "Parole lunghe nei giri di fasi"
+    body_it: "Nei giri di fasi, come investimento e disinvestimento, il riquadro si allarga se una parola è più lunga dello spazio: la parola non esce più dal riquadro."
+    title_en: "Long words in cycles of steps"
+    body_en: "In cycles of steps, such as investment and divestment, the box now grows when a word is longer than its room: the word no longer runs out of the box."
+  - id: whole-sentence-accents-round13a
+    date: 2026-12-05
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-416]
+    title_it: "Frase intera: gli accenti fuori dallo spazio non contano"
+    body_it: "Se scrivi tutta la frase, un accento sbagliato nelle parole attorno allo spazio non è più un errore: conta la parola nello spazio. Nelle risposte numeriche puoi scrivere «50°» o «50 gradi» e «€ 273,00». Se un numero non si legge, il messaggio non ti mostra più la soluzione."
+    title_en: "Whole sentence: accents outside the blank do not count"
+    body_en: "If you write the whole sentence, a wrong accent in the words round the blank is no longer a mistake: the word in the blank counts. In number answers you can write «50°» or «50 gradi» and «€ 273,00». If a number cannot be read, the message no longer shows you the solution."
+  - id: answers-and-labels-round12a
+    date: 2026-11-30
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-413]
+    title_it: "Formule scritte, scelte nel testo e passi delle lezioni"
+    body_it: "Una formula del foglio di calcolo vale anche con spazi in più o in meno e con le maiuscole, ma il testo tra virgolette deve essere uguale. In alcune domande puoi toccare solo la parola giusta o tutta la frase che la contiene. Nelle lezioni di chimica il passo che ordina in gruppi ha ora un nome più semplice."
+    title_en: "Typed formulas, tapped words and lesson steps"
+    body_en: "A spreadsheet formula now counts with spaces added or left out and with capital letters, but the text between quotation marks has to match exactly. In some questions you can tap just the right word or the whole sentence that holds it. In the chemistry lessons the step that sorts things into groups has a simpler name."
+  - id: geometry-figures-round12b
+    date: 2026-11-30
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-414]
+    title_it: "Figure di geometria e parabole"
+    body_it: "Nelle lezioni di matematica ci sono ora figure di geometria disegnate con cura: triangoli, cerchi, settori, rette parallele e altezze. Una dimostrazione si segue passo dopo passo. Sul piano cartesiano si può disegnare anche una parabola."
+    title_en: "Geometry figures and parabolas"
+    body_en: "Maths lessons now have carefully drawn geometry figures: triangles, circles, sectors, parallel lines and heights. A proof can be followed step by step. The coordinate plane can also draw a parabola."
+  - id: cell-parts-round12c
+    date: 2026-11-30
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-415]
+    title_it: "Più parti nel disegno della cellula"
+    body_it: "Il disegno della cellula animale mostra ora anche i lisosomi e il citoscheletro, e distingue il reticolo endoplasmatico rugoso, con i ribosomi attaccati, da quello liscio, fatto di tubi. Tocca una parte per leggere che cosa fa."
+    title_en: "More parts in the drawing of the cell"
+    body_en: "The drawing of the animal cell now also shows the lysosomes and the cytoskeleton, and tells the rough endoplasmic reticulum, with ribosomes on it, from the smooth one, made of tubes. Tap a part to read what it does."
+  - id: number-field-label-round12c
+    date: 2026-11-30
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-415]
+    title_it: "Scrivi il numero con le cifre"
+    body_it: "Sopra la casella di una risposta numerica trovi ora scritto «Scrivi il numero con le cifre». Se scrivi un numero a parole, come «tre», la risposta non si controlla: scrivi 3."
+    title_en: "Write the number in digits"
+    body_en: "Above the box of a numeric answer you now read «Write the number in digits». If you write a number in words, such as «three», the answer is not checked: write 3."
+  - id: table-after-sentence-round12c
+    date: 2026-11-30
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-415]
+    title_it: "La tabella dopo la sua frase"
+    body_it: "In una scheda con una frase e una tabella, la frase sta ora sopra la tabella, come l'ha scritta l'autore. I disegni restano sopra il testo."
+    title_en: "The table after its sentence"
+    body_en: "In a card with a sentence and a table, the sentence now stands above the table, as the author wrote it. Drawings still stand above the text."
+  - id: legal-source-wrap-round12c
+    date: 2026-11-30
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-415]
+    title_it: "Le parole evidenziate di una legge vanno a capo"
+    body_it: "Nel testo di una legge, le parole evidenziate lunghe vanno ora a capo dentro la scheda, anche sul telefono."
+    title_en: "Highlighted words of a law wrap"
+    body_en: "In the text of a law, long highlighted words now wrap inside the card, on a phone too."
+  - id: decimal-comma-round11
+    date: 2026-11-28
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-411]
+    title_it: "Numeri decimali nelle formule"
+    body_it: "Nelle formule un numero come 2,5 si legge ora come un numero solo, senza uno spazio dopo la virgola. Vale per le lezioni e per le domande già scritte."
+    title_en: "Decimal numbers in formulas"
+    body_en: "In formulas a number such as 2,5 now reads as one number, with no space after the comma. It applies to the lessons and the questions already written."
+  - id: noted-findings-round11
+    date: 2026-11-28
+    audience: [teacher]
+    kind: software
+    decisions: [D-411]
+    title_it: "Rilievi annotati per la prossima revisione"
+    body_it: "Un rilievo di poco conto può ora essere annotato dall'autore per la prossima revisione: sulle tue pagine appare come «Annotato per la prossima revisione» e resta aperto. Chi rivede un testo vede quali rilievi sono già annotati, con la data, e li giudica allo stesso modo."
+  - id: matching-no-spare-round11
+    date: 2026-11-28
+    audience: [student]
+    kind: software
+    decisions: [D-411]
+    title_it: "Abbinamenti con tutte le risposte usate"
+    body_it: "In alcuni abbinamenti ogni risposta va usata una volta e nessuna resta fuori: la domanda te lo dice."
+    title_en: "Matching questions that use every answer"
+    body_en: "In some matching questions every answer is used once and none is left over: the question tells you so."
+  - id: figures-round11b
+    date: 2026-11-28
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-412]
+    title_it: "Figure e formule più chiare sul telefono"
+    body_it: "Sulla retta dei numeri da 0 a 10 vedi ogni numero. Nelle carte dell'Italia le regioni hanno due parti con il loro nome e si vedono le città. I termini lunghi del glossario vanno a capo e le formule delle domande sono piccole come quelle delle lezioni."
+    title_en: "Clearer figures and formulas on a phone"
+    body_en: "On the number line from 0 to 10 you see every number. On the maps of Italy the regions are grouped into named sides and the cities are marked. Long glossary terms wrap to the next line, and the formulas in the questions are as small as those in the lessons."
+  - id: writing-format
+    date: 2026-11-28
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-410]
+    title_it: "Scrivi tu: ora vedi anche i consigli per scrivere"
+    body_it: "Sotto la consegna di «Scrivi tu» trovi il consiglio su come scrivere, per esempio i tempi dei verbi e le parole per collegare le frasi. Un elenco numerato nella consegna si legge come elenco."
+    title_en: "Write it yourself: you now see the writing tips too"
+    body_en: "Under the task of the writing box you find the advice on how to write, for example the verb tenses and the words that join sentences. A numbered list in the task is shown as a list."
+  - id: figures-and-languages-round10
+    date: 2026-11-28
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-409]
+    title_it: "Figure più chiare sul telefono e nelle lezioni di lingue"
+    body_it: "Sul telefono le due frasi a confronto restano ognuna nel suo ordine, con il nome delle due lingue sopra. Nelle parole divise in pezzi l'italiano si vede solo quando apri «Traduzione». Nelle lezioni di inglese i numeri decimali hanno il punto, e una risposta scritta senza virgola va bene lo stesso."
+    title_en: "Clearer figures on a phone and in language lessons"
+    body_en: "On a phone, the two sentences of a comparison each keep their own word order, with the names of the two languages above them. In words split into pieces, the Italian shows only when you open the translation. In English lessons decimal numbers use a point, and an answer written without a comma is still right."
+  - id: free-writing
+    date: 2026-11-28
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-406, D-407]
+    title_it: "Scrivi tu: un testo tuo, corretto dal docente"
+    body_it: "In alcuni argomenti, dopo gli esercizi, trovi «Scrivi tu»: scrivi un testo tuo e lo consegni. Il docente lo corregge e sotto il tuo testo trovi la correzione; poi puoi scrivere una versione nuova."
+    title_en: "Write it yourself: a text of your own, corrected by your teacher"
+    body_en: "In some topics, after the exercises, you find a place to write a text of your own and send it in. Your teacher corrects it and the correction appears under your text; then you can write a new version."
+  - id: matching-note-with-words
+    date: 2026-11-28
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-408]
+    title_it: "Abbinamenti quasi giusti: il consiglio usa le parole"
+    body_it: "Quando in un abbinamento una sola coppia è sbagliata, il messaggio dice quale coppia con le parole dell'esercizio, non con delle sigle."
+    title_en: "Matching almost right: the note uses the words"
+    body_en: "When one pair of a matching is wrong, the note names that pair with the words of the exercise, not with codes."
+  - id: spanish-subject-pronoun
+    date: 2026-11-28
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-408]
+    title_it: "Spagnolo: puoi scrivere anche il pronome"
+    body_it: "Nei vuoti che chiedono un verbo puoi scrivere anche il pronome soggetto giusto: «yo he ido» va bene come «he ido». Con un pronome che non corrisponde la risposta resta da rifare."
+    title_en: "Spanish: you can write the subject pronoun too"
+    body_en: "In a gap that asks for a verb, you may also write the subject pronoun that fits: both of these are right, the verb alone and the pronoun with it. A pronoun that does not fit is still marked not right."
+  - id: ending-is-not-a-typo
+    date: 2026-11-28
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-408]
+    title_it: "Una desinenza sbagliata non è un errore di battitura"
+    body_it: "Se in inglese o in spagnolo la desinenza di un verbo non è quella giusta, la risposta è da rifare e l'aiuto ti porta alla regola. «Errore di battitura» resta solo per le lettere scambiate o mancanti."
+    title_en: "A wrong verb ending is not called a typo"
+    body_en: "In English or Spanish, when the ending of a verb is not the right one, the answer is marked not right yet and the hint leads you to the rule. The typo message stays for swapped or missing letters."
+  - id: english-short-forms
+    date: 2026-11-28
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-398, D-408]
+    title_it: "Inglese: le forme brevi sono controllate meglio"
+    body_it: "Nelle risposte in inglese le forme brevi valgono solo dove hanno senso: «'s» non apre una domanda, «amn't» non è una forma valida e «'s» vale «has» solo davanti a un participio passato."
+    title_en: "English: short forms are checked more carefully"
+    body_en: "In English answers a short form is accepted only where it makes sense: 's does not open a question, amn't is not a valid form, and 's stands for has only before a past participle."
+  - id: physical-education-out
+    date: 2026-11-28
+    audience: [student, teacher]
+    kind: content
+    decisions: [D-406]
+    title_it: "Scienze motorie non è più tra le tue materie"
+    body_it: "Il programma della seconda non ha scienze motorie, quindi non la trovi più tra le materie. Le altre materie non cambiano."
+    title_en: "Physical education is no longer one of your subjects"
+    body_en: "The second-year programme has no physical education, so it is no longer among your subjects. The other subjects stay the same."
+  - id: english-in-english
+    date: 2026-11-27
+    audience: [student, teacher]
+    kind: content
+    decisions: [D-402, D-405]
+    title_it: "Inglese: lezioni ed esercizi in inglese"
+    body_it: "Le lezioni e gli esercizi di inglese sono scritti in inglese. Sotto ogni testo c'è la traduzione italiana: la apri con un tocco quando ti serve."
+    title_en: "English: lessons and exercises in English"
+    body_en: "The English lessons and exercises are written in English. Under each text there is the Italian translation: open it with one tap when you need it."
+    link: /subjects
+  - id: accent-hint-in-italian
+    date: 2026-11-27
+    audience: [student, teacher]
+    kind: fix
+    title_it: "Il consiglio sugli accenti dello spagnolo è in italiano"
+    body_it: "Quando nelle lezioni di spagnolo manca o avanza un accento, il consiglio sotto la risposta ora dice «Controlla gli accenti.», tutto in italiano."
+    title_en: "The hint on Spanish accents is in one language"
+    body_en: "When a Spanish lesson answer has a missing or extra accent, the hint under it is now in one language only, not half Italian and half Spanish."
+  - id: spanish-in-spanish
+    date: 2026-11-27
+    audience: [student, teacher]
+    kind: content
+    decisions: [D-402, D-404]
+    title_it: "Spagnolo: lezioni ed esercizi in spagnolo"
+    body_it: "Le lezioni e gli esercizi di spagnolo sono scritti in spagnolo. Sotto ogni testo c'è la traduzione italiana: la apri con un tocco quando ti serve."
+    title_en: "Spanish: lessons and exercises in Spanish"
+    body_en: "The Spanish lessons and exercises are written in Spanish. Under each text there is the Italian translation: open it with one tap when you need it."
+    link: /subjects
+  - id: contest-no-comment
+    date: 2026-11-24
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-400]
+    title_it: "«Per me va bene così» non scrive più un commento"
+    body_it: "«Per me va bene così» manda la risposta al docente senza scrivere un commento a tuo nome. In «I miei commenti» ci sono solo i commenti che scrivi tu."
+    title_en: "«It's fine for me» no longer writes a comment"
+    body_en: "«It's fine for me» sends your answer to the teacher without writing a comment in your name. «My comments» only holds the comments you write yourself."
+  - id: focus-subject-1124
+    date: 2026-11-24
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-399]
+    title_it: "Il docente ti consiglia da quale materia cominciare"
+    body_it: "Il docente può consigliarti una materia. In Oggi, il primo argomento di quella materia viene per primo e dice: «Il docente ti consiglia di cominciare da qui.» Il docente lo imposta, o lo toglie, dalla pagina del corso della materia."
+    title_en: "Your teacher suggests which subject to start from"
+    body_en: "Your teacher can suggest a subject. In Today, the first topic of that subject comes first and says: «Your teacher suggests you start from here.» The teacher sets it, or removes it, on the subject's course page."
+  - id: contest-everywhere-allowed
+    date: 2026-11-23
+    audience: [student]
+    kind: fix
+    decisions: [D-395]
+    title_it: "«Per me va bene così» c'è ogni volta che puoi usarlo"
+    body_it: "Il pulsante torna anche quando riprendi un esercizio, e dopo «Mostrami la soluzione». Il commento per il docente ora riporta tutta la tua risposta. Se mandi un esercizio che avevi già fatto, la lista dice «Mandato al docente» finché il docente non risponde."
+    title_en: "«It's fine for me» is there every time you can use it"
+    body_en: "The button now comes back when you pick an exercise up again, and after «Show me the solution». The comment for the teacher now carries your whole answer. If you send an exercise you had already done, the list says «Sent to the teacher» until the teacher answers."
+  - id: lesson-contest-1123
+    date: 2026-11-23
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-396]
+    title_it: "«Per me va bene così» anche nelle lezioni"
+    body_it: "Nelle domande delle lezioni e in «Prova tu», dopo una risposta sbagliata, trovi «Per me va bene così»: la tua risposta va al docente, come negli esercizi. Poi leggi la sua risposta in «I miei commenti»."
+    title_en: "«It's fine for me» in the lessons too"
+    body_en: "In the questions of the lessons and in «Your turn», after a wrong answer, you find «It's fine for me»: your answer goes to the teacher, as in the exercises. Then you read the reply in «My comments»."
+  - id: comments-number-delete-1123
+    date: 2026-11-23
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-397]
+    title_it: "Commenti: il numero, più punti da scegliere, Cancella"
+    body_it: "Ogni commento ha il suo numero: è lo stesso che dice il docente. Quando commenti, hai più punti da scegliere. Se il docente non ha ancora risposto, puoi cancellare il tuo commento con «Cancella»."
+    title_en: "Comments: a number, more places to choose, Delete"
+    body_en: "Every comment has its number: the same one the teacher uses. When you comment, you have more places to choose from. If the teacher has not replied yet, you can delete your comment with «Delete»."
+  - id: english-contractions-accepted
+    date: 2026-11-23
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-398]
+    title_it: "Inglese: «that's» e «that is» valgono lo stesso"
+    body_it: "Negli esercizi di inglese, se scrivi la forma corta o quella lunga (that's / that is, I'm / I am, don't / do not, can't / cannot, won't / will not) la risposta è giusta in tutti e due i modi."
+    title_en: "English: «that's» and «that is» count the same"
+    body_en: "In the English exercises, writing the short form or the long one (that's / that is, I'm / I am, don't / do not, can't / cannot, won't / will not) is right either way."
+  - id: exercises-rechecked-1123
+    date: 2026-11-23
+    audience: [student, teacher]
+    kind: content
+    title_it: "Esercizi ricontrollati"
+    body_it: "Abbiamo ricontrollato tutti gli esercizi. Dove una riga si poteva leggere in due modi, o una risposta giusta non era accettata, l'abbiamo corretta. Ora sono accettate più risposte giuste, e gli aiuti che dicevano già la soluzione sono stati riscritti."
+    title_en: "Exercises checked again"
+    body_en: "We checked every exercise again. Where a line could be read in two ways, or a right answer was not accepted, we fixed it. More right answers are accepted now, and the hints that gave away the solution have been rewritten."
+  - id: matching-left-out
+    date: 2026-11-23
+    audience: [student]
+    kind: fix
+    title_it: "Esercizi da abbinare: «una resta fuori»"
+    body_it: "Sopra gli esercizi da abbinare ora c'è scritto «una resta fuori»: una delle risposte non serve a nessuna riga."
+    title_en: "Matching exercises: «one is left over»"
+    body_en: "Above the matching exercises it now says that one answer is left over: it fits no line."
+  - id: ordering-words-whole
+    date: 2026-11-23
+    audience: [student]
+    kind: fix
+    decisions: [D-392]
+    title_it: "Parole intere negli esercizi in ordine"
+    body_it: "Su un telefono ogni parola resta intera: se non c'è posto, va a capo tutta insieme. Se la riga è molto stretta, i pulsanti Su e Giù vanno sotto la frase."
+    title_en: "Whole words in the ordering exercises"
+    body_en: "On a phone every word stays whole: if there is no room, it moves to the next line all together. If the line is very narrow, the Up and Down buttons go under the sentence."
+  - id: short-formulas-no-scrollbar
+    date: 2026-11-23
+    audience: [student]
+    kind: fix
+    decisions: [D-393]
+    title_it: "Formule corte, senza barra di scorrimento"
+    body_it: "Le formule corte negli esercizi, come quelle di chimica o la radice, ora restano ferme nella riga. Solo una formula più lunga della riga scorre di lato, dentro il suo riquadro."
+    title_en: "Short formulas, no scroll bar"
+    body_en: "Short formulas in the exercises, like the chemistry ones or the root, now stay still in the line. Only a formula longer than the line scrolls sideways, inside its own box."
+  - id: comment-send-once
+    date: 2026-11-23
+    audience: [student]
+    kind: fix
+    decisions: [D-388]
+    title_it: "Commenti: un solo invio"
+    body_it: "Quando premi Invia, il pulsante resta spento finché il commento non è partito. Poi il riquadro si chiude e vedi «Inviato al docente». Se non parte, il testo resta lì e puoi riprovare."
+    title_en: "Comments: sent once"
+    body_en: "When you press Send, the button stays off until the comment has gone. Then the box closes and you see «Sent to the teacher». If it does not go, your text stays there and you can try again."
+  - id: number-answers-with-unit
+    date: 2026-11-23
+    audience: [student]
+    kind: fix
+    decisions: [D-386]
+    title_it: "Risposte con l'unità di misura: ora vanno bene"
+    body_it: "Se scrivi «2 giorni» e l'esercizio parla di giorni, la risposta conta come giusta, con un promemoria: basta il numero. Se la risposta non si può leggere, ora vedi subito quale parola togliere, e puoi riprovare."
+    title_en: "Answers with the unit of measure are now accepted"
+    body_en: "If you write «2 days» and the exercise is about days, the answer counts as right, with a reminder that only the number is needed. If an answer cannot be read, you now see at once which word to take out, and you can try again."
+  - id: fine-for-me-button
+    date: 2026-11-23
+    audience: [student]
+    kind: software
+    decisions: [D-389]
+    title_it: "«Per me va bene così»: se pensi di avere ragione"
+    body_it: "Dopo una risposta non giusta, anche quando ci eri quasi, ora c'è il pulsante «Per me va bene così». L'esercizio si chiude, vedi la soluzione e il docente guarda la tua risposta. Nella lista l'esercizio dice «Mandato al docente»."
+    title_en: "«It's fine for me»: when you think you are right"
+    body_en: "After an answer that is not right, even when you were almost there, there is now the button «It's fine for me». The exercise closes, you see the solution and the teacher looks at your answer. In the list the exercise says «Sent to the teacher»."
+
+  - id: all-done-what-is-missing
+    date: 2026-11-23
+    audience: [student]
+    kind: software
+    decisions: [D-390]
+    title_it: "Esercizi tutti fatti ma l'argomento è aperto: ora lo dice"
+    body_it: "Se hai fatto tutti gli esercizi di un'abilità ma ne manca ancora uno giusto, da scrivere o abbinare, la lista e la pagina ora lo dicono. «Un altro esercizio» ti porta un esercizio nuovo di quel tipo."
+    title_en: "All exercises done but the topic is open: now it says why"
+    body_en: "If you did all the exercises of a skill but one right one is still missing, to write or match, the list and the page now say so. «Another exercise» brings you a new exercise of that kind."
+
+  - id: contest-comment-in-words
+    date: 2026-11-23
+    audience: [student]
+    kind: fix
+    decisions: [D-387]
+    title_it: "«Per me va bene così»: il docente legge la tua risposta a parole"
+    body_it: "Quando premi «Per me va bene così» il commento per il docente ora riporta la tua risposta con le parole che hai visto: il testo della scelta, oppure «riga – scelta» per ogni riga di un abbinamento."
+    title_en: "«It's fine for me»: the teacher reads your answer in words"
+    body_en: "When you press «It's fine for me», the comment for the teacher now shows your answer in the words you saw: the text of the option you chose, or «row – choice» for each row of a matching."
+
+  - id: flowchart-phone-arrows
+    date: 2026-11-19
+    audience: [student]
+    kind: software
+    decisions: [D-383]
+    title_it: "Schemi di flusso sul telefono: una freccia per ogni risposta"
+    body_it: "Sul telefono gli schemi con una domanda ora hanno una freccia per ogni risposta, che parte dal rombo e arriva al riquadro giusto. Così si vede bene dove porta il Sì e dove porta il No."
+    title_en: "Flowcharts on the phone: one arrow for each answer"
+    body_en: "On the phone, flowcharts with a question now have one arrow for each answer, from the diamond to the right box. You can see where Yes goes and where No goes."
+
+  - id: flowchart-diamond-and-loop
+    date: 2026-11-19
+    audience: [student]
+    kind: software
+    decisions: [D-383]
+    title_it: "Schemi di flusso: il rombo e la freccia che torna indietro"
+    body_it: "Negli schemi di flusso la domanda ora è un vero rombo. Quando una parte si ripete, come in un ciclo, una freccia torna su alla domanda, con la sua etichetta."
+    title_en: "Flowcharts: the diamond and the arrow that goes back"
+    body_en: "In flowcharts the question is now a real diamond. When a part repeats, as in a loop, an arrow goes back up to the question, with its label."
+
+  - id: text-sizes-and-themes
+    date: 2026-11-17
+    audience: [student]
+    kind: software
+    decisions: [D-350]
+    link: /settings
+    title_it: "Testo più grande o più piccolo, e i temi"
+    body_it: "In Impostazioni scegli quanto è grande il testo: tutta la pagina si adatta. Puoi anche scegliere il tema: Crema, Chiaro, Scuro o Automatico."
+    title_en: "Bigger or smaller text, and themes"
+    body_en: "In Settings you choose how big the text is, and the whole page follows. You can also choose the theme: Cream, Light, Dark or Automatic."
+
+  - id: today-entry-test-list
+    date: 2026-11-17
+    audience: [student]
+    kind: software
+    decisions: [D-351]
+    link: /today
+    title_it: "Oggi mostra solo i test d'ingresso da fare"
+    body_it: "Le materie già fatte stanno in una riga sola. Da lì puoi vedere i risultati."
+    title_en: "Today shows only the entry tests still to do"
+    body_en: "The subjects you have already done are on one line. From there you can see your results."
+
+  - id: whole-sentence-answers
+    date: 2026-11-18
+    audience: [student]
+    kind: fix
+    decisions: [D-352]
+    title_it: "Puoi rispondere con la frase intera"
+    body_it: "Negli esercizi con uno spazio da riempire puoi scrivere tutta la frase. Maiuscole, punteggiatura e apostrofi non contano."
+    title_en: "You can answer with the whole sentence"
+    body_en: "In fill-in exercises you can write the whole sentence. Capital letters, punctuation and apostrophes do not matter."
+
+  - id: teacher-resolves-practice-try
+    date: 2026-11-18
+    audience: [teacher]
+    kind: software
+    decisions: [D-352]
+    title_it: "Puoi segnare giusto un tentativo degli esercizi"
+    body_it: "Se un tentativo negli esercizi era giusto, lo segni giusto con una decisione. L'esercizio si chiude con quel tentativo e quelli dopo non contano."
+
+  - id: exercise-list-says-what-happened
+    date: 2026-11-18
+    audience: [student]
+    kind: software
+    decisions: [D-353]
+    title_it: "L'elenco degli esercizi è più chiaro"
+    body_it: "«Finito: con la soluzione» compare solo se hai chiesto la soluzione. Gli esercizi fatti vanno in «Già fatti», in fondo. Se mandi due volte la stessa risposta, te lo diciamo e non conta come tentativo."
+    title_en: "The exercise list is clearer"
+    body_en: "«Finished: with the solution» appears only if you asked for the solution. Exercises you have done go into «Already done», at the bottom. If you send the same answer twice, we tell you and it does not count as a try."
+
+  - id: settings-apply-on-click
+    date: 2026-11-18
+    audience: [student]
+    kind: software
+    decisions: [D-354]
+    link: /settings
+    title_it: "Le impostazioni valgono subito"
+    body_it: "Quando tocchi una scelta in Impostazioni, vale subito e resta salvata. Non serve più «Salva». Ci sono anche due misure del testo più piccole: «Piccolissimo» e «Minimo»."
+    title_en: "Settings apply at once"
+    body_en: "When you tap a choice in Settings, it applies at once and stays saved. You no longer need «Save». There are also two smaller text sizes: «Tiniest» and «Minimum»."
+
+  - id: back-button
+    date: 2026-11-18
+    audience: [student]
+    kind: fix
+    decisions: [D-355]
+    title_it: "Il tasto indietro funziona meglio"
+    body_it: "Tornando indietro vedi la pagina aggiornata con quello che hai appena fatto. Nelle lezioni a schede, indietro ti porta alla scheda di prima. Alla fine di un test, indietro ti porta a Oggi."
+    title_en: "The back button works better"
+    body_en: "When you go back, the page shows what you have just done. In lessons with cards, back takes you to the card before. At the end of a test, back takes you to Today."
+
+  - id: english-interface
+    date: 2026-11-18
+    audience: [student]
+    kind: software
+    decisions: [D-356, D-364]
+    link: /settings
+    title_it: "Puoi usare l'app in inglese"
+    body_it: "In Impostazioni, sotto «Lingua dell'app», scegli Italiano o English. Menu, pulsanti e messaggi cambiano; lezioni ed esercizi restano in italiano."
+    title_en: "You can use the app in English"
+    body_en: "In Settings, under «App language», choose Italiano or English. Menus, buttons and messages change; lessons and exercises stay in Italian."
+
+  - id: privacy-and-account-pages
+    date: 2026-11-18
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-357]
+    link: /privacy
+    title_it: "Privacy e Account"
+    body_it: "Nella pagina Privacy leggi come usiamo i dati. Nella pagina Account trovi come funziona l'accesso e come cambiare la password."
+    title_en: "Privacy and Account"
+    body_en: "On the Privacy page you read how we use data. On the Account page you find how signing in works and how to change your password."
+
+  - id: reminder-before-answering
+    date: 2026-11-18
+    audience: [student]
+    kind: software
+    decisions: [D-358]
+    title_it: "«Ricorda:» prima di rispondere"
+    body_it: "Se in un tipo di esercizio ti capita più volte lo stesso errore, sopra la risposta trovi una riga «Ricorda:». Ti ricorda la regola, mai la risposta. Non è un aiuto e non cambia i tuoi progressi."
+    title_en: "«Remember:» before you answer"
+    body_en: "If you make the same mistake more than once in a type of exercise, a «Remember:» line appears above the answer. It reminds you of the rule, never the answer. It is not a hint and does not change your progress."
+
+  - id: listen-recorded-voices
+    date: 2026-11-18
+    audience: [student]
+    kind: software
+    decisions: [D-359]
+    link: /settings
+    title_it: "«Ascolta» ha voci nuove"
+    body_it: "Le lezioni si ascoltano con voci registrate prima, uguali su ogni telefono. Se per una frase non c'è la voce registrata, si usa quella del telefono."
+    title_en: "«Listen» has new voices"
+    body_en: "Lessons are read aloud with voices recorded ahead of time, the same on every phone. If a sentence has no recorded voice, your phone's own voice is used."
+
+  - id: teacher-audio-count
+    date: 2026-11-18
+    audience: [teacher]
+    kind: software
+    decisions: [D-359]
+    title_it: "Nella pagina dell'argomento vedi quante frasi hanno la voce"
+    body_it: "Sotto la lezione c'è «Audio: N di M frasi pronte». Le voci si fanno prima, una volta per ogni revisione della lezione, mai quando lo studente ascolta."
+
+  - id: download-my-data
+    date: 2026-11-18
+    audience: [student]
+    kind: software
+    decisions: [D-360]
+    link: /privacy
+    title_it: "Scarica i miei dati"
+    body_it: "Nella pagina Privacy c'è «Scarica i miei dati»: un solo file zip con tutto quello che l'app sa di te. Dentro trovi anche un riepilogo facile da leggere."
+    title_en: "Download my data"
+    body_en: "On the Privacy page there is «Download my data»: one zip file with everything the app knows about you. Inside there is also a summary that is easy to read."
+
+  - id: teacher-student-data
+    date: 2026-11-18
+    audience: [teacher]
+    kind: software
+    decisions: [D-360]
+    link: /teacher/students
+    title_it: "Puoi scaricare i dati dello studente"
+    body_it: "Nella pagina Studenti scarichi lo stesso file zip che scarica lo studente, con tutto quello che l'app ha di lui. Un ospite non può scaricarlo."
+
+  - id: longer-comments-everywhere
+    date: 2026-11-18
+    audience: [student]
+    kind: fix
+    decisions: [D-361]
+    title_it: "Commenti più lunghi, da ogni pagina"
+    body_it: "Un commento e le tue risposte al docente possono arrivare a 2000 caratteri. «Commenta» funziona da ogni pagina, anche in Educazione civica e quando una pagina non si trova."
+    title_en: "Longer comments, from every page"
+    body_en: "A comment and your replies to the teacher can be up to 2000 characters. «Comment» works from every page, including Civic education and when a page cannot be found."
+
+  - id: math-answers-in-full
+    date: 2026-11-18
+    audience: [student]
+    kind: fix
+    decisions: [D-362]
+    title_it: "Puoi scrivere la risposta come equazione intera"
+    body_it: "Per esempio x = 43/5 al posto di 43/5. Conta il valore: se è giusto, la risposta è giusta."
+    title_en: "You can write the answer as a whole equation"
+    body_en: "For example x = 43/5 instead of 43/5. The value is what counts: if it is right, the answer is right."
+
+  - id: rows-count-after-a-try
+    date: 2026-11-18
+    audience: [student]
+    kind: software
+    decisions: [D-363]
+    title_it: "«Giuste: N su M» dopo un tentativo"
+    body_it: "Dopo un abbinamento, un vero o falso o un ordine non ancora giusto, vedi quante righe sono giuste, per esempio «Giuste: 3 su 5». Non ti diciamo quali, così puoi ragionarci."
+    title_en: "«Right: N of M» after a try"
+    body_en: "After a matching, a true or false or an ordering that is not right yet, you see how many rows are right, for example «Right: 3 of 5». We do not say which ones, so you can work it out."
+
+  - id: stars-and-comments
+    date: 2026-11-18
+    audience: [student]
+    kind: software
+    decisions: [D-365]
+    title_it: "Stelle e commenti su esercizi e lezioni"
+    body_it: "Quando un esercizio è finito, e in ogni lezione, puoi dare da 1 a 5 stelle e scrivere un commento. Sono facoltativi e non cambiano i tuoi progressi."
+    title_en: "Stars and comments on exercises and lessons"
+    body_en: "When an exercise is over, and in every lesson, you can give 1 to 5 stars and write a comment. They are optional and do not change your progress."
+
+  - id: teacher-ratings-page
+    date: 2026-11-18
+    audience: [teacher]
+    kind: software
+    decisions: [D-365]
+    link: /teacher/ratings
+    title_it: "Valutazioni: le stelle dello studente"
+    body_it: "Nella pagina Valutazioni leggi le stelle e i commenti dello studente su esercizi e lezioni, con la media. Sono solo da leggere: niente risposta e niente decisioni."
+
+  - id: topic-done-screen
+    date: 2026-11-19
+    audience: [student]
+    kind: software
+    decisions: [D-366]
+    title_it: "«Hai finito questo argomento!»"
+    body_it: "Quando hai mostrato tutto di un argomento, una schermata te lo dice e ti propone quello dopo. Dopo ogni risposta giusta senza aiuto, l'esercizio cambia."
+    title_en: "«You have finished this topic!»"
+    body_en: "When you have shown everything in a topic, a screen tells you and suggests the next one. After each right answer without help, the exercise changes."
+
+  - id: already-knew-and-hours
+    date: 2026-11-19
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-367]
+    link: /today
+    title_it: "«Già sapevi» e le ore che mancano"
+    body_it: "I progressi separano gli argomenti «Già sapevi» (li hai mostrati nel test d'ingresso) da quelli «Fatti con gli esercizi». Le ore che mancano sono tonde, per esempio «circa 120 ore»."
+    title_en: "«Already known» and the hours left"
+    body_en: "Your progress separates the topics «Already known» (you showed them in the entry test) from those «Done with the exercises». The hours left are round, for example «about 120 hours»."
+
+  - id: teacher-grading-review
+    date: 2026-11-19
+    audience: [teacher]
+    kind: software
+    decisions: [D-368]
+    link: /teacher/grading
+    title_it: "Contestazioni: dove la correzione può sbagliare"
+    body_it: "La pagina Contestazioni mostra gli esercizi dove il correttore può sbagliare, prima che lo studente lo dica. Per ogni tentativo non giusto vedi i segnali: frase intera, testo quasi giusto, risposta ripetuta, «Fai controllare»."
+
+  - id: teacher-health-and-backups
+    date: 2026-11-19
+    audience: [teacher]
+    kind: software
+    decisions: [D-369]
+    title_it: "Salute e backup"
+    body_it: "Il controllo di salute dice quanto è vecchio l'ultimo backup e segnala se è più di 36 ore. Elenca anche i lavori falliti nelle ultime 24 ore, con una riga «Da fare adesso»."
+
+  - id: shorter-matchings
+    date: 2026-11-19
+    audience: [student]
+    kind: content
+    decisions: [D-370]
+    title_it: "Abbinamenti più corti"
+    body_it: "Gli abbinamenti nuovi hanno al massimo 4 righe, così la lista è più breve da affrontare. Quelli che ci sono già cambiano quando li rivediamo."
+    title_en: "Shorter matchings"
+    body_en: "New matching exercises have at most 4 rows, so the list is shorter to work through. The ones already there change when we review them."
+
+  - id: teacher-matching-rows
+    date: 2026-11-19
+    audience: [teacher]
+    kind: content
+    decisions: [D-370]
+    title_it: "Abbinamenti: 4 righe al massimo"
+    body_it: "Chi scrive un abbinamento riceve un avviso sopra le 4 righe e un errore sopra le 6, nelle sottomissioni nuove. La scheda dell'esercizio mostra quante righe ha."
+
+  - id: teacher-reply-support
+    date: 2026-11-19
+    audience: [teacher]
+    kind: software
+    decisions: [D-371]
+    link: /teacher/comments
+    title_it: "Rispondere ai commenti, con più aiuto"
+    body_it: "Per ogni commento vedi la revisione che lo studente aveva davanti, i suoi tentativi e i commenti di prima. «In scadenza» conta le 24 ore dal suo primo messaggio senza risposta, e un controllo dei toni avvisa se una risposta sembra una colpa."
+
+  - id: my-schemas
+    date: 2026-11-19
+    audience: [student]
+    kind: software
+    decisions: [D-372]
+    link: /schemas
+    title_it: "I miei schemi"
+    body_it: "Quando finisci un argomento si apre il suo schema, un colpo d'occhio per ricordarlo. Li trovi tutti in «I miei schemi» e li puoi stampare."
+    title_en: "My summaries"
+    body_en: "When you finish a topic, its summary opens: a quick look to remind you of it. You find them all in «My summaries» and you can print them."
+
+  - id: teacher-schema-link
+    date: 2026-11-19
+    audience: [teacher]
+    kind: software
+    decisions: [D-372]
+    title_it: "Lo schema di ogni argomento, come lo vede lo studente"
+    body_it: "Nella pagina di un argomento c'è il link allo schema, aperto come nell'anteprima. Lo schema è la scheda di riassunto della lezione: non c'è un testo in più da scrivere."
+
+  - id: see-the-schema
+    date: 2026-11-19
+    audience: [student]
+    kind: software
+    decisions: [D-373]
+    link: /schemas
+    title_it: "«Vedi lo schema» a fine argomento"
+    body_it: "Nella schermata «Hai finito questo argomento!» c'è il pulsante «Vedi lo schema». Ti porta subito allo schema che si è appena aperto."
+    title_en: "«See the schema» at the end of a topic"
+    body_en: "On the «You have finished this topic!» screen there is a «See the schema» button. It takes you straight to the summary that has just opened."
+
+  - id: whats-new-page
+    date: 2026-11-19
+    audience: [student]
+    kind: software
+    decisions: [D-375]
+    link: /novita
+    title_it: "Novità"
+    body_it: "Qui leggi cosa c'è di nuovo, dal più recente. Se c'è qualcosa che non hai ancora letto, il menu ha un puntino. Se un argomento è stato rivisto dopo un tuo commento, lo trovi in «I tuoi commenti»."
+    title_en: "What's new"
+    body_en: "Here you read what is new, newest first. If there is something you have not read yet, the menu has a dot. If a topic was revised after one of your comments, you find it in «Your comments»."
+
+  - id: teacher-whats-new-page
+    date: 2026-11-19
+    audience: [teacher]
+    kind: software
+    decisions: [D-375]
+    link: /teacher/changelog
+    title_it: "Novità: cosa legge lo studente e cosa è cambiato"
+    body_it: "La pagina Novità elenca le novità per lo studente e per te, e gli argomenti approvati di nuovo con il motivo e le due revisioni. Ogni cambiamento che lo studente o il docente possono vedere aggiunge una voce a config/banco/changelog.yml, nello stesso commit."
+
+  - id: teacher-phone-and-contestazioni
+    date: 2026-11-19
+    audience: [teacher]
+    kind: fix
+    decisions: [D-376]
+    title_it: "Commenti sul telefono e Contestazioni più chiare"
+    body_it: "I commenti stanno nello schermo del telefono. In Contestazioni gli esiti sono in italiano, la risposta si legge a parole e i filtri restano quando cambi studente. Le schede degli esercizi dell'argomento mostrano le righe; un ospite non apre più la pagina «Prova»."
+  - id: updated-exercise-is-replaced
+    date: 2026-11-19
+    audience: [student]
+    kind: fix
+    decisions: [D-377]
+    link: /today
+    title_it: "Gli esercizi aggiornati ti arrivano nella versione nuova"
+    body_it: "Se un argomento viene aggiornato mentre hai un esercizio aperto, non ti torna più quello vecchio: te ne diamo uno nuovo. Le risposte che avevi dato contano ancora. «Ti è piaciuto?» arriva solo a esercizio finito, sotto la correzione."
+    title_en: "Updated exercises reach you in the new version"
+    body_en: "If a topic is updated while you have an exercise open, the old one does not come back: you get a new one. The answers you already gave still count. «Did you like it?» comes only when the exercise is over, below the correction."
+  - id: whats-new-shorter
+    date: 2026-11-19
+    audience: [student]
+    kind: software
+    decisions: [D-378]
+    link: /novita
+    title_it: "Novità più corta e più chiara"
+    body_it: "I tuoi commenti ora sono una scheda per argomento, con quanti commenti hai scritto. Gli argomenti rivisti sono quelli degli ultimi 14 giorni: in vista quelli che hai iniziato o che vengono dopo, gli altri in una riga."
+    title_en: "A shorter, clearer What's new"
+    body_en: "Your comments are now one card for each topic, with how many comments you wrote. The topics revised are those of the last 14 days: the ones you started or that come next are shown, the others are in one line."
+
+  - id: already-known-wording
+    date: 2026-11-19
+    audience: [student]
+    kind: fix
+    decisions: [D-378]
+    link: /subjects
+    title_it: "«Già sapevi» al posto di «Fatto» e «Dimostrata»"
+    body_it: "Un argomento che il test d'ingresso ti aveva già mostrato si chiama «Già sapevi» nell'elenco, nella pagina dell'argomento e negli esercizi. Se l'argomento è fatto, l'elenco degli esercizi lo dice e gli esercizi restano facoltativi."
+    title_en: "«Already known» instead of «Done» and «Shown»"
+    body_en: "A topic that the entry test had already shown is called «Already known» in the list, on the topic page and in the exercises. When the topic is done, the list of exercises says so and the exercises are optional."
+
+  - id: print-always-light
+    date: 2026-11-19
+    audience: [student]
+    kind: fix
+    decisions: [D-378]
+    link: /schemas
+    title_it: "Stampa chiara con ogni tema"
+    body_it: "Quando stampi uno schema o una lezione, la carta esce sempre con lo sfondo chiaro e il testo scuro, anche se usi il tema Scuro."
+    title_en: "Light printing with every theme"
+    body_en: "When you print a summary or a lesson, the paper always comes out with a light background and dark text, even if you use the Dark theme."
+
+  - id: settings-without-save
+    date: 2026-11-19
+    audience: [student]
+    kind: software
+    decisions: [D-378]
+    link: /settings
+    title_it: "Impostazioni senza «Salva», voci con un nome"
+    body_it: "In Impostazioni non c'è più il pulsante «Salva»: ogni scelta vale subito. Le voci da provare hanno un nome facile da leggere, per esempio «Voce italiana — Nicola»."
+    title_en: "Settings without «Save», voices with a name"
+    body_en: "In Settings there is no «Save» button any more: every choice applies at once. The voices to try have a name that is easy to read, for example «Italian voice — Nicola»."
+
+  - id: phone-reading-fixes
+    date: 2026-11-19
+    audience: [student]
+    kind: fix
+    decisions: [D-378]
+    title_it: "Sul telefono: codice da scorrere, etichette e pulsanti"
+    body_it: "Il codice delle lezioni si scorre di lato, e un'ombra e una barra dicono che c'è altro da leggere. «Ascolta» e «Più lento» hanno le parole anche sul telefono. Le etichette vanno a capo e non escono dalla scheda."
+    title_en: "On a phone: code that scrolls, labels and buttons"
+    body_en: "The code in the lessons scrolls sideways, and a shadow and a bar tell you there is more to read. «Listen» and «Slower» have their words on a phone too. Labels wrap and no longer leave their card."
+
+  - id: page-not-found-in-your-language
+    date: 2026-11-19
+    audience: [student]
+    kind: fix
+    decisions: [D-378]
+    title_it: "La pagina che non c'è parla la tua lingua"
+    body_it: "Se l'indirizzo è sbagliato, la pagina «Questa pagina non c'è» ora è in italiano o in inglese, come hai scelto, e ha il menu e il pulsante «Commenta»."
+    title_en: "The page that is not there speaks your language"
+    body_en: "If the address is wrong, the page «This page is not there» is now in Italian or in English, as you chose, and has the menu and the «Comment» button."
+
+  - id: exercise-list-header-and-serve-line
+    date: 2026-11-19
+    audience: [student]
+    kind: fix
+    decisions: [D-379]
+    title_it: "Elenco esercizi in ordine, e una riga che sparisce a fine esercizio"
+    body_it: "In cima all'elenco degli esercizi «Esercizi» e la riga accanto («Questo argomento lo sapevi già», «Argomento fatto») non si sovrappongono più: la riga va sotto se non c'è posto. La riga «Ti propongo un esercizio simile…» sparisce quando l'esercizio è finito."
+    title_en: "Exercise list in order, and a line that goes when done"
+    body_en: "At the top of the list of exercises, «Exercises» and the line next to it («You already knew this topic», «Topic done») no longer overlap: the line moves below when there is no room. The line «I am giving you a similar exercise…» goes away when the exercise is over."
+
+  - id: diagram-note-fits
+    date: 2026-11-19
+    audience: [student]
+    kind: fix
+    decisions: [D-379]
+    title_it: "Nei diagrammi la nota «Ora siamo qui» sta nel suo riquadro"
+    body_it: "Nel diagramma di flusso la frase «Ora siamo qui: …» non esce più dal riquadro: il riquadro è largo e alto quanto serve per il testo, anche con il testo in grassetto o più grande."
+    title_en: "In diagrams the note «We are here» fits its box"
+    body_en: "In the flow diagram the sentence «We are here: …» no longer spills out of its box: the box is as wide and as tall as the text needs, also with bold or bigger text."
+
+  - id: small-reading-fixes-2
+    date: 2026-11-19
+    audience: [student]
+    kind: fix
+    decisions: [D-379]
+    title_it: "Piccoli ritocchi: titolo, uscita del programma, parole chiare"
+    body_it: "Il titolo di fine argomento non ha più il riquadro blu. Sul telefono «Sullo schermo vedi» non tocca più il bordo. Per gli esercizi difficili ora dice perché, e «Novità» nomina i commenti solo se ci sono."
+    title_en: "Small touches: title, program output, clearer words"
+    body_en: "The title at the end of a topic no longer has the blue box. On a phone «On the screen you see» no longer touches the border. For the hard exercises it now says why, and «What's new» names comments only when there are some."
+  - id: teacher-polish-comments-context
+    date: 2026-11-19
+    audience: [teacher]
+    kind: software
+    decisions: [D-380]
+    link: /teacher/comments
+    title_it: "Commenti con il contesto, e pagine in italiano"
+    body_it: "Ogni commento mostra la revisione che lo studente aveva davanti, i suoi tentativi e i commenti di prima; tema e testo sono a parole. Sul telefono la barra dell'argomento scorre con il testo. «Come lo studente» al posto di «S»."
+
+  - id: comment-context-in-words
+    date: 2026-11-19
+    audience: [teacher]
+    kind: fix
+    decisions: [D-380]
+    link: /teacher/comments
+    title_it: "Nel contesto dei commenti le risposte sono a parole"
+    body_it: "Sotto «Contesto» la risposta dello studente è scritta come la leggeva lui, per esempio «favellare – medio», e la riga segnata dice cosa ha dato e cosa era atteso: niente più dati grezzi. Il menu dice «Prova come lo studente»."
+
+  - id: listen-skips-the-rating-box
+    date: 2026-11-19
+    audience: [student]
+    kind: fix
+    decisions: [D-381]
+    title_it: "«Ascolta» non legge più il riquadro della valutazione"
+    body_it: "Quando ascolti una lezione, la voce legge la lezione e si ferma lì: non legge più il riquadro in cui dai le stelle o scrivi un commento."
+    title_en: "«Listen» no longer reads the rating box"
+    body_en: "When you listen to a lesson, the voice reads the lesson and stops there: it no longer reads the box where you give stars or write a comment."
+
+  - id: exercise-opened-not-skipped
+    date: 2026-11-19
+    audience: [student]
+    kind: fix
+    decisions: [D-384]
+    title_it: "Un esercizio solo aperto dice «Aperto»"
+    body_it: "Nell'elenco degli esercizi, uno che hai solo aperto, senza risposte né scritto niente, ora dice «Aperto» e non più «Saltato»: non hai saltato niente. Un tocco e riprendi da dove eri."
+    title_en: "An exercise you only opened says «Opened»"
+    body_en: "In the exercise list, one you only opened, with no answers and nothing typed, now says «Opened» instead of «Skipped»: you skipped nothing. One tap and you pick up where you were."
