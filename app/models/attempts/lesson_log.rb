@@ -10,9 +10,17 @@ module Attempts
       @bodies = {}
     end
 
+    # Reads the places of all the student's check answers, and the answers behind these comments, together (D-428); a check has no exercise.
+    def hold(comments, _item_keys)
+      @places = Lessons::Progress.check_places(@student)
+      found = comments.flat_map { |comment| held(comment).map(&:first) }.uniq
+      @held = rows(found).index_by { |row| row[:id] }
+    end
+
     # [[id, at]] of the check answers that match the filters (all but the outcome), oldest first. No skill, item or serve in a lesson check.
     def index(filters)
       return [] if filters.skill || filters.item || filters.serve
+      return held(filters.comment) if @places && filters.place_only?
 
       lessons = nil
       topics = nil
@@ -24,13 +32,15 @@ module Attempts
 
         lessons = lessons ? lessons & [ comment.lesson_revision_id ] : [ comment.lesson_revision_id ]
         card = comment.card
-        block = comment.anchor.to_s.split("/").find { |s| s.match?(/\Ablock:\d+\z/) }&.delete_prefix("block:")&.to_i
+        block = block_of(comment)
       end
       Lessons::Progress.check_index(@student, lesson_revision_ids: lessons, topic_revision_ids: topics, card: card, block: block, since: filters.since, till: filters.till)
     end
 
     # The rows of these check answers (ids), in id order.
     def rows(ids, _filters = nil)
+      return @held.values_at(*ids.sort) if @held && ids.all? { |id| @held.key?(id) }
+
       tries = Lessons::Progress.check_tries(@student, ids)
       revisions = LessonRevision.where(id: tries.map(&:lesson_revision_id).uniq).includes(lesson: :subject).index_by(&:id)
       topics = TopicRevision.where(id: tries.map(&:topic_revision_id).uniq).includes(:lesson).index_by(&:id)
@@ -52,6 +62,16 @@ module Attempts
     end
 
     private
+
+    # The block of the card a comment's anchor names, or nil.
+    def block_of(comment) = comment.anchor.to_s.split("/").find { |s| s.match?(/\Ablock:\d+\z/) }&.delete_prefix("block:")&.to_i
+
+    def held(comment)
+      return [] unless comment.lesson_revision_id && comment.card
+
+      block = block_of(comment)
+      @places.select { |_, _, revision_id, card, n| revision_id == comment.lesson_revision_id && card == comment.card && (block.nil? || n == block) }.map { |id, at| [ id, at ] }
+    end
 
     def row_of(try, revision, topic, latest)
       row = { id: try.id, at: try.at.utc.iso8601, subject: revision.lesson.subject.key, topic: topic.lesson.key, lesson_revision_id: revision.id, superseded: revision.id != latest[revision.lesson_id],

@@ -17,6 +17,18 @@ class Item < ApplicationRecord
   # A writing task (D-407): a short_answer with a word range, which a topic pins in `writing`. Read from the latest revision.
   def writing? = kind == "short_answer" && latest_revision.present? && JSON.parse(latest_revision.body_json).key?("words_min")
 
+  # An item of the entry test with the id of its latest revision (nil when it has none).
+  Latest = Data.define(:item_id, :key, :revision_id)
+
+  # {subject id => [Latest]} of every diagnosis item, read once per request (Course::Reads, D-428): the stage of a subject counts them, and
+  # the teacher's pages ask it of all the subjects.
+  def self.latest_diagnosis
+    Course::Reads.fetch(:latest_diagnosis_items) do
+      newest = ItemRevision.newest.where(item_id: diagnosis.select(:id)).pluck(:item_id, :id).to_h
+      diagnosis.order(:id).pluck(:subject_id, :id, :key).group_by(&:first).transform_values { |rows| rows.map { |_, id, key| Latest.new(id, key, newest[id]) } }
+    end
+  end
+
   # Reserve (D-125): the items of a subject that the subject's latest blueprint does not
   # pin. Derived, nothing is stored: pin one and it is in the test again. With no
   # blueprint yet, nothing is a reserve.

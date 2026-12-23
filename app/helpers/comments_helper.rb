@@ -70,24 +70,23 @@ module CommentsHelper
   end
 
   # The context of one comment for the teacher's card (D-371's block, D-380): `Comments::Context` with his raw words (the teacher reads them, D-346),
-  # the revision numbers next to the ids, and the counts the summary line says.
-  def comment_context(comment)
-    context = Comments::Context.new(comment, words: true).to_h
-    revisions = { item: ItemRevision, lesson: LessonRevision }.filter_map do |kind, model|
+  # the revision numbers next to the ids, and the counts the summary line says. contexts: the Comments::Contexts of the page's comments.
+  def comment_context(comment, contexts)
+    context = contexts[comment]
+    revisions = %i[item lesson].filter_map do |kind|
       block = context.dig(:revision, kind) or next
-      [ kind, block.merge(seen_seq: model.where(id: block[:seen_revision_id]).pick(:seq), current_seq: model.where(id: block[:current_revision_id]).pick(:seq)) ]
+      [ kind, block.merge(seen_seq: contexts.seq(kind, block[:seen_revision_id]), current_seq: contexts.seq(kind, block[:current_revision_id])) ]
     end.to_h
     tries = context[:tries]
     rows = tries ? tries[:behind_the_comment] + tries.dig(:on_the_item, :rows).to_a : []
     { revisions: revisions, tries: tries, n_tries: tries ? (tries.dig(:on_the_item, :total) || tries[:behind_the_comment].size) : 0,
-      earlier: context[:earlier_comments].to_a, exercise: comment.item_revision.present?, words: comment_try_words(rows) }
+      earlier: context[:earlier_comments].to_a, exercise: comment.item_revision.present?, words: comment_try_words(rows, contexts.answer_words) }
   end
 
   # The words of the tries on the card (D-380): {ref => what he gave, in the words he read} for every try with an answer, from the reader of the corrections
   # page (Teacher::AnswerWords: the shown ids turned back into the texts he saw, a reading test one numbered line per question); nil, never the stored
   # JSON, when the answer does not read in words. A lesson check keeps the text he typed.
-  def comment_try_words(rows)
-    read = Teacher::AnswerWords.call(rows)
+  def comment_try_words(rows, read)
     rows.select { |row| row[:answer].present? }.to_h do |row|
       text = read.fetch(row[:ref], row[:answer]).to_s
       [ row[:ref], comment_raw_data?(text) ? nil : text ]

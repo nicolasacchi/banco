@@ -30,21 +30,21 @@ module Course
     def subject(key) = subjects.find { |sv| sv.subject.key == key.to_s }
 
     def find_topic(key)
-      subjects.each do |sv|
-        topic = sv.topics.find { |t| t.key == key.to_s }
-        return [ sv, topic ] if topic
-      end
-      nil
+      @topics_by_key ||= subjects.reverse.flat_map { |sv| sv.topics.reverse.map { |t| [ t.key, [ sv, t ] ] } }.to_h
+      @topics_by_key[key.to_s]
     end
 
     # ---- skills ----------------------------------------------------------------------------------
 
     # {skill => Practice::SkillState} for the skills of every visible topic.
     def states
-      @states ||= subjects.each_with_object({}) do |sv, all|
-        input = Practice::Loader.for(@student, subject: sv.subject, now: @now, shown: shown_revisions)
-        serve_rows.concat(input.serves)
-        all.merge!(Practice::Fold.call(seeds: input.seeds, tries: input.tries, serves: input.serves, skills: sv.topics.flat_map(&:skills).uniq))
+      @states ||= begin
+        inputs = Practice::Loader.for_subjects(@student, subjects: subjects.map(&:subject), now: @now, shown: shown_revisions)
+        subjects.each_with_object({}) do |sv, all|
+          input = inputs.fetch(sv.subject.id)
+          serve_rows.concat(input.serves)
+          all.merge!(Practice::Fold.call(seeds: input.seeds, tries: input.tries, serves: input.serves, skills: sv.topics.flat_map(&:skills).uniq))
+        end
       end
     end
 
@@ -215,8 +215,8 @@ module Course
     def last_topic
       states
       row = serve_rows.reject { |r| r.status.state == :replaced }.max_by(&:id)
-      serve = row && PracticeServe.find(row.id)
-      opened = PracticeEvent.where(student: @student, kind: "lesson_opened").order(:id).last
+      serve = row && PracticeServe.includes(topic_revision: :lesson).find(row.id)
+      opened = PracticeEvent.where(student: @student, kind: "lesson_opened").includes(topic_revision: :lesson).order(:id).last
       pick = [ serve && [ serve.created_at, serve.topic_revision ], opened && [ opened.at, opened.topic_revision ] ].compact.max_by(&:first)
       pick&.last&.lesson&.key
     end
@@ -251,8 +251,8 @@ module Course
     # A done topic the entry test showed (D-367): it has skills and each is still in the state the diagnosis seeded it in (demonstrated, since
     # the seed), so nothing the student did with the exercises moved it.
     def graph_skills(sv)
-      graph = JSON.parse(sv.course_revision.skill_graph_revision.body_json)["skills"]
-      graph + sv.course_revision.body["skills"]
+      @graph_skills ||= {}
+      @graph_skills[sv.course_revision.id] ||= State.graph_skills(sv.course_revision) + sv.course_revision.body["skills"]
     end
 
     # The ServeRows of every visible subject, read with the states.

@@ -18,7 +18,7 @@ module Teacher
 
     def initialize(subject)
       @subject = subject
-      @blueprint = BlueprintRevision.where(subject: subject).order(:seq).last
+      @blueprint = Course::State.latest_blueprint(subject)
       @approved = SubjectStage.approved_blueprint(subject)
     end
 
@@ -32,12 +32,26 @@ module Teacher
       @labels ||= JSON.parse(graph.body_json)["skills"].to_h { |s| [ s["key"], s["label_it"] ] }
     end
 
+    # The rows of the test's file: a starting skill (:entry) or one of the descent pool, with its label and the item revisions it pins.
+    Pinned = Data.define(:entry, :role, :label_it, :item_ids) do
+      def skill = entry["skill"]
+    end
+
+    def pinned_rows
+      @pinned_rows ||= (Array(body["entries"]).map { |e| [ e, :entry ] } + Array(body["descent"]).map { |d| [ d, :descent ] })
+                       .map { |e, role| Pinned.new(e, role, labels[e["skill"]] || e["skill"], Array(e["items"]).map(&:to_i)) }
+    end
+
     def skill_rows
       @skill_rows ||= begin
-        rows = Array(body["entries"]).map { |e| [ e, :entry ] } + Array(body["descent"]).map { |d| [ d, :descent ] }
-        rows.map do |e, role|
-          ids = Array(e["items"]).map(&:to_i)
-          SkillRow.new(e["skill"], labels[e["skill"]] || e["skill"], role, ids, e["not_assessed_reason_it"], e["redo_reserve"], e["choice_only_reason_it"], ids.all? { |id| worked?(id) }, open_findings(ids))
+        ids = blueprint.pinned_item_revision_ids
+        worked = Review::Gate.worked_ids(ids)
+        dispositions = ReviewFinding.dispositions
+        open = ReviewFinding.must_be_disposed.where(item_revision_id: ids).pluck(:id, :item_revision_id).reject { |id, _| dispositions.key?(id) }.map(&:last).tally
+        pinned_rows.map do |row|
+          e = row.entry
+          SkillRow.new(row.skill, row.label_it, row.role, row.item_ids, e["not_assessed_reason_it"], e["redo_reserve"], e["choice_only_reason_it"],
+                       row.item_ids.all? { |id| worked.include?(id) }, row.item_ids.uniq.sum { |id| open[id].to_i })
         end
       end
     end
@@ -61,10 +75,8 @@ module Teacher
     # The cards of one skill: every pinned item revision, side by side.
     def cards(skill)
       row = skill_row(skill) or return []
-      revisions = ItemRevision.where(id: row.item_ids).includes(:item, :instances, { findings: :blind_solve }, { reviews: { agent_session: :corrections } }, { blind_solves: { agent_session: :corrections } }, :validations).index_by(&:id)
-      dispositions = ReviewFinding.dispositions
-      back = SendBacks.by_revision(row.item_ids)
-      row.item_ids.filter_map { |id| revisions[id] }.map { |rev| ItemCard.build(rev, dispositions, back) }
+      cards = ItemCard.cards(row.item_ids)
+      row.item_ids.filter_map { |id| cards[id] }
     end
 
     # Dry runs of the engine on the draft with two scripted students: what the test does
@@ -89,13 +101,15 @@ module Teacher
     def open_finding_list
       @open_finding_list ||= begin
         dispositions = ReviewFinding.dispositions
-        by_revision = skill_rows.each_with_object({}) { |row, h| row.item_ids.each { |id| (h[id] ||= []) << row } }
-        found = ReviewFinding.must_be_disposed.where(item_revision_id: by_revision.keys).includes(item_revision: :item).order(:id)
+        by_revision = pinned_rows.each_with_object({}) { |row, h| row.item_ids.each { |id| (h[id] ||= []) << row } }
+        found = ReviewFinding.must_be_disposed.where(item_revision_id: by_revision.keys).order(:id)
                              .reject { |f| dispositions.key?(f.id) }
         opinions = FindingAssessment.opinions_for(found.map(&:id))
-        skill_rows.flat_map do |row|
+        item_ids = ItemRevision.item_ids(found.map(&:item_revision_id))
+        keys = Item.where(id: item_ids.values).pluck(:id, :key).to_h
+        pinned_rows.flat_map do |row|
           found.select { |f| row.item_ids.include?(f.item_revision_id) }
-               .map { |f| OpenFinding.new(f, row.skill, row.label_it, f.item_revision.item.key, opinions[f.id]) }
+               .map { |f| OpenFinding.new(f, row.skill, row.label_it, keys[item_ids[f.item_revision_id]], opinions[f.id]) }
         end
       end
     end
@@ -103,17 +117,5 @@ module Teacher
     # The open findings whose opinion takes a side (author_right or finding_right): the
     # teacher may follow them in one click. Waiting, split and unclear opinions stay out (D-222).
     def clear_open_list = open_finding_list.select { |o| o.opinion.clear? }
-
-    private
-
-    def worked?(id)
-      rev = ItemRevision.find_by(id: id)
-      rev ? Review::Gate.worked?(rev) : false
-    end
-
-    def open_findings(ids)
-      dispositions = ReviewFinding.dispositions
-      ReviewFinding.must_be_disposed.where(item_revision_id: ids).count { |f| !dispositions.key?(f.id) }
-    end
   end
 end

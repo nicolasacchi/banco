@@ -21,28 +21,33 @@ module Teacher
 
     module_function
 
-    # Revisions loaded with what the card reads (one query each, not one per card).
-    def load(ids) = ItemRevision.where(id: ids).includes(:item, :instances, { findings: :blind_solve }, { reviews: { agent_session: :corrections } }, { blind_solves: { agent_session: :corrections } }, :validations).index_by(&:id)
+    # {revision id => Card} for the revisions of a page: what the cards read is loaded for all of them, one read per table (D-428).
+    def cards(ids)
+      revisions = ItemRevision.where(id: ids).includes({ item: :subject }, :instances, { findings: :blind_solve }, { reviews: { agent_session: :corrections } },
+                                                       { blind_solves: { agent_session: :corrections } }).to_a
+      finding_ids = revisions.flat_map { |rev| rev.findings.map(&:id) }.sort
+      read = { gates: Review::Gate.check_all(revisions), books: ItemSessions.books(revisions.map(&:item_id)), dispositions: ReviewFinding.dispositions, back: SendBacks.by_revision,
+               responses: FindingResponse.latest_for(finding_ids), opinions: FindingAssessment.opinions_for(finding_ids) }
+      revisions.to_h { |rev| [ rev.id, build(rev, **read) ] }
+    end
 
-    def build(rev, dispositions, back)
-      item_body = JSON.parse(rev.body_json)
+    def build(rev, gates:, books:, dispositions:, back:, responses:, opinions:)
+      item_body = rev.body
       samples = rev.instances.sort_by(&:id).first(SAMPLES).each_with_index.map { |inst, i| InstanceView.new(inst, item_body, i + 1) }
       review = rev.reviews.max_by(&:id)
       blind = rev.blind_solves.max_by(&:id)
-      later = rev.item.revisions.map(&:seq).max.to_i > rev.seq
-      sorted = rev.findings.sort_by(&:id)
-      responses = FindingResponse.latest_for(sorted.map(&:id))
-      opinions = FindingAssessment.opinions_for(sorted.map(&:id))
-      findings = sorted.map do |f|
+      later = books.fetch(rev.item_id).revisions.last.seq > rev.seq
+      findings = rev.findings.sort_by(&:id).map do |f|
         disposition = dispositions[f.id]
         closure = f.severity == "minor" && disposition.nil? ? opinions[f.id].minor_outcome : nil
         Finding.new(f, disposition, disposition == "fix_requested" && !later, evidence_of(f, rev, item_body), responses[f.id], opinions[f.id], closure)
       end
-      Card.new(rev, rev.item, item_body, samples, catalogue_of(item_body), Array(item_body["sources"]), Review::Gate.check(rev),
+      Card.new(rev, rev.item, item_body, samples, catalogue_of(item_body), Array(item_body["sources"]), gates.fetch(rev.id),
                review && JSON.parse(review.checklist_json), blind && JSON.parse(blind.results_json), findings, back[rev.id] || [], later,
-               review && Provenance.new(review.agent_session, review.independent?), blind && Provenance.new(blind.agent_session, blind.independent?),
-               rows_of(rev, item_body))
+               review && provenance(review, rev), blind && provenance(blind, rev), rows_of(rev, item_body))
     end
+
+    def provenance(row, rev) = Provenance.new(row.agent_session, Providers.counting([ row ], rev.item, revision: rev).any?)
 
     # D-370: how many rows the student reads in a matching, from every instance stored for the revision.
     def rows_of(rev, item_body)

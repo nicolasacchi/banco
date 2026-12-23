@@ -5,9 +5,18 @@ module Course
   module State
     module_function
 
-    def latest(subject) = CourseRevision.where(subject: subject).order(:seq).last
+    # The latest map of each subject is read once for all of them (Course::Reads); the same for the graphs.
+    def latest(subject) = subject && Reads.fetch(:latest_courses) { CourseRevision.newest.includes(:skill_graph_revision).index_by(&:subject_id) }[subject.id]
 
-    def latest_graph(subject) = SkillGraphRevision.where(subject: subject).order(:seq).last
+    def latest_graph(subject) = subject && Reads.fetch(:latest_graphs) { SkillGraphRevision.newest.index_by(&:subject_id) }[subject.id]
+
+    # The latest revision of the entry test of a subject, or nil.
+    def latest_blueprint(subject) = Reads.fetch(:latest_blueprints) { BlueprintRevision.newest.includes(:skill_graph_revision).index_by(&:subject_id) }[subject.id]
+
+    # The skills of the graph a course map was validated against, parsed once.
+    def graph_skills(course)
+      Reads.fetch(:graph_skills, course.skill_graph_revision_id) { JSON.parse(course.skill_graph_revision.body_json, freeze: true)["skills"] }
+    end
 
     def graph_stale?(revision)
       newest = latest_graph(revision.subject)
@@ -27,8 +36,7 @@ module Course
 
     # The course revision the latest release_course decision of the subject opened, or nil when closed or never released.
     def released_revision_id(subject)
-      decision = Decision.where(subject: subject, kind: "release_course").order(:id).last or return nil
-      payload = JSON.parse(decision.payload_json)
+      payload = Reads.decisions("release_course").reverse_each.find { |d| d.subject_id == subject.id }&.payload or return nil
       payload["open"] ? payload["course_revision_id"] : nil
     end
   end

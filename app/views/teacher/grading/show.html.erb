@@ -37,6 +37,7 @@
       <% if totals[:superseded].positive? %><li data-total="superseded" class="hint"><%= t("teacher.grading.totals.superseded", n: totals[:superseded]) %></li><% end %>
     </ul>
 
+    <% teacher_refs.preload_items(keys: @review.items.map { |item| item[:item] }) %>
     <% flagged, others = @review.items.partition { |item| item[:flagged] } %>
     <h2 id="grading-items-title"><%= t("teacher.grading.items_title") %></h2>
     <p class="hint"><%= t("teacher.grading.items_hint") %></p>

@@ -63,7 +63,7 @@ module Teacher
     end
 
     def decisions
-      @decisions ||= Decision.where(kind: %w[confirm_grade reject_grade resolve_attempt void_revision_attempts]).order(:id).map { |d| [ d.kind, JSON.parse(d.payload_json) ] }
+      @decisions ||= %w[confirm_grade reject_grade resolve_attempt void_revision_attempts].flat_map { |kind| Course::Reads.decisions(kind).map { |d| [ kind, d.payload ] } }
     end
 
     def resolved_attempts = @resolved_attempts ||= decisions.select { |k, p| k == "resolve_attempt" && !Practice::Resolutions.practice?(p) }.map { |_, p| p["attempt_id"].to_i }.to_set
@@ -81,7 +81,10 @@ module Teacher
 
     def latest(attempt) = attempt.gradings.max_by(&:seq)
 
-    def served_of(attempt) = ItemServed.includes(item_instance: :item_revision).find_by(diagnosis_event_id: attempt.served_event_id)
+    def served_of(attempt)
+      @served ||= ItemServed.where(diagnosis_event_id: attempts.map(&:served_event_id)).includes(item_instance: :item_revision).index_by(&:diagnosis_event_id)
+      @served[attempt.served_event_id]
+    end
 
     def prompt_of(body, instance)
       display = JSON.parse(instance.display_json)

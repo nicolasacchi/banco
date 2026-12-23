@@ -11,9 +11,11 @@ module Comments
     EARLIER = 20
     WORDS = %i[answer anchor_row].freeze
 
-    def initialize(comment, words: false)
+    # contexts: the Comments::Contexts that reads for a whole page of comments; one comment alone reads for itself.
+    def initialize(comment, words: false, contexts: Contexts.new([ comment ], words: words))
       @comment = comment
       @words = words
+      @contexts = contexts
     end
 
     def to_h
@@ -22,29 +24,27 @@ module Comments
 
     private
 
-    attr_reader :comment
+    attr_reader :comment, :contexts
 
     # {item: {...}, lesson: {...}}: the revision he saw against the newest of the same item or lesson; nil when the comment names neither.
     def revision
-      found = { item: revision_block(comment.item_revision, ItemRevision, :item_id) { |r| r.item.key },
-                lesson: revision_block(comment.lesson_revision, LessonRevision, :lesson_id) { |r| r.lesson.key } }.compact
-      found.presence
+      { item: revision_block(:item, comment.item_revision), lesson: revision_block(:lesson, comment.lesson_revision) }.compact.presence
     end
 
-    def revision_block(seen, model, owner)
+    def revision_block(kind, seen)
       return nil unless seen
 
-      current = model.where(owner => seen[owner]).maximum(:id)
+      current = contexts.newest_id(kind, seen)
       changed = current != seen.id
-      { key: yield(seen), seen_revision_id: seen.id, current_revision_id: current, changed: changed,
+      { key: contexts.key(kind, seen), seen_revision_id: seen.id, current_revision_id: current, changed: changed,
         note: changed ? "changed since: rev #{current}" : "unchanged: rev #{seen.id}" }
     end
 
     # His tries behind the comment (its serve, its instance, or the card of a lesson) and, for an exercise, his other recent tries on the item.
     def tries
-      log = Attempts::Log.new(comment.student)
+      log = contexts.log(comment.student)
       behind = log.list(Attempts::Filters.new(comment: comment), limit: TRIES).rows
-      item_key = comment.item_revision&.item&.key
+      item_key = comment.item_revision && contexts.key(:item, comment.item_revision)
       others = item_key ? log.list(Attempts::Filters.new(item: item_key), kinds: %w[practice diagnosis], limit: Attempts::Log::MAX_LIMIT) : nil
       return nil if behind.empty? && (others.nil? || others.total.zero?)
 
@@ -60,10 +60,7 @@ module Comments
 
     # The comments he wrote before this one on the same item, or (a comment with no item) on the same page; each with what the teacher answered.
     def earlier_comments
-      scope = Comment.where(student_id: comment.student_id).where("comments.id < ?", comment.id).includes(:events).order(:id)
-      item_id = comment.item_revision&.item_id
-      scope = item_id ? scope.where(item_revision_id: ItemRevision.where(item_id: item_id).select(:id)) : scope.where(page_path: comment.page_path)
-      rows = scope.last(EARLIER).map do |c|
+      rows = contexts.earlier(comment).last(EARLIER).map do |c|
         { id: c.id, state: c.state, reason: c.reason, text_it: c.text_it, created_at: c.created_at.utc.iso8601,
           replies: c.replies.map { |e| { text_it: e.text_it, at: e.created_at.utc.iso8601 } } }.compact
       end

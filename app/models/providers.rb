@@ -48,7 +48,7 @@ module Providers
   # The review or solve rows (ItemReview, BlindSolve, LessonReview, PageReview) that count, among +rows+ on +thing+
   # (an Item, a Lesson or a Page): the ones whose session is independent of every author of the thing. On a Lesson (D-374)
   # and on an Item (D-391) the authors are ItemSessions#model_authors of the revision the row reviewed: those after the last
-  # approved, independently reviewed base, else every author. +revision+: the item revision of every row, when the caller has it
+  # approved, independently reviewed base, else every author. +revision+: the item or lesson revision of every row, when the caller has it
   # (else each row's own is read).
   def counting(rows, thing, revision: nil)
     rows = rows.to_a

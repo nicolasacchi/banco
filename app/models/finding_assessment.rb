@@ -19,10 +19,14 @@ class FindingAssessment < ApplicationRecord
   # :first for the arbiter's model, nil for any other (an old second opinion, D-316).
   def slot = Providers.opinion_slot(agent_session.model)
 
-  # The session that raised the finding (the reviewer or the blind solver).
+  # The session that raised the finding (the reviewer or the blind solver), or nil. A list gives it with the rows (opinions_for).
+  attr_writer :raiser_session
+
   def raiser_session
+    return @raiser_session if defined?(@raiser_session)
+
     id = review_finding.raised_by_session_id
-    id && AgentSession.find_by(id: id)
+    @raiser_session = id && AgentSession.find_by(id: id)
   end
 
   # True when the assessment counts (D-316): the arbiter's model, and a model other than the one that raised the
@@ -38,9 +42,11 @@ class FindingAssessment < ApplicationRecord
     nil
   end
 
-  # {finding id => FindingOpinion}, one query for the assessments.
+  # {finding id => FindingOpinion}, one read for the assessments and one for the sessions that raised the findings.
   def self.opinions_for(finding_ids)
     rows = where(review_finding_id: finding_ids).order(:id).includes(agent_session: :corrections).group_by(&:review_finding_id)
+    raisers = ReviewFinding.raiser_sessions(rows.keys)
+    rows.each { |id, assessments| assessments.each { |assessment| assessment.raiser_session = raisers[id] } }
     finding_ids.to_h { |id| [ id, FindingOpinion.new(rows[id] || []) ] }
   end
 

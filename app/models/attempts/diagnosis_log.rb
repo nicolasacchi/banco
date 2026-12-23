@@ -10,31 +10,29 @@ module Attempts
       @specs = {}
     end
 
+    # Where an answer was given, for the filters a comment asks with (Attempts::Log#hold).
+    Place = Data.define(:id, :at, :served_event_id, :item_instance_id, :item)
+
+    # Reads the places of all the student's answers, and the answers behind these comments or on these exercises, together (D-428).
+    def hold(comments, item_keys)
+      @places = scope_of(Filters.new).order("attempts.id").pluck("attempts.id", "attempts.answered_at", "attempts.served_event_id", "attempts.item_instance_id", "items.key").map { |row| Place.new(*row) }
+      wanted = item_keys.to_set
+      @held = read(@places.select { |place| wanted.include?(place.item) || comments.any? { |comment| behind?(comment, place) } }.map(&:id)).index_by { |attempt, *| attempt.id }
+    end
+
     # [[id, answered_at]] of the answers that match the filters (all but the outcome), oldest first. No topic and no serve in the entry test.
     def index(filters)
       return [] if filters.topic || filters.serve
+      return held(filters).map { |place| [ place.id, place.at ] } if @places && filters.place_only?
 
-      scope = Attempt.where(student_id: @student.id, context: "diagnosis").where.not(served_event_id: nil)
-                     .joins("INNER JOIN item_served ON item_served.diagnosis_event_id = attempts.served_event_id")
-                     .joins(item_instance: { item_revision: { item: :subject } })
-      scope = scope.where(subjects: { key: filters.subject }) if filters.subject
-      scope = scope.where(items: { key: filters.item }) if filters.item
-      scope = scope.where("item_served.skill_key = ?", filters.skill) if filters.skill
-      scope = scope.where("attempts.answered_at >= ?", filters.since) if filters.since
-      scope = scope.where("attempts.answered_at <= ?", filters.till) if filters.till
-      scope = scope.where(comment_clause(filters.comment)) if filters.comment
-      scope.order("attempts.id").pluck("attempts.id", "attempts.answered_at")
+      scope_of(filters).order("attempts.id").pluck("attempts.id", "attempts.answered_at")
     end
 
     # The rows of these answers (ids), in id order; the anchor row of the comment filter is added to each.
     def rows(ids, filters = nil)
-      attempts = load(ids)
-      served = served_by_event(attempts)
-      attempts = attempts.select { |a| served.key?(a.served_event_id) }
-      context = context_of(attempts, served)
-      attempts.map do |attempt|
-        row = row_of(attempt, served.fetch(attempt.served_event_id), context)
-        anchor = filters&.comment && Attempts::Shown.new(served.fetch(attempt.served_event_id)).anchor_row(filters.comment.anchor, attempt.raw)
+      found = @held && ids.all? { |id| @held.key?(id) } ? @held.values_at(*ids.sort) : read(ids)
+      found.map do |attempt, served, row|
+        anchor = filters&.comment && Attempts::Shown.new(served).anchor_row(filters.comment.anchor, attempt.raw)
         anchor ? row.merge(anchor_row: anchor) : row
       end
     end
@@ -54,6 +52,39 @@ module Attempts
     end
 
     private
+
+    def held(filters)
+      @places.select { |place| (filters.item.nil? || place.item == filters.item) && (filters.comment.nil? || behind?(filters.comment, place)) }
+    end
+
+    # As comment_clause, on a place.
+    def behind?(comment, place)
+      return place.served_event_id == comment.served_event_id if comment.served_event_id
+
+      !comment.item_instance_id.nil? && place.item_instance_id == comment.item_instance_id
+    end
+
+    # [[attempt, its ItemServed, its row]] of these ids, in id order; an answer whose serve is gone is left out.
+    def read(ids)
+      attempts = load(ids)
+      served = served_by_event(attempts)
+      attempts = attempts.select { |a| served.key?(a.served_event_id) }
+      context = context_of(attempts, served)
+      attempts.map { |attempt| [ attempt, served.fetch(attempt.served_event_id), row_of(attempt, served.fetch(attempt.served_event_id), context) ] }
+    end
+
+    def scope_of(filters)
+      scope = Attempt.where(student_id: @student.id, context: "diagnosis").where.not(served_event_id: nil)
+                     .joins("INNER JOIN item_served ON item_served.diagnosis_event_id = attempts.served_event_id")
+                     .joins(item_instance: { item_revision: { item: :subject } })
+      scope = scope.where(subjects: { key: filters.subject }) if filters.subject
+      scope = scope.where(items: { key: filters.item }) if filters.item
+      scope = scope.where("item_served.skill_key = ?", filters.skill) if filters.skill
+      scope = scope.where("attempts.answered_at >= ?", filters.since) if filters.since
+      scope = scope.where("attempts.answered_at <= ?", filters.till) if filters.till
+      scope = scope.where(comment_clause(filters.comment)) if filters.comment
+      scope
+    end
 
     # The comment's served event; with none, its item instance; a comment with neither points at no answer.
     def comment_clause(comment)

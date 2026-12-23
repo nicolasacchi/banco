@@ -6,7 +6,9 @@ require "test_helper"
 # (test/javascript/items/bilingual.test.mjs).
 class ItemsPartFormMaterialTest < ActiveSupport::TestCase
   Subject = Struct.new(:key)
-  Revision = Struct.new(:body_json)
+  Revision = Struct.new(:body_json) do
+    def body = JSON.parse(body_json)
+  end
   Instance = Struct.new(:item_revision, :hints_json, :solution_json, :display_json, :answer_json, :accept_json)
 
   SERVED = JSON.parse(File.read(Rails.root.join("test/fixtures/lang/served_item_form.json")))

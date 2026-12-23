@@ -109,7 +109,7 @@ class ConsoleBlueprintAttestationTest < ActionDispatch::IntegrationTest
 
   test "an item revision whose Review::Gate fails still refuses" do
     gate = Review::Gate::Result.new(approvable: false, reasons: [ "no blind solve on this revision" ], open_findings: [])
-    Review::Gate.stub(:check, gate) { refuses("is not approvable") }
+    Review::Gate.stub(:result, gate) { refuses("is not approvable") }
   end
 
   test "a blocker or major finding without the teacher's disposition still refuses" do

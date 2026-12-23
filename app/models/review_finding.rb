@@ -16,9 +16,10 @@ class ReviewFinding < ApplicationRecord
   scope :must_be_disposed, -> { where(severity: %w[blocker major]) }
 
   def self.dispositions
-    Decision.where(kind: "dispose_finding").order(:id).each_with_object({}) do |d, map|
-      payload = JSON.parse(d.payload_json)
-      map[payload["finding_id"].to_i] = payload["disposition"] if DISPOSITIONS.include?(payload["disposition"])
+    Course::Reads.fetch(:dispositions) do
+      Course::Reads.decisions("dispose_finding").each_with_object({}) do |d, map|
+        map[d.payload["finding_id"].to_i] = d.payload["disposition"] if DISPOSITIONS.include?(d.payload["disposition"])
+      end.freeze
     end
   end
 
@@ -38,6 +39,14 @@ class ReviewFinding < ApplicationRecord
 
     raiser = AgentSession.find_by(id: raised_by_session_id)
     !raiser.nil? && Providers.model_key(raiser.model) == Providers.first_opinion_model
+  end
+
+  # {finding id => the AgentSession that raised it}, for many findings.
+  def self.raiser_sessions(ids)
+    raised_by = left_joins(:item_review, :blind_solve).where(id: ids)
+                                                     .pluck(:id, Arel.sql("COALESCE(item_reviews.agent_session_id, blind_solves.agent_session_id)")).to_h.compact
+    sessions = AgentSession.where(id: raised_by.values.uniq).includes(:corrections).index_by(&:id)
+    raised_by.transform_values { |id| sessions[id] }
   end
 
   # The agent session that raised the finding: the reviewer or the blind solver.

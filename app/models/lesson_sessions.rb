@@ -9,15 +9,36 @@
 class LessonSessions
   ROLES = %w[author reviewer].freeze
 
-  def initialize(lesson)
+  # The book of a lesson, kept for the request while the ledger stands still (as ItemSessions.for).
+  def self.for(lesson) = shelf[lesson.id] ||= new(lesson)
+
+  # {lesson id => its book} for many lessons, whose rows are read together (D-428), as ItemSessions.books.
+  def self.books(lessons)
+    books = shelf
+    missing = lessons.uniq(&:id).reject { |lesson| books.key?(lesson.id) }
+    if missing.any?
+      rows = LessonWork.new(missing)
+      missing.each { |lesson| books[lesson.id] = new(lesson, rows) }
+    end
+    books.slice(*lessons.map(&:id))
+  end
+
+  def self.shelf = Course::Reads.fetch(:lesson_sessions) { {} }
+  private_class_method :shelf
+
+  # rows: the LessonWork that holds the lesson's rows, shared by the lessons read together.
+  def initialize(lesson, rows = LessonWork.new([ lesson ]))
     @lesson = lesson
+    @rows = rows
+    @authors = {}
+    @bases = {}
   end
 
   def sessions(role) = AgentSession.where(id: ids(role.to_s)).order(:id).to_a
 
   def ids(role)
     case role
-    when "author" then LessonRevision.where(lesson_id: @lesson.id).where.not(author_session_id: nil).distinct.pluck(:author_session_id)
+    when "author" then revisions.filter_map(&:author_session_id).uniq
     when "reviewer" then LessonReview.where(lesson_revision_id: revision_ids).distinct.pluck(:agent_session_id)
     else []
     end
@@ -34,40 +55,47 @@ class LessonSessions
   # whoever reads the change cannot share a model with the author of the change. Without a base: every author of the
   # lesson, as before.
   def model_authors(revision)
-    base = base_of(revision)
-    return AgentSession.where(id: ids("author")).order(:id).to_a unless base
-
-    authors_between(base.seq, revision.seq)
+    @authors[revision.id] ||= begin
+      base = base_of(revision)
+      base ? authors_between(base.seq, revision.seq) : @rows.sessions(ids("author"))
+    end
   end
+
+  # Whether +revision+ has a review that counts (D-316): the rule of Providers.counting, from the rows read together.
+  def reviewed?(revision) = @rows.reviewers(revision.id).any? { |session| Providers.independent?(session, model_authors(revision)) }
 
   # The newest approved revision of the lesson before +revision+, when it has a review on record that was independent
   # of the authors it faced (the delta since its own base, else every author up to it); nil otherwise (no fallback to an
   # older approval: the last approved revision is the one that was read).
   def base_of(revision)
-    approved = approved_revisions.select { |r| r.seq < revision.seq }.max_by(&:seq)
-    approved if approved && independently_reviewed?(approved)
+    @bases.fetch(revision.seq) do
+      approved = approved_revisions.select { |r| r.seq < revision.seq }.max_by(&:seq)
+      @bases[revision.seq] = (approved if approved && independently_reviewed?(approved))
+    end
   end
+
+  # The revisions of the lesson in order, without their texts.
+  def revisions = @rows.revisions(@lesson.id)
 
   private
 
   def independently_reviewed?(revision)
     base = base_of(revision)
     authors = base ? authors_between(base.seq, revision.seq) : authors_between(0, revision.seq)
-    LessonReview.where(lesson_revision_id: revision.id).includes(:agent_session).any? { |review| Providers.independent?(review.agent_session, authors) }
+    @rows.reviewers(revision.id).any? { |session| Providers.independent?(session, authors) }
   end
 
   def authors_between(after_seq, upto_seq)
-    ids = LessonRevision.where(lesson_id: @lesson.id, seq: (after_seq + 1)..upto_seq).where.not(author_session_id: nil).distinct.pluck(:author_session_id)
-    AgentSession.where(id: ids).order(:id).to_a
+    @rows.sessions(revisions.select { |r| r.seq > after_seq && r.seq <= upto_seq }.filter_map(&:author_session_id).uniq)
   end
 
   # The revisions of the lesson that an approve_topic decision pinned, whenever it was recorded.
   def approved_revisions
     @approved_revisions ||= begin
-      ids = Course::Decisions.approved_lesson_revision_ids(@lesson)
-      LessonRevision.where(lesson_id: @lesson.id, id: ids).to_a
+      pinned = Course::Decisions.approved_lesson_revision_ids(@lesson)
+      revisions.select { |r| pinned.include?(r.id) }
     end
   end
 
-  def revision_ids = LessonRevision.where(lesson_id: @lesson.id).pluck(:id)
+  def revision_ids = revisions.map(&:id)
 end

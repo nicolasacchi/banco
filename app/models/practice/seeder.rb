@@ -16,14 +16,14 @@ module Practice
       run = completed_run or return {}
       conductor = Diagnosis::Conductor.new(run)
       result = Diagnosis::Derivation.result(conductor.plan, conductor.events)
-      at = run.events.maximum(:at) || run.created_at
+      at = Diagnosis::EventLoader.last_event_at(run) || run.created_at
       result[:skills].filter_map { |row| seed(row, at, run) if row[:skill].start_with?("#{@subject.key}.") }.to_h { |s| [ s.skill, s ] }
     end
 
     private
 
     def completed_run
-      runs = DiagnosisRun.where(student: @student, subject: @subject).order(sequence: :desc).to_a
+      runs = Diagnosis::PlanLoader.runs_of(@student).select { |r| r.subject_id == @subject.id }.sort_by { |r| -r.sequence }
       runs.reject { |r| Diagnosis::EventLoader.voided?(r) }.find { |r| Diagnosis::Conductor.new(r).completed? }
     end
 

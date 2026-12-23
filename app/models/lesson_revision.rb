@@ -7,7 +7,10 @@ class LessonRevision < ApplicationRecord
   has_many :reviews, class_name: "LessonReview"
 
   # The reviews that count (D-316): the session ran on another TRUE model than every author of the lesson.
-  def counting_reviews = Providers.counting(reviews.includes(agent_session: :corrections), lesson)
+  def counting_reviews = Providers.counting(reviews.includes(agent_session: :corrections), lesson, revision: self)
+
+  # The newest revision of each lesson.
+  scope :newest, -> { where("lesson_revisions.seq = (SELECT MAX(newer.seq) FROM lesson_revisions newer WHERE newer.lesson_id = lesson_revisions.lesson_id)") }
 
   def body = JSON.parse(body_json)
   def warnings = JSON.parse(warnings_json)

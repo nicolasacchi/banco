@@ -71,9 +71,8 @@ module Approval
         reason = Pages::Validations.gate_reason(page_revision, key: page_revision.page.key)
         reasons << reason if reason
       end
-      ItemRevision.where(id: item_revision_ids(revision)).order(:id).each do |item_revision|
-        gate = Review::Gate.check(item_revision)
-        reasons << "item revision #{item_revision.id} is not approvable: #{gate.reasons.join('; ')}" unless gate.approvable
+      Review::Gate.check_all(ItemRevision.where(id: item_revision_ids(revision)).order(:id).select(:id, :item_id, :seq).to_a).each do |id, gate|
+        reasons << "item revision #{id} is not approvable: #{gate.reasons.join('; ')}" unless gate.approvable
       end
       reasons << "the topic review page of revision #{revision.id} was not opened" unless waive_page_opened || viewed?(revision)
       reasons
@@ -94,7 +93,7 @@ module Approval
       subject = revision.lesson.subject
       lang = Lessons::Lang.target(subject.key) or return nil
       entry = map_entry(subject, revision.lesson.key)
-      items = ItemRevision.where(id: item_revision_ids(revision)).map { |r| JSON.parse(r.body_json)["bilingual"] == true }
+      items = ItemRevision.where(id: item_revision_ids(revision)).pluck(Arel.sql("json_type(body_json, '$.bilingual')")).map { |type| type == "true" }
       body = revision.body
       LanguageStatus.new(lang: lang, lesson: revision.lesson_revision.body["bilingual"] == true,
                          title: !entry.nil? && Lessons::Lang.pair?(entry, "title"),
@@ -126,7 +125,7 @@ module Approval
     def item_revision_ids(revision) = revision.pinned_item_revision_ids
 
     def map_entry(subject, key)
-      course = CourseRevision.where(subject: subject).order(:seq).last or return nil
+      course = Course::State.latest(subject) or return nil
       course.body["topics"].find { |t| t["key"] == key }
     end
 

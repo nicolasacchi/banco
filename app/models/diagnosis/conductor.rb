@@ -62,7 +62,7 @@ module Diagnosis
     # The newest draft of a subject's entry test: what the teacher's preview plays
     # and what the approval gate looks at.
     def self.latest_blueprint(subject)
-      BlueprintRevision.where(subject: subject).order(:seq).last
+      Course::State.latest_blueprint(subject)
     end
 
     # The blueprint a run of the student is pinned to when it starts: the revision

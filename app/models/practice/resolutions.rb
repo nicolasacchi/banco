@@ -17,9 +17,9 @@ module Practice
     def practice?(payload) = payload["attempt_kind"] == KIND
 
     def for_student(student_id)
-      Decision.where(kind: "resolve_attempt", student_id: student_id).order(:id).each_with_object({}) do |decision, out|
-        payload = JSON.parse(decision.payload_json)
-        next unless practice?(payload)
+      Course::Reads.decisions("resolve_attempt").each_with_object({}) do |decision, out|
+        payload = decision.payload
+        next unless decision.student_id == student_id && practice?(payload)
 
         out[payload["attempt_id"].to_i] = Resolution.new(
           attempt_id: payload["attempt_id"].to_i, verdict: payload["verdict"], error_code: payload["error_code"].presence,

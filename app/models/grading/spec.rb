@@ -43,7 +43,7 @@ module Grading
     # The item rules come from the revision body (item.json), the answer, errors
     # and display from the instance.
     def self.from_instance(instance)
-      body = JSON.parse(instance.item_revision.body_json)
+      body = instance.item_revision.body
       return testlet_from_instance(instance, body) if body["kind"] == "testlet"
 
       display = JSON.parse(instance.display_json)

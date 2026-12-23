@@ -95,6 +95,9 @@
         <p><strong><%= t("teacher.comments.empty") %></strong></p>
       </div>
     <% else %>
+      <% comments = @rows.filter_map { |row| row.record if row.type == :comment } %>
+      <% teacher_refs.preload_items(ids: comments.filter_map { |comment| comment.item_revision&.item_id }.uniq) %>
+      <% contexts = Comments::Contexts.new(comments, words: true) %>
       <ul class="comment-inbox" id="comment-inbox">
         <% @rows.each do |row| %>
           <% if row.type == :comment %>
@@ -129,7 +132,7 @@
                 <% if (spot = comment_anchor_words(comment)) %><%= t("teacher.comments.element") %>: <%= spot %> · <% end %>
                 <%= comment_device_line(comment) %>
               </p>
-              <%= render "teacher/comments/context", comment: comment %>
+              <%= render "teacher/comments/context", comment: comment, contexts: contexts %>
               <% if comment.events.any? %>
                 <details open>
                   <summary><%= t("teacher.comments.history") %></summary>

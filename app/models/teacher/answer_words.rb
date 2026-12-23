@@ -10,9 +10,9 @@ module Teacher
     def call(rows)
       practice_ids = rows.select { |t| t[:kind] == "practice" }.map { |t| t[:id] }
       diagnosis_ids = rows.select { |t| t[:kind] == "diagnosis" }.map { |t| t[:id] }
-      practice = PracticeAttempt.where(id: practice_ids).includes(practice_serve: :item_instance).index_by(&:id)
+      practice = PracticeAttempt.where(id: practice_ids).includes(practice_serve: { item_instance: :item_revision }).index_by(&:id)
       diagnosis = Attempt.where(id: diagnosis_ids).includes(:item_instance).index_by(&:id)
-      served = ItemServed.where(diagnosis_event_id: diagnosis.values.map(&:served_event_id)).index_by(&:diagnosis_event_id)
+      served = ItemServed.where(diagnosis_event_id: diagnosis.values.map(&:served_event_id)).includes(item_instance: :item_revision).index_by(&:diagnosis_event_id)
       rows.select { |t| %w[practice diagnosis].include?(t[:kind]) }.to_h do |t|
         words = if t[:kind] == "practice"
           attempt = practice.fetch(t[:id])
