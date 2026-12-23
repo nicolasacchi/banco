@@ -17,6 +17,31 @@ class CourseReadsTest < ActiveSupport::TestCase
     assert Teacher::SendBacks.sent_back?(revision)
   end
 
+  # SQLite gives the id of a row that was rolled back to the next one, so the largest id looks the same (a dry run, then the real decision).
+  test "what was read before a rollback is forgotten" do
+    first, second = Array.new(2) { |i| make_practice_item("reads-item-#{i}", "math.integer-operations", instances: 1) }
+    rolled_back = nil
+    Decision.transaction(requires_new: true) do
+      rolled_back = send_back!(first).id
+      assert Teacher::SendBacks.sent_back?(first)
+      raise ActiveRecord::Rollback
+    end
+    assert_equal rolled_back, send_back!(second).id, "the id is used again"
+    assert_not Teacher::SendBacks.sent_back?(first)
+    assert Teacher::SendBacks.sent_back?(second)
+  end
+
+  test "a memo read in a savepoint that is kept goes with the transaction around it" do
+    first, second = Array.new(2) { |i| make_practice_item("reads-item-#{i}", "math.integer-operations", instances: 1) }
+    Decision.transaction(requires_new: true) do
+      send_back!(first)
+      Decision.transaction(requires_new: true) { assert Teacher::SendBacks.sent_back?(first) }
+      raise ActiveRecord::Rollback
+    end
+    send_back!(second)
+    assert_equal [ false, true ], [ first, second ].map { |revision| Teacher::SendBacks.sent_back?(revision) }
+  end
+
   test "the payloads are shared, so nobody can change them" do
     send_back!(make_practice_item("reads-item", "math.integer-operations", instances: 1))
     assert_raises(FrozenError) { Course::Reads.decisions("send_back_item").sole.payload["comment_it"] = "x" }

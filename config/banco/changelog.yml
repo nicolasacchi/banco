@@ -19,9 +19,9 @@ entries:
     kind: fix
     decisions: [D-428]
     title_it: "Le pagine si aprono più in fretta"
-    body_it: "Oggi, Materie e le altre pagine erano diventate lente, ora si aprono subito. Anche il Cruscotto e le altre pagine del docente. Quello che mostrano non cambia."
+    body_it: "Oggi, Materie e le altre pagine erano diventate lente. Ora si aprono molto prima. Quello che mostrano non cambia."
     title_en: "The pages open faster"
-    body_en: "Today, Subjects and the other pages had become slow, now they open at once. The teacher's pages too. What they show does not change."
+    body_en: "Today, Subjects and the other pages had become slow. Now they open much sooner. What they show does not change."
   - id: listen-no-lone-marks
     date: 2026-12-22
     audience: [student, teacher]

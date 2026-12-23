@@ -2,20 +2,22 @@ require "test_helper"
 require_relative "../support/multi_user"
 require_relative "../support/public_api_tokens"
 require_relative "../support/student_course_world"
+require_relative "../support/finished_run"
 
 # D-428: the pages read the ledger in sets. The ledger only grows (every correction is a new revision with a new approval), so a page whose number of
-# queries follows the number of topic revisions, approvals or exercises becomes slower every week. Here the same page is opened in a small course and
-# in the same course after it has grown, and it must not ask more. Counts only, no time.
+# queries follows the number of topic revisions, approvals, exercises, tries or comments becomes slower every week. Here the same page is opened in a
+# small course and in the same course after everything in it has grown (`grow!`), and it must not ask more. Counts only, no time.
 class QueryBudgetTest < ActionDispatch::IntegrationTest
   include StudentCourseWorld
   include MultiUser
   include PublicApiTokens
+  include FinishedRun
 
   STUDENT_PAGES = { "Oggi" => "/today", "Materie" => "/subjects", "a subject" => "/subjects/math", "a topic" => "/topics/#{TOPIC}", "a lesson" => "/topics/#{TOPIC}/lesson",
                     "the practice" => "/topics/#{TOPIC}/practice/#{SKILL}", "Novità" => "/novita", "the schemas" => "/schemas", "the settings" => "/settings",
                     "the diagnosis" => "/diagnosis" }.freeze
   TEACHER_PAGES = { "the Cruscotto" => "/teacher", "the course" => "/teacher/subjects/math/course", "a topic" => "/teacher/subjects/math/topics/#{TOPIC}",
-                    "Novità" => "/teacher/changelog", "the comments" => "/teacher/comments", "the contests" => "/teacher/grading" }.freeze
+                    "the test" => "/teacher/subjects/math/test", "Novità" => "/teacher/changelog", "the comments" => "/teacher/comments", "the contests" => "/teacher/grading" }.freeze
   API_READS = { "teacher home" => "/api/v1/teacher/home", "progress" => "/api/v1/students/student/progress", "next" => "/api/v1/students/student/next",
                 "digest" => "/api/v1/digest", "changelog" => "/api/v1/changelog", "status" => "/api/v1/status" }.freeze
 
@@ -24,7 +26,12 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
     build_student_world(approve: false, release: false)
     @topics = []
     @author = agent_session(:author, "model-a")
-    grow!(topics: 2, revisions: 2)
+    @test_items = []
+    # The subjects are there from the start (a page has a row for each); what grows is how many of their tests he has played.
+    @tests = %w[arte musica storia].each_with_index.map { |key, i| build_ui_subject(key: key, name: key.capitalize, components: %w[number choice], position: 20 + i)[:subject] }
+    release_diagnosis!
+    @at = 5.days.ago
+    grow!(topics: 3, revisions: 2)
     grow!(topics: 0, revisions: 1) # after the release, so that «Novità» has something to say from the start
     @token = issue_token("bot_read")
   end
@@ -81,16 +88,47 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
 
   # ---- a course that grows
 
-  # Every topic there is gets +revisions+ more revisions (new exercises' revisions and a new lesson revision, each reviewed, solved and approved), then
-  # +topics+ new topics join the map, which is released again. The last revision of each is approved too, as after a normal week.
+  # +topics+ new topics join, half of them never approved, and TOPIC gets one more exercise; then every topic gets +revisions+ more revisions (new exercises'
+  # revisions and a new lesson revision, each reviewed and solved, and approved where the topic is), and the map is released again. The entry test of the
+  # subject gets more questions and a new revision, the students practise, the official one writes about it and plays the entry test of one more subject.
   def grow!(topics:, revisions:)
     topics.times { @topics << new_topic!(@topics.size) }
+    @topics.first[:items] << make_practice_item("altro-#{Item.count}", SKILL, instances: 2).item
     revisions.times { @topics.each { |topic| revise!(topic) } }
+    revise_test!
+    [ @trial, @official ].each { |student| practise!(student) }
+    play_run(@official, @tests.shift)
     map = build_course_map(skills: [], topics: @topics.map { |t| { key: t[:key], kind: t[:kind], title_it: t[:title], skills: [ t[:skill] ], minutes: 20, term: 1, after: [] } })
     release_course!(map)
   end
 
-  # The first topic is the one of the world (its pages are opened); the others are like it.
+  # Three more tries of a student on the exercises of TOPIC, two wrong and one right; the official one comments each.
+  def practise!(student)
+    topic = TopicRevision.where(lesson: @lesson).order(:seq).last
+    items = topic.pinned_item_revision_ids.last(3)
+    [ [ items[0], "wrong" ], [ items[1], "correct" ], [ items[2], "wrong" ] ].each do |id, verdict|
+      serve = make_serve(student, topic, ItemInstance.where(item_revision_id: id).order(:id).first, skill_key: SKILL, at: @at += 600)
+      make_try(serve, raw: "9", verdict: verdict, at: @at += 60)
+      comment!(serve) if student == @official
+    end
+  end
+
+  def comment!(serve)
+    Comment.create!(student: serve.student, client_comment_id: "c-#{SecureRandom.hex(6)}", reason: "error", text_it: "Non torna.", page_kind: "practice",
+                    page_path: "/topics/#{TOPIC}/practice/#{SKILL}", subject: @subject, practice_serve: serve, item_instance: serve.item_instance,
+                    item_revision: serve.item_instance.item_revision, topic_revision: serve.topic_revision, created_at: @at += 60)
+  end
+
+  # Two more questions in the entry test, each with a major finding the teacher has not decided, and a new revision of the test, never approved.
+  def revise_test!
+    2.times { @test_items << make_revision("prova-#{@test_items.size + 1}", SKILL, instances: 2).item }
+    pinned = @test_items.map { |item| revise_item!(item, severity: "major") }
+    BlueprintRevision.create!(subject: @subject, skill_graph_revision: @graph, seq: next_seq(BlueprintRevision.where(subject: @subject)),
+                              body_json: JSON.generate(schema: "banco.blueprint/1", subject: "math", entries: [ { skill: SKILL, items: pinned.map { |r| r.id.to_s } } ],
+                                                       budget: { sitting_minutes: 30, sittings: 2 }))
+  end
+
+  # The first topic is the one of the world (its pages are opened); the others are like it, every second one a draft.
   def new_topic!(n)
     return { key: TOPIC, kind: "ripasso", title: TOPIC_TITLE, skill: SKILL, lesson: @lesson, items: @revisions.map(&:item) } if n.zero?
 
@@ -98,7 +136,7 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
     skill = "math.crescita-#{n}"
     lesson = Lesson.create!(subject: @subject, key: key, kind: "lezione")
     items = Array.new(2) { |i| make_practice_item("crescita-#{n}-#{i + 1}", skill, instances: 2).item }
-    { key: key, kind: "lezione", title: "Argomento #{n}", skill: skill, lesson: lesson, items: items }
+    { key: key, kind: "lezione", title: "Argomento #{n}", skill: skill, lesson: lesson, items: items, draft: n.odd? }
   end
 
   def revise!(topic)
@@ -106,6 +144,8 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
     items = topic[:items].map { |item| revise_item!(item) }
     revision = TopicRevision.create!(lesson: topic[:lesson], seq: next_seq(TopicRevision.where(lesson: topic[:lesson])), course_revision: @course, lesson_revision: lesson_revision,
                                      body_json: JSON.generate(schema: "banco.topic/1", key: topic[:key], practice: [ { skill: topic[:skill], items: items.map { |r| { item: r.item.key, revision: r.id } } } ]))
+    return if topic[:draft]
+
     decide!("approve_topic", { topic_revision_id: revision.id, topic: topic[:key], seq: revision.seq, course_revision_id: @course.id, lesson_revision_id: lesson_revision.id,
                                item_revision_ids: items.map(&:id) })
   end
@@ -120,7 +160,7 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
     revision
   end
 
-  def revise_item!(item)
+  def revise_item!(item, severity: "minor")
     last = item.revisions.order(:seq).last
     body = JSON.parse(last.body_json).merge("note" => "revision #{last.seq + 1}")
     revision = ItemRevision.create!(item: item, seq: last.seq + 1, base_revision_id: last.id, body_json: JSON.generate(body), author_session: @author,
@@ -129,7 +169,7 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
     last.instances.first(2).each { |i| ItemInstance.create!(i.attributes.except("id", "item_revision_id").merge(item_revision: revision, fingerprint: Digest::SHA256.hexdigest("#{revision.id} #{i.seed}"))) }
     review = ItemReview.create!(item_revision: revision, agent_session: agent_session(:reviewer, "model-b"), checklist_json: "[]")
     BlindSolve.create!(item_revision: revision, agent_session: agent_session(:solver, "model-b"), answers_json: "[]", results_json: "[]")
-    finding = ReviewFinding.create!(item_revision: revision, item_review: review, source: "review", severity: "minor", field: "stem_it", quote: "x", problem_it: "Poco chiaro.", fix_it: "Spiega.")
+    finding = ReviewFinding.create!(item_revision: revision, item_review: review, source: "review", severity: severity, field: "stem_it", quote: "x", problem_it: "Poco chiaro.", fix_it: "Spiega.")
     FindingAssessment.create!(review_finding: finding, agent_session: agent_session(:arbiter, "claude-opus-5-5"), verdict: "author_right", note_it: "Va bene così.")
     revision
   end

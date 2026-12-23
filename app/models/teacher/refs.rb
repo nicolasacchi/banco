@@ -104,10 +104,8 @@ module Teacher
 
     # The report page has a row for every skill once a student's run exists.
     def report?(subject)
-      @reports ||= {}
-      @reports.fetch(subject.id) do
-        @reports[subject.id] = DiagnosisRun.joins(:student).where(subject: subject, students: { kind: "student", key: Student::OFFICIAL_KEY }).exists?
-      end
+      @reports ||= DiagnosisRun.joins(:student).where(students: { kind: "student", key: Student::OFFICIAL_KEY }).distinct.pluck(:subject_id).to_set
+      @reports.include?(subject.id)
     end
 
     # {[source key, line number] => text} of the programme lines the subject's graph cites.
