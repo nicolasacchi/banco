@@ -1,11 +1,11 @@
 // page (release 2, D-290, SPEC B4): a free page, a sandboxed scene on its own origin. Inside the card the student sees the poster
 // (the validation screenshot of its first state), the caption, the page's instructions and a button "Apri la parte interattiva (circa
 // N KB)": nothing heavy loads until asked. On the click the iframe is inserted with the production attributes (sandbox
-// "allow-scripts", no allow-same-origin, credentialless, no referrer); the bridge and the watchdog are lesson/free_page. A page that
+// "allow-scripts", no allow-same-origin, credentialless, no referrer) by lesson/page_frame, with its bridge and its watchdog. A page that
 // does not start is taken away and its poster and fallback text come back. Print shows the poster. Never counted for a skill state.
 import { el, icon, button } from "lesson/dom"
 import { renderInlineRich } from "lesson/text"
-import { makeGuard, makeWatchdog, clampHeight, initMessage, BRIDGE } from "lesson/free_page"
+import { startFrame } from "lesson/page_frame"
 
 export const type = "page"
 
@@ -44,6 +44,7 @@ export function render(block, ctx, loc = {}) {
   actions.append(open)
 
   let live = null
+  let full = null
   function failMessage() {
     return [el("strong", { text: ctx.t.pages.failed }), el("span", { text: ` ${view.fallback_it ?? ""}` })]
   }
@@ -53,66 +54,30 @@ export function render(block, ctx, loc = {}) {
     root.dataset.state = "loading"
     open.disabled = true
     status.textContent = ctx.t.pages.loading
-    const iframe = el("iframe", {
-      class: "free-page", title: block.caption_it ?? view.title_it, sandbox: "allow-scripts", referrerpolicy: "no-referrer", loading: "eager", allowfullscreen: ""
-    })
-    iframe.setAttribute("credentialless", "")
-    iframe.style.height = `${view.min_height ?? 320}px`
-    const guard = makeGuard()
-    let opened = false
-    const stop = (limit) => {
-      live?.cleanup()
-      live = null
-      iframe.remove()
-      root.dataset.state = "failed"
-      open.disabled = false
-      open.hidden = false
-      open.textContent = ctx.t.pages.again
-      status.replaceChildren(...failMessage())
-      ctx.pageEvent?.("page_failed", { ...loc, limit })
-    }
-    const dog = makeWatchdog({ onFail: stop })
-    const post = (message) => iframe.contentWindow?.postMessage({ bridge: BRIDGE, ...message }, "*")
-    const onMessage = (event) => {
-      const verdict = guard.decide(event, iframe.contentWindow, performance.now())
-      if (!verdict.ok) {
-        if (verdict.reason !== "source") dog.rejected(guard.rejected)
-        return
-      }
-      const m = verdict.message
-      if (m.type === "ready") {
-        if (opened) return
-        opened = true
-        dog.ready()
-        const doc = document.documentElement
-        post(initMessage({ seed: view.seed, theme: doc.dataset.theme, size: doc.dataset.size, reduced: ctx.reduced(), visible: true }))
+    live = startFrame({
+      view, page: block.page, title: block.caption_it ?? view.title_it, reduced: ctx.reduced, place: (iframe) => stage.after(iframe),
+      onReady() {
         root.dataset.state = "running"
         open.hidden = true
         status.textContent = ""
         stage.hidden = true
-        iframe.style.height = `${clampHeight(m.height ?? view.min_height)}px`
         ctx.pageEvent?.("page_opened", { ...loc })
-        actions.append(button(ctx.t.pages.fullscreen, { class: "free-page-full" }, () => iframe.requestFullscreen?.()))
-      } else if (m.type === "resize") {
-        iframe.style.height = `${clampHeight(m.height)}px`
-      } else if (m.type === "event") {
-        ctx.pageEvent?.("page_event", { ...loc, kind: m.kind, data: m.data ?? {} })
+        full ??= button(ctx.t.pages.fullscreen, { class: "free-page-full" }, () => live?.iframe.requestFullscreen?.())
+        actions.append(full)
+      },
+      onEvent: (kind, data) => ctx.pageEvent?.("page_event", { ...loc, kind, data }),
+      onFail(limit) {
+        live = null
+        full?.remove()
+        stage.hidden = false
+        root.dataset.state = "failed"
+        open.disabled = false
+        open.hidden = false
+        open.textContent = ctx.t.pages.again
+        status.replaceChildren(...failMessage())
+        ctx.pageEvent?.("page_failed", { ...loc, limit })
       }
-    }
-    window.addEventListener("message", onMessage)
-    iframe.addEventListener("load", () => dog.loaded())
-    const seen = typeof IntersectionObserver === "function"
-      ? new IntersectionObserver((entries) => post({ type: "visibility", visible: entries.some((e) => e.isIntersecting) }), { threshold: 0.05 })
-      : null
-    const prefs = new MutationObserver(() => {
-      const doc = document.documentElement
-      post({ type: "prefs", theme: doc.dataset.theme === "dark" ? "dark" : "cream", size: doc.dataset.size, reduced_motion: ctx.reduced() })
     })
-    prefs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-size"] })
-    live = { cleanup: () => { window.removeEventListener("message", onMessage); seen?.disconnect(); prefs.disconnect(); dog.stop() } }
-    iframe.src = view.src
-    stage.after(iframe)
-    seen?.observe(iframe)
   }
   return root
 }

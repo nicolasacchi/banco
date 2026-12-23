@@ -15,10 +15,16 @@ libs:
       build/three.core.js: three.core.js
       LICENSE: LICENSE
       examples/jsm/controls/OrbitControls.js: addons/controls/OrbitControls.js
+      examples/jsm/environments/RoomEnvironment.js: addons/environments/RoomEnvironment.js
+      examples/jsm/geometries/RoundedBoxGeometry.js: addons/geometries/RoundedBoxGeometry.js
+      examples/jsm/utils/BufferGeometryUtils.js: addons/utils/BufferGeometryUtils.js
     imports:
       three: three.module.js
     addons:
       - controls/OrbitControls.js
+      - environments/RoomEnvironment.js     # these three are what banco/stage (kit 1.1) uses; a page may also declare them
+      - geometries/RoundedBoxGeometry.js
+      - utils/BufferGeometryUtils.js
   axe-core:
     version: "4.14.0"
     package: axe-core

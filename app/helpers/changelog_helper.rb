@@ -13,7 +13,7 @@ module ChangelogHelper
   end
 
   # The student's pages that the teacher's preview also has.
-  PREVIEW_PAGES = %r{\A/(today|subjects|schemas|settings|search|novita)\z}
+  PREVIEW_PAGES = %r{\A/(today|subjects|schemas|games|settings|search|novita)\z}
 
   # Where the teacher goes from an entry's link: a teacher page as it is, the privacy and account pages (for everyone), a page of the student's
   # through the preview (a guest and a view link have none; nor «Novità» itself while it is off for the official student, D-401), nothing for a page that

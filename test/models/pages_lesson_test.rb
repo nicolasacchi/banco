@@ -94,7 +94,7 @@ class PagesLessonTest < ActiveSupport::TestCase
       assert_equal %w[n type page revision caption_it view].sort, block.keys.sort
       view = block["view"]
       assert_equal "/page-posters/#{shot}", view["poster"]
-      assert_equal Pages.shell_url(@revision.bundle_sha256, "1.0"), view["src"]
+      assert_equal Pages.shell_url(@revision.bundle_sha256, Pages::Kit::DEFAULT), view["src"]
       assert_equal Pages.origin, view["frame_origin"]
       assert_equal Pages.seed_for("student-1", "math.pages-sample"), view["seed"]
       assert_equal Pages.teacher_seed, Lessons::StudentBody.for(lr, seed: "preview")["cards"].flat_map { |c| c["blocks"] }.find { |b| b["type"] == "page" }["view"]["seed"]

@@ -1,7 +1,7 @@
 # Small helpers of the student's pages (D-307, docs/ui.md): the top bar's title, the menu icons, the subject chip and the
 # tones of a skill state. The look is in app/assets/stylesheets/student.css on the shared components (D-306).
 module StudentUiHelper
-  MENU_ICONS = { today: "nav-today", subjects: "nav-subjects", schemas: "map", search: "nav-search", diagnosis: "nav-diagnosis", comments: "comment",
+  MENU_ICONS = { today: "nav-today", subjects: "nav-subjects", schemas: "map", games: "nav-games", search: "nav-search", diagnosis: "nav-diagnosis", comments: "comment",
                  changelog: "tip", settings: "nav-settings", account: "locked", privacy: "info", logout: "back" }.freeze
   SUBJECT_ICONS = %w[math italian chemistry biology computer_science business english spanish geography history law_economics physical_education].freeze
 
@@ -25,9 +25,10 @@ module StudentUiHelper
   # The subject's colour and icon as a round-cornered chip; the colour is the palette accent of the subject (lesson_roles.css).
   def subject_chip(key)
     safe = key.to_s.match?(/\A[a-z_]+\z/) ? key.to_s : "none"
-    icon = SUBJECT_ICONS.include?(safe) ? "subject-#{safe.tr("_", "-")}" : "book-open"
-    tag.span(ui_icon(icon), class: "subject-chip", style: "--subject: var(--accent-#{safe}, var(--soft-primary))", "aria-hidden": "true")
+    tag.span(ui_icon(subject_icon(safe)), class: "subject-chip", style: "--subject: var(--accent-#{safe}, var(--soft-primary))", "aria-hidden": "true")
   end
+
+  def subject_icon(key) = SUBJECT_ICONS.include?(key.to_s) ? "subject-#{key.to_s.tr("_", "-")}" : "book-open"
 
   def skill_state_tone(state) = STATE_TONES.fetch(state.to_s, :muted)
 

@@ -170,6 +170,8 @@ No shared component was added to `components.css`.
 - **Topic**: `ol.topic-steps` of two `.topic-step` cards (1 Lezione, 2 Esercizi) with a state pill each.
 - **Practice**: the exercise is `.exercise-card`; `#feedback` becomes `.notice` with the outcome's tone (`success`, `nearly`, `error`, `info`);
   the skill state is a pill with three `.dots` (corrections without help, `skill.clean` in the payload); hints are a `.notice.hint`.
+- **«Giochi»** (D-429, `games.css`): `ul.games-shelf > li.game-card`, the picture (`.game-picture`) standing on a board that runs along the row, then the title, the subject and one
+  line. The page of a game is the thin bar `.topbar.game-bar`, the frame (what is left of the window) and, after a round, the line `.game-next` under it.
 - **Sitting and warm-up**: question and answer in one `.sitting-card`; `.sticky-actions` keeps «Invia» and «Non lo so» on screen on a phone,
   above the MathLive keyboard (`--keyboard-offset`, set from its `geometrychange` in `items/expression.js`); «Come si risponde» is a `details.disclosure`.
 - **End screen**: «non è un voto» first, only non-empty groups as `.result-group` cards (skills as `.tag-list`).

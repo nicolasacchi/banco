@@ -20,6 +20,16 @@ class PageEventsTest < ActionDispatch::IntegrationTest
 
   def cid = "e-" + SecureRandom.hex(8)
 
+  # Errors answered with the status alone, without the page for developers (which reads the parameters itself, and fails on a body it cannot read).
+  def as_in_production
+    config = Rails.application.env_config
+    detailed = config["action_dispatch.show_detailed_exceptions"]
+    config["action_dispatch.show_detailed_exceptions"] = false
+    yield
+  ensure
+    config["action_dispatch.show_detailed_exceptions"] = detailed
+  end
+
   test "page_opened is stored once per card per ten minutes with its block" do
     post_events([ { kind: "page_opened", card: 2, block: 1, client_event_id: cid } ])
     assert_response :success
@@ -58,6 +68,24 @@ class PageEventsTest < ActionDispatch::IntegrationTest
       assert_response :unprocessable_entity, event.inspect
     end
     assert_equal 0, LessonEvent.where(kind: %w[page_opened page_event page_failed]).count
+  end
+
+  # The page's queue (lesson/events.js) sends a refused batch again one event at a time: what the server answers decides which events are lost.
+  test "one bad event refuses its batch with an answer that is final, and the good one beside it is taken when it comes alone" do
+    opened = { kind: "page_opened", card: 2, block: 1, client_event_id: cid }
+    done = ->(data) { { kind: "page_event", card: 2, block: 1, page_event: "done", data: data, client_event_id: cid } }
+    post_events([ opened, done.({ text: "è" * 600 }) ])
+    assert_response :unprocessable_entity, "600 letters are over 1 KB in bytes"
+    post_events([ opened, done.({ text: "è" * 500 }) ])
+    assert_response :success
+    # a body the server cannot read (the guard of the page keeps it away, sent here all the same): 400 as in production, never a 5xx, which would be sent for ever
+    deep = 120.times.reduce("1") { |inner, _| %({"a":#{inner}}) }
+    [ deep, '{"text":"a\\ud83d"}' ].each do |data|
+      raw = %({"events":[#{opened.merge(client_event_id: cid).to_json},{"kind":"page_event","card":2,"block":1,"page_event":"done","data":#{data},"client_event_id":"#{cid}"}]})
+      as_in_production { on(:web, "/topics/#{TOPIC}/lesson/events", method: :post, headers: OFFICIAL.merge(JSON_HEADERS), params: raw, remote_addr: EDGE) }
+      assert_response :bad_request, data.first(40)
+    end
+    assert_equal %w[page_opened page_event], LessonEvent.order(:id).pluck(:kind)
   end
 
   test "no read model of the skill states names these kinds" do

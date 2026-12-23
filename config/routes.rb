@@ -123,6 +123,9 @@ Rails.application.routes.draw do
       # «I miei schemi» (D-372): the summary card of a topic (opens when the topic is done) and the list of the schemas.
       get "topics/:topic/schema" => "schemas#show", constraints: topic, as: :schema
       get "schemas" => "schemas#index", as: :schemas
+      # «Giochi» (D-429): the free pages of his lessons, the shelf and one of them in the whole window. The key of a page has a dot.
+      get "games" => "games#index", as: :games
+      get "games/:key" => "games#show", constraints: { key: /[a-z_]+\.[a-z0-9]+(-[a-z0-9]+)*/ }, as: :game
       # «Novità» (D-375): what is new for the student; the preview shows it and records no visit.
       get "novita" => "changelog#show", as: :changelog
       # The Italian translation of a language course opened (D-402): one informational app event; the preview answers and writes nothing.

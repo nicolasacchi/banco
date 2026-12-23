@@ -1,0 +1,18 @@
+{
+  "schema": "banco.page/1",
+  "key": "math.pages-lamps",
+  "subject": "math",
+  "title_it": "Le lampade",
+  "why_free_it": "Serve una scena che ricorda le lampade già accese, e i componenti della lezione non ricordano niente.",
+  "instructions_it": "Tocca il pulsante. Ogni volta si accende una lampada.",
+  "alt_it": "Una fila di lampade spente. Ogni volta che si tocca il pulsante si accende la lampada seguente.",
+  "fallback_it": "Le lampade non partono su questo dispositivo. Nella scheda trovi la figura ferma, con le lampade accese e quelle spente.",
+  "libs": [],
+  "bridge": 1,
+  "aspect": "4:3",
+  "min_height": 320,
+  "uses_seed": false,
+  "reduced_motion": "none",
+  "webgl": false,
+  "roles": []
+}

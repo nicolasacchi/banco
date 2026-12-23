@@ -1,5 +1,6 @@
 <%# The student's top bar (D-240, D-307): one compact row on every page. A page with its own bar (the lesson) hides it.
-    Full: the section name, «Commenta» and «Menu», which opens the dialog with the links. Sitting: the way out and «Commenta». %>
+    Full: the section name, «Commenta» and «Menu», which opens the dialog with the links. Sitting: the way out and «Commenta».
+    Game (D-429): the way back to «Giochi», the title and «Commenta», thin, so that the frame has the rest of the window. %>
 <% mode = student_menu_mode %>
 <% if mode == :sitting %>
   <header class="topbar sitting">
@@ -7,6 +8,14 @@
       <a id="sitting-leave" class="topbar-leave" href="<%= spath("/today") %>" data-sitting-leave><%= ui_icon("back") %><span><%= t("student.menu.pause_to_today") %></span></a>
       <% unless preview? %><button type="button" class="comment-open" id="comment-open-menu" data-comment-open><%= comment_icon("comment") %><span><%= t("comments.button") %></span></button><% end %>
     </nav>
+  </header>
+<% elsif mode == :game %>
+  <header class="topbar game-bar">
+    <div class="topbar-in">
+      <a id="game-back" class="topbar-leave" href="<%= spath("/games") %>"><%= ui_icon("back") %><span><%= t("games.title") %></span></a>
+      <h1 class="topbar-title" id="game-title" lang="it"><%= @game.title_it %></h1>
+      <% unless preview? %><button type="button" class="comment-open" id="comment-open-menu" data-comment-open><%= comment_icon("comment") %><span><%= t("comments.button") %></span></button><% end %>
+    </div>
   </header>
 <% elsif mode == :full %>
   <% current = student_menu_current %>

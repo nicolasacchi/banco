@@ -1,0 +1,33 @@
+<%# One game (D-429): the free page starts at once in a frame that fills the window under the thin bar (shared/_student_menu, mode :game). The same
+    frame, bridge and watchdog as in the lesson (lesson/page_frame.js, wired by game_controller.js). After the first round a quiet line under the
+    frame offers the exercises of the topic. The preview gets no address for the events: it writes nothing. %>
+<% content_for :title, @game.title_it %>
+<main class="game-page" id="game-page" data-state="loading"
+      data-controller="game"
+      data-game-page-value="<%= @game.key %>"
+      data-game-view-value="<%= @game.view.to_json %>"
+      data-game-card-value="<%= @game.pin[:card] %>"
+      data-game-block-value="<%= @game.pin[:block] %>"
+      <% unless preview? %>data-game-events-url-value="<%= spath("/topics/#{@game.topic.key}/lesson/events") %>"<% end %>
+      data-game-reduce-motion-value="<%= Diagnosis::Preferences.lesson(acting_student)[:reduce_motion] %>">
+  <div class="game-stage" id="game-stage" data-game-target="stage">
+    <div class="game-wait" id="game-wait" data-game-target="wait"><%= ui_loading(t("games.loading")) %></div>
+    <div class="game-failed" id="game-failed" data-game-target="failed" role="alert" hidden>
+      <% if @game.view["poster"] %><img class="game-failed-picture" src="<%= @game.view["poster"] %>" alt="<%= @game.view["alt_it"] %>" lang="it"><% end %>
+      <p><strong><%= t("games.failed") %></strong></p>
+      <p lang="it"><%= @game.view["fallback_it"] %></p>
+      <div class="button-row">
+        <button type="button" class="button" id="game-again" data-action="game#start"><%= t("games.again") %></button>
+        <a class="button secondary" href="<%= spath("/games") %>"><%= t("games.back_to_games") %></a>
+      </div>
+    </div>
+    <noscript><p class="notice"><%= t("games.no_script") %></p></noscript>
+  </div>
+  <div aria-live="polite">
+    <div class="game-next" id="game-next" data-game-target="next" data-topic="<%= @practice.topic.key %>" hidden>
+      <p><%= @practice.topic.key == @game.topic.key ? t("games.next.same") : t("games.next.other", topic: topic_title(@practice.topic)) %></p>
+      <a class="button small" id="game-practice" href="<%= spath("/topics/#{@practice.topic.key}#{"/practice/#{@practice.skill}" if @practice.skill}") %>"><%= t("games.next.button") %></a>
+      <button type="button" class="button text small game-next-close" id="game-next-close" data-action="game#closeNext" aria-label="<%= t("games.next.close") %>"><%= ui_icon("close") %></button>
+    </div>
+  </div>
+</main>

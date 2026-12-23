@@ -71,17 +71,22 @@ module Pages
     # The bare specifiers a page may import for these libs.
     def specifiers(specs) = importmap(specs).keys
 
-    # Bytes the browser transfers for these libs, gzipped as the edge would (the card's "circa N KB").
+    # Bytes the browser transfers for these libs, gzipped as the edge would (the card's "circa N KB"). Compressing three takes a tenth of a second and
+    # a vendored file never changes: each size is kept in the process.
     def transfer_bytes(specs)
       urls = importmap(specs).values
       # three.module.js imports three.core.js: count every file of the library directory that the map reaches
       extra = specs.filter_map { |s| parse(s) }.reject { |p| p[:addon] }.flat_map { |p| files(p[:name], p[:version]).reject { |f| f.start_with?("addons/") || f == "LICENSE" }.map { |f| "/vendor/#{dir_name(p[:name], p[:version])}/#{f}" } }
-      (urls | extra).sum do |url|
-        _, _, rest = url.partition("/vendor/")
-        dir, _, file = rest.partition("/")
+      (urls | extra).sum { |url| gzipped_size(url) }
+    end
+
+    def gzipped_size(url)
+      @gzipped_sizes ||= {}
+      @gzipped_sizes[url] ||= begin
+        dir, _, file = url.delete_prefix("/vendor/").partition("/")
         name, version = dir.split("@", 2)
-        bytes = read(name, version, file) or next 0
-        Zlib.gzip(bytes).bytesize
+        bytes = read(name, version, file)
+        bytes ? Zlib.gzip(bytes).bytesize : 0
       end
     end
   end

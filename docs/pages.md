@@ -26,10 +26,32 @@ button). Page bytes are the source of truth: `BANCO_PAGES_DIR` (default `$BANCO_
 - **The self-test, before enabling:** `CONFIRM=1 bin/rails banco:pages_selftest`, then `/teacher/pages/selftest` in Chrome, Firefox, Safari on iPadOS or iOS and
   Chrome on Android: every "bloccato" row must hold in each of them.
 
+- **The Chrome that validates** needs WebGL 2, in software where there is no graphics card: `--use-angle=swiftshader --enable-unsafe-swiftshader`
+  (with `--disable-gpu-rasterization`, `docs/validation.md`) and never `--disable-gpu`. A page with `webgl: true` in a Chrome without it gets no verdict: the
+  validation is an `error` row that says so (before D-429 it was checked only in its fallback, and passed).
+
+## Kit 1.1 and games (D-429)
+
+A page of kit 1.1 may import `banco` (`bridge.mjs`), `banco/game` (`game.mjs`, the round of a game) and, when it declares `three@0.186.1`, `banco/stage`
+(`stage.mjs` with `shapes.mjs`: camera, light, shadow, movements, choosing by pointer and keyboard, labels). `Pages::Kit::MODULES` names them, the shell's import map
+holds the ones the version has and the page may use, and the scan (`Validation::PageChecks`) allows those of the newest kit. The stage brings three add-ons of the
+same tarball by itself. Signatures: `briefs/page.md`, «Games».
+
+- **Saved state.** `banco.save(object)` sends `{type: "save", data}` (at most 4 KB); the page around it keeps it on the device and gives it back as `saved` in `init`. Nothing goes to
+  the server. The kit joins saves closer than a second (6 seconds after 100 of them in 10 minutes), so the 300 messages in 10 minutes are never reached by saving.
+- **`fill`.** On the page «Giochi» the frame has the height of the window: `<html data-fill>`, and the page sends no `resize`. In a lesson the frame follows the content, down too.
+- **Validation with kit 1.1** adds two passes on the first full seed: the page starts from what the scripted session saved (`E-PAGE-SAVED`), and with `fill` at 1280 x 700 and
+  390 x 700 nothing scrolls sideways and no control is outside (`E-PAGE-FILL`; for a page with `"game": true` in its manifest not even below the edge). The session of a
+  game looks at the controls again every few actions, so it goes through the turns. `W-PAGE-DRAW`: more than 80 draw calls at rest;
+  `W-PAGE-SAVED`: a game that saved nothing, so its second start was not seen. The static checks refuse a manifest that hides what the page is (`E-PAGE-FLAGS`: three without
+  `webgl: true`, `createGame()` without `game: true`).
+- **A state of an older revision.** The kit takes from the saved world only the values of the same kind as the start values; when the first scene or turn throws with it, the game
+  starts again from the start value and reports an error (validation hears it as `E-PAGE-SAVED`). A history too long for 4 KB forgets its oldest questions first.
+
 ## New kit versions
 
-A released kit directory never changes (`lib/pages_kit/LOCK`, checked by `test/lib/pages_kit_test.rb`). A fix is `1.1`; then `bin/pages-kit-lock` and
-`bin/revalidate-pages --kit 1.1`. The pages app serves a revision only with a kit of one of its passed validations.
+A released kit directory never changes (`lib/pages_kit/LOCK`, checked by `test/lib/pages_kit_test.rb`). A fix is a new directory (`1.0`, `1.1`, next `1.2`) and
+`Pages::Kit::DEFAULT`; then `bin/pages-kit-lock` and `bin/revalidate-pages --kit 1.2`. The pages app serves a revision only with a kit of one of its passed validations.
 
 ## Three.js is vendored once
 

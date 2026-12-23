@@ -31,7 +31,7 @@ class GuestReadOnlyTest < ActionDispatch::IntegrationTest
       spec = route.path.spec.to_s.sub("(.:format)", "")
       next unless spec == "/teacher" || spec.start_with?("/teacher/")
 
-      values = spec.start_with?("/teacher/refs/") ? @values.merge(key: "math.number") : spec.start_with?("/teacher/students/") ? @values.merge(key: "student") : @values
+      values = spec.start_with?("/teacher/refs/", "/teacher/preview/games/") ? @values.merge(key: "math.number") : spec.start_with?("/teacher/students/") ? @values.merge(key: "student") : @values
       path = spec.gsub(/:(\w+)/) { values.fetch(Regexp.last_match(1).to_sym) { flunk "no sample value for :#{Regexp.last_match(1)} in #{spec}" }.to_s }
       [ route.verb, path ]
     end

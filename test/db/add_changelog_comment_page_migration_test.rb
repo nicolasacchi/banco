@@ -1,6 +1,7 @@
 require "test_helper"
 require "tmpdir"
 require Rails.root.join("db/migrate/20261119153000_add_changelog_comment_page")
+require Rails.root.join("db/migrate/20261223170000_add_game_comment_pages")
 
 # D-375: `changelog` is a page kind of a comment («Novità», /novita). SQLite cannot change a CHECK in place, so the migration rebuilds comments. This runs
 # it on a scratch database made from db/structure.sql with the old CHECK and a few rows, inside a transaction like the real migrator, and proves
@@ -13,7 +14,8 @@ class AddChangelogCommentPageMigrationTest < ActiveSupport::TestCase
     ActiveRecord::Migration.verbose = false
     @dir = Dir.mktmpdir("changelog-comment-migration")
     @conn = ActiveRecord::ConnectionAdapters::SQLite3Adapter.new(adapter: "sqlite3", database: File.join(@dir, "scratch.sqlite3"))
-    structure = File.read(Rails.root.join("db/structure.sql"))
+    # db/structure.sql is after AddGameCommentPages (D-429), which added page kinds to the CHECK this migration made
+    structure = File.read(Rails.root.join("db/structure.sql")).sub(AddGameCommentPages::KIND_NEW, AddGameCommentPages::KIND_OLD)
     assert_includes structure, M::KIND_NEW, "db/structure.sql has the new CHECK"
     @conn.raw_connection.execute_batch(structure.sub(M::KIND_NEW, M::KIND_OLD))
     @conn.execute("PRAGMA foreign_keys = ON")

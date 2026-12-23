@@ -1,0 +1,86 @@
+/*
+ * «Giochi» (D-429): the shelf of the games and one game in the whole window. Only tokens and the subject's colour; lengths in rem, so the seven text
+ * sizes scale it. The picture is the thing: it stands on a board that runs along the whole row, with its label under the edge of the board.
+ */
+body.student:has(.games-page) { --page-w: 60rem; }
+.games-page { --gap: var(--space-5); }
+.games-intro { margin-bottom: var(--space-5); }
+.games-shelf {
+  list-style: none; margin: 0; padding: 0 calc(var(--gap) / 2); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: var(--space-6) var(--gap); overflow-x: clip;
+}
+.game-card { position: relative; min-width: 0; display: flex; flex-direction: column; }
+
+/* The miniature: a window with a soft light from above and its shadow on the board. */
+.game-picture {
+  position: relative; z-index: 1; margin: 0 var(--space-2); aspect-ratio: 16 / 10; display: grid; place-items: center; overflow: hidden;
+  border-radius: var(--radius-l) var(--radius-l) var(--radius-s) var(--radius-s); background: color-mix(in srgb, var(--subject, var(--soft-primary)) 70%, var(--surface));
+  box-shadow: 0 0.5rem 0.6rem -0.35rem rgba(var(--shadow-rgb), 0.45), 0 1.2rem 1.8rem -1rem rgba(var(--shadow-rgb), 0.5);
+  transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+}
+.game-picture::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent), inset 0 0.15rem 0 rgba(255, 255, 255, 0.35);
+}
+.game-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.game-picture > .ic { width: 4rem; height: 4rem; }
+
+/* The board: its lit top, where the pictures stand, and its front edge. It runs into the gaps, so the boards of a row are one; after the last game it
+   goes on to the end of the row. */
+.game-label { position: relative; padding: 0 var(--space-2); }
+.game-label::before {
+  content: ""; display: block; height: 1rem; margin: -0.35rem calc(var(--gap) / -2 - var(--space-2)) var(--space-3);
+  background: linear-gradient(color-mix(in srgb, var(--line) 12%, var(--surface)), color-mix(in srgb, var(--line) 26%, var(--surface)) 45%, color-mix(in srgb, var(--line) 48%, var(--surface)) 45% 100%);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, var(--surface)); box-shadow: 0 0.7rem 0.8rem -0.5rem rgba(var(--shadow-rgb), 0.4);
+}
+.game-card:last-child .game-label::before { margin-right: -100vw; }
+.game-name { margin: 0; font-size: var(--text-h2); line-height: var(--leading-tight); overflow-wrap: break-word; }
+.game-link { text-decoration: none; }
+.game-link::after { content: ""; position: absolute; inset: 0; z-index: 2; }
+.game-card:has(.game-link:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-l); }
+.game-link:focus-visible { outline: none; }
+.game-subject { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) 0; font-size: var(--text-s); font-weight: 700; color: var(--muted); }
+.game-subject .ic {
+  flex: none; width: 1.1rem; height: 1.1rem; padding: 0.25rem; box-sizing: content-box; border-radius: var(--radius-s); color: var(--text);
+  background: var(--subject, var(--soft-primary));
+}
+.game-line { margin: 0 0 var(--space-2); max-width: 24rem; }
+@media (hover: hover) {
+  .game-card:hover .game-picture { transform: translateY(-0.3rem); box-shadow: 0 0.9rem 0.8rem -0.5rem rgba(var(--shadow-rgb), 0.35), 0 1.6rem 2rem -1rem rgba(var(--shadow-rgb), 0.5); }
+  .game-card:hover .game-link { text-decoration: underline; text-underline-offset: 0.2em; }
+}
+/* The pictures are drawn on the cream theme: in the dark they are a little dimmer, so that they do not shine in the room. */
+@media not print { [data-theme="dark"] .game-picture img { filter: brightness(0.86); } }
+
+.today #today-games.optional { margin-top: var(--space-4); }
+
+/* One game: the bar, then the frame, then (after a round) the line with the exercises. The frame takes what is left of the window. */
+body.student:has(.game-page) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+body.student:has(.game-page) > :not(.game-page) { flex: none; }
+.game-bar .topbar-in { flex-wrap: nowrap; justify-content: space-between; gap: var(--space-4); max-width: none; padding-block: var(--space-1); }
+.game-bar .topbar-leave { flex: none; }
+.game-bar .topbar-title { display: block; margin: 0; text-align: center; line-height: var(--leading-tight); white-space: normal; overflow-wrap: break-word; }
+/* «Commenta» is quiet here: the game is the thing to look at. */
+.game-bar .comment-open { background: transparent; border-color: transparent; color: var(--text); }
+.game-bar .comment-open:hover { background: var(--soft-primary); }
+.game-page { flex: 1 0 auto; display: flex; flex-direction: column; }
+.game-stage { position: relative; flex: 1 1 15rem; min-height: 15rem; display: flex; flex-direction: column; }
+.game-stage iframe.free-page { flex: 1 1 0; display: block; width: 100%; min-height: 0; border: 0; background: var(--bg); color-scheme: normal; }
+.game-wait:not([hidden]) { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; background: var(--bg); }
+.game-failed { box-sizing: border-box; width: 100%; max-width: 40rem; margin: auto; padding: var(--space-5) var(--space-4); }
+.game-failed-picture { display: block; width: 100%; max-height: 16rem; object-fit: contain; margin-bottom: var(--space-4); border-radius: var(--radius-m); }
+.game-next:not([hidden]) {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4);
+  border-top: var(--border-soft); background: var(--surface);
+}
+.game-next p { margin: 0; }
+.game-next .button { flex: none; width: auto; margin: 0; }
+.game-next-close { min-width: var(--tap); padding-inline: var(--space-2); }
+.game-next-close .ic { margin: 0; }
+@media (max-width: 34rem) {
+  .game-bar .topbar-in { gap: var(--space-2); padding-inline: var(--space-2); }
+  /* The word «Commenta» stays for a screen reader: the title needs the room. */
+  .game-bar .comment-open span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .game-next p { flex: 1 0 100%; text-align: center; }
+}
+@media (forced-colors: active) { .game-picture, .game-label::before { border: 1px solid CanvasText; } }

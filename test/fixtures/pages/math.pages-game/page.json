@@ -1,0 +1,19 @@
+{
+  "schema": "banco.page/1",
+  "key": "math.pages-game",
+  "subject": "math",
+  "game": true,
+  "title_it": "Le torte a fette",
+  "why_free_it": "Lo studente sceglie una torta in una scena 3D e conta le fette che restano. Le torte trovate restano sulla mensola la volta dopo. I componenti della lezione non hanno oggetti da toccare.",
+  "instructions_it": "Leggi la frazione. Poi tocca la torta giusta.",
+  "alt_it": "Un tavolo con tre torte. A ogni torta manca qualche fetta. Si sceglie la torta che corrisponde a una frazione.",
+  "fallback_it": "Qui la scena in 3D non si vede. Pensa a una torta tagliata in 4 fette uguali: se ne restano 3, resta 3/4 della torta. Sotto c'è il numero delle fette in tutto, sopra quello delle fette che restano.",
+  "libs": ["three@0.186.1"],
+  "bridge": 1,
+  "aspect": "4:3",
+  "min_height": 480,
+  "uses_seed": true,
+  "reduced_motion": "static",
+  "webgl": true,
+  "roles": []
+}

@@ -131,6 +131,7 @@ module Comments
       when "practice" then practice_place(parsed)
       when "sitting", "results" then run_place(parsed)
       when "subject" then subject_place(parsed)
+      when "game" then game_place(parsed)
       else
         allow_refs!
         {}
@@ -192,6 +193,13 @@ module Comments
       allow_refs!
       view = @view.subject(parsed.subject_key) or raise Invalid, "page_path"
       { subject: view.subject }
+    end
+
+    # A game (D-429) is a page of the topic whose lesson pins it.
+    def game_place(parsed)
+      allow_refs!
+      game = Course::Games.new(@view).find(parsed.page) or raise Invalid, "page_path"
+      { subject: game.subject_view.subject, topic_revision: game.topic.topic_revision }
     end
 
     # card:N in the anchor, the card of a lesson/2.

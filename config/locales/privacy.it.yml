@@ -11,7 +11,7 @@ it:
       privacy: "Privacy"
   privacy:
     title: "Privacy: come usiamo i tuoi dati"
-    version: "Versione del 18 novembre 2026"
+    version: "Versione del 23 dicembre 2026"
     intro: "Questa pagina dice, con parole semplici, quali dati di banco raccogliamo, perché li usiamo e che diritti hai. È l'informativa prevista dall'articolo 13 del regolamento europeo sulla protezione dei dati (GDPR)."
     settings_links:
       account: "Account e password"
@@ -111,6 +111,7 @@ it:
         - "Il cookie di sessione di banco."
         - "Il cookie del dispositivo: segna che questo dispositivo è di chi studia."
         - "Le risposte che scrivi restano nel browser finché non sono state inviate; poi vengono tolte."
+        - "I giochi ricordano nel browser quello che hai già trovato o costruito. Resta su questo dispositivo e non arriva a banco."
     see_account: "Per l'accesso e la password:"
     account_link: "Account e password"
   account:

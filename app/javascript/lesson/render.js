@@ -7,7 +7,7 @@
 //             schema (D-372: only the summary card, drawn with no cover, bar, map or end box; nothing is recorded as seen) }
 //   urls    { check, events, solution, questions, practice, preferences, settings, topics }: the page's own addresses, which in the
 //           teacher's preview carry /teacher/preview (D-309); topics is the front of a topic page ("/topics" when absent)
-import { newId } from "items/outbox"
+import { csrf, makeEventQueue, pageEvent, postJson } from "lesson/events"
 import { applyTheme } from "lesson/theme"
 import { button, clear, el, icon } from "lesson/dom"
 import { cardToggle, iconOf, renderCard, rolesUsed } from "lesson/cards"
@@ -22,19 +22,6 @@ import { speak } from "lesson/speech"
 import { hasVoice, setPreferences, preferences } from "lesson/speech_device"
 import { canPlayClips } from "lesson/speech_state"
 import { bindEscape } from "lesson/speech_ui"
-
-const csrf = () => document.querySelector("meta[name=csrf-token]")?.content || ""
-
-async function postJson(url, body) {
-  const response = await fetch(url, {
-    method: "POST", redirect: "manual", credentials: "same-origin",
-    headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRF-Token": csrf() },
-    body: JSON.stringify(body ?? {})
-  })
-  if (!(response.headers.get("content-type") || "").includes("json")) return null
-  if (response.status !== 200 && response.status !== 422) return null
-  return response.json()
-}
 
 // The wave 2 types a lesson draws, loaded before the first card is (a type of a wave 2 family is a module of its own, loaded on demand).
 export function typesOf(body) {
@@ -577,8 +564,7 @@ export function renderLesson(root, body, config) {
 
   // ---- events: a card seen for 3 seconds ----
   let seenTimer = null
-  const pending = []
-  let flushTimer = null
+  const events = makeEventQueue({ url: config.urls?.events })
   function scheduleSeen(n) {
     clearTimeout(seenTimer)
     if (config.mode !== "student" || ctx.safe || schema) return
@@ -586,32 +572,14 @@ export function renderLesson(root, body, config) {
       seen.add(n)
       refreshChrome()
       if (n === 0) return
-      pending.push({ kind: "card_seen", card: n, client_event_id: newId() })
-      clearTimeout(flushTimer)
-      flushTimer = setTimeout(flush, 800)
+      events.push({ kind: "card_seen", card: n })
     }, config.seenAfterMs ?? 3000)
   }
   // A free page's events (D-290): page_opened, page_event, page_failed. Recorded for the student, never for a skill state; the teacher's
   // preview posts nothing.
   ctx.pageEvent = (kind, detail) => {
     if (config.mode !== "student" || ctx.safe || !detail.card) return
-    const event = { kind, card: detail.card, block: detail.block, client_event_id: newId() }
-    if (detail.limit) event.limit = detail.limit
-    if (detail.kind) event.page_event = detail.kind
-    if (detail.data) event.data = detail.data
-    pending.push(event)
-    clearTimeout(flushTimer)
-    flushTimer = setTimeout(flush, 800)
-  }
-  async function flush() {
-    if (pending.length === 0 || !config.urls?.events) return
-    const batch = pending.splice(0, 20)
-    try {
-      const reply = await postJson(config.urls.events, { events: batch })
-      if (!reply) pending.unshift(...batch)
-    } catch (_error) {
-      pending.unshift(...batch)
-    }
+    events.push(pageEvent(kind, detail))
   }
 
   // ---- keys ----
@@ -689,7 +657,7 @@ export function renderLesson(root, body, config) {
       printQuery?.removeEventListener?.("change", onPrintChange)
       observer?.disconnect()
       clearTimeout(seenTimer)
-      clearTimeout(flushTimer)
+      events.stop()
       for (const api of trackers) api.destroy?.()
       clear(root)
     }

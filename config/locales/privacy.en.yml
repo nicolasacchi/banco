@@ -9,7 +9,7 @@ en:
       privacy: "Privacy"
   privacy:
     title: "Privacy: how we use your data"
-    version: "Version of 18 November 2026"
+    version: "Version of 23 December 2026"
     intro: "This page says, in plain words, which data banco collects, why we use it and what rights you have. It is the notice required by article 13 of the European data protection regulation (GDPR)."
     settings_links:
       account: "Account and password"
@@ -109,6 +109,7 @@ en:
         - "banco's session cookie."
         - "The device cookie: it marks this device as belonging to the person who studies."
         - "The answers you write stay in the browser until they are sent; then they are removed."
+        - "The games remember in the browser what you have already found or built. It stays on this device and does not reach banco."
     see_account: "For signing in and the password:"
     account_link: "Account and password"
   account:

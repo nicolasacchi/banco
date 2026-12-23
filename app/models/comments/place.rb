@@ -10,7 +10,7 @@ module Comments
     def page = @page ||= Pages.parse(comment.page_path)
     def kind = comment.page_kind
     def anchor_segments = comment.anchor.to_s.split("/")
-    def topic_key = page&.topic
+    def topic_key = page&.topic || (comment.topic_revision&.lesson&.key if kind == "game")
     def subject_key = comment.subject&.key
     def item_revision = comment.item_revision
     def lesson_revision = comment.lesson_revision
@@ -39,7 +39,7 @@ module Comments
       return nil unless key
 
       case kind
-      when "lesson", "topic", "schema" then topic_key && "/teacher/subjects/#{key}/topics/#{topic_key}"
+      when "lesson", "topic", "schema", "game" then topic_key && "/teacher/subjects/#{key}/topics/#{topic_key}"
       when "practice" then item_revision ? "/teacher/items/#{item_revision.id}" : "/teacher/subjects/#{key}/practice"
       when "sitting", "results" then item_revision ? "/teacher/items/#{item_revision.id}" : "/teacher/subjects/#{key}/test"
       when "subject" then "/teacher/subjects/#{key}/course"

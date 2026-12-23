@@ -208,6 +208,15 @@ class EnglishWalkTest < ApplicationSystemTestCase
       check_page "A summary, closed"
     end
 
+    # «Games» (D-429) with no game: one kind sentence, and no entry in the menu. The shelf and a game in English: test/system/games_test.rb.
+    section("Games, none") do
+      visit "/games"
+      assert_selector "h1", text: en("games.title")
+      assert_selector "#games-empty", text: en("games.empty")
+      assert_no_selector "#menu-games", visible: :all
+      check_page "Games, none"
+    end
+
     section("My summaries and a summary, open") do
       @clock = Diagnosis::FakeClock.new(Time.current - 20.days)
       play_topic!(@topic_revision, SKILL, 3) # three right answers on three days: the topic is done

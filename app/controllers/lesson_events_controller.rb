@@ -44,12 +44,17 @@ class LessonEventsController < ApplicationController
   end
 
   # What a free page event carries (D-290): the block of the card, for page_event the kind the page named (no outcome) and at most
-  # 1 KB of its data, for page_failed the limit that tripped. Anything else is refused.
+  # 1 KB of its data, for page_failed the limit that tripped; `from` when it was open on «Giochi» and not in the lesson (D-429). Anything else is refused.
   def page_payload(event, kind)
     block = event["block"]
     return nil unless block.is_a?(Integer) && block.between?(1, 8)
 
     payload = { "block" => block }
+    if event.key?("from")
+      return nil unless LessonEvent::PAGE_FROM.include?(event["from"])
+
+      payload["from"] = event["from"]
+    end
     case kind
     when "page_event"
       return nil unless LessonEvent::PAGE_EVENT_KINDS.include?(event["page_event"].to_s)
@@ -68,9 +73,10 @@ class LessonEventsController < ApplicationController
 
   def write(revision, event)
     return if LessonEvent.exists?(student: acting_student, client_event_id: event[:client_event_id])
-    # one card_seen or page_opened per card per window; the other page events are all kept (the page's own doings, capped by the bridge)
+    # one card_seen or page_opened per card per window (a page opened in the lesson and on «Giochi» is two openings); the other page events are all kept (the page's own doings, capped by the bridge)
     if %w[card_seen page_opened].include?(event[:kind]) &&
-       LessonEvent.where(student: acting_student, lesson_revision: revision, kind: event[:kind], card: event[:card]).where("at > ?", LessonEvent::SEEN_WINDOW.ago).exists?
+       LessonEvent.where(student: acting_student, lesson_revision: revision, kind: event[:kind], card: event[:card]).where("at > ?", LessonEvent::SEEN_WINDOW.ago)
+                  .any? { |seen| seen.payload["from"] == event[:payload]["from"] }
       return
     end
 

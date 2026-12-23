@@ -232,6 +232,7 @@ validation:
   E-PAGE-CSS: { stage: ruby, severity: error, description: "style.css has an @import or a url() that is not a file of the bundle." }
   E-PAGE-API: { stage: ruby, severity: error, description: "The page code uses a global, a property, a call or a string the page rules refuse (window.parent, fetch, Date, innerHTML, an absolute URL, createElement of an iframe ...), or called a stubbed API in Chrome." }
   E-PAGE-IMPORT: { stage: ruby, severity: error, description: "A page module imports something other than a relative file of the bundle, banco, or a declared library, or uses import()." }
+  E-PAGE-FLAGS: { stage: ruby, severity: error, description: "The manifest hides what the page is: three in libs without `webgl: true`, or a call of createGame() without `game: true`. The two flags decide what Chrome checks." }
   E-PAGE-HYGIENE: { stage: ruby, severity: error, description: "A text file of a page carries one of the private hygiene terms." }
   W-PAGE-KEY: { stage: ruby, severity: warning, description: "A string of the page equals a key text of the topic's pinned practice instances or a final of the lesson's try exercises." }
   W-PAGE-REPEAT: { stage: ruby, severity: warning, description: "The caption of a page block and the page's instructions_it say nearly the same thing: the student reads it twice. Say it once, or make the caption about the idea and the instructions about the action." }
@@ -247,6 +248,10 @@ validation:
   W-PAGE-LONGTASK: { stage: chrome, severity: warning, description: "A task over 200 ms after ready." }
   W-PAGE-FPS: { stage: chrome, severity: warning, description: "Under 30 frames per second at 4x throttling while animating." }
   W-PAGE-IDLE-LOOP: { stage: chrome, severity: warning, description: "Frames were still rendered 2 seconds after the last interaction." }
+  E-PAGE-SAVED: { stage: chrome, severity: error, description: "The page does not start again, or reports an error, when it finds what it saved in the scripted session (`saved` of banco.init())." }
+  E-PAGE-FILL: { stage: chrome, severity: error, description: "With `fill` (the page «Giochi», 1280 x 700 and 390 x 700) the page scrolls sideways or a control is outside the window; for a game (`game: true`) also below its edge." }
+  W-PAGE-SAVED: { stage: chrome, severity: warning, description: "A game saved nothing in the scripted session, so nobody has seen it start again from what it saves." }
+  W-PAGE-DRAW: { stage: chrome, severity: warning, description: "The scene of a game takes more than 80 draw calls at rest: merge what does not move (model), instance what repeats (many)." }
   E-PAGE-MEMORY: { stage: chrome, severity: error, description: "The page's JavaScript heap passed 150 MB." }
   E-LESSON-FREEPAGE: { stage: ruby, severity: error, description: "A page block pins a page revision that does not exist, has not passed validation, belongs to another subject, is a fourth page in a lesson (at most 2), or sits in a core card." }
   # Grading proposals (the evening loop).

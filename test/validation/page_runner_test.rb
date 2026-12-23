@@ -19,9 +19,9 @@ class PageRunnerTest < ActiveSupport::TestCase
   end
 
   # seeds: nil runs all eight; a test of one misbehaviour runs seed 0 (it takes the whole list of steps)
-  def run_page(files, scan: true, seeds: [ 0 ])
+  def run_page(files, scan: true, seeds: [ 0 ], kit: Pages::Kit::DEFAULT)
     revision = store_page!(files, scan: scan)
-    Validation::ChromeRunner.session(wait: 900) { |session| Validation::PageRunner.new(session, revision: revision, kit: "1.0", seeds: seeds).call }
+    Validation::ChromeRunner.session(wait: 900) { |session| Validation::PageRunner.new(session, revision: revision, kit: kit, seeds: seeds).call }
   end
 
   def codes(result) = result.errors.map { |e| e["code"] }.uniq
@@ -113,5 +113,126 @@ class PageRunnerTest < ActiveSupport::TestCase
   test "a frame that grows once, late, is not motion" do
     result = run_page(page_files { |f| f["main.mjs"] = LATE_GROWTH }, scan: false)
     assert_not_includes codes(result), "E-PAGE-MOTION"
+  end
+
+  # ---- kit 1.1 (D-429) ------------------------------------------------------------------------------------------------------------
+
+  test "the game of the brief passes with WebGL 2 on, starts again from what it saved, and fits a window" do
+    result = run_page(page_files("math.pages-game"))
+    assert_equal [], result.errors
+    assert_equal true, result.webgl2
+    kinds = result.shots.group_by { |s| s["kind"] }
+    assert_equal [ [ 1280, 700 ], [ 390, 700 ] ], kinds["fill"].map { |s| s.values_at("width", "height") }
+    assert_equal 1, kinds["saved"].size, "the session went through a turn and the page saved"
+    assert_not_equal kinds["ready"].first["sha256"], kinds["saved"].first["sha256"], "it goes on where he was"
+    assert_not_includes result.warnings.map { |w| w["code"] }, "W-PAGE-IDLE-LOOP"
+  end
+
+  test "a page with webgl gets no verdict in a Chrome without WebGL 2" do
+    blind = Class.new(Validation::PageRunner) do
+      def audit(page, what, arg = nil) = what == "webgl2" ? { "available" => false } : super
+    end
+    revision = store_page!(page_files("math.pages-game"))
+    error = assert_raises(Validation::ChromeRunner::Unavailable) do
+      Validation::ChromeRunner.session(wait: 900) { |session| blind.new(session, revision: revision, kit: Pages::Kit::DEFAULT, seeds: [ 0 ]).call }
+    end
+    assert_match(/WebGL 2 is not available/, error.message)
+  end
+
+  test "a good page that does not say how it fits its window gets no verdict" do
+    deaf = Class.new(Validation::PageRunner) do
+      def audit(page, what, arg = nil) = what == "fill" ? { "timeout" => true } : super
+    end
+    revision = store_page!(page_files)
+    error = assert_raises(Validation::ChromeRunner::Timeout) do
+      Validation::ChromeRunner.session(wait: 900) { |session| deaf.new(session, revision: revision, kit: Pages::Kit::DEFAULT, seeds: [ 0 ]).call }
+    end
+    assert_match(/how it fits its window/, error.message)
+  end
+
+  # What only a real scene shows: an object with several materials goes away, a drag over the horizon still gives a point, a stage is disposed of while its
+  # context is lost.
+  HARD_ON_THE_STAGE = <<~JS
+    import { banco } from "banco"
+    import { BoxGeometry, Mesh, MeshBasicMaterial } from "three"
+    import { box, createStage, mesh } from "banco/stage"
+    await banco.init()
+    if (!banco.webgl2()) banco.fallback()
+    else {
+      const host = document.createElement("div")
+      host.style.cssText = "position:relative;height:320px"
+      document.getElementById("app").append(host)
+      const stage = createStage(host, { label: "Un cubo", view: { pitch: 0.1 } })
+      const many = Array.from({ length: 6 }, () => new MeshBasicMaterial())
+      stage.remove(stage.add(new Mesh(new BoxGeometry(), many)))
+      const cube = stage.add(mesh(box(1, 1, 1), "red"))
+      const phases = []
+      stage.targets([{ object: cube, name: "Cubo", drag: (point, phase) => phases.push(phase, point.x, point.z) }])
+      await stage.wait(100)
+      await stage.wait(100)
+      const canvas = stage.canvas
+      canvas.setPointerCapture = () => {}
+      const r = canvas.getBoundingClientRect()
+      const ring = host.querySelector(".g-target").getBoundingClientRect()
+      const at = [ring.x + ring.width / 2, ring.y + ring.height / 2]
+      const send = (type, x, y) => canvas.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: "mouse", clientX: x, clientY: y, bubbles: true }))
+      send("pointerdown", ...at)
+      send("pointermove", at[0], r.y + 2)
+      send("pointerup", at[0], r.y + 2)
+      if (phases.filter((x) => typeof x === "string").join() !== "start,move,end" || !phases.every((x) => typeof x === "string" || Number.isFinite(x))) throw new Error(`drag: ${phases}`)
+      stage.renderer.getContext().getExtension("WEBGL_lose_context").loseContext()
+      await new Promise((resolve) => canvas.addEventListener("webglcontextlost", resolve))
+      stage.dispose()
+      stage.wake()
+      banco.ready()
+    }
+  JS
+
+  test "several materials, a drag over the horizon and a stage disposed of without its context are no error" do
+    files = page_files("math.pages-game") do |f|
+      f["main.mjs"] = HARD_ON_THE_STAGE
+      f["page.json"] = JSON.generate(JSON.parse(f["page.json"]).except("game"))
+    end
+    assert_equal [], run_page(files, seeds: [ 2 ]).errors # a seed that looks at ready, errors and network only
+  end
+
+  RETURNS_BADLY = <<~JS
+    import { banco } from "banco"
+    const { saved } = await banco.init()
+    const go = document.createElement("button")
+    go.textContent = saved ? saved.list[3].name : "Salva"
+    go.addEventListener("click", () => banco.save({ list: [] }))
+    document.getElementById("app").append(go)
+    banco.ready()
+  JS
+
+  test "a page that fails when it finds what it saved is E-PAGE-SAVED" do
+    result = run_page(page_files { |f| f["main.mjs"] = RETURNS_BADLY })
+    assert_equal [ "E-PAGE-SAVED" ], codes(result)
+  end
+
+  LOW = <<~JS
+    import { banco } from "banco"
+    const { fill } = await banco.init()
+    const go = document.createElement("button")
+    go.textContent = "In fondo"
+    go.style.marginTop = fill ? "900px" : "0"
+    const wide = document.createElement("p")
+    wide.textContent = "Una riga larga"
+    if (WIDE && fill) wide.style.width = "1400px"
+    document.getElementById("app").append(go, wide)
+    banco.ready()
+  JS
+
+  test "with fill a page may be long but not wide, and a game must fit" do
+    page = ->(wide:, game:) do
+      run_page(page_files do |f|
+        f["main.mjs"] = LOW.sub("WIDE", wide.to_s)
+        f["page.json"] = JSON.generate(JSON.parse(f["page.json"]).merge("game" => game))
+      end)
+    end
+    assert_equal [], codes(page.call(wide: false, game: false))
+    assert_equal [ "E-PAGE-FILL" ], codes(page.call(wide: true, game: false))
+    assert_equal [ "E-PAGE-FILL" ], codes(page.call(wide: false, game: true))
   end
 end

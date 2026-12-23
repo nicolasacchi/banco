@@ -96,8 +96,8 @@ module Validation
       Digest::SHA256.hexdigest((PAGE_FILES.map { |n| file(n) } + [ JSON.generate(Rules.get(:page, :validate)) ]).join("\n"))
     end
 
-    def page_host_url(token, seed:, kit:, reduced: false, theme: "cream", nowebgl: false, width: nil)
-      query = { seed: seed, kit: kit, reduced: reduced ? 1 : 0, theme: theme, nowebgl: nowebgl ? 1 : 0 }
+    def page_host_url(token, seed:, kit:, reduced: false, theme: "cream", nowebgl: false, fill: false, width: nil)
+      query = { seed: seed, kit: kit, reduced: reduced ? 1 : 0, theme: theme, nowebgl: nowebgl ? 1 : 0, fill: fill ? 1 : 0 }
       query[:width] = width if width
       "#{base_url}/h/#{token}/page-host.html?#{query.to_query}"
     end

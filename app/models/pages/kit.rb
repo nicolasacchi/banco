@@ -7,7 +7,10 @@ module Pages
     LOCK = ROOT.join("LOCK")
     VERSION = /\A\d+\.\d+\z/
     FILE = %r{\A[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)?\z}
-    DEFAULT = "1.0"
+    DEFAULT = "1.1"
+    # What a page imports by name: the file of the kit and the library it needs (declared by the page). A version has the modules whose file it holds.
+    MODULES = { "banco" => { file: "bridge.mjs" }, "banco/game" => { file: "game.mjs" }, "banco/stage" => { file: "stage.mjs", lib: "three@0.186.1" } }.freeze
+    STAGE_ADDONS = %w[environments/RoomEnvironment.js geometries/RoundedBoxGeometry.js utils/BufferGeometryUtils.js].map { |a| "three-addons@0.186.1:#{a}" }.freeze
 
     module_function
 
@@ -28,6 +31,19 @@ module Pages
       return nil unless file.to_s.match?(FILE) && files(version).include?(file)
 
       File.binread(ROOT.join(version.to_s, file))
+    end
+
+    # The import map entries of a version for a page with these libs. The stage brings the add-ons it is made of.
+    def importmap(version, libs)
+      names = module_names(version, libs)
+      map = names.to_h { |name| [ name, "/kit/banco-page@#{version}/#{MODULES.dig(name, :file)}" ] }
+      names.include?("banco/stage") ? map.merge(Libs.importmap(STAGE_ADDONS)) : map
+    end
+
+    # The modules of a version that a page with these libs may import.
+    def module_names(version, libs)
+      held = files(version)
+      MODULES.select { |_, m| held.include?(m[:file]) && (m[:lib].nil? || libs.include?(m[:lib])) }.keys
     end
 
     def lock_lines

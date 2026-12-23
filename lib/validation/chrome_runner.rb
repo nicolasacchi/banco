@@ -42,7 +42,11 @@ module Validation
 
     FLAGS = {
       "headless" => nil,
-      "disable-gpu" => nil,
+      # WebGL 2 in software for the free pages (D-429): without a graphics card Chrome gives it only when asked by name, and never with disable-gpu.
+      # The pages themselves are drawn without the card, as in the sidecar (docs/validation.md).
+      "use-angle" => "swiftshader",
+      "enable-unsafe-swiftshader" => nil,
+      "disable-gpu-rasterization" => nil,
       "hide-scrollbars" => nil,
       "mute-audio" => nil,
       "no-first-run" => nil,

@@ -4,7 +4,8 @@ module Comments
   module Pages
     TOPIC = /(?:ripasso|ponte|lezione|extra)\.[a-z_]+\.[a-z0-9]+(?:-[a-z0-9]+)*/
     SKILL = /[a-z_]+\.[a-z0-9]+(?:-[a-z0-9]+)*/
-    Page = Data.define(:kind, :topic, :skill, :run_id, :subject_key)
+    PAGE = /[a-z_]+\.[a-z0-9]+(?:-[a-z0-9]+)*/
+    Page = Data.define(:kind, :topic, :skill, :run_id, :subject_key, :page)
 
     PATTERNS = [
       [ %r{\A/today\z}, "today" ], [ %r{\A/subjects\z}, "subjects" ], [ %r{\A/settings\z}, "settings" ],
@@ -12,6 +13,9 @@ module Comments
       [ %r{\A/civics\z}, "civics" ],
       # «I miei schemi» (D-372): the list and the schema of a topic.
       [ %r{\A/schemas\z}, "schemas" ],
+      # «Giochi» (D-429): the shelf and a game.
+      [ %r{\A/games\z}, "games" ],
+      [ %r{\A/games/(?<page>#{PAGE})\z}, "game" ],
       # «Novità» (D-375).
       [ %r{\A/novita\z}, "changelog" ],
       # The student's own 404 (D-361): the box on that page names the address it could not open after the prefix, so the teacher
@@ -36,7 +40,7 @@ module Comments
         m = pattern.match(path) or next
         names = m.names
         pick = ->(name) { names.include?(name) ? m[name] : nil }
-        return Page.new(kind: kind, topic: pick.("topic"), skill: pick.("skill"), run_id: pick.("run_id")&.to_i, subject_key: pick.("subject_key"))
+        return Page.new(kind: kind, topic: pick.("topic"), skill: pick.("skill"), run_id: pick.("run_id")&.to_i, subject_key: pick.("subject_key"), page: pick.("page"))
       end
       nil
     end

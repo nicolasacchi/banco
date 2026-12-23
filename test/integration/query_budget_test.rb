@@ -1,20 +1,21 @@
 require "test_helper"
 require_relative "../support/multi_user"
 require_relative "../support/public_api_tokens"
-require_relative "../support/student_course_world"
+require_relative "../support/games_world"
 require_relative "../support/finished_run"
 
 # D-428: the pages read the ledger in sets. The ledger only grows (every correction is a new revision with a new approval), so a page whose number of
 # queries follows the number of topic revisions, approvals, exercises, tries or comments becomes slower every week. Here the same page is opened in a
 # small course and in the same course after everything in it has grown (`grow!`), and it must not ask more. Counts only, no time.
 class QueryBudgetTest < ActionDispatch::IntegrationTest
-  include StudentCourseWorld
+  include GamesWorld
   include MultiUser
   include PublicApiTokens
   include FinishedRun
 
+  GAME = "math.pages-lamps".freeze
   STUDENT_PAGES = { "Oggi" => "/today", "Materie" => "/subjects", "a subject" => "/subjects/math", "a topic" => "/topics/#{TOPIC}", "a lesson" => "/topics/#{TOPIC}/lesson",
-                    "the practice" => "/topics/#{TOPIC}/practice/#{SKILL}", "Novità" => "/novita", "the schemas" => "/schemas", "the settings" => "/settings",
+                    "the practice" => "/topics/#{TOPIC}/practice/#{SKILL}", "Novità" => "/novita", "the schemas" => "/schemas", "the games" => "/games", "a game" => "/games/#{GAME}", "the settings" => "/settings",
                     "the diagnosis" => "/diagnosis" }.freeze
   TEACHER_PAGES = { "the Cruscotto" => "/teacher", "the course" => "/teacher/subjects/math/course", "a topic" => "/teacher/subjects/math/topics/#{TOPIC}",
                     "the test" => "/teacher/subjects/math/test", "Novità" => "/teacher/changelog", "the comments" => "/teacher/comments", "the contests" => "/teacher/grading" }.freeze
@@ -23,6 +24,9 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
 
   setup do
     ENV["BANCO_TEACHER_USERS"] = "owner"
+    with_pages_store!
+    @lesson2_name = "equations"
+    @pinned = Array.new(3) { |n| lamps_page!(key: n.zero? ? GAME : "#{GAME}-#{n}") } # every lesson pins them: each lesson more is more pins to read (D-429)
     build_student_world(approve: false, release: false)
     @topics = []
     @author = agent_session(:author, "model-a")
@@ -35,6 +39,8 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
     grow!(topics: 0, revisions: 1) # after the release, so that «Novità» has something to say from the start
     @token = issue_token("bot_read")
   end
+
+  teardown { drop_pages_store! }
 
   test "a student's page asks no more when the course has more revisions, approvals and exercises" do
     assert_same_budget(STUDENT_PAGES) { |path| get_as(OFFICIAL, path) }
@@ -151,7 +157,7 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
   end
 
   def revise_lesson!(topic)
-    body = lesson_body.merge(key: topic[:key], kind: topic[:kind], title_it: topic[:title], skills: [ topic[:skill] ])
+    body = lesson_body.merge("key" => topic[:key], "kind" => topic[:kind], "title_it" => topic[:title], "skills" => [ topic[:skill] ])
     seq = next_seq(topic[:lesson].revisions)
     revision = LessonRevision.create!(lesson: topic[:lesson], seq: seq, source_md: "---\n", source_sha256: Digest::SHA256.hexdigest("#{topic[:key]} #{seq}"),
                                       rules_version: Validation::Rules.version.to_s, warnings_json: "[]", body_json: JSON.generate(body), author_session: @author)

@@ -143,7 +143,7 @@ class PrivacyAccountTest < ActionDispatch::IntegrationTest
   test "the notice says what the data are, what is not done, the Garante and the cookies" do
     page(OFFICIAL, "/privacy")
     assert_select "#privacy-intro", /articolo 13/
-    assert_select ".page-header .page-sub", "Versione del 18 novembre 2026"
+    assert_select ".page-header .page-sub", "Versione del 23 dicembre 2026"
     assert_select "#privacy-basis", /consenso/
     assert_select "#privacy-data li", 8
     assert_select "#privacy-data", /nome utente/
@@ -156,7 +156,8 @@ class PrivacyAccountTest < ActionDispatch::IntegrationTest
     assert_select "#privacy-append_only", /si cancellano tutte le righe insieme/
     assert_select "#privacy-rights li", 6
     assert_select "a#garante-link[href='https://www.garanteprivacy.it']"
-    assert_select "#privacy-cookies li", 4
+    assert_select "#privacy-cookies li", 5
+    assert_select "#privacy-cookies li", /I giochi ricordano nel browser.*non arriva a banco/
     assert_select "script[src*='http'], link[href^='http'], link[href^='//']", 0
   end
 

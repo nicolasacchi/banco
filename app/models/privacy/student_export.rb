@@ -66,7 +66,7 @@ module Privacy
       Table.new(name: "student_questions", scope: mine.call(StudentQuestion), drop: [],
                 description_it: "le tue domande «Non ho capito», con la pagina in cui le hai fatte."),
       Table.new(name: "lesson_events", scope: mine.call(LessonEvent), drop: [],
-                description_it: "che cosa hai fatto nelle lezioni: schede viste, controlli (con le tue prove), parti aperte."),
+                description_it: "che cosa hai fatto nelle lezioni e nei giochi: schede viste, controlli (con le tue prove), parti e giochi aperti."),
       Table.new(name: "comments", scope: mine.call(Comment), drop: [],
                 description_it: "i commenti che hai scritto, con la pagina, le parole che avevi selezionato, la grandezza dello schermo e il tema."),
       Table.new(name: "comment_events", scope: ->(student) { CommentEvent.where(comment_id: comments.call(student)) }, drop: %w[request_id],
@@ -178,6 +178,7 @@ module Privacy
       lines << "- Le password: banco non le ha mai (le tiene il portale di accesso)."
       lines << "- Chiavi e segreti del programma, e gli indirizzi di rete e i dati del computer del docente."
       lines << "- Il cookie del dispositivo: sta solo nel tuo browser e dice soltanto «computer dello studente». Non contiene un numero tuo e banco non lo salva."
+      lines << "- Quello che un gioco ricorda (per esempio i Paesi che hai trovato): sta solo nel browser del dispositivo su cui hai giocato. Non arriva a banco."
       lines << "- Le parole che cerchi: banco non le conserva."
       lines << "- I registri del server (log): non sono in banco. Per averli: chiedi al titolare (vedi la pagina Privacy)."
       lines << ""
