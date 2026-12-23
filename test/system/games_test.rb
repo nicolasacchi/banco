@@ -151,7 +151,7 @@ class GamesSystemTest < ApplicationSystemTestCase
       audit_setup
       allow_content(lesson_body)
       send(size)
-      [ *Diagnosis::Preferences::SIZES, "normal" ].uniq.each do |text_size|
+      [ *Diagnosis::Preferences::SIZES - [ "normal" ], "normal" ].each do |text_size|
         Diagnosis::Preferences.record(student, size: text_size)
         visit "/games"
         assert_selector ".game-card", count: 2
@@ -166,6 +166,9 @@ class GamesSystemTest < ApplicationSystemTestCase
       2.times { press! }
       assert_selector "#game-next", text: en("games.next.same"), wait: 10
       check_page "A game, after a round"
+      # the end panel of a game is made for a frame of 700 px on a phone (page.validate.fill_viewports): the line must leave it that much
+      assert_operator page.evaluate_script("document.querySelector('iframe.free-page').getBoundingClientRect().height"), :>=, 700
+      assert_equal 0, page.evaluate_script("document.documentElement.scrollHeight - window.innerHeight")
       assert_no_findings
     ensure
       audit_teardown

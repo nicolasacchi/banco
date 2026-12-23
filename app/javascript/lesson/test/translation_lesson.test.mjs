@@ -517,3 +517,12 @@ test("a concept_map with translate_material: false draws its nodes in the langua
   const legacy = draw({ ...figure, translate_material: false }, null)
   assert.ok(!legacy.error && legacy.labels.every((l) => l.lang === undefined), "a legacy lesson is drawn as it was")
 })
+
+test("the caption of a free page is target text with its Italian after it (D-429)", () => {
+  const block = { n: 1, type: "page", page: "spanish.kitchen", revision: 7, caption_it: "Toca la cocina.", tr: { "Toca la cocina.": "Tocca la cucina." }, view: { alt_it: "Una cucina." } }
+  const body = { lang: "es", subject: "spanish", cards: [{ n: 3, id: "juega", role: "idea", level: "extra", title_it: "Juega", blocks: [block], tr: { Juega: "Gioca" } }] }
+  const caption = draw(body, 3).querySelector("figcaption")
+  assert.equal(caption.getAttribute("lang"), "es")
+  assert.equal(caption.hasAttribute("data-translated"), true)
+  assert.equal(caption.querySelector(".tr").textContent, "Tocca la cucina.")
+})

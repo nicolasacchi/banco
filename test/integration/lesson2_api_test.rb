@@ -5,6 +5,7 @@ require_relative "../support/lesson_md"
 require_relative "../support/lesson2_fixtures"
 require_relative "../support/reserved_piece"
 require_relative "../support/contract_examples"
+require_relative "../support/page_world"
 
 # banco.lesson/2 over the agent API (rich lessons R1): submit dispatches on the schema, open --schema 2 converts,
 # the switch lesson.accept_schema1. Invented content only.
@@ -12,6 +13,7 @@ class Lesson2ApiTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
   include CourseRows
   include ReservedPiece
+  include PageWorld
   SKILL = "math.linear-equation-integer".freeze
   KEY = "ripasso.math.demo-equations".freeze
 
@@ -93,6 +95,28 @@ class Lesson2ApiTest < ActionDispatch::IntegrationTest
     submit(md2, base: revision.id)
     assert_response :ok
     assert_equal true, json["replayed"]
+  end
+
+  test "the same file is a replay until its page, pinned as latest, has a newer revision" do
+    Dir.mktmpdir do |dir|
+      with_env("BANCO_PAGES_DIR" => dir) do
+        first = store_page!.tap { |page| pass_page!(page) }
+        md = "#{md2.rstrip}\n\n#{Lesson2Fixtures.read("good/page-extra-card.md")[/^## Prova con il cursore.*\z/m]}"
+        submit(md)
+        assert_response :created, json.inspect
+        stored = LessonRevision.find(json["revision_id"])
+        assert_equal [ first.id ], Pages::Embeds.revision_ids(stored.body)
+        submit(md, base: stored.id)
+        assert_equal true, json["replayed"], json.inspect
+        second = store_page!(page_files { |files| files["maths.mjs"] += "\n// a second revision\n" }).tap { |page| pass_page!(page) }
+        submit(md, base: stored.id)
+        assert_response :created, json.inspect
+        newer = LessonRevision.find(json["revision_id"])
+        assert_equal [ [ second.id ], stored.id ], [ Pages::Embeds.revision_ids(newer.body), newer.base_revision_id ]
+        submit(md, base: newer.id)
+        assert_equal true, json["replayed"]
+      end
+    end
   end
 
   test "a stored lesson/2 revision is queued for the render check (not a dry run, not a replay), and says so" do

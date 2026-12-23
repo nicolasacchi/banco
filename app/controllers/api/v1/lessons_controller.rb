@@ -124,7 +124,8 @@ module Api
           LessonRevision.transaction do
           lesson = Lesson.find_or_create_by!(key: key) { |l| l.subject = subject; l.kind = body["kind"] }
           latest = lesson.latest_revision
-          if latest && latest.source_sha256 == sha && latest.rules_version == rules
+          # the same file is another lesson when its `revision: latest` now means a newer free page (D-429)
+          if latest && latest.source_sha256 == sha && latest.rules_version == rules && Pages::Embeds.revision_ids(latest.body) == Pages::Embeds.revision_ids(body)
             replay = latest
             next
           end

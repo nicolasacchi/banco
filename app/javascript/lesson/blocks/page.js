@@ -11,8 +11,10 @@ export const type = "page"
 
 const t = (ctx, key, values = {}) => Object.entries(values).reduce((s, [k, v]) => s.replace(`%{${k}}`, v), ctx.t.pages[key])
 
+// The picture has the width of the card and its own ratio (a validation shot is as tall as the page was); until it is there, the ratio the page declares.
 function poster(view) {
-  if (view.poster) return el("img", { class: "free-page-poster", src: view.poster, alt: view.alt_it, loading: "lazy" })
+  const ratio = String(view.aspect ?? "16:9").replace(":", " / ")
+  if (view.poster) return el("img", { class: "free-page-poster", src: view.poster, alt: view.alt_it, loading: "lazy", style: `aspect-ratio: auto ${ratio}` })
   return el("p", { class: "free-page-poster free-page-noposter", role: "img", "aria-label": view.alt_it, text: view.alt_it })
 }
 
@@ -27,11 +29,11 @@ export function repeats(caption, instructions) {
 export function render(block, ctx, loc = {}) {
   const view = block.view ?? {}
   const root = el("figure", { class: "block block-page free-page", "data-state": "idle", "data-page": block.page })
-  const stage = el("div", { class: "free-page-stage", style: `aspect-ratio: ${String(view.aspect ?? "16:9").replace(":", " / ")}` }, poster(view))
+  const stage = el("div", { class: "free-page-stage" }, poster(view))
   root.append(stage)
   const caption = block.caption_it ? renderInlineRich(block.caption_it, el("figcaption", { class: "free-page-caption" }), ctx) : null
   if (caption) root.append(caption)
-  if (view.instructions_it && !repeats(block.caption_it, view.instructions_it)) root.append(el("p", { class: "free-page-help" }, icon("hand", "free-page-ic"), el("span", { text: view.instructions_it })))
+  if (view.instructions_it && !repeats(block.caption_it, view.instructions_it)) root.append(el("p", { class: "free-page-help" }, icon("pick", "free-page-ic"), el("span", { text: view.instructions_it })))
   const status = el("p", { class: "free-page-status", "aria-live": "polite" })
   const actions = el("div", { class: "free-page-actions" })
   root.append(actions, status)

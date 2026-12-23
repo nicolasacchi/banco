@@ -150,8 +150,8 @@ class PageRunnerTest < ActiveSupport::TestCase
     assert_match(/how it fits its window/, error.message)
   end
 
-  # What only a real scene shows: an object with several materials goes away, a drag over the horizon still gives a point, a stage is disposed of while its
-  # context is lost.
+  # What only a real scene shows: antialiasing and shadow left out, an arrow right after a new list of targets, an object with several materials that goes
+  # away, a drag over the horizon that still gives a point, a stage disposed of while its context is lost.
   HARD_ON_THE_STAGE = <<~JS
     import { banco } from "banco"
     import { BoxGeometry, Mesh, MeshBasicMaterial } from "three"
@@ -162,10 +162,21 @@ class PageRunnerTest < ActiveSupport::TestCase
       const host = document.createElement("div")
       host.style.cssText = "position:relative;height:320px"
       document.getElementById("app").append(host)
-      const stage = createStage(host, { label: "Un cubo", view: { pitch: 0.1 } })
+      const stage = createStage(host, { label: "Un cubo", view: { pitch: 0.1 }, antialias: false, shadow: false })
+      if (stage.renderer.getContext().getContextAttributes().antialias) throw new Error("antialias was not asked for")
+      if (stage.renderer.shadowMap.enabled) throw new Error("the shadow was not asked for")
       const many = Array.from({ length: 6 }, () => new MeshBasicMaterial())
       stage.remove(stage.add(new Mesh(new BoxGeometry(), many)))
       const cube = stage.add(mesh(box(1, 1, 1), "red"))
+      const two = [cube, stage.add(mesh(box(1, 1, 1), "blue", { x: 2 }))]
+      const list = () => two.map((object, i) => ({ object, name: `Cubo ${i + 1}` }))
+      stage.targets(list())
+      stage.targets(list()) // as a pick does: the arrow comes before the next frame
+      if ([...host.querySelectorAll(".g-target")].some((b) => b.tabIndex !== 0)) throw new Error("a target out of the reach of Tab")
+      let arrived = false
+      host.querySelectorAll(".g-target")[1].focus = () => { arrived = true } // a frame nobody has touched gets no real focus here
+      stage.first().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }))
+      if (!arrived) throw new Error("the arrow was lost")
       const phases = []
       stage.targets([{ object: cube, name: "Cubo", drag: (point, phase) => phases.push(phase, point.x, point.z) }])
       await stage.wait(100)
@@ -188,7 +199,7 @@ class PageRunnerTest < ActiveSupport::TestCase
     }
   JS
 
-  test "several materials, a drag over the horizon and a stage disposed of without its context are no error" do
+  test "a stage keeps the arrows, several materials, a drag over the horizon and the loss of its context without an error" do
     files = page_files("math.pages-game") do |f|
       f["main.mjs"] = HARD_ON_THE_STAGE
       f["page.json"] = JSON.generate(JSON.parse(f["page.json"]).except("game"))

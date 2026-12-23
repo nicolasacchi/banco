@@ -203,6 +203,7 @@ class GamesTest < ActionDispatch::IntegrationTest
     play_topic!(@topic_revision, SKILL, 3)
     page(OFFICIAL, "/games/#{KEY}")
     assert_select "#game-next p", "Vuoi provare 3 esercizi su «Frazioni»?"
+    assert_select "#game-next .game-next-short[aria-hidden=true]", "su «Frazioni»"
     assert_select "#game-practice[href='/topics/#{OTHER_TOPIC}/practice/#{OTHER_SKILL}']"
     play_topic!(@other_revision, OTHER_SKILL, 3)
     page(OFFICIAL, "/games/#{KEY}")

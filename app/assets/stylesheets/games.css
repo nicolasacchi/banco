@@ -22,7 +22,8 @@ body.student:has(.games-page) { --page-w: 60rem; }
   content: ""; position: absolute; inset: 0; border-radius: inherit;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent), inset 0 0.15rem 0 rgba(255, 255, 255, 0.35);
 }
-.game-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* A poster is wider than the window: the scene, on its left, stays whole and the panel of buttons is what is cut. */
+.game-picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; }
 .game-picture > .ic { width: 4rem; height: 4rem; }
 
 /* The board: its lit top, where the pictures stand, and its front edge. It runs into the gaps, so the boards of a row are one; after the last game it
@@ -65,7 +66,7 @@ body.student:has(.game-page) > :not(.game-page) { flex: none; }
 .game-bar .comment-open:hover { background: var(--soft-primary); }
 .game-page { flex: 1 0 auto; display: flex; flex-direction: column; }
 .game-stage { position: relative; flex: 1 1 15rem; min-height: 15rem; display: flex; flex-direction: column; }
-.game-stage iframe.free-page { flex: 1 1 0; display: block; width: 100%; min-height: 0; border: 0; background: var(--bg); color-scheme: normal; }
+.game-stage iframe.free-page { flex: 1 1 0; display: block; width: 100%; min-height: 0; margin: 0; border: 0; background: var(--bg); color-scheme: normal; }
 .game-wait:not([hidden]) { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; background: var(--bg); }
 .game-failed { box-sizing: border-box; width: 100%; max-width: 40rem; margin: auto; padding: var(--space-5) var(--space-4); }
 .game-failed-picture { display: block; width: 100%; max-height: 16rem; object-fit: contain; margin-bottom: var(--space-4); border-radius: var(--radius-m); }
@@ -75,12 +76,16 @@ body.student:has(.game-page) > :not(.game-page) { flex: none; }
 }
 .game-next p { margin: 0; }
 .game-next .button { flex: none; width: auto; margin: 0; }
+.game-next-short { display: none; }
 .game-next-close { min-width: var(--tap); padding-inline: var(--space-2); }
 .game-next-close .ic { margin: 0; }
 @media (max-width: 34rem) {
   .game-bar .topbar-in { gap: var(--space-2); padding-inline: var(--space-2); }
   /* The word «Commenta» stays for a screen reader: the title needs the room. */
   .game-bar .comment-open span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .game-next p { flex: 1 0 100%; text-align: center; }
+  /* One row: the frame keeps the height a game is made for (700 px on a phone), and its last buttons stay in the window. The question stays for a screen reader. */
+  .game-next:not([hidden]) { position: relative; flex-wrap: nowrap; gap: var(--space-2); padding: var(--space-1) var(--space-2); }
+  .game-next p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .game-next-short { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-s); }
 }
 @media (forced-colors: active) { .game-picture, .game-label::before { border: 1px solid CanvasText; } }

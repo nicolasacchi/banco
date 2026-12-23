@@ -60,6 +60,15 @@ class LessonIconsTest < ActiveSupport::TestCase
     assert_equal "banco-sprite-biology.svg", sprites["dna"]
   end
 
+  # A name that is not in icons.yml draws an empty icon and says nothing.
+  test "every icon that the lesson scripts and the pages ask for by name is in the list" do
+    asked = Dir[Rails.root.join("app/javascript/lesson/**/*.js"), Rails.root.join("app/{views,helpers}/**/*.{erb,rb}")].flat_map do |file|
+      File.read(file).scan(/\b(?:ui_|comment_)?icon\("([a-z0-9-]+)"/).map { |(name)| [ name, file.delete_prefix("#{Rails.root}/") ] }
+    end
+    assert_operator asked.size, :>, 50
+    assert_empty asked.reject { |name, _| every_entry.key?(name) }
+  end
+
   test "bin/build-icons --check says the committed sprite and SHA256SUMS equal the build" do
     out, status = Open3.capture2e(Rails.root.join("bin/build-icons").to_s, "--check")
     assert status.success?, out

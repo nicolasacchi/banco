@@ -13,6 +13,7 @@ it:
     next:
       same: "Vuoi provare 3 esercizi su questo argomento?"
       other: "Vuoi provare 3 esercizi su «%{topic}»?"
+      short: "su «%{topic}»"
       button: "Prova 3 esercizi"
       close: "Chiudi la domanda"
     today:

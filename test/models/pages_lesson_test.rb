@@ -74,6 +74,44 @@ class PagesLessonTest < ActiveSupport::TestCase
     assert(outcome.findings.any? { |f| f.code == "W-PAGE-KEY" }, outcome.findings.map(&:code).inspect)
   end
 
+  # D-429: the page stands beside a still visual, so the two together take one place of the ceiling, not two.
+  test "the ceiling of the visuals of the extra cards counts the still visual beside a page, not the page" do
+    pass_page!(@revision)
+    md = F.read("good/page-extra-card.md")
+    figure = md[/^::: diagram balance\nalt_it: "Bilancia: a sinistra due scatole x e tre pesi.*?^:::\n/m]
+    over = lambda do |extra_figures|
+      text = md.sub("::: page\n", "#{"#{figure}\n" * (extra_figures - 1)}::: page\n")
+      messages(Validation::LessonChecks.call(text, subject: "math", context: context), "E-LESSON-VISUALS")
+    end
+    max = Validation::Rules.get(:lesson2, :visuals_extra_max)
+    assert_empty over.(max)
+    assert_match(/hold #{max + 1} /, over.(max + 1).first)
+  end
+
+  # The page is Italian, its caption is the lesson's: a pair in a bilingual lesson, and «Giochi» shows the Italian one.
+  # The checks read a bilingual lesson through a copy: the integer has to reach the body that is stored.
+  test "latest is stored as the revision's integer in a bilingual lesson too" do
+    context = Validation::Context.new(subject: "spanish", skill: ->(_) { nil }, source_line: ->(_, _) { nil }, topic: ->(_) { true },
+                                      page: ->(_key, revision) { { revision_id: revision == "latest" ? 41 : revision, problem: nil, strings: [], instructions: "Muovi il cursore." } })
+    md = Rails.root.join("test/fixtures/lang/lesson_es.md").read
+    { "latest" => 41, "7" => 7 }.each do |written, stored|
+      card = "\n## Juega {idea extra short=\"Juega\" short_it=\"Gioca\" it=\"Gioca\" icon=hand-helping id=juega}\n\n::: page\npage: spanish.kitchen\nrevision: #{written}\n:::\n"
+      body = Validation::LessonChecks.call(md + card, subject: "spanish", context: context).body
+      assert_equal [ stored ], Pages::Embeds.revision_ids(body), written
+    end
+  end
+
+  test "the caption of a page in a bilingual lesson is a pair; alone, the Italian is an orphan" do
+    page_card = ->(caption) { "\n## Juega {idea extra short=\"Juega\" short_it=\"Gioca\" it=\"Gioca\" icon=hand-helping id=juega}\n\n::: page\npage: spanish.kitchen\nrevision: 7\n#{caption}\n:::\n" }
+    check = ->(caption) { F.check(Rails.root.join("test/fixtures/lang/lesson_es.md").read + page_card.(caption), "spanish") }
+    paired = check.(%(caption_es: "Toca la cocina."\ncaption_it: "Tocca la cucina."))
+    assert_empty paired.findings.map(&:code).grep(/E-LANG-PAIR|E-SCHEMA/)
+    assert_equal [ "Tocca la cucina." ], Pages::Embeds.of(paired.body).map { |pin| pin[:caption_it] }
+    served = Lessons::StudentBody.project(paired.body, revision_id: 1, seed: "s")["cards"].last["blocks"].first
+    assert_equal [ "Toca la cocina.", { "Toca la cocina." => "Tocca la cucina." } ], served.values_at("caption_it", "tr")
+    assert_includes check.(%(caption_it: "Tocca la cucina.")).findings.map(&:code), "E-LANG-PAIR-ORPHAN"
+  end
+
   test "a caption that repeats the page's instructions is W-PAGE-REPEAT, a different one is not" do
     pass_page!(@revision)
     md = F.read("good/page-extra-card.md")

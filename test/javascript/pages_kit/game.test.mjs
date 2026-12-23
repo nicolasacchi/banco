@@ -71,6 +71,17 @@ test("the same for a first turn that fails; without a saved state an error of th
   await assert.rejects(enter(null, { turn: () => { throw new Error("mine") } }), /mine/)
 })
 
+test("the line of words leaves its room to the end panel and is back in the next round", async () => {
+  await enter(null, { turn: (_q, t) => { t.right("Sì.") } })
+  const press = (name) => app.querySelectorAll("button").find((b) => b.textContent === name).click()
+  const words = app.querySelector(".g-say")
+  for (let i = 0; i < 5; i++) { assert.equal(words.hidden, false); press("Avanti") }
+  assert.match(app.textContent, /Partita finita/)
+  assert.equal(words.hidden, true)
+  press("Un'altra partita")
+  assert.equal(words.hidden, false)
+})
+
 test("a long history never stops the saving: the oldest questions are forgotten, the world is whole", async () => {
   const pool = (kind) => Array.from({ length: 90 }, (_, i) => ({ id: `${kind}-domanda-${String(i).padStart(3, "0")}` }))
   const past = (kind) => pool(kind).slice(0, 80).map((q) => q.id)

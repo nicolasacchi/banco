@@ -25,8 +25,11 @@
   </div>
   <div aria-live="polite">
     <div class="game-next" id="game-next" data-game-target="next" data-topic="<%= @practice.topic.key %>" hidden>
-      <p><%= @practice.topic.key == @game.topic.key ? t("games.next.same") : t("games.next.other", topic: topic_title(@practice.topic)) %></p>
+      <% same = @practice.topic.key == @game.topic.key %>
+      <p><%= same ? t("games.next.same") : t("games.next.other", topic: topic_title(@practice.topic)) %></p>
       <a class="button small" id="game-practice" href="<%= spath("/topics/#{@practice.topic.key}#{"/practice/#{@practice.skill}" if @practice.skill}") %>"><%= t("games.next.button") %></a>
+      <%# On a phone there is one row, so that the frame keeps its height: the button, and the name of the topic when it is another one. %>
+      <% unless same %><span class="game-next-short" aria-hidden="true"><%= t("games.next.short", topic: topic_title(@practice.topic)) %></span><% end %>
       <button type="button" class="button text small game-next-close" id="game-next-close" data-action="game#closeNext" aria-label="<%= t("games.next.close") %>"><%= ui_icon("close") %></button>
     </div>
   </div>

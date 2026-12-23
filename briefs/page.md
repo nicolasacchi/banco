@@ -155,11 +155,14 @@ import { createStage, mesh, model, many, box, ball, rod, cone, ring, wedge, slab
 const stage = createStage(host, {
   label: "Tre torte su un tavolo",                // the text alternative; stage.describe(text) changes it
   view: { size: [6, 3.4], at: [0, 0.6, 0], pitch: 0.45, yaw: 0 },   // what must always be in sight (width, height, centre) and from where
-  turn: 0.6                                       // optional: a sideways drag (and two buttons) turns the view this far; Math.PI all around
+  turn: 0.6,                                      // optional: a sideways drag (and two buttons) turns the view this far; Math.PI all around
+  antialias: true,                                // false only when your own shaders soften every edge: drawing in software then costs much less
+  shadow: true                                    // false only when you draw the shadows yourself
 })
 stage.add(object); stage.remove(object)           // add: it stays (t.set.add(object): for this turn); remove frees the memory
 stage.targets([{ object, name: "Torta 1: 3 fette su 4", pick() {}, instance, drag }])   // what can be chosen: a finger or the mouse on the object, or
-                                                  // Tab, the arrows and Enter, which move a ring in the scene. Replaces the list; [] for none
+                                                  // Tab (in the order of the list), the arrows (the nearest on that side) and Enter: a ring moves in the
+                                                  // scene. Replaces the list; [] for none. Give the ones that make sense now, 12 or so
 stage.point(thing)                                // a ring that shows where to look (for a hint); point(null) removes it
 stage.note(thing, text)                           // a bubble at the thing (t.wrong uses it); note(null)
 stage.label(thing, "1/2", { below: true })        // a small label that follows the thing and covers no other label; gives { set(text), remove() }

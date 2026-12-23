@@ -12,6 +12,7 @@ en:
     next:
       same: "Would you like to try 3 exercises on this topic?"
       other: "Would you like to try 3 exercises on “%{topic}”?"
+      short: "on “%{topic}”"
       button: "Try 3 exercises"
       close: "Close the question"
     today:
