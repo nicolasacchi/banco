@@ -27,7 +27,9 @@
 # spanish lesson or item needs `bilingual: true`; a revision that passed under v13 keeps its pass. english stays out until its two culture topics are rewritten.
 # v15 (D-405): lang.bilingual_required lists english too (the cut-over of D-402 is complete: all 29 approved topics of english are bilingual, course revision 112). A NEW revision of an
 # english lesson or item needs `bilingual: true`; a revision that passed under v14 keeps its pass.
-version: 15
+# v16 (D-429): free pages validated with kit 1.1: a page with `webgl` is never judged in a Chrome without WebGL 2, the page starts again from what it saved,
+# and it is looked at in the height of a window (page.validate.fill_viewports, max_draw_calls). A revision that passed under v15 keeps its pass.
+version: 16
 
 generator:
   seeds: 200                  # seeds 1..200 are run, in two fresh contexts
@@ -340,13 +342,20 @@ page:
     heap_mb: 150                    # E-PAGE-MEMORY
     longtask_ms: 200                # W-PAGE-LONGTASK
     min_fps: 30                     # W-PAGE-FPS
-    idle_ms: 2000                   # W-PAGE-IDLE-LOOP
+    idle_ms: 2000                   # W-PAGE-IDLE-LOOP: a page rests when idle_quiet windows of this length in a row draw no frame, within idle_windows of them
+    idle_quiet: 3                   # (what the session started may still end, and a «Mostra come si fa» goes on by itself for half a minute, resting for up to
+    idle_windows: 30                # some 4 s between its steps; a frame every few seconds for ever is no rest). A page that rests costs 6 s
+    same_picture:                   # W-PAGE-NONDETERMINISTIC: more than `pixels` pixels differ by more than `delta` (of 255), by one of the two measures. Chrome's own
+      strong: {delta: 64, pixels: 20}   # raster changes some 20 to 100 pixels of an edge between two equal loads, by 50 at most in the eight games measured: another text is
+      wide: {delta: 12, pixels: 400}    # strong, another colour of a thing is wide
     session_actions: 60             # the scripted session
     session_shots: [20, 40, 60]
     full_seeds: [0, 1]              # indices into Pages::SEEDS that run every step; the others run ready, errors and network
-    budget_seconds: 420             # one revision
+    budget_seconds: 600             # one revision (420 before v16: a scene in software WebGL, two more passes)
     load_seconds: 30
     viewports: {wide: [1280, 800], narrow: [390, 844]}
+    fill_viewports: {wide: [1280, 700], narrow: [390, 700]}   # E-PAGE-FILL: the frame on the page «Giochi», the height of the window
+    max_draw_calls: 80              # W-PAGE-DRAW: what the stage of a game (banco/stage) draws at rest, the shadow included
     shot_quality: 80
 
 practice:                     # practice items (A2.4) and topics (A2.3)

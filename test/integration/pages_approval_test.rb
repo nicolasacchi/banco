@@ -96,7 +96,7 @@ class PagesApprovalTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "input[name='pages_confirmed[]'][value='#{@page.id}']", 1
     assert_select "label", /Ho provato «Due rette che si incontrano»/
-    assert_select "#pages-line li[data-page='math.pages-sample'][data-state='passed']", /controllo passato \(kit 1\.0\), 1 riviste/
+    assert_select "#pages-line li[data-page='math.pages-sample'][data-state='passed']", /controllo passato \(kit #{Regexp.escape(Pages::Kit::DEFAULT)}\), 1 riviste/
     assert_select "#approve-checks [data-check='pages']"
   end
 

@@ -15,6 +15,9 @@ module ActiveSupport
 
     fixtures :all
 
+    # What the process remembers of the stored lessons, by id (Pages::Embeds): the ids of a test come back in the next one with other rows.
+    setup { Pages::Embeds::PINS.clear }
+
     # Temporarily set environment variables (restored after the block).
     def with_env(vars)
       saved = vars.keys.to_h { |k| [ k, ENV[k] ] }

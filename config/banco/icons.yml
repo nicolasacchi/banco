@@ -73,6 +73,7 @@ ui:
   # The student's shell (D-307): the menu, the subjects and the steps. Aliases of icons already vendored.
   nav-today: sun                  # Oggi
   nav-subjects: layers            # Materie
+  nav-games: puzzle               # Giochi (D-429)
   nav-search: search              # Cerca
   nav-diagnosis: list-checks      # Test d'ingresso
   nav-settings: settings          # Impostazioni (the gear)

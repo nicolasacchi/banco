@@ -1,6 +1,6 @@
 ---
 name: lesson
-version: 16
+version: 18
 formats: banco.lesson/2
 ---
 
@@ -141,7 +141,7 @@ Limits (`config/banco/validation_rules.yml`, block `lesson2`):
   cards (`E-LESSON-CHECKS`); do not leave 3 idea or example cards in a row without a check
   (`W-LESSON-CHECKS-SPARSE`). On the `try` card at most 3 checks per exercise and 12 in all.
 - At most 12 diagrams, schemas and procedures in core (a `cases` counts each diagram in it), 4 in extras, at most
-  6 states in one diagram (`E-LESSON-VISUALS`).
+  6 states in one diagram (`E-LESSON-VISUALS`). A `page` block is not counted: it has its own limit, and the still visual beside it is.
 - Sentences of at most 25 words, bold spans of at most 4 words, bold at most 8% of the words of the running text (the `text` and `callout` blocks), no banned
   phrase, no page number (`E-READ`, `E-LESSON-BOLD`, `E-PHRASE`, `E-LESSON-PAGE`), Gulpease at least 50
   (`W-GULPEASE`). Address the student as "tu", kindly and neutrally, never "bravo/brava". No italics, no
@@ -190,6 +190,7 @@ Release 1 blocks (the fields are in the schema; `banco lesson submit --dry-run` 
 | `schema concept_map\|flow\|table` | the schema a student could copy by hand | see Diagrams |
 | `diagram TYPE` | a drawing | see Diagrams |
 | `table` | a table, at most 4 columns and 10 rows | `caption_it?`, `header`, `rows`. On a phone a narrow table stays a grid and a wider one stacks; a grid whose longest words and cell padding add up to more than its box (312 px at 390 px) is `W-TABLE-WIDTH` (an estimate: shorten the longest word or drop a column) |
+| `page` | a free page (a small interactive scene or a game, `banco brief page`): only in an extra card, beside a still visual, at most 2 in a lesson (`E-LESSON-FREEPAGE`) | `page` (its key), `revision` (`latest` or a number), `caption_it?`, `skill?` (the skill it trains, one of the lesson's `skills`: after a game the exercises start from it; name it for every game) |
 | `try` | the exercises, one at a time | `intro_it?`, `exercises: [{text_it, diagram?, check or checks (up to 3, for parts a, b, c), final_it?, solution_it or solution_steps}]` (4 to 8, `E-LESSON-EXERCISES`) |
 
 **«Stampa riassunto e schema» is one A4 page.** The summary card and its schema (`schema concept_map|flow|table`) are printed together, and the render check, run on the
@@ -674,7 +675,7 @@ looks like a transcription error, do not guess: report it to the teacher and lea
    converted from it: the content is yours to rewrite into cards, with a visual on every idea. A new lesson has no
    revision yet: start the folder yourself.
 3. Edit, then `banco lesson submit DIR --dry-run` until it exits 0, then `banco lesson submit DIR`. A finding says its `place` from 1 («card 7, block 2»: the numbers `lesson grade` and the page use) and begins its message with it; its `field` is the JSON pointer, which counts from 0 (`/cards/6/blocks/1`). An identical
-   file replays the latest revision. `E-STALE-BASE` means someone submitted first: open again.
+   file replays the latest revision, unless a `page` block with `revision: latest` now has a newer page to pin: then it is a new revision. `E-STALE-BASE` means someone submitted first: open again.
 4. After a stored revision, the server draws every card in its own browser and checks it (`lesson status REV`
    shows the result: an exception, a label too long for its diagram, text under the student's size, a card
    wider than a phone). Fix the data, not the checker. Every exercise of «Prova tu» and every closed part (a

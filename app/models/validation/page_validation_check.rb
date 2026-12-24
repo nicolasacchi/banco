@@ -12,11 +12,11 @@ module Validation
     end
 
     def call
-      result = ChromeRunner.session(wait: LOCK_WAIT_SECONDS) do |session|
+      result = ChromeRunner.session(wait: LOCK_WAIT_SECONDS, webgl: @revision.manifest["webgl"] == true) do |session|
         PageRunner.new(session, revision: @revision, kit: @kit).call
       end
       append(status: result.status, chrome_version: result.chrome_version, shots: result.shots,
-             result: { "errors" => result.errors, "warnings" => result.warnings, "seeds" => result.seeds, "elapsed_seconds" => result.elapsed, "resources" => result.resources })
+             result: { "errors" => result.errors, "warnings" => result.warnings, "seeds" => result.seeds, "elapsed_seconds" => result.elapsed, "resources" => result.resources, "webgl2" => result.webgl2 })
     end
 
     def record_error(error)

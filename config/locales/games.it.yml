@@ -1,0 +1,21 @@
+# «Giochi» (D-429): le pagine libere delle lezioni, da aprire quando ne ha voglia. Il gemello inglese è games.en.yml.
+# Frasi corte e letterali. Mai punti, conteggi, tempi, «devi».
+it:
+  games:
+    title: "Giochi"
+    intro: "Scegli un gioco e prova. Qui gli errori non contano."
+    empty: "Per ora non c'è nessun gioco. Quando ce n'è uno, lo trovi qui."
+    loading: "Sto caricando il gioco..."
+    failed: "Il gioco non si è avviato."
+    again: "Riprova"
+    back_to_games: "Torna ai giochi"
+    no_script: "Per giocare serve JavaScript nel browser."
+    next:
+      same: "Vuoi provare 3 esercizi su questo argomento?"
+      other: "Vuoi provare 3 esercizi su «%{topic}»?"
+      short: "su «%{topic}»"
+      button: "Prova 3 esercizi"
+      close: "Chiudi la domanda"
+    today:
+      line: "Hai voglia di giocare un po'?"
+      link: "Apri i giochi"

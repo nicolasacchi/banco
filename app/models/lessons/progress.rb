@@ -38,7 +38,8 @@ module Lessons
       contested = events.select { |e| e.kind == "check_contested" }.map(&place).uniq
       first_right = answered.count { |_, rows| rows.first.payload["verdict"] == "right" }
       Summary.new(core_seen: (core & seen).size, core_total: core.size, extra_seen: (extra & seen).size, extra_total: extra.size,
-                  first_try_right: first_right, checks_answered: (answered.keys | contested).size, checks_contested: contested.size, last_at: events.last&.at)
+                  first_try_right: first_right, checks_answered: (answered.keys | contested).size, checks_contested: contested.size,
+                  last_at: events.reverse_each.find { |e| !e.payload.key?("from") }&.at) # a page of the lesson opened on «Giochi» (D-429) is not the lesson
     end
 
     # The card a new "Riprendi" on Oggi should open, or nil: the last card seen of the lesson revision the topic

@@ -105,6 +105,10 @@
     "webgl": {
       "type": "boolean"
     },
+    "game": {
+      "type": "boolean",
+      "description": "A game (briefs/page.md, Games): with `fill` everything must be inside the window with no scrolling. Absent: false."
+    },
     "roles": {
       "type": "array",
       "maxItems": 12,

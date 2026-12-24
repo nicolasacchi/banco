@@ -104,6 +104,10 @@
           <% end %>
         </ul>
       <% end %>
+      <%# «Giochi» (D-429): one quiet line, only when there is a game. %>
+      <% if course_games.any? %>
+        <p id="today-games" class="optional" data-comment-anchor="games"><%= t("games.today.line") %> <a href="<%= spath("/games") %>"><%= t("games.today.link") %></a></p>
+      <% end %>
     </section>
   <% end %>
 <% end %>

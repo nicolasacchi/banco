@@ -14,7 +14,8 @@ module Pages
     # origin: the pages origin of the mount; parent: the framing origin.
     def render(manifest, paths:, kit:, mode:, origin:, parent:)
       kit_base = "/kit/banco-page@#{kit}"
-      map = { "banco" => "#{kit_base}/bridge.mjs" }.merge(Libs.importmap(Array(manifest["libs"])))
+      libs = Array(manifest["libs"])
+      map = Kit.importmap(kit, libs).merge(Libs.importmap(libs))
       importmap = JSON.generate("imports" => map).gsub("<", "\\u003c")
       h = ERB::Util.method(:html_escape)
       head = +%(<!doctype html><html lang="it" data-theme="cream"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">)

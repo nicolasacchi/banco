@@ -60,6 +60,11 @@ module Validation
       "host-resolver-rules" => "MAP banco-pages-internal 127.0.0.1, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"
     }.freeze
 
+    # WebGL 2 in software, for the free pages that draw with it (D-429): without a graphics card Chrome gives it only when asked by name, and never with
+    # disable-gpu. Everything else (lessons, items, figures) is drawn with FLAGS: composed through SwiftShader the same card takes longer (on a
+    # small runner over its budget) and two pictures of it are no longer equal to the byte.
+    WEBGL_FLAGS = FLAGS.except("disable-gpu").merge("use-angle" => "swiftshader", "enable-unsafe-swiftshader" => nil, "disable-gpu-rasterization" => nil).freeze
+
     CHROME_CANDIDATES = %w[google-chrome chromium chromium-browser chrome-headless-shell].freeze
 
     class << self
@@ -85,9 +90,10 @@ module Validation
 
       # Under a slot: connects, reaps orphan contexts, yields a Session, and
       # disposes whatever the session still owns. Chrome trouble is Unavailable.
-      def session(wait: 900, try: false)
+      # webgl: a Chrome that draws WebGL 2 (WEBGL_FLAGS); a remote one is what its container started.
+      def session(wait: 900, try: false, webgl: false)
         with_lock(wait: wait, try: try) do |slot|
-          session = Session.new(connect(slot))
+          session = Session.new(connect(slot, webgl))
           begin
             reap_when_alone(session, slot)
             yield session
@@ -136,9 +142,9 @@ module Validation
         files&.each { |file| file.close unless file.closed? }
       end
 
-      def connect(slot)
+      def connect(slot, webgl = false)
         host = ENV["BANCO_CHROME_HOST"].presence
-        host ? connect_remote(host) : local_browser(slot)
+        host ? connect_remote(host) : local_browser(slot, webgl)
       rescue Resolv::ResolvError, SocketError => e
         raise Unavailable, "cannot resolve #{ENV['BANCO_CHROME_HOST']}: #{e.message}"
       rescue Ferrum::Error, Errno::ECONNREFUSED, Errno::ECONNRESET, IOError, NoMethodError => e # Chrome going down answers the version request with a reset or an EOF, which Ferrum does not wrap
@@ -150,16 +156,17 @@ module Validation
         Ferrum::Browser.new(url: "http://#{ip}:#{ENV.fetch('BANCO_CHROME_PORT', '9222')}", timeout: 30)
       end
 
-      # A local Chrome for each slot, kept for the life of the process (a fork starts again): two runs never share a browser.
-      def local_browser(slot)
+      # A local Chrome for each slot and kind of flags, kept for the life of the process (a fork starts again): two runs never share a browser.
+      def local_browser(slot, webgl)
         if @local_pid != Process.pid || @locals.nil?
           @locals = {}
           @local_pid = Process.pid
         end
-        @locals[slot] = nil unless local_alive?(@locals[slot])
-        @locals[slot] ||= begin
+        kind = [ slot, webgl ]
+        @locals[kind] = nil unless local_alive?(@locals[kind])
+        @locals[kind] ||= begin
           path = chrome_path or raise Unavailable, "no Chrome to launch: set BROWSER_PATH"
-          options = FLAGS.dup
+          options = (webgl ? WEBGL_FLAGS : FLAGS).dup
           options["no-sandbox"] = nil if ENV["BANCO_CHROME_NO_SANDBOX"] == "1"
           pid = Process.pid
           browser = Ferrum::Browser.new(browser_path: path, headless: true, ignore_default_browser_options: true,

@@ -123,6 +123,9 @@ Rails.application.routes.draw do
       # «I miei schemi» (D-372): the summary card of a topic (opens when the topic is done) and the list of the schemas.
       get "topics/:topic/schema" => "schemas#show", constraints: topic, as: :schema
       get "schemas" => "schemas#index", as: :schemas
+      # «Giochi» (D-429): the free pages of his lessons, the shelf and one of them in the whole window. The key of a page has a dot.
+      get "games" => "games#index", as: :games
+      get "games/:key" => "games#show", constraints: { key: /[a-z_]+\.[a-z0-9]+(-[a-z0-9]+)*/ }, as: :game
       # «Novità» (D-375): what is new for the student; the preview shows it and records no visit.
       get "novita" => "changelog#show", as: :changelog
       # The Italian translation of a language course opened (D-402): one informational app event; the preview answers and writes nothing.
@@ -381,7 +384,7 @@ Rails.application.routes.draw do
     get "h/:token/lesson-render.html" => "harness#lesson", constraints: { token: /[A-Za-z0-9_.-]+/ }, format: false
     get "h/:token/item-render.html" => "harness#item", constraints: { token: /[A-Za-z0-9_.-]+/ }, format: false
     get "assets/items/:sha256.svg" => "harness#item_asset", constraints: { sha256: /[0-9a-f]{64}/ }, format: false
-    get "h/:token/:file" => "harness#page_host", constraints: { token: /[A-Za-z0-9_.-]+/, file: /page-host\.html|page-host\.mjs/ }, format: false
+    get "h/:token/:file" => "harness#page_host", constraints: { token: /[A-Za-z0-9_.-]+/, file: /page-host\.html|page-host\.mjs|free-page\.mjs/ }, format: false
     get "lib/:file" => "harness#lib", constraints: { file: /rng\.mjs|fmt\.mjs/ }, format: false
   end
 

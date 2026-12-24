@@ -3999,6 +3999,10 @@
           ],
           "description": "A page revision id. `latest` is resolved to an integer at submit and stored as that integer, like a topic pin."
         },
+        "skill": {
+          "$ref": "#/$defs/skill_key",
+          "description": "The skill the page trains, one of the lesson's `skills`: after a game on «Giochi» the exercises start from it while it is open (D-429). Never served."
+        },
         "caption_it": {
           "type": "string",
           "minLength": 1,

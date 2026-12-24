@@ -30,9 +30,9 @@ class PagesLessonTest < ActiveSupport::TestCase
                             topic: ->(k) { c["topics"].include?(k) }, page: ->(key, rev) { Pages::Embed.lookup(@subject, key, rev) })
   end
 
-  def lesson(revision: "latest", key: "math.pages-sample")
+  def lesson(revision: "latest", key: "math.pages-sample", skill: nil)
     md = F.read("good/page-extra-card.md")
-    md = md.sub("page: math.pages-sample\nrevision: latest", "page: #{key}\nrevision: #{revision}")
+    md = md.sub("page: math.pages-sample\nrevision: latest", "page: #{key}\nrevision: #{revision}#{"\nskill: #{skill}" if skill}")
     Validation::LessonChecks.call(md, subject: "math", context: context)
   end
 
@@ -52,6 +52,29 @@ class PagesLessonTest < ActiveSupport::TestCase
     block = outcome.body["cards"].flat_map { |c| c["blocks"] }.find { |b| b["type"] == "page" }
     assert_equal @revision.id, block["revision"]
     assert_equal @revision.id, lesson(revision: @revision.id).body["cards"].flat_map { |c| c["blocks"] }.find { |b| b["type"] == "page" }["revision"]
+  end
+
+  test "the skill a page trains is one of the lesson's, else the error names them; the pin carries it" do
+    pass_page!(@revision)
+    trained = lesson(skill: "math.demo-equation")
+    assert_not trained.findings.any_error?, trained.findings.errors.map(&:message).inspect
+    assert_equal [ "math.demo-equation" ], Pages::Embeds.of(trained.body).map { |pin| pin[:skill] }
+    refused = lesson(skill: "math.other-skill").findings.select { |f| f.code == "E-LESSON-FREEPAGE" }
+    assert_equal 1, refused.size
+    assert_match(/math\.other-skill is not a skill of this lesson \(math\.demo-equation\)/, refused.first.message)
+    assert refused.first.field.end_with?("/skill"), refused.first.field
+  end
+
+  # The bodies are large and spread over the whole file: read on every page of the student after a restart, they held up the whole server (D-429).
+  test "which lessons hold a page is read from the partial index alone: no row of the table is read and no body is searched" do
+    connection = LessonRevision.connection
+    plan = connection.select_rows("EXPLAIN QUERY PLAN #{Pages::Embeds::WITH_PAGES}").map(&:last)
+    assert_equal 1, plan.size, plan.inspect
+    assert_match(/\ASCAN lesson_revisions USING (COVERING )?INDEX index_lesson_revisions_with_pages\z/, plan.first)
+    # SQLite may still open the table and prepare a seek; the row is read only by a step that takes a column of it, and the condition is run only by a function
+    steps = ->(sql) { connection.select_all("EXPLAIN #{sql}").map { |step| step["opcode"] } & %w[Column Function PureFunc] }
+    assert_empty steps.(Pages::Embeds::WITH_PAGES)
+    assert_equal %w[Column Function], steps.(Pages::Embeds::WITH_PAGES.sub(/INDEXED BY \w+/, "NOT INDEXED")).sort, "the same query without the index does read them"
   end
 
   test "an unknown page, a page of another subject and an unknown revision are refused" do
@@ -74,6 +97,44 @@ class PagesLessonTest < ActiveSupport::TestCase
     assert(outcome.findings.any? { |f| f.code == "W-PAGE-KEY" }, outcome.findings.map(&:code).inspect)
   end
 
+  # D-429: the page stands beside a still visual, so the two together take one place of the ceiling, not two.
+  test "the ceiling of the visuals of the extra cards counts the still visual beside a page, not the page" do
+    pass_page!(@revision)
+    md = F.read("good/page-extra-card.md")
+    figure = md[/^::: diagram balance\nalt_it: "Bilancia: a sinistra due scatole x e tre pesi.*?^:::\n/m]
+    over = lambda do |extra_figures|
+      text = md.sub("::: page\n", "#{"#{figure}\n" * (extra_figures - 1)}::: page\n")
+      messages(Validation::LessonChecks.call(text, subject: "math", context: context), "E-LESSON-VISUALS")
+    end
+    max = Validation::Rules.get(:lesson2, :visuals_extra_max)
+    assert_empty over.(max)
+    assert_match(/hold #{max + 1} /, over.(max + 1).first)
+  end
+
+  # The page is Italian, its caption is the lesson's: a pair in a bilingual lesson, and «Giochi» shows the Italian one.
+  # The checks read a bilingual lesson through a copy: the integer has to reach the body that is stored.
+  test "latest is stored as the revision's integer in a bilingual lesson too" do
+    context = Validation::Context.new(subject: "spanish", skill: ->(_) { nil }, source_line: ->(_, _) { nil }, topic: ->(_) { true },
+                                      page: ->(_key, revision) { { revision_id: revision == "latest" ? 41 : revision, problem: nil, strings: [], instructions: "Muovi il cursore." } })
+    md = Rails.root.join("test/fixtures/lang/lesson_es.md").read
+    { "latest" => 41, "7" => 7 }.each do |written, stored|
+      card = "\n## Juega {idea extra short=\"Juega\" short_it=\"Gioca\" it=\"Gioca\" icon=hand-helping id=juega}\n\n::: page\npage: spanish.kitchen\nrevision: #{written}\n:::\n"
+      body = Validation::LessonChecks.call(md + card, subject: "spanish", context: context).body
+      assert_equal [ stored ], Pages::Embeds.revision_ids(body), written
+    end
+  end
+
+  test "the caption of a page in a bilingual lesson is a pair; alone, the Italian is an orphan" do
+    page_card = ->(caption) { "\n## Juega {idea extra short=\"Juega\" short_it=\"Gioca\" it=\"Gioca\" icon=hand-helping id=juega}\n\n::: page\npage: spanish.kitchen\nrevision: 7\n#{caption}\n:::\n" }
+    check = ->(caption) { F.check(Rails.root.join("test/fixtures/lang/lesson_es.md").read + page_card.(caption), "spanish") }
+    paired = check.(%(caption_es: "Toca la cocina."\ncaption_it: "Tocca la cucina."))
+    assert_empty paired.findings.map(&:code).grep(/E-LANG-PAIR|E-SCHEMA/)
+    assert_equal [ "Tocca la cucina." ], Pages::Embeds.of(paired.body).map { |pin| pin[:caption_it] }
+    served = Lessons::StudentBody.project(paired.body, revision_id: 1, seed: "s")["cards"].last["blocks"].first
+    assert_equal [ "Toca la cocina.", { "Toca la cocina." => "Tocca la cucina." } ], served.values_at("caption_it", "tr")
+    assert_includes check.(%(caption_it: "Tocca la cucina.")).findings.map(&:code), "E-LANG-PAIR-ORPHAN"
+  end
+
   test "a caption that repeats the page's instructions is W-PAGE-REPEAT, a different one is not" do
     pass_page!(@revision)
     md = F.read("good/page-extra-card.md")
@@ -94,7 +155,7 @@ class PagesLessonTest < ActiveSupport::TestCase
       assert_equal %w[n type page revision caption_it view].sort, block.keys.sort
       view = block["view"]
       assert_equal "/page-posters/#{shot}", view["poster"]
-      assert_equal Pages.shell_url(@revision.bundle_sha256, "1.0"), view["src"]
+      assert_equal Pages.shell_url(@revision.bundle_sha256, Pages::Kit::DEFAULT), view["src"]
       assert_equal Pages.origin, view["frame_origin"]
       assert_equal Pages.seed_for("student-1", "math.pages-sample"), view["seed"]
       assert_equal Pages.teacher_seed, Lessons::StudentBody.for(lr, seed: "preview")["cards"].flat_map { |c| c["blocks"] }.find { |b| b["type"] == "page" }["view"]["seed"]

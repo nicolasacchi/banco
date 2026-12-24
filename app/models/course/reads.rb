@@ -7,7 +7,8 @@ module Course
   #   Course::Reads.fetch(:something, subject.id) { a slow read }     # the block runs once while the ledger stands still
   class Reads < LedgerReads
     self.watermarks = %w[decisions subjects lessons lesson_revisions lesson_reviews topic_revisions course_revisions skill_graph_revisions blueprint_revisions
-                         items item_revisions item_validations item_reviews blind_solves review_findings agent_sessions agent_session_corrections]
+                         items item_revisions item_validations item_reviews blind_solves review_findings agent_sessions agent_session_corrections
+                         page_revisions page_validations]
 
     # One decision as its readers need it; the payload is parsed and frozen (the rows are shared).
     Row = Data.define(:id, :subject_id, :student_id, :created_at, :payload)

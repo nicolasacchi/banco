@@ -7,7 +7,35 @@ class PagesKitTest < ActiveSupport::TestCase
   end
 
   test "the seeded generator of the kit is the one of the item generators, byte for byte" do
-    assert_equal File.binread(Rails.root.join("lib/harness/rng.mjs")), Pages::Kit.read("1.0", "rng.mjs")
+    Pages::Kit.versions.each { |v| assert_equal File.binread(Rails.root.join("lib/harness/rng.mjs")), Pages::Kit.read(v, "rng.mjs"), v }
+  end
+
+  test "a version has the modules whose file it holds, the stage only for a page with three" do
+    assert_equal %w[banco], Pages::Kit.module_names("1.0", [ "three@0.186.1" ])
+    assert_equal %w[banco banco/game], Pages::Kit.module_names("1.1", [])
+    assert_equal %w[banco banco/game banco/stage], Pages::Kit.module_names("1.1", [ "three@0.186.1" ])
+    assert_equal({ "banco" => "/kit/banco-page@1.0/bridge.mjs" }, Pages::Kit.importmap("1.0", [ "three@0.186.1" ]))
+  end
+
+  test "everything the kit's modules import is in the import map of a page with the stage, and is served" do
+    map = Pages::Kit.importmap(Pages::Kit::DEFAULT, [ "three@0.186.1" ]).merge(Pages::Libs.importmap([ "three@0.186.1" ]))
+    Pages::Kit.files(Pages::Kit::DEFAULT).grep(/\.mjs\z/).each do |file|
+      Pages::Kit.read(Pages::Kit::DEFAULT, file).force_encoding("UTF-8").scan(/^(?:import|export)\b[^"]*?from "([^"]+)"/).flatten.each do |spec|
+        if spec.start_with?("./") then assert Pages::Kit.read(Pages::Kit::DEFAULT, spec.delete_prefix("./")), "#{file}: #{spec}"
+        else assert map.key?(spec), "#{file}: #{spec}"
+        end
+      end
+    end
+    map.each_value do |url|
+      kit = url.match(%r{\A/kit/banco-page@([\d.]+)/(.+)\z})
+      lib = url.match(%r{\A/vendor/(\w+)@([\d.]+)/(.+)\z})
+      assert kit ? Pages::Kit.read(kit[1], kit[2]) : Pages::Libs.read(lib[1], lib[2], lib[3]), url
+    end
+  end
+
+  test "the small complete game of the brief is the one the runner validates" do
+    brief = File.read(Rails.root.join("briefs/page.md")).split("### A small complete game", 2).last
+    assert_equal File.read(Rails.root.join("test/fixtures/pages/math.pages-game/main.mjs")), brief[/```js\n(.*?)```/m, 1]
   end
 
   test "a kit file is found by lookup in the listing, never by joining a path" do
@@ -32,6 +60,11 @@ class PagesKitTest < ActiveSupport::TestCase
     assert_nil Pages::Libs.parse("three-addons@0.186.1:loaders/GLTFLoader.js")
     assert_equal "/vendor/three@0.186.1/three.module.js", Pages::Libs.importmap([ "three@0.186.1" ])["three"]
     assert_equal "/vendor/three@0.186.1/addons/controls/OrbitControls.js", Pages::Libs.importmap([ "three-addons@0.186.1:controls/OrbitControls.js" ])["three/addons/controls/OrbitControls.js"]
+  end
+
+  test "the size of a library is compressed once in the process" do
+    first = Pages::Libs.transfer_bytes([ "three@0.186.1" ])
+    Zlib.stub(:gzip, ->(*) { flunk "compressed again" }) { assert_equal first, Pages::Libs.transfer_bytes([ "three@0.186.1" ]) }
   end
 
   test "the transfer size counts the module and its core, gzipped" do

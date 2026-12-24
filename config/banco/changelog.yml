@@ -30,6 +30,16 @@ entries:
     link: /teacher/grading
     title_it: "Le contestazioni si decidono dalla pagina"
     body_it: "In «Contestazioni» ogni «Per me va bene così» ha la domanda, la risposta dello studente, quella giusta e due pulsanti: «È giusta» e «Ha ragione il correttore». Resta nel conto finché non decidi. Il Cruscotto elenca anche i commenti senza risposta, e un «Non ho capito» ora è un commento a cui rispondi."
+  - id: games
+    date: 2026-12-23
+    audience: [student]
+    kind: software
+    decisions: [D-429]
+    link: /games
+    title_it: "C'è una pagina per i giochi"
+    body_it: "Nel menu trovi «Giochi». Scegli un gioco e gioca quando ne hai voglia: lì non ci sono voti. Quello che trovi o costruisci lo ritrovi la volta dopo, sullo stesso dispositivo."
+    title_en: "There is a page for the games"
+    body_en: "In the menu you will find «Games». Pick one and play when you feel like it: there are no marks. What you find or build is there the next time, on the same device."
   - id: pages-open-faster
     date: 2026-12-23
     audience: [student, teacher]

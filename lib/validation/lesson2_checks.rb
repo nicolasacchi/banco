@@ -136,10 +136,19 @@ module Validation
         hero
         structure
         @cards.each_with_index { |card, i| card_checks(card, i) }
+        keep_page_pins if @lang
         target_keys
         bilingual_checks if @lang
         lesson_counts
         whole_text
+      end
+
+      # The checks of a `page` block resolve `revision: latest` in the layer they read; in a bilingual lesson that is a copy, and the body that is stored takes the
+      # integer from it (D-429).
+      def keep_page_pins
+        @raw["cards"].zip(@cards) do |stored, checked|
+          stored["blocks"].zip(checked["blocks"]) { |block, seen| block["revision"] = seen["revision"] if block["type"] == "page" }
+        end
       end
 
       # A lone `_it` is read in the target layer as if it were the target text (its field is the `_en|_es` pointer): everything said about it there (E-READ, W-LANG-LEVEL,

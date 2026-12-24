@@ -8,6 +8,8 @@ class LessonEvent < ApplicationRecord
   # card_seen (release 1) and the free page events (release 2, D-290): the page's own doings, never an outcome.
   PAGE_KINDS = %w[page_opened page_event page_failed].freeze
   PAGE_EVENT_KINDS = %w[interacted answered hint solution done].freeze
+  # Where a free page was open when it is not its lesson (D-429): «Giochi». In the payload of its events as `from`; without it, the lesson.
+  PAGE_FROM = %w[games].freeze
   PAGE_LIMITS = %w[load ready navigated rejected].freeze
   WRITTEN_BY_BATCH = (%w[card_seen] + PAGE_KINDS).freeze
   ID_FORMAT = /\A[A-Za-z0-9_-]{8,64}\z/

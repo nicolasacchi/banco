@@ -1,0 +1,20 @@
+# English texts of «Giochi» (D-429): the free pages of the lessons, to open whenever the student feels like it. The Italian file is games.it.yml.
+en:
+  games:
+    title: "Games"
+    intro: "Pick a game and try it. Mistakes do not count here."
+    empty: "There are no games yet. When there is one, you will find it here."
+    loading: "Loading the game..."
+    failed: "The game did not start."
+    again: "Try again"
+    back_to_games: "Back to the games"
+    no_script: "To play, the browser needs JavaScript."
+    next:
+      same: "Would you like to try 3 exercises on this topic?"
+      other: "Would you like to try 3 exercises on “%{topic}”?"
+      short: "on “%{topic}”"
+      button: "Try 3 exercises"
+      close: "Close the question"
+    today:
+      line: "Do you feel like playing for a bit?"
+      link: "Open the games"

@@ -7,6 +7,7 @@ class PagesAppTest < ActiveSupport::TestCase
 
   ORIGIN = "https://pages.example.test"
   PARENT = "https://app.example.test"
+  KIT = Pages::Kit::DEFAULT
 
   setup do
     Banco::PagesApp.reset_cookie_count!
@@ -33,18 +34,18 @@ class PagesAppTest < ActiveSupport::TestCase
   test "the production mount answers 404 to everything while BANCO_PAGES_ENABLED is 0" do
     pass_page!(@rev)
     with_env("BANCO_PAGES_ENABLED" => "0") do
-      status, headers, body = get(@prod, "/p/#{@sha}/k1.0/")
+      status, headers, body = get(@prod, "/p/#{@sha}/k#{KIT}/")
       assert_equal 404, status
       assert_equal "", body
       assert_equal "no-store", headers["cache-control"]
-      assert_equal 404, get(@prod, "/kit/banco-page@1.0/bridge.mjs").first
+      assert_equal 404, get(@prod, "/kit/banco-page@#{KIT}/bridge.mjs").first
     end
   end
 
   test "the shell of a validated revision carries the exact headers" do
     pass_page!(@rev)
     enabled do
-      status, h, body = get(@prod, "/p/#{@sha}/k1.0/")
+      status, h, body = get(@prod, "/p/#{@sha}/k#{KIT}/")
       assert_equal 200, status
       assert_equal "text/html; charset=utf-8", h["content-type"]
       assert_equal "nosniff", h["x-content-type-options"]
@@ -60,9 +61,9 @@ class PagesAppTest < ActiveSupport::TestCase
       assert_equal [ "sandbox allow-scripts", "default-src 'none'", "script-src #{ORIGIN} 'sha256-#{hash}'", "style-src #{ORIGIN} 'unsafe-inline'", "img-src #{ORIGIN} data: blob:",
                      "font-src #{ORIGIN}", "media-src #{ORIGIN} blob:", "connect-src 'none'", "worker-src 'none'", "frame-src 'none'", "child-src 'none'", "object-src 'none'",
                      "manifest-src 'none'", "form-action 'none'", "base-uri 'none'", "frame-ancestors #{PARENT}" ], csp.split("; ")
-      assert_includes body, %(<script type="module" src="/kit/banco-page@1.0/boot.mjs"></script><script type="module" src="main.mjs"></script>)
+      assert_includes body, %(<script type="module" src="/kit/banco-page@#{KIT}/boot.mjs"></script><script type="module" src="main.mjs"></script>)
       assert_includes body, %(<html lang="it" data-theme="cream">)
-      assert_includes body, %(href="/kit/banco-page@1.0/page.css")
+      assert_includes body, %(href="/kit/banco-page@#{KIT}/page.css")
       assert_no_match(/axe|audit/, body) # the audit is the validation mount's
     end
   end
@@ -76,7 +77,7 @@ class PagesAppTest < ActiveSupport::TestCase
     rev = store_page!(files, key: "math.pages-sample")
     pass_page!(rev)
     enabled do
-      _, _, body = get(@prod, "/p/#{rev.bundle_sha256}/k1.0/")
+      _, _, body = get(@prod, "/p/#{rev.bundle_sha256}/k#{KIT}/")
       assert_includes body, "/vendor/three@0.186.1/three.module.js"
       assert_includes body, %(<link rel="stylesheet" href="style.css">)
       assert_includes body, "Non parte qui &amp; ora."
@@ -89,7 +90,8 @@ class PagesAppTest < ActiveSupport::TestCase
       assert_equal 404, get(@prod, "/p/#{@sha}/k1.0/").first
       pass_page!(@rev, kit: "1.0")
       assert_equal 200, get(@prod, "/p/#{@sha}/k1.0/").first
-      assert_equal 404, get(@prod, "/p/#{@sha}/k1.1/").first, "an unreleased kit"
+      assert_equal 404, get(@prod, "/p/#{@sha}/k1.1/").first, "a released kit it did not pass with"
+      assert_equal 404, get(@prod, "/p/#{@sha}/k9.9/").first, "an unreleased kit"
     end
     other = store_page!(page_files { |f| f["maths.mjs"] += "\n// two" })
     assert_equal 200, get(@validate, "/p/#{other.bundle_sha256}/k1.0/").first
@@ -101,36 +103,36 @@ class PagesAppTest < ActiveSupport::TestCase
     outcome = Validation::PageChecks.call(files, key: "math.pages-selftest", subject: "math", operator: true)
     rev, = Pages::Submit.store(key: "math.pages-selftest", subject: subject, outcome: outcome, warnings: [], author: nil, operator: true)
     enabled do
-      assert_equal 200, get(@prod, "/p/#{rev.bundle_sha256}/k1.0/").first
-      assert_equal 404, get(@prod, "/p/#{@sha}/k1.0/").first, "an unvalidated revision under another key"
+      assert_equal 200, get(@prod, "/p/#{rev.bundle_sha256}/k#{KIT}/").first
+      assert_equal 404, get(@prod, "/p/#{@sha}/k#{KIT}/").first, "an unvalidated revision under another key"
     end
     page = rev.page
     sneaky = PageRevision.create!(page: page, seq: 2, base_revision_id: rev.id, manifest_json: rev.manifest_json, bundle_sha256: "a" * 64, rules_version: "x", warnings_json: "[]", author_session: page_author!)
-    enabled { assert_equal 404, get(@prod, "/p/#{sneaky.bundle_sha256}/k1.0/").first, "a revision under the key that an agent session wrote" }
+    enabled { assert_equal 404, get(@prod, "/p/#{sneaky.bundle_sha256}/k#{KIT}/").first, "a revision under the key that an agent session wrote" }
   end
 
   test "a file of the bundle is found by lookup in the manifest, with CORS and a sandboxing CSP" do
     pass_page!(@rev)
     enabled do
-      status, h, body = get(@prod, "/p/#{@sha}/k1.0/main.mjs")
+      status, h, body = get(@prod, "/p/#{@sha}/k#{KIT}/main.mjs")
       assert_equal 200, status
       assert_equal "text/javascript; charset=utf-8", h["content-type"]
       assert_equal "*", h["access-control-allow-origin"]
       assert_equal "sandbox; default-src 'none'", h["content-security-policy"]
       assert_includes body, 'import { banco } from "banco"'
-      assert_equal 200, get(@prod, "/p/#{@sha}/k1.0/maths.mjs").first
-      %w[../main.mjs nope.mjs page.json assets/ %2e%2e/main.mjs main.mjs/x].each { |p| assert_equal 404, get(@prod, "/p/#{@sha}/k1.0/#{p}").first, p }
-      assert_equal 404, get(@prod, "/p/#{'0' * 64}/k1.0/main.mjs").first
+      assert_equal 200, get(@prod, "/p/#{@sha}/k#{KIT}/maths.mjs").first
+      %w[../main.mjs nope.mjs page.json assets/ %2e%2e/main.mjs main.mjs/x].each { |p| assert_equal 404, get(@prod, "/p/#{@sha}/k#{KIT}/#{p}").first, p }
+      assert_equal 404, get(@prod, "/p/#{'0' * 64}/k#{KIT}/main.mjs").first
     end
   end
 
   test "the kit and the vendored libraries are served by listing, harness files only on the validation mount" do
     enabled do
-      status, h, = get(@prod, "/kit/banco-page@1.0/bridge.mjs")
+      status, h, = get(@prod, "/kit/banco-page@#{KIT}/bridge.mjs")
       assert_equal 200, status
       assert_equal "*", h["access-control-allow-origin"]
-      assert_equal "font/woff2", get(@prod, "/kit/banco-page@1.0/fonts/atkinson-hyperlegible-latin-400-normal.woff2")[1]["content-type"]
-      assert_equal 404, get(@prod, "/kit/banco-page@1.0/../1.0/bridge.mjs").first
+      assert_equal "font/woff2", get(@prod, "/kit/banco-page@#{KIT}/fonts/atkinson-hyperlegible-latin-400-normal.woff2")[1]["content-type"]
+      assert_equal 404, get(@prod, "/kit/banco-page@#{KIT}/../#{KIT}/bridge.mjs").first
       assert_equal 404, get(@prod, "/kit/banco-page@2.0/bridge.mjs").first
       assert_equal 200, get(@prod, "/vendor/three@0.186.1/three.module.js").first
       assert_equal 200, get(@prod, "/vendor/three@0.186.1/three.core.js").first
@@ -146,7 +148,7 @@ class PagesAppTest < ActiveSupport::TestCase
   end
 
   test "the validation shell loads axe and the audit before main.mjs" do
-    _, _, body = get(@validate, "/p/#{@sha}/k1.0/")
+    _, _, body = get(@validate, "/p/#{@sha}/k#{KIT}/")
     assert_includes body, %(<script src="/harness/axe-core@4.14.0/axe.min.js"></script>)
     assert body.index("audit.mjs") < body.index("main.mjs")
   end
@@ -154,9 +156,9 @@ class PagesAppTest < ActiveSupport::TestCase
   test "other methods and paths are a bare 404, a HEAD has no body" do
     pass_page!(@rev)
     enabled do
-      %w[POST PUT DELETE OPTIONS PATCH].each { |m| assert_equal 404, get(@prod, "/p/#{@sha}/k1.0/", method: m).first, m }
-      %w[/ /up /p /p/x /api/v1/schema /teacher /h/x/harness.html /p/ABC/k1.0/].each { |p| assert_equal [ 404, "" ], get(@prod, p).then { |s, _, b| [ s, b ] }, p }
-      status, h, body = get(@prod, "/p/#{@sha}/k1.0/", method: "HEAD")
+      %w[POST PUT DELETE OPTIONS PATCH].each { |m| assert_equal 404, get(@prod, "/p/#{@sha}/k#{KIT}/", method: m).first, m }
+      %w[/ /up /p /p/x /api/v1/schema /teacher /h/x/harness.html /p/ABC/k1.1/].each { |p| assert_equal [ 404, "" ], get(@prod, p).then { |s, _, b| [ s, b ] }, p }
+      status, h, body = get(@prod, "/p/#{@sha}/k#{KIT}/", method: "HEAD")
       assert_equal [ 200, "" ], [ status, body ]
       assert_operator h["content-length"].to_i, :>, 100
     end
@@ -166,12 +168,12 @@ class PagesAppTest < ActiveSupport::TestCase
     pass_page!(@rev)
     enabled do
       assert_equal 0, Banco::PagesApp.cookie_headers_seen
-      [ "/p/#{@sha}/k1.0/", "/kit/banco-page@1.0/page.css", "/vendor/three@0.186.1/three.module.js", "/nope" ].each do |path|
+      [ "/p/#{@sha}/k#{KIT}/", "/kit/banco-page@#{KIT}/page.css", "/vendor/three@0.186.1/three.module.js", "/nope" ].each do |path|
         _, h, = get(@prod, path, { "HTTP_COOKIE" => "authelia_session=abc" })
         assert_nil h["set-cookie"], path
       end
       assert_equal 4, Banco::PagesApp.cookie_headers_seen
-      get(@prod, "/p/#{@sha}/k1.0/")
+      get(@prod, "/p/#{@sha}/k#{KIT}/")
       assert_equal 4, Banco::PagesApp.cookie_headers_seen
     end
   end

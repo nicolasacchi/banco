@@ -9,7 +9,7 @@ module Validation
   module PageScan
     Hit = JsScan::Hit
     NAMESPACE_URI = %r{\Ahttp://www\.w3\.org/}
-    # Strings that, as the argument of createElement, would make an element CSP does not fully cover; "a" and "base" are
+    # Strings that, as the argument of createElement (or of `el`, the helper of banco/game), would make an element CSP does not fully cover; "a" and "base" are
     # also plain words of a lesson (a variable, a logarithm's base), so they count only as that argument.
     ELEMENT_ONLY = %w[a base].freeze
     GLOBALS = %w[window document].freeze
@@ -94,7 +94,7 @@ module Validation
         hits << Hit.new(rule: "string #{text}", message: "the string #{text.inspect} is refused in a page") if exact.include?(text) && !ELEMENT_ONLY.include?(text)
       end
       ELEMENT_ONLY.each do |name|
-        hits << Hit.new(rule: "createElement #{name}", message: "createElement(#{name.inspect}) is refused in a page") if lexed.no_comments.match?(/createElement(?:NS)?\s*\([^)]*(["'`])#{Regexp.escape(name)}\1\s*\)/)
+        hits << Hit.new(rule: "createElement #{name}", message: "an element #{name.inspect} is refused in a page") if lexed.no_comments.match?(/createElement(?:NS)?\s*\([^)]*(["'`])#{Regexp.escape(name)}\1\s*\)|(?<![.\w$])el\s*\(\s*(["'`])#{Regexp.escape(name)}\2/)
       end
       hits
     end

@@ -70,11 +70,38 @@ class PageChecksTest < ActiveSupport::TestCase
     assert_includes codes(check(set.call("instructions_it" => "Premi *qui* subito."))), "E-READ"
   end
 
+  test "the modules of the kit for games: the round for every page, the stage only with three declared" do
+    assert_empty codes(check(page_files { |f| f["main.mjs"] = "import { el } from 'banco/game'\n#{f['main.mjs']}" }))
+    stage = check(page_files { |f| f["main.mjs"] = "import { box } from 'banco/stage'\n#{f['main.mjs']}" })
+    assert_equal [ "E-PAGE-LIBS" ], codes(stage)
+    assert_match(/three@0\.186\.1/, stage.findings.errors.first.message)
+    assert_empty codes(check(page_files("math.pages-game"), key: "math.pages-game"))
+  end
+
+  test "the flags of the manifest say what the page is: three needs webgl, createGame needs game" do
+    game = lambda do |flags, main = nil|
+      check(page_files("math.pages-game") do |f|
+        f["page.json"] = JSON.generate(JSON.parse(f["page.json"]).merge(flags).compact)
+        f["main.mjs"] = main if main
+      end, key: "math.pages-game")
+    end
+    assert_equal [ [ "E-PAGE-FLAGS", "/page.json/webgl" ] ], game.call({ "webgl" => false }).findings.errors.map { |f| [ f.code, f.field ] }
+    assert_equal [ [ "E-PAGE-FLAGS", "/page.json/game" ] ], game.call({ "game" => nil }).findings.errors.map { |f| [ f.code, f.field ] }
+    assert_equal [ "E-PAGE-FLAGS" ], codes(game.call({ "game" => false }))
+    raw = %(import { banco } from "banco"\nawait banco.init()\nconst gl = document.createElement("canvas").getContext("webgl2")\nif (gl) banco.ready()\n)
+    plain = { "game" => nil, "libs" => [], "webgl" => false }
+    assert_equal [ [ "E-PAGE-FLAGS", "/page.json/webgl" ] ], game.call(plain, raw).findings.errors.map { |f| [ f.code, f.field ] }
+    assert_empty codes(game.call(plain.merge("webgl" => true), raw))
+    talk = %(import { banco } from "banco"\nawait banco.init()\n// createGame() is not used here\nbanco.ready()\n)
+    assert_empty codes(game.call({ "game" => nil, "libs" => [], "webgl" => false }, talk))
+  end
+
   test "the code: a banned API is E-PAGE-API, an import of an undeclared library is E-PAGE-LIBS, a stranger is E-PAGE-IMPORT" do
     assert_includes codes(check(page_files { |f| f["main.mjs"] += "\nfetch('x')" })), "E-PAGE-API"
     assert_includes codes(check(page_files { |f| f["main.mjs"] += "\nwindow.parent.postMessage(1, '*')" })), "E-PAGE-API"
     assert_includes codes(check(page_files { |f| f["main.mjs"] = "import * as T from 'three'\n#{f['main.mjs']}" })), "E-PAGE-LIBS"
     assert_includes codes(check(page_files { |f| f["main.mjs"] = "import x from 'https://x.org/a.js'\n#{f['main.mjs']}" })), "E-PAGE-IMPORT"
+    assert_includes codes(check(page_files { |f| f["main.mjs"] = "import x from 'banco/other'\n#{f['main.mjs']}" })), "E-PAGE-IMPORT"
     assert_includes codes(check(page_files { |f| f["main.mjs"] += "\nawait import('./maths.mjs')" })), "E-PAGE-IMPORT"
   end
 

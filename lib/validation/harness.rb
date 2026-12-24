@@ -45,6 +45,9 @@ module Validation
 
     def file(name) = File.read(File.join(DIR, name))
 
+    # A script of the host page by the name in its address (a lookup in PAGE_SCRIPTS, never a path from the request), or nil.
+    def page_script(name) = PAGE_SCRIPTS[name]&.then { |path| File.read(path) }
+
     # sha256 of the libraries and the runner: stored with every validation (A-07).
     def version
       @version ||= Digest::SHA256.hexdigest((LIBS + PAGES).sort.map { |n| "#{n}\n#{file(n)}" }.join("\n"))
@@ -89,15 +92,16 @@ module Validation
 
     # The host page of a free page validation (D-290, SPEC B7): token kind prev (a page revision).
     PAGE_HOST_CSP = "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; frame-src %<origin>s; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'"
-    PAGE_FILES = %w[page_host.mjs page_audit.mjs].freeze
+    PAGE_SCRIPTS = { "page-host.mjs" => File.join(DIR, "page_host.mjs"), "free-page.mjs" => File.expand_path("../../app/javascript/lesson/free_page.js", __dir__) }.freeze
+    PAGE_FILES = [ *PAGE_SCRIPTS.values, File.join(DIR, "page_audit.mjs") ].freeze
 
-    # sha256 of what makes a page validation differ: the host, the audit and the numbers of the check (A-07).
+    # sha256 of what makes a page validation differ: the host with the guard, the audit and the numbers of the check (A-07).
     def page_version
-      Digest::SHA256.hexdigest((PAGE_FILES.map { |n| file(n) } + [ JSON.generate(Rules.get(:page, :validate)) ]).join("\n"))
+      Digest::SHA256.hexdigest((PAGE_FILES.map { |path| File.read(path) } + [ JSON.generate(Rules.get(:page, :validate)) ]).join("\n"))
     end
 
-    def page_host_url(token, seed:, kit:, reduced: false, theme: "cream", nowebgl: false, width: nil)
-      query = { seed: seed, kit: kit, reduced: reduced ? 1 : 0, theme: theme, nowebgl: nowebgl ? 1 : 0 }
+    def page_host_url(token, seed:, kit:, reduced: false, theme: "cream", nowebgl: false, fill: false, width: nil)
+      query = { seed: seed, kit: kit, reduced: reduced ? 1 : 0, theme: theme, nowebgl: nowebgl ? 1 : 0, fill: fill ? 1 : 0 }
       query[:width] = width if width
       "#{base_url}/h/#{token}/page-host.html?#{query.to_query}"
     end

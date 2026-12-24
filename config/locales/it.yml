@@ -21,6 +21,7 @@ it:
       today: "Oggi"
       subjects: "Materie"
       schemas: "I miei schemi"
+      games: "Giochi"
       search: "Cerca"
       diagnosis: "Test d'ingresso"
       warmup: "Riscaldamento"

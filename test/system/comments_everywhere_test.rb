@@ -1,12 +1,14 @@
 require "application_system_test_case"
 require_relative "../support/lesson_events_world"
 require_relative "../support/finished_run"
+require_relative "../support/games_world"
 require_relative "../support/student_session"
 
 # D-361, «Commenta» on every page of the student's, in Chrome: the student opens each page, finds the control, writes a comment about the
 # whole page and it is stored under the right kind of page and address. The table of the pages is in the decision.
 class CommentsEverywhereTest < ApplicationSystemTestCase
   include LessonEventsWorld
+  include GamesWorld
   include StudentSession
 
   setup { sign_in_as :student }
@@ -36,6 +38,8 @@ class CommentsEverywhereTest < ApplicationSystemTestCase
   end
 
   test "every page of the course, the lists, the settings, the notices, the conversation and a page that is not there takes a comment" do
+    with_pages_store!
+    @pinned = [ lamps_page! ]
     build_student_world(approve: true, release: true)
     thread = Comment.create!(student: @official, client_comment_id: "c-#{SecureRandom.hex(6)}", reason: "like", page_kind: "today", page_path: "/today", created_at: Time.current)
     pages = {
@@ -43,6 +47,7 @@ class CommentsEverywhereTest < ApplicationSystemTestCase
       "/topics/#{TOPIC}/practice/#{SKILL}" => "practice", "/search" => "search", "/settings" => "settings", "/privacy" => "privacy",
       "/account" => "account", "/comments" => "comments", "/comments/#{thread.id}" => "comments", "/diagnosis" => "diagnosis",
       "/diagnosis/warmup" => "warmup", "/schemas" => "schemas", "/novita" => "changelog", # D-375
+      "/games" => "games", "/games/math.pages-lamps" => "game", # D-429; the pages origin is not there: the page takes a comment while the game loads
       "/topics/#{TOPIC}/schema" => "schema" # D-372; the topic is not done: the page says it is closed, and takes a comment
     }
     pages.each do |path, kind|
@@ -57,6 +62,8 @@ class CommentsEverywhereTest < ApplicationSystemTestCase
       comment = comment_here(path)
       assert_equal [ "not_found", filed ], [ comment.page_kind, comment.page_path ], path
     end
+  ensure
+    drop_pages_store!
   end
 
   test "in the entry test: the list, the first page, a question and the next question take a comment, and so does the end of the test" do

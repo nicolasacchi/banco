@@ -7,12 +7,13 @@ module Validation
   # kind prev) embeds the page's shell from the validation mount of the pages app (Host: banco-pages-internal) with the production
   # iframe attributes and plays the parent side of the bridge. Every one of the eight seeds is loaded: ready, errors, network and
   # the ready screenshots; seeds 0 and 1 (page.validate.full_seeds) run the whole list: narrow shot, determinism, axe and the
-  # controls, reduced motion, no WebGL, and a scripted session of 60 actions with a visibility cycle and a resize.
+  # controls, reduced motion, no WebGL, and a scripted session of 60 actions with a visibility cycle and a resize. With kit 1.1 or later (D-429) the
+  # first of them also starts the page again from what the session saved, and looks at it in the height of a window (`fill`).
   #
   # The caller holds the ChromeRunner session. Nothing here judges beyond the findings and nothing writes the database.
-  # Infrastructure trouble (Chrome gone, the host not answering) is raised, never a verdict.
+  # Infrastructure trouble (Chrome gone, the host not answering, a Chrome without WebGL 2 for a page that draws with it) is raised, never a verdict.
   class PageRunner
-    Result = Struct.new(:status, :errors, :warnings, :shots, :seeds, :elapsed, :chrome_version, :resources, keyword_init: true) do
+    Result = Struct.new(:status, :errors, :warnings, :shots, :seeds, :elapsed, :chrome_version, :resources, :webgl2, keyword_init: true) do
       def passed? = status == "passed"
     end
 
@@ -20,7 +21,9 @@ module Validation
     LOAD_ATTEMPTS = 3
     SETTLE_STEP = 0.3
     SETTLE_MAX_MS = 4000
+    SETTLE_WEBGL_MAX_MS = 15_000 # a scene drawn in software on a busy machine: its first picture alone can take seconds
     MOTION_ATTEMPTS = 3
+    GAME_STRETCH = 6 # actions of the session of a game before it looks at the controls again
     KEYS = {
       "Tab" => { key: "Tab", code: "Tab", vk: 9 }, "Enter" => { key: "Enter", code: "Enter", vk: 13, text: "\r" }, "Space" => { key: " ", code: "Space", vk: 32, text: " " },
       "Home" => { key: "Home", code: "Home", vk: 36 }, "End" => { key: "End", code: "End", vk: 35 },
@@ -43,9 +46,11 @@ module Validation
       @shots = []
       @seed_log = []
       @resources = []
+      @webgl2 = nil
     end
 
     def call
+      require_webgl2 if @manifest["webgl"]
       @started = @clock.call
       @indices.each do |index|
         seed = Pages::SEEDS.fetch(index)
@@ -56,7 +61,7 @@ module Validation
         run_seed(index, seed, full: @rule["full_seeds"].include?(index))
       end
       Result.new(status: @errors.empty? ? "passed" : "failed", errors: @errors, warnings: @warnings, shots: @shots, seeds: @seed_log, elapsed: (@clock.call - @started).round(1),
-                 chrome_version: @session.version, resources: @resources.uniq.first(60))
+                 chrome_version: @session.version, resources: @resources.uniq.first(60), webgl2: @webgl2)
     end
 
     private
@@ -64,6 +69,8 @@ module Validation
     def over_budget? = (@clock.call - @started) > @rule["budget_seconds"]
     def wide = @rule.dig("viewports", "wide")
     def narrow = @rule.dig("viewports", "narrow")
+    def game? = @manifest["game"] == true
+    def kit11? = Pages::Kit.files(@kit).include?("game.mjs")
 
     # ---- one seed ---------------------------------------------------------------------------------------------------------
     def run_seed(index, seed, full:)
@@ -84,22 +91,59 @@ module Validation
       end
     end
 
+    # Without WebGL 2 the page would be looked at only in its fallback and would pass: that is no verdict (the job records it as an error).
+    def require_webgl2
+      answer = webgl2
+      @webgl2 = answer["available"] == true
+      return if @webgl2
+
+      raise ChromeRunner::Unavailable, "WebGL 2 is not available in the validating Chrome (#{@session.version}: #{answer['why'].presence || 'no reason given'}), so a page with " \
+                                       "webgl: true cannot be checked: start it with --use-angle=swiftshader --enable-unsafe-swiftshader and without --disable-gpu"
+    end
+
+    # Asked of the browser on an empty page, before any page of the student's: a scene that is being drawn in software keeps its own page busy for seconds, and
+    # its silence once passed for a browser without WebGL.
+    WEBGL2 = <<~JS
+      (() => {
+        const canvas = document.createElement("canvas")
+        let why = ""
+        canvas.addEventListener("webglcontextcreationerror", (e) => { why = e.statusMessage })
+        const gl = canvas.getContext("webgl2")
+        gl?.getExtension("WEBGL_lose_context")?.loseContext()
+        return { available: !!gl, why }
+      })()
+    JS
+    def webgl2
+      @session.context do |ctx|
+        page = ctx.create_page
+        page.go_to("about:blank")
+        page.evaluate(WEBGL2, timeout: DEFINED_WAIT)
+      end
+    end
+
     def full_run(ctx, page, index, seed, first_png)
       narrow_shot(page, index)
       determinism(ctx, index, seed, first_png)
       a11y(page, index)
       reduced_motion(ctx, index, seed)
       no_webgl(ctx, index, seed) if @manifest["webgl"]
-      scripted_session(ctx, index, seed)
+      saved = scripted_session(ctx, index, seed)
+      return unless kit11? && index == @rule["full_seeds"].first
+
+      if saved then from_saved(ctx, index, seed, saved)
+      elsif game? then add_warning("W-PAGE-SAVED", index, "saved", "the game saved nothing in the scripted session: how it starts again was not checked")
+      end
+      in_a_window(ctx, index, seed)
     end
 
     # ---- loading ---------------------------------------------------------------------------------------------------------
-    def open(ctx, seed, viewport, reduced: false, nowebgl: false, theme: "cream", throttle: true)
+    def open(ctx, seed, viewport, reduced: false, nowebgl: false, fill: false, saved: nil, theme: "cream", throttle: true)
       page = ctx.create_page
+      page.command("Page.addScriptToEvaluateOnNewDocument", source: "if (window === window.top) window.bancoSaved = #{JSON.generate(saved)}") if saved
       page.command("Emulation.setDeviceMetricsOverride", width: viewport.first, height: viewport.last, deviceScaleFactor: 1, mobile: false)
       page.command("Emulation.setCPUThrottlingRate", rate: @rule["throttle"]) if throttle
       page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" } ])
-      url = Harness.page_host_url(Harness.issue("prev", @revision.id), seed: seed, kit: @kit, reduced: reduced, theme: theme, nowebgl: nowebgl)
+      url = Harness.page_host_url(Harness.issue("prev", @revision.id), seed: seed, kit: @kit, reduced: reduced, theme: theme, nowebgl: nowebgl, fill: fill)
       LOAD_ATTEMPTS.times do |attempt|
         page.go_to(url)
         break if defined_in?(page)
@@ -137,24 +181,28 @@ module Validation
         return nil
       end
       answer
-    rescue Ferrum::TimeoutError
+    rescue Ferrum::TimeoutError # the host page itself was silent: the browser is late, tried again once too
+      if retry_once
+        page.command("Page.reload")
+        return wait_ready(page, index, step, retry_once: false) if defined_in?(page)
+      end
       add("E-PAGE-READY", index, step, "the page host did not answer")
       nil
     end
 
     # Lets the first frames, the fonts and the ResizeObserver settle, then waits for a painted, steady frame: two screenshots 0.3 s apart
-    # that are the same (and the same size), within SETTLE_MAX_MS. The frame is sized by a message of the page, which a loaded host can
+    # that are the same (and the same size) with no frame drawn between them, within SETTLE_MAX_MS. The frame is sized by a message of the page, which a loaded host can
     # deliver late, and on a slow runner the frame can still be unpainted (white) well after ready; both once showed up as a false
     # E-PAGE-MOTION, and a blank poster. A page that really moves never gets two equal screenshots; the wait ends at its limit and what
     # follows (the motion check, the ready screenshot) judges the page as it is.
     def settle(page)
       sleep 0.6
       page.evaluate("document.fonts ? document.fonts.ready.then(() => true) : true") rescue nil
-      deadline = @clock.call + SETTLE_MAX_MS / 1000.0
+      deadline = @clock.call + (@manifest["webgl"] ? SETTLE_WEBGL_MAX_MS : SETTLE_MAX_MS) / 1000.0
       previous = nil
       loop do
         height = frame_height(page)
-        current = [ height, png(page, height) ]
+        current = [ height, png(page, height), audit(page, "frames")["frames"] ]
         return if current == previous || @clock.call >= deadline
 
         previous = current
@@ -174,8 +222,21 @@ module Validation
         add(code, index, step, message)
       end
       add("E-PAGE-NAVIGATION", index, step, "the frame navigated (#{state['loads']} load events)") if state["loads"] > 1
-      add("E-PAGE-ERROR", index, step, "#{state['rejected']} messages of the page were rejected by the bridge (malformed, too large or unknown)") if state["rejected"] > 50
+      refused = state["rejected"].tally.map { |reason, n| "#{n} #{reason}" }.join(", ")
+      if state["rejected"].size > 50 then add("E-PAGE-ERROR", index, step, "the page around it takes a page away after 50 refused messages: #{refused}")
+      elsif refused.present? then add_warning("W-PAGE-MESSAGES", index, step, "messages the page around it refuses: #{refused}")
+      end
+      check_fallback(state, index, step) unless step == "no-webgl"
       state
+    end
+
+    # The fallback text belongs to the pass without WebGL. Shown anywhere else by a page that draws with WebGL and reports no error, the browser gave no context when
+    # the page asked for one: what was looked at is not the page, and that is no verdict.
+    def check_fallback(state, index, step)
+      return unless state["fallback"] && state["errors"].empty?
+      raise ChromeRunner::Unavailable, "the page showed fallback_it at #{step} although this Chrome has WebGL 2: it got no context, or it calls banco.fallback() by itself" if @manifest["webgl"]
+
+      add("E-PAGE-ERROR", index, step, "the page showed fallback_it instead of itself")
     end
 
     # No request outside the bundle, the kit and the declared libraries (the page's own resource timing).
@@ -233,7 +294,39 @@ module Validation
       return unless wait_ready(page, index, "determinism")
 
       settle(page)
-      add_warning("W-PAGE-NONDETERMINISTIC", index, "determinism", "two loads with seed #{seed} gave different ready screenshots") unless png(page) == first_png
+      again = png(page)
+      return if again == first_png
+
+      apart = pixels_apart(ctx, first_png, again)
+      return if apart && apart.none? { |name, count| count > @rule.dig("same_picture", name, "pixels") }
+
+      seen = apart ? "#{apart['wide']} pixels, #{apart['strong']} of them strongly" : "another size"
+      add_warning("W-PAGE-NONDETERMINISTIC", index, "determinism", "two loads with seed #{seed} gave different ready screenshots (#{seen})")
+    end
+
+    # How many pixels of two PNG pictures (base64) differ by more than page.validate.same_picture.delta; nil when their sizes differ. Counted by the browser on
+    # an empty page.
+    APART = <<~JS
+      async (one, other, limits) => {
+        const [a, b] = await Promise.all([one, other].map(async (data) => {
+          const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+          const g = new OffscreenCanvas(image.width, image.height).getContext("2d")
+          g.drawImage(image, 0, 0)
+          return g.getImageData(0, 0, image.width, image.height)
+        }))
+        if (a.width !== b.width || a.height !== b.height) return null
+        const apart = Object.fromEntries(Object.keys(limits).map((name) => [name, 0]))
+        for (let i = 0; i < a.data.length; i += 4) {
+          const by = Math.max(Math.abs(a.data[i] - b.data[i]), Math.abs(a.data[i + 1] - b.data[i + 1]), Math.abs(a.data[i + 2] - b.data[i + 2]))
+          if (by) for (const name in limits) if (by > limits[name].delta) apart[name] += 1
+        }
+        return apart
+      }
+    JS
+    def pixels_apart(ctx, one, other)
+      page = ctx.create_page
+      page.go_to("about:blank")
+      page.evaluate("await (#{APART.strip})(arguments[0], arguments[1], arguments[2])", one, other, @rule["same_picture"], timeout: 20)
     end
 
     # ---- accessibility -----------------------------------------------------------------------------------------------------
@@ -332,9 +425,9 @@ module Validation
       started = @clock.call
       actions = build_actions
       shots_at = @rule["session_shots"]
-      actions.each_with_index do |action, i|
-        perform(page, action)
-        n = i + 1
+      1.upto(@rule["session_actions"]) do |n|
+        actions = next_actions(page) if game? && (n % GAME_STRETCH) == 1 && n > 1
+        perform(page, actions.shift || [ :key, "Tab" ])
         shot(page, "session", index, wide.first, "action" => n) if shots_at.include?(n)
         collect(page, index, "action #{n}") if (n % 10).zero?
       end
@@ -349,20 +442,36 @@ module Validation
       idle(page, index)
       budgets(page, index)
       check_resources(page, index)
+      page.evaluate("window.bancoPageHost.log.saved")
     end
 
-    # 60 actions: Tab through every control twice, Enter and Space on each button, End and Home on each slider, 10 drags on the canvas;
-    # cut at the count, and padded with Tab presses when the page has fewer controls.
+    # The actions: Tab through every control twice, Enter and Space on each button, the arrows on a thing of the scene, End and Home on each slider, 10 drags on
+    # the canvas; cut at the count (60), and Tab presses follow when the page has fewer controls.
     def build_actions
       list = []
       (@controls.size * 2).times { list << [ :key, "Tab" ] }
-      buttons = @controls.select { |c| c["tag"] == "button" || c["role"] == "button" }
-      sliders = @controls.select { |c| c["type"] == "range" || c["role"] == "slider" }
-      buttons.each { |c| list << [ :focus, c["index"] ] << [ :key, "Enter" ] << [ :focus, c["index"] ] << [ :key, "Space" ] }
-      sliders.each { |c| list << [ :focus, c["index"] ] << [ :key, "End" ] << [ :key, "Home" ] << [ :key, "ArrowRight" ] }
+      list.concat(presses)
       @canvases.first(1).each { |c| 10.times { |k| list << [ :drag, c["rect"], k ] } }
-      list.concat([ [ :key, "Tab" ] ] * @rule["session_actions"])
-      list.first(@rule["session_actions"])
+      list
+    end
+
+    def presses
+      @controls.flat_map do |c|
+        at = [ :focus, c["index"] ]
+        if c["arrows"] then [ at, [ :key, "Enter" ], at, [ :key, "ArrowRight" ], [ :key, "Enter" ] ]
+        elsif c["tag"] == "button" || c["role"] == "button" then [ at, [ :key, "Enter" ], at, [ :key, "Space" ] ]
+        elsif c["type"] == "range" || c["role"] == "slider" then [ at, [ :key, "End" ], [ :key, "Home" ], [ :key, "ArrowRight" ] ]
+        else []
+        end
+      end
+    end
+
+    # A game changes its controls at every turn: from time to time the session looks at them again, or it would press buttons that are gone. The last
+    # control first: «Mostra come si fa» and «Avanti» go through the turns of the round.
+    def next_actions(page)
+      @controls = audit(page, "controls")["controls"] || []
+      @controls = @controls.reverse
+      presses
     end
 
     def perform(page, action)
@@ -392,10 +501,46 @@ module Validation
       page.command("Input.dispatchMouseEvent", type: "mouseReleased", x: x1, y: y, button: "left", buttons: 0, clickCount: 1)
     end
 
+    # ---- kit 1.1: the page starts from what it saved, and in the height of a window ---------------------------------------------------
+    def from_saved(ctx, index, seed, saved)
+      page = open(ctx, seed, wide, saved: saved)
+      ready = wait_ready(page, index, "saved")
+      settle(page) if ready
+      state = page.evaluate("window.bancoPageHost.state()")
+      check_fallback(state, index, "saved")
+      errors = state["errors"]
+      add("E-PAGE-SAVED", index, "saved", "the page fails when it starts from what it saved: #{errors.first || 'no ready'}") if errors.any? || !ready
+      shot(page, "saved", index, wide.first) if ready
+    end
+
+    def in_a_window(ctx, index, seed)
+      @rule["fill_viewports"].each do |name, viewport|
+        step = "fill #{name}"
+        page = open(ctx, seed, viewport, fill: true)
+        next unless wait_ready(page, index, step)
+
+        settle(page)
+        shot(page, "fill", index, viewport.first)
+        collect(page, index, step)
+        seen = audit(page, "fill")
+        unless seen["innerWidth"] # a page already found at fault (it went away, for one) has its verdict; of a good one the silence is no verdict
+          raise ChromeRunner::Timeout, "the page did not answer how it fits its window (#{step})" if @errors.empty?
+
+          next
+        end
+
+        size = viewport.join(" x ")
+        add("E-PAGE-FILL", index, step, "the page scrolls sideways at #{size}: #{seen['scrollWidth']} px wide") if seen["scrollWidth"].to_i > seen["innerWidth"].to_i
+        out = Array(seen["aside"]) | (game? ? Array(seen["below"]) : [])
+        add("E-PAGE-FILL", index, step, "outside the window at #{size}: #{out.first(5).join(', ')}") if out.any?
+      end
+    end
+
     # ---- frames, idle, long tasks, memory --------------------------------------------------------------------------------
     def measure_frames(page, index, frames0, started)
       frames1 = audit(page, "frames")
       return unless frames0["frames"] && frames1["frames"]
+      return if @manifest["webgl"] # drawn in software here: the count says nothing of a graphics card (W-PAGE-DRAW looks at the work instead)
 
       seconds = [ @clock.call - started, 0.1 ].max
       frames = frames1["frames"] - frames0["frames"]
@@ -404,12 +549,19 @@ module Validation
     end
 
     def idle(page, index)
-      a = audit(page, "frames")
-      sleep @rule["idle_ms"] / 1000.0
-      b = audit(page, "frames")
-      return unless a["frames"] && b["frames"]
+      windows, quiet = @rule.values_at("idle_windows", "idle_quiet")
+      seconds = @rule["idle_ms"] / 1000.0
+      counts = [ audit(page, "frames")["frames"] ]
+      drawn = []
+      windows.times do
+        sleep seconds
+        counts << audit(page, "frames")["frames"]
+        return add_warning("W-PAGE-IDLE-LOOP", index, "idle", "the page did not answer whether it rests: it keeps its processor busy") if counts.last(2).any?(&:nil?)
 
-      add_warning("W-PAGE-IDLE-LOOP", index, "idle", "#{b['frames'] - a['frames']} frames rendered in #{@rule['idle_ms']} ms without any interaction (render on demand: let banco.loop rest)") if b["frames"] > a["frames"]
+        drawn << (counts[-1] - counts[-2])
+        return if drawn.size >= quiet && drawn.last(quiet).all?(&:zero?)
+      end
+      add_warning("W-PAGE-IDLE-LOOP", index, "idle", "the page never rests: #{drawn.join(', ')} frames in the #{windows} times #{seconds.round} s after the last interaction (render on demand: let banco.loop rest)")
     end
 
     def budgets(page, index)
@@ -418,6 +570,8 @@ module Validation
         long = tasks["tasks"].select { |t| t["start"] > tasks["initAt"] && t["ms"] > @rule["longtask_ms"] }
         add_warning("W-PAGE-LONGTASK", index, "longtask", "#{long.size} tasks over #{@rule['longtask_ms']} ms after ready (the longest #{long.map { |t| t['ms'] }.max} ms)") if long.any?
       end
+      calls = audit(page, "draw")["calls"].to_i
+      add_warning("W-PAGE-DRAW", index, "draw", "#{calls} draw calls at rest (at most #{@rule['max_draw_calls']}): merge what does not move (model), instance what repeats (many)") if calls > @rule["max_draw_calls"]
       heap = audit(page, "heap")["bytes"]
       add("E-PAGE-MEMORY", index, "heap", "the JavaScript heap is #{heap / 1_048_576} MB (at most #{@rule['heap_mb']} MB)") if heap && heap > @rule["heap_mb"] * 1_048_576
       collect(page, index, "end")

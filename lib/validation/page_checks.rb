@@ -12,6 +12,7 @@ module Validation
 
     ROOT_MODULE = /\A[a-z0-9_-]+\.mjs\z/
     ASSET = %r{\Aassets/[A-Za-z0-9_-]+\.(svg|png|webp|jpe?g)\z}
+    WEBGL_KINDS = %w[webgl webgl2 experimental-webgl].freeze # what getContext is asked for
     WORD = /[\p{L}\p{N}][\p{L}\p{N}'’_-]*/
     MAGIC = {
       "png" => ->(b) { b.byteslice(0, 8) == "\x89PNG\r\n\x1a\n".b },
@@ -39,6 +40,7 @@ module Validation
       libs(manifest, findings) if manifest
       texts(manifest, findings) if manifest
       scan(files, manifest, findings) if scan
+      flags(files, manifest, findings) if manifest
       checked = hygiene(files, manifest, findings)
       infos = Pages::Bundle.infos(files)
       sha = manifest && !findings.any_error? ? Pages::Bundle.sha256(manifest, infos) : nil
@@ -156,18 +158,30 @@ module Validation
     # ---- code -----------------------------------------------------------------------------------------------------------
     def scan(files, manifest, findings)
       modules = files.select { |n, _| n.match?(ROOT_MODULE) }.transform_values { |b| b.dup.force_encoding("UTF-8").scrub }
-      declared = Array(manifest&.dig("libs")).filter_map { |s| Pages::Libs.parse(s) }
-      allowed = [ "banco" ] + Pages::Libs.specifiers(Array(manifest&.dig("libs")))
+      libs = Array(manifest&.dig("libs"))
+      allowed = Pages::Kit.module_names(Pages::Kit::DEFAULT, libs) + Pages::Libs.specifiers(libs)
       PageScan.call(modules, allowed_imports: allowed).each do |file, hit|
         if hit.rule.start_with?("import")
           spec = hit.rule.delete_prefix("import ")
-          known = Pages::Libs.all_specifiers.include?(spec)
-          findings.add(known ? "E-PAGE-LIBS" : "E-PAGE-IMPORT", "/#{file}", known ? "#{spec} is imported but its library is not in libs of page.json" : hit.message, rule: hit.rule)
+          needs = Pages::Kit::MODULES.dig(spec, :lib) || (Pages::Libs.all_specifiers.include?(spec) && "its library")
+          findings.add(needs ? "E-PAGE-LIBS" : "E-PAGE-IMPORT", "/#{file}", needs ? "#{spec} is imported but #{needs} is not in libs of page.json" : hit.message, rule: hit.rule)
         else
           findings.add("E-PAGE-API", "/#{file}", hit.message, rule: hit.rule)
         end
       end
-      _ = declared
+    end
+
+    # What the manifest says of the page decides what Chrome asks of it (PageRunner), so it must be true: a page with three is checked with WebGL 2, a game
+    # must fit its window.
+    def flags(files, manifest, findings)
+      if manifest["webgl"] != true && Array(manifest["libs"]).any? { |s| Pages::Libs.parse(s)&.dig(:name) == "three" }
+        findings.add("E-PAGE-FLAGS", "/page.json/webgl", "a page with three in libs draws with WebGL: webgl must be true, or it would never be checked with it", rule: "webgl")
+      end
+      modules = files.select { |n, _| n.match?(ROOT_MODULE) }.transform_values { |b| JsScan.lex(b.dup.force_encoding("UTF-8").scrub) }
+      file, = manifest["webgl"] == true ? nil : modules.find { |_, lexed| lexed.strings.intersect?(WEBGL_KINDS) }
+      findings.add("E-PAGE-FLAGS", "/page.json/webgl", "#{file} asks for a WebGL context: webgl must be true, or it would never be checked with it", rule: "webgl") if file
+      file, = manifest["game"] == true ? nil : modules.find { |_, lexed| lexed.code.match?(/(?<![.\w$])createGame\s*\(/) }
+      findings.add("E-PAGE-FLAGS", "/page.json/game", "#{file} calls createGame(): game must be true, or nothing checks that it fits its window", rule: "game") if file
     end
 
     # ---- hygiene ---------------------------------------------------------------------------------------------------------

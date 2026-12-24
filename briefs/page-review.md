@@ -1,10 +1,10 @@
 ---
 name: page-review
-version: 1
+version: 2
 formats: banco.page_review/1
 ---
 
-# Brief: review of a free page revision (version 1)
+# Brief: review of a free page revision (version 2)
 
 You review one revision of a free page as a subject expert and a careful reader of code, and write `banco.page_review/1`
 (`config/banco/schemas/page_review.json`): eleven checklist points and findings by file. You are a session of the reviewer role, independent
@@ -36,6 +36,22 @@ Search for duplicates: `banco search "WORDS" --subject KEY` finds the lessons, i
 10. Readability and tone of the Italian texts; no personal data.
 11. **No conditional behaviour without a visible reason.** Every branch on the seed, on a count of interactions or on elapsed time must be explained
     by what the page teaches. Read the diff: a revision that is "only a fix" must change only what the fix needs.
+
+## A game (`"game": true` in `page.json`)
+
+A game follows the section «Games» of `banco brief show page`; its round, buttons and light come from the kit (`banco/game`, `banco/stage`) and are not under
+review. Judge these too, and put what you find under the point named:
+
+- Nothing counts (8): no result leaves the page, neither in `banco.event` nor in a text; `banco.save` keeps what he built and which questions return, nothing else.
+- No pressure (10): no points, medals, levels, lives, rankings, streaks, clocks, countdowns or prizes, no reproach for a mistake or for time away. What he
+  has found or built is never lost: read what `world` does.
+- Every mistake is explained (1, 10): each `t.wrong` and each `why` says what he chose and why it is not that, with a true reason for that very choice, at the place where it
+  happened. «Un aiuto» helps without the answer; «Mostra come si fa» does the action and says why.
+- The facts are right (1): check **every** question of the pool, not a sample: the answer marked right is the only right one, the others are really wrong, names, numbers
+  and units are exact.
+- One short sentence, one action, at most 12 words a sentence (4, 10); a colour never carries a meaning alone (5); what a target is called says what is seen, not
+  that it is the right one (5); with the keyboard he can do all that a finger can, a drag too (4).
+- It is a small world and not a form (3): the action is on the scene and its consequence shows the idea.
 
 ## The file
 

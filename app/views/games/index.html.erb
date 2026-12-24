@@ -1,0 +1,31 @@
+<%# «Giochi» (D-429): a shelf of the free pages of his lessons (Course::Games): the picture of each one, its title, the subject, one line. No counts,
+    nothing «to do»: he picks one and plays. The names and the lines are the pages' own, always Italian. %>
+<% content_for :title, t("games.title") %>
+<main class="page course games-page" id="games-page">
+  <h1><%= t("games.title") %></h1>
+  <% if @games.empty? %>
+    <p id="games-empty"><%= t("games.empty") %></p>
+  <% else %>
+    <p class="games-intro" id="games-intro"><%= t("games.intro") %></p>
+    <ul class="games-shelf" id="games-shelf">
+      <% @games.each do |game| %>
+        <% subject = game.subject_view.subject %>
+        <li class="game-card" data-game="<%= game.key %>" data-topic="<%= game.topic.key %>" data-comment-anchor="game:<%= game.key.tr('.', '_') %>" style="--subject: var(--accent-<%= subject.key %>, var(--soft-primary))">
+          <div class="game-picture">
+            <% if game.view["poster"] %>
+              <img src="<%= game.view["poster"] %>" alt="" loading="lazy" decoding="async">
+            <% else %>
+              <%= ui_icon(subject_icon(subject.key)) %>
+            <% end %>
+          </div>
+          <div class="game-label">
+            <h2 class="game-name"><a class="game-link" href="<%= game_href(game.key) %>" lang="it"><%= game.title_it %></a></h2>
+            <p class="game-subject"><%= ui_icon(subject_icon(subject.key)) %><span><%= subject.name_it %></span></p>
+            <p class="game-line" lang="it"><%= game.line_it %></p>
+            <% unless game.topic.approved %><p><%= ui_tag(t("topic.draft"), icon: "info") %></p><% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</main>

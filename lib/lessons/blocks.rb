@@ -70,12 +70,13 @@ module Lessons
     # The keys of lesson2.one_per_card that a block stands for: "source", "dialogue", "oral" or "reveal_options".
     def single_kind(block) = reveal_with_options?(block) ? "reveal_options" : ONE_PER_CARD[block["type"]]
 
-    # How many diagrams, schemas and procedures a block counts for A3's ceiling (a cases counts each diagram in it).
+    # How many diagrams, schemas and procedures a block counts for A3's ceiling (a cases counts each diagram in it). A free page counts none (D-429): it has
+    # its own limit (page.max_pages_per_lesson) and must stand beside a still visual, which already counts.
     def visual_count(block) = visual_count_of(block) + checks(block).count { |c| c["component"] == "select" }
 
     def visual_count_of(block)
       case block["type"]
-      when "diagram", "schema", "procedure", "source", "dialogue", "oral", "image", "page" then 1
+      when "diagram", "schema", "procedure", "source", "dialogue", "oral", "image" then 1
       when "reveal" then reveal_with_options?(block) ? 1 : 0
       when "cases", "example" then diagrams(block).size
       else 0
