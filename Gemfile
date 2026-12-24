@@ -14,7 +14,7 @@ gem "solid_queue", "~> 1.7"
 gem "rails-i18n"
 
 # Headless Chrome client for validation, dry-run and previews (E-01).
-gem "ferrum", "0.22.0"
+gem "ferrum", "1.0.0"
 # Needed in production: item and graph submissions are validated against the
 # frozen schemas (E-SCHEMA).
 gem "json_schemer", "~> 2.4"
@@ -37,6 +37,6 @@ end
 
 group :test do
   gem "capybara"
-  gem "cuprite", "~> 0.22"
+  gem "cuprite", "~> 1.0"
   gem "minitest-mock"
 end
