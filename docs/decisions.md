@@ -432,6 +432,7 @@ Entry format: `## D-NNN · date · title`, then Design ref, Design said, We do, 
 | D-427 | 2026-12-23 | the public repository starts again from one commit: the old one is a private archive; `bin/hygiene` has two checks that need no private list; a rule for what a text may hold | implemented |
 | D-428 | 2026-12-23 | the pages read the ledger in sets: the student's pages, the teacher's pages and the API ask the database once per table and not once per topic, approval or exercise (Oggi from 4759 queries to 67, the Cruscotto from 38129 to 101), the dot of «Novità» asks only whether something is newer than the last visit, what a request has read is kept for the request; same pages, same answers | implemented |
 | D-430 | 2026-12-24 | the pages open from a cold disk: a list takes the short fields it needs from covering indexes and opens neither the rows nor the long texts of the ledger, so the first Oggi after a restart costs about 440 random reads instead of 1750; same pages, same answers | implemented |
+| D-431 | 2026-12-24 | `bin/check-structure` proved nothing: Rails loaded `db/structure.sql` before the migrations, so the file was compared with itself; now the migrations run on an empty file without it, and `--write` makes the file | implemented |
 
 ## D-001 · 2026-10-02 · operator G · diagnosis grading is hybrid
 
@@ -5588,3 +5589,15 @@ coordinates, `AUT` with its shape): a student with devtools could read which sha
 - **Status:** implemented.
 - **Back-port:** `AGENTS.md` (the layout), `bin/docker-entrypoint`.
 - **Tests:** `test/models/cold_reads_test.rb` (each index is covering, the facts equal the rows they come from, a serve read among the others equals the serve read alone), `test/integration/query_budget_test.rb` (no list scans a table of the ledger nor loads whole exercises).
+
+## D-431 · 2026-12-24 · `bin/check-structure` compares with the migrations and not with itself
+
+- **Design ref:** D-007 (one SQLite file, schema in SQL), firm rule 4 (the triggers live in the schema).
+- **Found:** after a merge the committed `db/structure.sql` missed eleven indexes, and the check said that it matched. (1) `db:migrate` on an empty database loads the schema file first when there is one (Rails 7.2 and later): every version was there already. (2) `db:drop db:create db:migrate` in one process migrates the file that was deleted, so the log showed all the migrations while the file that was dumped came from `structure.sql`.
+- **We do:** the check puts `db/structure.sql` away, migrates a file that does not exist yet in a process of its own, and fails when the number of migrations that ran is not the number of the files in `db/migrate`. `bin/check-structure --write` makes the file the same way: the one road after a new migration or a conflict in it. The committed file is written again from the migrations: the objects are the same as before (355, compared by name and text), in another order; one table names its foreign keys in another order.
+- **Not done / must not change:** no migration changes. The databases in use are not concerned: they were always migrated step by step.
+- **Why:** a check that cannot fail is worse than none: it is believed.
+- **Cost:** none.
+- **Status:** implemented.
+- **Back-port:** `AGENTS.md` (Commands).
+- **Tests:** the check itself, in CI (it was seen to fail on the old file and on one with an index taken away).

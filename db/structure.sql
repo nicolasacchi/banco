@@ -1,5 +1,5 @@
-CREATE TABLE "ar_internal_metadata" ("key" varchar NOT NULL PRIMARY KEY, "value" varchar, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL);
 CREATE TABLE "schema_migrations" ("version" varchar NOT NULL PRIMARY KEY);
+CREATE TABLE "ar_internal_metadata" ("key" varchar NOT NULL PRIMARY KEY, "value" varchar, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL);
 CREATE TABLE "subjects" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "key" varchar NOT NULL, "name_it" varchar NOT NULL, "position" integer NOT NULL, "created_at" datetime(6) NOT NULL);
 CREATE UNIQUE INDEX "index_subjects_on_key" ON "subjects" ("key");
 CREATE TABLE "syllabus_sources" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "key" varchar NOT NULL, "line_count" integer NOT NULL, "sha256" varchar(64) NOT NULL, "created_at" datetime(6) NOT NULL);
@@ -436,31 +436,12 @@ CREATE TRIGGER student_questions_no_update BEFORE UPDATE ON student_questions
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER student_questions_no_delete BEFORE DELETE ON student_questions
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
-CREATE TABLE "lesson_events" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "student_id" integer NOT NULL, "topic_revision_id" integer NOT NULL, "lesson_revision_id" integer NOT NULL, "kind" varchar NOT NULL, "card" integer, "block" integer, "page_revision_id" integer, "payload_json" text NOT NULL, "grader_version" varchar, "client_event_id" varchar, "at" datetime(6) NOT NULL, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_7bc5a41581"
-FOREIGN KEY ("student_id")
-  REFERENCES "students" ("id")
-, CONSTRAINT "fk_rails_1a94fd90b6"
-FOREIGN KEY ("topic_revision_id")
-  REFERENCES "topic_revisions" ("id")
-, CONSTRAINT "fk_rails_0137648ef6"
-FOREIGN KEY ("lesson_revision_id")
-  REFERENCES "lesson_revisions" ("id")
-, CONSTRAINT lesson_events_check CHECK (kind <> 'check_answered' OR (block IS NOT NULL AND grader_version IS NOT NULL)), CONSTRAINT lesson_events_kind CHECK (kind IN ('card_seen','check_answered','more_opened','steps_shown','lesson_printed','page_opened','page_event','page_failed','check_contested')), CONSTRAINT lesson_events_card CHECK (kind NOT IN ('card_seen','check_answered','check_contested') OR card IS NOT NULL), CONSTRAINT lesson_events_contest CHECK (kind <> 'check_contested' OR block IS NOT NULL));
-CREATE INDEX "index_lesson_events_on_student_id" ON "lesson_events" ("student_id");
-CREATE INDEX "index_lesson_events_on_topic_revision_id" ON "lesson_events" ("topic_revision_id");
-CREATE INDEX "index_lesson_events_on_lesson_revision_id" ON "lesson_events" ("lesson_revision_id");
-CREATE INDEX "index_lesson_events_on_student_revision_kind" ON "lesson_events" ("student_id", "lesson_revision_id", "kind", "id");
-CREATE UNIQUE INDEX "index_lesson_events_on_client_event" ON "lesson_events" ("student_id", "client_event_id") WHERE client_event_id IS NOT NULL;
-CREATE TRIGGER lesson_events_no_update BEFORE UPDATE ON lesson_events
-BEGIN SELECT RAISE(ABORT, 'append-only'); END;
-CREATE TRIGGER lesson_events_no_delete BEFORE DELETE ON lesson_events
-BEGIN SELECT RAISE(ABORT, 'append-only'); END;
-CREATE TABLE "lesson_renders" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "lesson_revision_id" integer NOT NULL, "status" varchar NOT NULL, "rules_version" varchar, "harness_version" varchar NOT NULL, "chrome_version" varchar, "attempt" integer, "result_json" text NOT NULL, "shots_json" text NOT NULL, "created_at" datetime(6) NOT NULL, "segments_json" text /*application='Banco'*/, CONSTRAINT "fk_rails_c2685b4828"
+CREATE TABLE "lesson_renders" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "lesson_revision_id" integer NOT NULL, "status" varchar NOT NULL, "rules_version" varchar, "harness_version" varchar NOT NULL, "chrome_version" varchar, "attempt" integer, "result_json" text NOT NULL, "shots_json" text NOT NULL, "created_at" datetime(6) NOT NULL, "segments_json" text, CONSTRAINT "fk_rails_c2685b4828"
 FOREIGN KEY ("lesson_revision_id")
   REFERENCES "lesson_revisions" ("id")
 , CONSTRAINT lesson_renders_status CHECK (status IN ('passed','failed','error')));
-CREATE INDEX "index_lesson_renders_on_lesson_revision_id" ON "lesson_renders" ("lesson_revision_id") /*application='Banco'*/;
-CREATE INDEX "index_lesson_renders_on_lesson_revision_id_and_id" ON "lesson_renders" ("lesson_revision_id", "id") /*application='Banco'*/;
+CREATE INDEX "index_lesson_renders_on_lesson_revision_id" ON "lesson_renders" ("lesson_revision_id");
+CREATE INDEX "index_lesson_renders_on_lesson_revision_id_and_id" ON "lesson_renders" ("lesson_revision_id", "id");
 CREATE TRIGGER lesson_renders_no_update BEFORE UPDATE ON lesson_renders
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER lesson_renders_no_delete BEFORE DELETE ON lesson_renders
@@ -532,9 +513,9 @@ CREATE TABLE "agent_session_corrections" ("id" integer PRIMARY KEY AUTOINCREMENT
 FOREIGN KEY ("agent_session_id")
   REFERENCES "agent_sessions" ("id")
 , CONSTRAINT agent_session_corrections_model CHECK (length(trim(model)) > 0), CONSTRAINT agent_session_corrections_reason CHECK (length(trim(reason)) BETWEEN 3 AND 1000));
-CREATE INDEX "index_agent_session_corrections_on_agent_session_id" ON "agent_session_corrections" ("agent_session_id") /*application='Banco'*/;
-CREATE INDEX "index_agent_session_corrections_on_agent_session_id_and_id" ON "agent_session_corrections" ("agent_session_id", "id") /*application='Banco'*/;
-CREATE UNIQUE INDEX "index_agent_session_corrections_on_request_id" ON "agent_session_corrections" ("request_id") /*application='Banco'*/;
+CREATE INDEX "index_agent_session_corrections_on_agent_session_id" ON "agent_session_corrections" ("agent_session_id");
+CREATE INDEX "index_agent_session_corrections_on_agent_session_id_and_id" ON "agent_session_corrections" ("agent_session_id", "id");
+CREATE UNIQUE INDEX "index_agent_session_corrections_on_request_id" ON "agent_session_corrections" ("request_id");
 CREATE TRIGGER agent_session_corrections_no_update BEFORE UPDATE ON agent_session_corrections
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER agent_session_corrections_no_delete BEFORE DELETE ON agent_session_corrections
@@ -550,7 +531,7 @@ BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER lessons_no_delete BEFORE DELETE ON lessons
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TABLE "api_tokens" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "public_id" varchar NOT NULL, "secret_sha256" varchar NOT NULL, "role" varchar NOT NULL, "label" varchar NOT NULL, "created_at" datetime(6) NOT NULL, "expires_at" datetime(6), "teacher_login" varchar, CONSTRAINT api_tokens_public_id_length CHECK (length(public_id) = 8), CONSTRAINT api_tokens_sha256_length CHECK (length(secret_sha256) = 64), CONSTRAINT api_tokens_role CHECK (role IN ('agent_claude','agent_omp','ci','bot_read','teacher')), CONSTRAINT api_tokens_teacher_login CHECK (role <> 'teacher' OR (teacher_login IS NOT NULL AND length(teacher_login) > 0)));
-CREATE UNIQUE INDEX "index_api_tokens_on_public_id" ON "api_tokens" ("public_id") /*application='Banco'*/;
+CREATE UNIQUE INDEX "index_api_tokens_on_public_id" ON "api_tokens" ("public_id");
 CREATE TRIGGER api_tokens_no_update BEFORE UPDATE ON api_tokens
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER api_tokens_no_delete BEFORE DELETE ON api_tokens
@@ -570,19 +551,11 @@ FOREIGN KEY ("api_token_id")
 , CONSTRAINT view_links_forward CHECK (expires_at > created_at));
 CREATE INDEX "index_view_links_on_api_token_id" ON "view_links" ("api_token_id");
 CREATE UNIQUE INDEX "index_view_links_on_token_digest" ON "view_links" ("token_digest");
-CREATE TRIGGER view_links_no_update BEFORE UPDATE ON view_links
-BEGIN SELECT RAISE(ABORT, 'append-only'); END;
-CREATE TRIGGER view_links_no_delete BEFORE DELETE ON view_links
-BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TABLE "view_link_redemptions" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "view_link_id" integer NOT NULL, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_791719f934"
 FOREIGN KEY ("view_link_id")
   REFERENCES "view_links" ("id")
 );
 CREATE INDEX "index_view_link_redemptions_on_view_link_id" ON "view_link_redemptions" ("view_link_id");
-CREATE TRIGGER view_link_redemptions_no_update BEFORE UPDATE ON view_link_redemptions
-BEGIN SELECT RAISE(ABORT, 'append-only'); END;
-CREATE TRIGGER view_link_redemptions_no_delete BEFORE DELETE ON view_link_redemptions
-BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TABLE "view_link_revocations" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "view_link_id" integer NOT NULL, "api_token_id" integer, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_11d540bc55"
 FOREIGN KEY ("view_link_id")
   REFERENCES "view_links" ("id")
@@ -591,6 +564,14 @@ FOREIGN KEY ("api_token_id")
   REFERENCES "api_tokens" ("id")
 );
 CREATE UNIQUE INDEX "index_view_link_revocations_on_view_link_id" ON "view_link_revocations" ("view_link_id");
+CREATE TRIGGER view_links_no_update BEFORE UPDATE ON view_links
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE TRIGGER view_links_no_delete BEFORE DELETE ON view_links
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE TRIGGER view_link_redemptions_no_update BEFORE UPDATE ON view_link_redemptions
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE TRIGGER view_link_redemptions_no_delete BEFORE DELETE ON view_link_redemptions
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER view_link_revocations_no_update BEFORE UPDATE ON view_link_revocations
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER view_link_revocations_no_delete BEFORE DELETE ON view_link_revocations
@@ -599,8 +580,8 @@ CREATE TABLE "item_renders" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "i
 FOREIGN KEY ("item_revision_id")
   REFERENCES "item_revisions" ("id")
 , CONSTRAINT item_renders_status CHECK (status IN ('queued','passed','failed','error')));
-CREATE INDEX "index_item_renders_on_item_revision_id" ON "item_renders" ("item_revision_id") /*application='Banco'*/;
-CREATE INDEX "index_item_renders_on_item_revision_id_and_id" ON "item_renders" ("item_revision_id", "id") /*application='Banco'*/;
+CREATE INDEX "index_item_renders_on_item_revision_id" ON "item_renders" ("item_revision_id");
+CREATE INDEX "index_item_renders_on_item_revision_id_and_id" ON "item_renders" ("item_revision_id", "id");
 CREATE TRIGGER item_renders_no_update BEFORE UPDATE ON item_renders
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER item_renders_no_delete BEFORE DELETE ON item_renders
@@ -612,9 +593,9 @@ FOREIGN KEY ("student_id")
 FOREIGN KEY ("practice_serve_id")
   REFERENCES "practice_serves" ("id")
 );
-CREATE INDEX "index_practice_drafts_on_student_id" ON "practice_drafts" ("student_id") /*application='Banco'*/;
-CREATE INDEX "index_practice_drafts_on_practice_serve_id" ON "practice_drafts" ("practice_serve_id") /*application='Banco'*/;
-CREATE INDEX "index_practice_drafts_on_practice_serve_id_and_id" ON "practice_drafts" ("practice_serve_id", "id") /*application='Banco'*/;
+CREATE INDEX "index_practice_drafts_on_student_id" ON "practice_drafts" ("student_id");
+CREATE INDEX "index_practice_drafts_on_practice_serve_id" ON "practice_drafts" ("practice_serve_id");
+CREATE INDEX "index_practice_drafts_on_practice_serve_id_and_id" ON "practice_drafts" ("practice_serve_id", "id");
 CREATE TRIGGER practice_drafts_no_update BEFORE UPDATE ON practice_drafts
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER practice_drafts_no_delete BEFORE DELETE ON practice_drafts
@@ -632,10 +613,10 @@ FOREIGN KEY ("practice_attempt_id")
 FOREIGN KEY ("comment_id")
   REFERENCES "comments" ("id")
 );
-CREATE INDEX "index_practice_contests_on_student_id" ON "practice_contests" ("student_id") /*application='Banco'*/;
-CREATE INDEX "index_practice_contests_on_practice_serve_id" ON "practice_contests" ("practice_serve_id") /*application='Banco'*/;
-CREATE UNIQUE INDEX "index_practice_contests_on_practice_attempt_id" ON "practice_contests" ("practice_attempt_id") /*application='Banco'*/;
-CREATE INDEX "index_practice_contests_on_comment_id" ON "practice_contests" ("comment_id") /*application='Banco'*/;
+CREATE INDEX "index_practice_contests_on_student_id" ON "practice_contests" ("student_id");
+CREATE INDEX "index_practice_contests_on_practice_serve_id" ON "practice_contests" ("practice_serve_id");
+CREATE UNIQUE INDEX "index_practice_contests_on_practice_attempt_id" ON "practice_contests" ("practice_attempt_id");
+CREATE INDEX "index_practice_contests_on_comment_id" ON "practice_contests" ("comment_id");
 CREATE TRIGGER practice_contests_no_update BEFORE UPDATE ON practice_contests
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER practice_contests_no_delete BEFORE DELETE ON practice_contests
@@ -655,10 +636,42 @@ BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER practice_pool_exhaustions_no_delete BEFORE DELETE ON practice_pool_exhaustions
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TABLE "speech_clips" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "key" varchar NOT NULL, "engine" varchar NOT NULL, "voice" varchar NOT NULL, "lang" varchar NOT NULL, "bytes" integer NOT NULL, "duration_ms" integer, "created_at" datetime(6) NOT NULL);
-CREATE UNIQUE INDEX "index_speech_clips_on_key" ON "speech_clips" ("key") /*application='Banco'*/;
+CREATE UNIQUE INDEX "index_speech_clips_on_key" ON "speech_clips" ("key");
 CREATE TRIGGER speech_clips_no_update BEFORE UPDATE ON speech_clips
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER speech_clips_no_delete BEFORE DELETE ON speech_clips
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE TABLE "ratings" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "student_id" integer NOT NULL, "client_rating_id" varchar NOT NULL, "trial" boolean DEFAULT FALSE NOT NULL, "target_kind" varchar NOT NULL, "target_key" varchar NOT NULL, "subject_id" integer NOT NULL, "topic_revision_id" integer NOT NULL, "item_revision_id" integer, "lesson_revision_id" integer, "practice_serve_id" integer, "stars" integer, "text_it" text, "language" varchar NOT NULL, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_64a8be6c3b"
+FOREIGN KEY ("student_id")
+  REFERENCES "students" ("id")
+, CONSTRAINT "fk_rails_fbbdf5905e"
+FOREIGN KEY ("subject_id")
+  REFERENCES "subjects" ("id")
+, CONSTRAINT "fk_rails_29b97c3627"
+FOREIGN KEY ("topic_revision_id")
+  REFERENCES "topic_revisions" ("id")
+, CONSTRAINT "fk_rails_608bb71749"
+FOREIGN KEY ("item_revision_id")
+  REFERENCES "item_revisions" ("id")
+, CONSTRAINT "fk_rails_aca2cb1bb8"
+FOREIGN KEY ("lesson_revision_id")
+  REFERENCES "lesson_revisions" ("id")
+, CONSTRAINT "fk_rails_417080350c"
+FOREIGN KEY ("practice_serve_id")
+  REFERENCES "practice_serves" ("id")
+, CONSTRAINT ratings_target_kind CHECK (target_kind IN ('item','lesson')), CONSTRAINT ratings_stars CHECK (stars IS NULL OR stars BETWEEN 1 AND 5), CONSTRAINT ratings_text_length CHECK (text_it IS NULL OR length(text_it) BETWEEN 1 AND 2000), CONSTRAINT ratings_something_said CHECK (stars IS NOT NULL OR text_it IS NOT NULL), CONSTRAINT ratings_language CHECK (language IN ('it','en')), CONSTRAINT ratings_item_revision CHECK ((target_kind = 'item') = (item_revision_id IS NOT NULL)), CONSTRAINT ratings_lesson_revision CHECK ((target_kind = 'lesson') = (lesson_revision_id IS NOT NULL)), CONSTRAINT ratings_serve CHECK ((target_kind = 'item') = (practice_serve_id IS NOT NULL)));
+CREATE INDEX "index_ratings_on_student_id" ON "ratings" ("student_id");
+CREATE INDEX "index_ratings_on_subject_id" ON "ratings" ("subject_id");
+CREATE INDEX "index_ratings_on_topic_revision_id" ON "ratings" ("topic_revision_id");
+CREATE INDEX "index_ratings_on_item_revision_id" ON "ratings" ("item_revision_id");
+CREATE INDEX "index_ratings_on_lesson_revision_id" ON "ratings" ("lesson_revision_id");
+CREATE INDEX "index_ratings_on_practice_serve_id" ON "ratings" ("practice_serve_id");
+CREATE UNIQUE INDEX "index_ratings_on_client_rating_id" ON "ratings" ("client_rating_id");
+CREATE INDEX "index_ratings_on_student_and_target" ON "ratings" ("student_id", "target_kind", "target_key", "id");
+CREATE INDEX "index_ratings_on_target" ON "ratings" ("target_kind", "target_key");
+CREATE TRIGGER ratings_no_update BEFORE UPDATE ON ratings
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE TRIGGER ratings_no_delete BEFORE DELETE ON ratings
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TABLE "comments" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "student_id" integer NOT NULL, "client_comment_id" varchar NOT NULL, "trial" boolean DEFAULT FALSE NOT NULL, "reason" varchar NOT NULL, "text_it" text, "page_path" varchar NOT NULL, "page_kind" varchar NOT NULL, "anchor" varchar, "selected_text" text, "subject_id" integer, "topic_revision_id" integer, "lesson_revision_id" integer, "card" integer, "practice_serve_id" integer, "diagnosis_run_id" integer, "served_event_id" integer, "item_instance_id" integer, "item_revision_id" integer, "blueprint_revision_id" integer, "viewport_width" integer, "viewport_height" integer, "theme" varchar, "text_size" varchar, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_91b6517bd0"
 FOREIGN KEY ("student_id")
@@ -688,63 +701,50 @@ FOREIGN KEY ("item_revision_id")
 FOREIGN KEY ("blueprint_revision_id")
   REFERENCES "blueprint_revisions" ("id")
 , CONSTRAINT comments_reason CHECK (reason IN ('not_understood','error','not_working','like','other')), CONSTRAINT comments_selected_length CHECK (selected_text IS NULL OR length(selected_text) BETWEEN 1 AND 300), CONSTRAINT comments_anchor_length CHECK (anchor IS NULL OR length(anchor) BETWEEN 1 AND 200), CONSTRAINT comments_text_length CHECK (text_it IS NULL OR length(text_it) BETWEEN 1 AND 2000), CONSTRAINT comments_page_kind CHECK (page_kind IN ('today','subjects','subject','topic','lesson','practice','diagnosis','warmup','sitting','results','settings','search','comments','privacy','account','civics','not_found','schema','schemas','changelog')));
-CREATE INDEX "index_comments_on_student_id" ON "comments" ("student_id") /*application='Banco'*/;
-CREATE INDEX "index_comments_on_subject_id" ON "comments" ("subject_id") /*application='Banco'*/;
-CREATE INDEX "index_comments_on_topic_revision_id" ON "comments" ("topic_revision_id") /*application='Banco'*/;
-CREATE INDEX "index_comments_on_lesson_revision_id" ON "comments" ("lesson_revision_id") /*application='Banco'*/;
-CREATE INDEX "index_comments_on_practice_serve_id" ON "comments" ("practice_serve_id") /*application='Banco'*/;
-CREATE INDEX "index_comments_on_diagnosis_run_id" ON "comments" ("diagnosis_run_id") /*application='Banco'*/;
-CREATE INDEX "index_comments_on_item_instance_id" ON "comments" ("item_instance_id") /*application='Banco'*/;
-CREATE INDEX "index_comments_on_item_revision_id" ON "comments" ("item_revision_id") /*application='Banco'*/;
-CREATE INDEX "index_comments_on_blueprint_revision_id" ON "comments" ("blueprint_revision_id") /*application='Banco'*/;
-CREATE UNIQUE INDEX "index_comments_on_client_comment_id" ON "comments" ("client_comment_id") /*application='Banco'*/;
-CREATE INDEX "index_comments_on_student_id_and_id" ON "comments" ("student_id", "id") /*application='Banco'*/;
-CREATE TABLE "comment_events" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "comment_id" integer NOT NULL, "kind" varchar NOT NULL, "origin" varchar NOT NULL, "actor" varchar NOT NULL, "text_it" text, "remote_addr" varchar DEFAULT '' NOT NULL, "request_id" varchar, "payload_json" text DEFAULT '{}' NOT NULL, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_b32cfa76fe"
-FOREIGN KEY ("comment_id")
-  REFERENCES "comments" ("id")
-, CONSTRAINT comment_events_reply_text CHECK (kind <> 'reply' OR (text_it IS NOT NULL AND length(text_it) BETWEEN 1 AND 2000)), CONSTRAINT comment_events_origin CHECK (origin IN ('web','console','api','student')), CONSTRAINT comment_events_student_reply_text CHECK (kind <> 'student_reply' OR (text_it IS NOT NULL AND length(text_it) BETWEEN 1 AND 2000)), CONSTRAINT comment_events_kind CHECK (kind IN ('reply','read','resolved','reopened','sent_back','reply_seen','student_reply','student_withdrawn')), CONSTRAINT comment_events_seen_by_student CHECK ((kind IN ('reply_seen','student_reply','student_withdrawn')) = (origin = 'student')));
-CREATE INDEX "index_comment_events_on_comment_id" ON "comment_events" ("comment_id") /*application='Banco'*/;
-CREATE INDEX "index_comment_events_on_comment_id_and_id" ON "comment_events" ("comment_id", "id") /*application='Banco'*/;
-CREATE UNIQUE INDEX "index_comment_events_on_request_id" ON "comment_events" ("request_id") WHERE request_id IS NOT NULL /*application='Banco'*/;
+CREATE INDEX "index_comments_on_student_id" ON "comments" ("student_id");
+CREATE INDEX "index_comments_on_subject_id" ON "comments" ("subject_id");
+CREATE INDEX "index_comments_on_topic_revision_id" ON "comments" ("topic_revision_id");
+CREATE INDEX "index_comments_on_lesson_revision_id" ON "comments" ("lesson_revision_id");
+CREATE INDEX "index_comments_on_practice_serve_id" ON "comments" ("practice_serve_id");
+CREATE INDEX "index_comments_on_diagnosis_run_id" ON "comments" ("diagnosis_run_id");
+CREATE INDEX "index_comments_on_item_instance_id" ON "comments" ("item_instance_id");
+CREATE INDEX "index_comments_on_item_revision_id" ON "comments" ("item_revision_id");
+CREATE INDEX "index_comments_on_blueprint_revision_id" ON "comments" ("blueprint_revision_id");
+CREATE UNIQUE INDEX "index_comments_on_client_comment_id" ON "comments" ("client_comment_id");
+CREATE INDEX "index_comments_on_student_id_and_id" ON "comments" ("student_id", "id");
 CREATE TRIGGER comments_no_update BEFORE UPDATE ON comments
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER comments_no_delete BEFORE DELETE ON comments
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE TABLE "comment_events" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "comment_id" integer NOT NULL, "kind" varchar NOT NULL, "origin" varchar NOT NULL, "actor" varchar NOT NULL, "text_it" text, "remote_addr" varchar DEFAULT '' NOT NULL, "request_id" varchar, "payload_json" text DEFAULT '{}' NOT NULL, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_b32cfa76fe"
+FOREIGN KEY ("comment_id")
+  REFERENCES "comments" ("id")
+, CONSTRAINT comment_events_reply_text CHECK (kind <> 'reply' OR (text_it IS NOT NULL AND length(text_it) BETWEEN 1 AND 2000)), CONSTRAINT comment_events_origin CHECK (origin IN ('web','console','api','student')), CONSTRAINT comment_events_student_reply_text CHECK (kind <> 'student_reply' OR (text_it IS NOT NULL AND length(text_it) BETWEEN 1 AND 2000)), CONSTRAINT comment_events_kind CHECK (kind IN ('reply','read','resolved','reopened','sent_back','reply_seen','student_reply','student_withdrawn')), CONSTRAINT comment_events_seen_by_student CHECK ((kind IN ('reply_seen','student_reply','student_withdrawn')) = (origin = 'student')));
+CREATE INDEX "index_comment_events_on_comment_id" ON "comment_events" ("comment_id");
+CREATE INDEX "index_comment_events_on_comment_id_and_id" ON "comment_events" ("comment_id", "id");
+CREATE UNIQUE INDEX "index_comment_events_on_request_id" ON "comment_events" ("request_id") WHERE request_id IS NOT NULL;
 CREATE TRIGGER comment_events_no_update BEFORE UPDATE ON comment_events
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER comment_events_no_delete BEFORE DELETE ON comment_events
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
-CREATE TABLE "ratings" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "student_id" integer NOT NULL, "client_rating_id" varchar NOT NULL, "trial" boolean DEFAULT FALSE NOT NULL, "target_kind" varchar NOT NULL, "target_key" varchar NOT NULL, "subject_id" integer NOT NULL, "topic_revision_id" integer NOT NULL, "item_revision_id" integer, "lesson_revision_id" integer, "practice_serve_id" integer, "stars" integer, "text_it" text, "language" varchar NOT NULL, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_64a8be6c3b"
-FOREIGN KEY ("student_id")
-  REFERENCES "students" ("id")
-, CONSTRAINT "fk_rails_fbbdf5905e"
-FOREIGN KEY ("subject_id")
-  REFERENCES "subjects" ("id")
-, CONSTRAINT "fk_rails_29b97c3627"
-FOREIGN KEY ("topic_revision_id")
-  REFERENCES "topic_revisions" ("id")
-, CONSTRAINT "fk_rails_608bb71749"
-FOREIGN KEY ("item_revision_id")
-  REFERENCES "item_revisions" ("id")
-, CONSTRAINT "fk_rails_aca2cb1bb8"
+CREATE TABLE "lesson_events" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "student_id" integer NOT NULL, "topic_revision_id" integer NOT NULL, "lesson_revision_id" integer NOT NULL, "kind" varchar NOT NULL, "card" integer, "block" integer, "page_revision_id" integer, "payload_json" text NOT NULL, "grader_version" varchar, "client_event_id" varchar, "at" datetime(6) NOT NULL, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_0137648ef6"
 FOREIGN KEY ("lesson_revision_id")
   REFERENCES "lesson_revisions" ("id")
-, CONSTRAINT "fk_rails_417080350c"
-FOREIGN KEY ("practice_serve_id")
-  REFERENCES "practice_serves" ("id")
-, CONSTRAINT ratings_target_kind CHECK (target_kind IN ('item','lesson')), CONSTRAINT ratings_stars CHECK (stars IS NULL OR stars BETWEEN 1 AND 5), CONSTRAINT ratings_text_length CHECK (text_it IS NULL OR length(text_it) BETWEEN 1 AND 2000), CONSTRAINT ratings_something_said CHECK (stars IS NOT NULL OR text_it IS NOT NULL), CONSTRAINT ratings_language CHECK (language IN ('it','en')), CONSTRAINT ratings_item_revision CHECK ((target_kind = 'item') = (item_revision_id IS NOT NULL)), CONSTRAINT ratings_lesson_revision CHECK ((target_kind = 'lesson') = (lesson_revision_id IS NOT NULL)), CONSTRAINT ratings_serve CHECK ((target_kind = 'item') = (practice_serve_id IS NOT NULL)));
-CREATE INDEX "index_ratings_on_student_id" ON "ratings" ("student_id") /*application='Banco'*/;
-CREATE INDEX "index_ratings_on_subject_id" ON "ratings" ("subject_id") /*application='Banco'*/;
-CREATE INDEX "index_ratings_on_topic_revision_id" ON "ratings" ("topic_revision_id") /*application='Banco'*/;
-CREATE INDEX "index_ratings_on_item_revision_id" ON "ratings" ("item_revision_id") /*application='Banco'*/;
-CREATE INDEX "index_ratings_on_lesson_revision_id" ON "ratings" ("lesson_revision_id") /*application='Banco'*/;
-CREATE INDEX "index_ratings_on_practice_serve_id" ON "ratings" ("practice_serve_id") /*application='Banco'*/;
-CREATE UNIQUE INDEX "index_ratings_on_client_rating_id" ON "ratings" ("client_rating_id") /*application='Banco'*/;
-CREATE INDEX "index_ratings_on_student_and_target" ON "ratings" ("student_id", "target_kind", "target_key", "id") /*application='Banco'*/;
-CREATE INDEX "index_ratings_on_target" ON "ratings" ("target_kind", "target_key") /*application='Banco'*/;
-CREATE TRIGGER ratings_no_update BEFORE UPDATE ON ratings
+, CONSTRAINT "fk_rails_1a94fd90b6"
+FOREIGN KEY ("topic_revision_id")
+  REFERENCES "topic_revisions" ("id")
+, CONSTRAINT "fk_rails_7bc5a41581"
+FOREIGN KEY ("student_id")
+  REFERENCES "students" ("id")
+, CONSTRAINT lesson_events_check CHECK (kind <> 'check_answered' OR (block IS NOT NULL AND grader_version IS NOT NULL)), CONSTRAINT lesson_events_kind CHECK (kind IN ('card_seen','check_answered','more_opened','steps_shown','lesson_printed','page_opened','page_event','page_failed','check_contested')), CONSTRAINT lesson_events_card CHECK (kind NOT IN ('card_seen','check_answered','check_contested') OR card IS NOT NULL), CONSTRAINT lesson_events_contest CHECK (kind <> 'check_contested' OR block IS NOT NULL));
+CREATE INDEX "index_lesson_events_on_student_id" ON "lesson_events" ("student_id");
+CREATE INDEX "index_lesson_events_on_topic_revision_id" ON "lesson_events" ("topic_revision_id");
+CREATE INDEX "index_lesson_events_on_lesson_revision_id" ON "lesson_events" ("lesson_revision_id");
+CREATE INDEX "index_lesson_events_on_student_revision_kind" ON "lesson_events" ("student_id", "lesson_revision_id", "kind", "id");
+CREATE UNIQUE INDEX "index_lesson_events_on_client_event" ON "lesson_events" ("student_id", "client_event_id") WHERE client_event_id IS NOT NULL;
+CREATE TRIGGER lesson_events_no_update BEFORE UPDATE ON lesson_events
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
-CREATE TRIGGER ratings_no_delete BEFORE DELETE ON ratings
+CREATE TRIGGER lesson_events_no_delete BEFORE DELETE ON lesson_events
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TABLE "writing_submissions" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "student_id" integer NOT NULL, "topic_revision_id" integer NOT NULL, "item_revision_id" integer NOT NULL, "client_writing_id" varchar NOT NULL, "text" text NOT NULL, "word_count" integer NOT NULL, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_50cdf39ebc"
 FOREIGN KEY ("student_id")
@@ -756,11 +756,11 @@ FOREIGN KEY ("topic_revision_id")
 FOREIGN KEY ("item_revision_id")
   REFERENCES "item_revisions" ("id")
 , CONSTRAINT writing_submissions_text_length CHECK (length(text) BETWEEN 1 AND 4000), CONSTRAINT writing_submissions_word_count CHECK (word_count >= 1));
-CREATE INDEX "index_writing_submissions_on_student_id" ON "writing_submissions" ("student_id") /*application='Banco'*/;
-CREATE INDEX "index_writing_submissions_on_topic_revision_id" ON "writing_submissions" ("topic_revision_id") /*application='Banco'*/;
-CREATE INDEX "index_writing_submissions_on_item_revision_id" ON "writing_submissions" ("item_revision_id") /*application='Banco'*/;
-CREATE UNIQUE INDEX "index_writing_submissions_on_client_writing_id" ON "writing_submissions" ("client_writing_id") /*application='Banco'*/;
-CREATE INDEX "index_writing_submissions_on_student_and_item" ON "writing_submissions" ("student_id", "item_revision_id", "id") /*application='Banco'*/;
+CREATE INDEX "index_writing_submissions_on_student_id" ON "writing_submissions" ("student_id");
+CREATE INDEX "index_writing_submissions_on_topic_revision_id" ON "writing_submissions" ("topic_revision_id");
+CREATE INDEX "index_writing_submissions_on_item_revision_id" ON "writing_submissions" ("item_revision_id");
+CREATE UNIQUE INDEX "index_writing_submissions_on_client_writing_id" ON "writing_submissions" ("client_writing_id");
+CREATE INDEX "index_writing_submissions_on_student_and_item" ON "writing_submissions" ("student_id", "item_revision_id", "id");
 CREATE TRIGGER writing_submissions_no_update BEFORE UPDATE ON writing_submissions
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER writing_submissions_no_delete BEFORE DELETE ON writing_submissions

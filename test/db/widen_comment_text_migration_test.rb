@@ -10,7 +10,8 @@ require Rails.root.join("db/migrate/20261119153000_add_changelog_comment_page")
 # keys and the append-only triggers survive (as ArbiterRoleMigrationTest does for agent_sessions).
 class WidenCommentTextMigrationTest < ActiveSupport::TestCase
   M = WidenCommentTextAndAddPageKinds
-  CHECKS = { M::KIND_NEW => M::KIND_OLD, M::TEXT_NEW => M::TEXT_OLD, M::REPLY_NEW => M::REPLY_OLD }.freeze
+  # comments_text_length by its name: ratings has a CHECK with the same words, and it may come first in the file.
+  CHECKS = { M::KIND_NEW => M::KIND_OLD, "comments_text_length CHECK (#{M::TEXT_NEW}" => "comments_text_length CHECK (#{M::TEXT_OLD}", M::REPLY_NEW => M::REPLY_OLD }.freeze
 
   setup do
     @verbose = ActiveRecord::Migration.verbose
