@@ -45,6 +45,9 @@ module Validation
 
     def file(name) = File.read(File.join(DIR, name))
 
+    # A script of the host page by the name in its address (a lookup in PAGE_SCRIPTS, never a path from the request), or nil.
+    def page_script(name) = PAGE_SCRIPTS[name]&.then { |path| File.read(path) }
+
     # sha256 of the libraries and the runner: stored with every validation (A-07).
     def version
       @version ||= Digest::SHA256.hexdigest((LIBS + PAGES).sort.map { |n| "#{n}\n#{file(n)}" }.join("\n"))

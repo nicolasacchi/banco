@@ -90,8 +90,8 @@ class HarnessController < ActionController::API
     revision = PageRevision.find_by(id: id)
     return head :not_found unless revision
 
-    if (script = Validation::Harness::PAGE_SCRIPTS[params[:file]])
-      return send_data File.read(script), type: "text/javascript; charset=utf-8", disposition: "inline"
+    if (script = Validation::Harness.page_script(params[:file]))
+      return send_data script, type: "text/javascript; charset=utf-8", disposition: "inline"
     end
 
     kit = params[:kit].to_s
