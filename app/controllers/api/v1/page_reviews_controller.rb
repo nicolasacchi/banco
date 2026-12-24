@@ -54,17 +54,11 @@ module Api
 
       private
 
-      # A reviewer wrote no revision of the page, is on another model than every author (Providers.refusal) and has not reviewed this revision.
+      # A reviewer wrote no revision of the page and has not reviewed this one; that it runs on another model than every author is require_session's (D-434).
       def reviewer_ok?(session)
         held = PageSessions.new(@page).conflicts(session.id, "reviewer")
         if held.any?
           refuse("E-SESSION-NOT-INDEPENDENT", "X-Banco-Session", "session #{session.id} already acted as #{held.join(' and ')} on #{@page.key}: the reviewer must be another session", next_session, 422)
-          return false
-        end
-        authors = PageSessions.new(@page).sessions("author")
-        if (same = authors.find { |a| Providers.family(a.model) == Providers.family(session.model) })
-          refuse("E-PROVIDER-NOT-ALLOWED", "X-Banco-Session", "a page reviewer must run on a different model family than every author of the page: session #{same.id} and this one are both #{Providers.family(session.model)} (#{session.model.inspect})",
-                 "banco session new --role reviewer --agent NAME --model MODEL (another family than #{Providers.family(same.model)})", 422)
           return false
         end
         if @revision.reviews.exists?(agent_session_id: session.id)

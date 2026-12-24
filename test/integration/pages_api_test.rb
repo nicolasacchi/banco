@@ -187,7 +187,7 @@ class PagesApiTest < ActionDispatch::IntegrationTest
     assert_equal "E-SESSION", json["code"]
   end
 
-  test "the review: an independent session on another family files eleven points and findings quoted from a file" do
+  test "the review: an independent session files eleven points and findings quoted from a file" do
     submit
     rev = PageRevision.last
     api("/api/v1/page-revisions/#{rev.id}/review", as: @reviewer)
@@ -208,13 +208,18 @@ class PagesApiTest < ActionDispatch::IntegrationTest
     assert_equal "E-SESSION-NOT-INDEPENDENT", json["code"]
   end
 
-  test "a reviewer of the same model family as an author is refused; so is the author's own session" do
+  test "a reviewer on another model of the author's family is let in, one on the author's own model is not; nor is the author's session (D-434)" do
     submit
     rev = PageRevision.last
-    same_family = AgentSession.create!(label: "t", role: "reviewer", agent: "test", model: "claude-opus-5-5")
-    api("/api/v1/page-revisions/#{rev.id}/review", as: same_family)
+    same_model = AgentSession.create!(label: "t", role: "reviewer", agent: "test", model: @author.model)
+    api("/api/v1/page-revisions/#{rev.id}/review", as: same_model)
     assert_response :unprocessable_entity
     assert_equal "E-PROVIDER-NOT-ALLOWED", json["code"]
+    same_family = AgentSession.create!(label: "t", role: "reviewer", agent: "test", model: "claude-sonnet-5-6")
+    assert_equal Providers.family(@author.model), Providers.family(same_family.model)
+    api("/api/v1/page-revisions/#{rev.id}/review", method: :post, body: { review: review_doc(rev) }, as: same_family)
+    assert_response :created, json.inspect
+    assert_equal 1, rev.counting_reviews.size
     api("/api/v1/page-revisions/#{rev.id}/review", method: :post, body: { review: review_doc(rev) }, as: @author)
     assert_equal "E-SESSION-ROLE", json["code"]
     api("/api/v1/page-revisions/#{rev.id}/review", as: @author)
