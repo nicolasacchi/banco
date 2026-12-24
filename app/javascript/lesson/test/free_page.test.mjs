@@ -153,6 +153,17 @@ test("a page that starts in time is left alone; the timers stop at ready and at 
   assert.deepEqual(failed, [], "a stopped watchdog never fails")
 })
 
+test("a page that says it is ready before its frame has loaded (Firefox) is left alone, and still fails when the frame navigates away", () => {
+  const clock = timers()
+  const failed = []
+  const dog = makeWatchdog({ onFail: (l) => failed.push(l), setTimer: clock.setTimer, clearTimer: clock.clearTimer })
+  dog.ready()
+  dog.loaded()
+  assert.deepEqual(clock.live(), [], "no timer waits for a ready that has come")
+  dog.loaded()
+  assert.deepEqual(failed, [ "navigated" ])
+})
+
 test("init carries the seed, the level and the preferences, and nothing about the student", () => {
   const m = initMessage({ seed: 314159265, theme: "dark", size: "large", reduced: 1, visible: true })
   assert.deepEqual(Object.keys(m).sort(), ["bridge", "fill", "level", "reduced_motion", "saved", "seed", "size", "theme", "type", "visible"])

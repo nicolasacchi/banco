@@ -72,6 +72,7 @@ export function clampHeight(value, limits = LIMITS) {
 // away), or more than 50 rejected messages. onFail(limit) is called once with load, ready, navigated or rejected.
 export function makeWatchdog({ onFail, setTimer = setTimeout, clearTimer = clearTimeout, limits = LIMITS }) {
   let loads = 0
+  let started = false
   let failed = false
   let stopped = false
   let timer = setTimer(() => fail("load"), limits.loadMs)
@@ -87,11 +88,13 @@ export function makeWatchdog({ onFail, setTimer = setTimeout, clearTimer = clear
       loads += 1
       if (loads > 1) return fail("navigated")
       clearTimer(timer)
-      timer = setTimer(() => fail("ready"), limits.readyMs)
+      if (!started) timer = setTimer(() => fail("ready"), limits.readyMs)
     },
-    // the page started: the timers are done, but a second load or a flood of rejected messages still fails it
+    // the page started: the timers are done, but a second load or a flood of rejected messages still fails it. It may say so before `load`:
+    // Firefox fires the frame's load after the page's first messages
     ready() {
       if (failed) return
+      started = true
       clearTimer(timer)
     },
     rejected(count) { if (count > limits.rejectedMax) fail("rejected") },

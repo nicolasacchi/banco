@@ -51,6 +51,8 @@
 /test
 # The schema fixtures are the production boot check (Banco::Schemas.validate_fixture_pair).
 !/test/fixtures/content
+# The page of the browser matrix, which `bin/rails banco:pages_selftest` stores on the installation (docs/pages.md).
+!/test/fixtures/pages/math.pages-selftest
 *.md
 # cli/ stays in the context for the Dockerfile's cli stage (the build stage removes it). A local dist/ never enters:
 # the image's dist/ is built by that stage. The bot's two docs and the decisions index are served by the API (D-330).
