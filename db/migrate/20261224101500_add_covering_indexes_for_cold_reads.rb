@@ -13,7 +13,7 @@ class AddCoveringIndexesForColdReads < ActiveRecord::Migration[8.1]
     add_index :item_instances, "id, item_revision_id, fingerprint, json_array_length(display_json, '$.elements'), json_array_length(display_json, '$.left'), json_array_length(hints_json, '$.hints_en'), json_array_length(hints_json, '$.hints_es'), json_array_length(hints_json, '$.hints_it'), json_array_length(hints_json)",
               name: "index_item_instances_on_facts"
     add_index :item_validations, %i[item_revision_id seq status codes_json rules_version], name: "index_item_validations_on_verdict"
-    add_index :topic_revisions, "id, lesson_id, seq, course_revision_id, lesson_revision_id, json_extract(body_json, '$.practice[0].skill', '$.practice[1].skill', '$.practice[2].skill', '$.practice[3].skill')",
+    add_index :topic_revisions, "id, lesson_id, seq, course_revision_id, lesson_revision_id, json_extract(body_json, '$.practice[0].skill', '$.practice[1].skill', '$.practice[2].skill', '$.practice[3].skill', '$.practice[4].skill')",
               name: "index_topic_revisions_on_facts"
     add_index :lesson_revisions, %i[lesson_id seq author_session_id], name: "index_lesson_revisions_on_lesson_with_session"
     add_index :item_reviews, %i[item_revision_id agent_session_id]

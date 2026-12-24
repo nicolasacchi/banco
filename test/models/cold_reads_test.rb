@@ -59,7 +59,7 @@ class ColdReadsTest < ActiveSupport::TestCase
 
   test "a light topic revision knows its skills, and its text when asked" do
     most = JSON.parse(Rails.root.join("config/banco/schemas/topic.json").read).dig("properties", "practice", "maxItems")
-    assert_equal most, TopicRevision::FACTS_SQL.scan("].skill").size, "the index holds as many skills as a topic may have"
+    assert_equal most + 1, TopicRevision::FACTS_SQL.scan("].skill").size, "the index holds as many skills as a topic may have, and one place to see that there are more"
     skills = Array.new(most) { |i| "math.skill-#{i}" }
     revision = make_topic(make_lesson, skills.reverse.index_with { |skill| [ make_practice_item(skill.tr(".", "-"), skill, instances: 1) ] })
     light = TopicRevision.light.find(revision.id)
@@ -69,6 +69,12 @@ class ColdReadsTest < ActiveSupport::TestCase
     again = TopicRevision.light.find(revision.id)
     TopicRevision.read_bodies([ again, revision ])
     assert_equal revision.pinned_item_revision_ids, again.pinned_item_revision_ids
+  end
+
+  test "a topic with more skills than the index holds loses none: its text is read" do
+    skills = Array.new(7) { |i| "math.skill-#{i}" }
+    revision = make_topic(make_lesson, skills.index_with { |skill| [ make_practice_item(skill.tr(".", "-"), skill, instances: 1) ] })
+    assert_equal skills, TopicRevision.light.find(revision.id).skills
   end
 
   test "the newest revision of each subject opens no other row" do

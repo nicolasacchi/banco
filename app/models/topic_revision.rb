@@ -12,9 +12,9 @@ class TopicRevision < ApplicationRecord
   scope :newest, -> { where("topic_revisions.seq = (SELECT MAX(newer.seq) FROM topic_revisions newer WHERE newer.lesson_id = topic_revisions.lesson_id)") }
 
   # A list of topics asks which skills a revision practises, never its pins: `light` reads the row from an index (D-430), without body_json. The schema
-  # allows four skills in a topic (config/banco/schemas/topic.json). `body` of a light row reads the text when it is asked; a page that asks it of many
-  # rows calls `read_bodies` first.
-  FACTS_SQL = "json_extract(body_json, '$.practice[0].skill', '$.practice[1].skill', '$.practice[2].skill', '$.practice[3].skill')".freeze
+  # allows four skills in a topic (config/banco/schemas/topic.json); the index holds a fifth place only to see that there are more, and then the text
+  # is read. `body` of a light row reads the text when it is asked; a page that asks it of many rows calls `read_bodies` first.
+  FACTS_SQL = "json_extract(body_json, '$.practice[0].skill', '$.practice[1].skill', '$.practice[2].skill', '$.practice[3].skill', '$.practice[4].skill')".freeze
   LIGHT = [ :id, :lesson_id, :seq, :course_revision_id, :lesson_revision_id, "#{FACTS_SQL} AS skills_json".freeze ].freeze
   scope :light, -> { from("topic_revisions INDEXED BY index_topic_revisions_on_facts").select(*LIGHT) }
 
@@ -36,7 +36,10 @@ class TopicRevision < ApplicationRecord
   def body = @body || hold(has_attribute?(:body_json) ? body_json : self.class.where(id: id).pick(:body_json))
 
   # The skills it practises, in its own order.
-  def skills = has_attribute?(:skills_json) ? JSON.parse(skills_json).compact : body["practice"].map { |p| p["skill"] }
+  def skills
+    short = JSON.parse(skills_json) if has_attribute?(:skills_json)
+    short && short.last.nil? ? short.compact : body["practice"].map { |p| p["skill"] }
+  end
 
   # The writing tasks of the topic (D-407): [{"item" => key, "revision" => item revision id}], none for most topics. Never part of the practice.
   def writing_pins = Array(body["writing"])
