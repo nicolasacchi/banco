@@ -46,10 +46,15 @@ same tarball by itself. Signatures: `briefs/page.md`, «Games».
 - **Validation with kit 1.1** adds two passes on the first full seed: the page starts from what the scripted session saved (`E-PAGE-SAVED`), and with `fill` at 1280 x 700 and
   390 x 700 nothing scrolls sideways and no control is outside (`E-PAGE-FILL`; for a page with `"game": true` in its manifest not even below the edge). The session of a
   game looks at the controls again every few actions, so it goes through the turns. `W-PAGE-DRAW`: more than 80 draw calls at rest;
-  `W-PAGE-SAVED`: a game that saved nothing, so its second start was not seen. The static checks refuse a manifest that hides what the page is (`E-PAGE-FLAGS`: three without
-  `webgl: true`, `createGame()` without `game: true`).
-- **A state of an older revision.** The kit takes from the saved world only the values of the same kind as the start values; when the first scene or turn throws with it, the game
-  starts again from the start value and reports an error (validation hears it as `E-PAGE-SAVED`). A history too long for 4 KB forgets its oldest questions first.
+  `W-PAGE-SAVED`: a game that saved nothing, so its second start was not seen. The static checks refuse a manifest that hides what the page is (`E-PAGE-FLAGS`: three
+  or a WebGL context without `webgl: true`, `createGame()` without `game: true`). `fallback_it` belongs to the pass without WebGL: a page of WebGL that shows it elsewhere got no
+  context from the browser and gets no verdict (`E-CHROME-UNAVAILABLE`), another page gets `E-PAGE-ERROR`.
+- **One guard for the messages.** The host of the validation runs the app's own guard (`app/javascript/lesson/free_page.js`) and says what it refused (`W-PAGE-MESSAGES`; over 50:
+  `E-PAGE-ERROR`, there the app takes the page away). The kit sends nothing the guard refuses: the data of an event that cannot pass (over 1 KB, over 15 levels, half an emoji) are
+  left out and the event goes without them. One table of messages is tested against the three (`test/javascript/pages_kit/messages.test.mjs`).
+- **A state of an older revision.** The kit takes from the saved world only the values of the same kind as the start values; when the first scene or turn throws, it tries once
+  more with the same state (a phone may have no graphics to give for a moment). If that fails too, the world starts again, the rounds stay and an error is reported (validation hears it as
+  `E-PAGE-SAVED`); what is stored is not touched before he has finished a turn. A game that cannot start at all shows `fallback_it`. A history too long for 4 KB forgets its oldest questions first.
 
 ## New kit versions
 

@@ -142,6 +142,58 @@ class PageRunnerTest < ActiveSupport::TestCase
     assert_includes result.warnings.map { |w| w["code"] }, "W-PAGE-NONDETERMINISTIC"
   end
 
+  NO_PAGE = Struct.new(:manifest).new({}) # for the two measures below, which need no page of ours
+
+  test "W-PAGE-NONDETERMINISTIC counts one colour for another near it, and not the noise of a raster" do
+    runner = Validation::PageRunner.new(nil, revision: NO_PAGE, kit: "1.1")
+    Validation::ChromeRunner.session do |session|
+      session.context do |ctx|
+        picture = ->(colour) do
+          page = ctx.create_page
+          page.go_to("about:blank")
+          page.evaluate("document.body.style.margin = 0; document.body.innerHTML = `<div style='width:60px;height:60px;background:${arguments[0]}'></div>`", colour)
+          page.screenshot(format: "png", encoding: :base64)
+        end
+        blue = picture.call("rgb(60,110,190)")
+        assert_equal({ "strong" => 0, "wide" => 0 }, runner.send(:pixels_apart, ctx, blue, blue))
+        assert_equal({ "strong" => 0, "wide" => 3600 }, runner.send(:pixels_apart, ctx, blue, picture.call("rgb(110,90,200)")))
+        assert_equal({ "strong" => 0, "wide" => 0 }, runner.send(:pixels_apart, ctx, blue, picture.call("rgb(66,104,190)")), "the noise of a raster")
+      end
+    end
+  end
+
+  # The frame counter of a page over time, as `idle` reads it: frames(second) is how many are drawn in that second (nil: the page does not answer).
+  def warned_idle(&frames)
+    runner = Validation::PageRunner.new(nil, revision: NO_PAGE, kit: "1.1")
+    now = 0
+    runner.define_singleton_method(:sleep) { |seconds| now += seconds }
+    runner.define_singleton_method(:audit) { |*| frames.call(now) ? { "frames" => (0...now.round).sum { |s| frames.call(s) } } : { "timeout" => true } }
+    runner.send(:idle, nil, 0)
+    runner.instance_variable_get(:@warnings).map { |w| w["code"] }
+  end
+
+  test "W-PAGE-IDLE-LOOP: a demonstration may end; a page that moves again and again, or does not answer, never rests" do
+    assert_empty warned_idle { 0 }
+    assert_empty warned_idle { |s| s < 40 && s % 8 < 4 ? 60 : 0 }, "a demonstration of five steps"
+    assert_equal %w[W-PAGE-IDLE-LOOP], warned_idle { 1 }
+    assert_equal %w[W-PAGE-IDLE-LOOP], warned_idle { |s| s % 6 < 3 ? 60 : 0 }
+    assert_equal %w[W-PAGE-IDLE-LOOP], warned_idle { |s| (s % 5).zero? ? 1 : 0 }
+    assert_equal %w[W-PAGE-IDLE-LOOP], warned_idle { nil }
+  end
+
+  test "fallback_it outside the pass without WebGL is no verdict for a page of WebGL, an error for another" do
+    page = ->(webgl) do
+      page_files do |f|
+        f["main.mjs"] = %(import { banco } from "banco"\nawait banco.init()\nbanco.fallback()\n)
+        f["page.json"] = JSON.generate(JSON.parse(f["page.json"]).merge("webgl" => webgl, "fallback_it" => "Questo disegno ha bisogno di un altro dispositivo per essere visto."))
+      end
+    end
+    error = assert_raises(Validation::ChromeRunner::Unavailable) { run_page(page.call(true), seeds: [ 2 ]) }
+    assert_match(/fallback_it/, error.message)
+    result = run_page(page.call(false), seeds: [ 2 ])
+    assert_equal [ [ "E-PAGE-ERROR", "the page showed fallback_it instead of itself" ] ], result.errors.map { |e| e.values_at("code", "message") }.uniq
+  end
+
   test "a page with webgl gets no verdict in a Chrome without WebGL 2" do
     blind = Class.new(Validation::PageRunner) do
       def webgl2 = { "available" => false, "why" => "turned off here" }
@@ -258,6 +310,8 @@ class PageRunnerTest < ActiveSupport::TestCase
     end
     assert_equal [], codes(page.call(wide: false, game: false))
     assert_equal [ "E-PAGE-FILL" ], codes(page.call(wide: true, game: false))
-    assert_equal [ "E-PAGE-FILL" ], codes(page.call(wide: false, game: true))
+    game = page.call(wide: false, game: true)
+    assert_equal [ "E-PAGE-FILL" ], codes(game)
+    assert_includes game.warnings.map { |w| w["code"] }, "W-PAGE-SAVED"
   end
 end

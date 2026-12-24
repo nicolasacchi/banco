@@ -42,7 +42,7 @@ an asset at most 300 KB, a module at most 200 KB.
 (at most 40 words, the first action), `alt_it` (5 to 60 words: what the scene shows and what to try, for a screen reader),
 `fallback_it` (10 to 80 words: what the student reads where the page cannot run), `libs` (`["three@0.186.1"]`,
 `"three-addons@0.186.1:controls/OrbitControls.js"`; only what `banco page open` lists), `bridge: 1`, `aspect`, `min_height`,
-`uses_seed`, `reduced_motion` (`static`: a still state, or `none`), `webgl`, `roles` (the colour roles you use), `game` (only for a game, below). With three in `libs`, `webgl` is true; with `createGame`, `game` is true (`E-PAGE-FLAGS`): they decide what Chrome checks. The Italian texts are short,
+`uses_seed`, `reduced_motion` (`static`: a still state, or `none`), `webgl`, `roles` (the colour roles you use), `game` (only for a game, below). With three in `libs` (or a WebGL context of your own), `webgl` is true; with `createGame`, `game` is true (`E-PAGE-FLAGS`): they decide what Chrome checks. The Italian texts are short,
 plain and kind (rules of `banco brief show lesson`) and easy to read.
 
 ## The kit: `import { banco } from "banco"` (1.1)

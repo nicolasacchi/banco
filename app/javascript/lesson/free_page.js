@@ -3,8 +3,10 @@
 // tests drive it with fake timers and a fake store.
 //
 // A message is accepted only if its source is the frame's own window (the origin of a sandboxed frame is the string "null", so the
-// source is the check), data.bridge is "banco-page/1", the type is known, the JSON is at most 2 KB in UTF-8 (a `save`: 4400 bytes, D-429), it is
-// something the server can read (at most 16 levels, no half of a surrogate pair) and the rate is at most 20 per second and 300 in any 10 minutes. Nothing a page sends changes a state, writes a practice row or reaches another student.
+// source is the check), data.bridge is "banco-page/1", the type is known, the JSON is at most 2 KB in UTF-8 (a `save`: 4400 bytes, D-429), an
+// event is something the server can read (at most 16 levels, no half of a surrogate pair; a save never goes there) and the rate is at most 20 per second and 300
+// in any 10 minutes. Nothing a page sends changes a state, writes a practice row or reaches another student. The validation host (lib/harness/page_host.mjs)
+// runs this same guard, and the kit sends nothing it refuses (test/javascript/pages_kit/messages.test.mjs).
 export const BRIDGE = "banco-page/1"
 export const KNOWN = ["ready", "resize", "event", "error", "save"]
 export const EVENT_KINDS = ["interacted", "answered", "hint", "solution", "done"]
@@ -44,7 +46,7 @@ export function makeGuard(limits = LIMITS) {
       let text
       try { text = JSON.stringify(data) } catch (_e) { return reject("json") }
       if (bytesOf(text) > (data.type === "save" ? limits.saveBytes : limits.maxBytes)) return reject("size")
-      if (!readable(JSON.parse(text), limits.maxDepth)) return reject("unreadable")
+      if (data.type === "event" && !readable(JSON.parse(text), limits.maxDepth)) return reject("unreadable")
       if (now - secondStart >= 1000) { secondStart = now; inSecond = 0 }
       inSecond += 1
       if (inSecond > limits.perSecond) return reject("rate")

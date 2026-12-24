@@ -12,6 +12,7 @@ module Validation
 
     ROOT_MODULE = /\A[a-z0-9_-]+\.mjs\z/
     ASSET = %r{\Aassets/[A-Za-z0-9_-]+\.(svg|png|webp|jpe?g)\z}
+    WEBGL_KINDS = %w[webgl webgl2 experimental-webgl].freeze # what getContext is asked for
     WORD = /[\p{L}\p{N}][\p{L}\p{N}'’_-]*/
     MAGIC = {
       "png" => ->(b) { b.byteslice(0, 8) == "\x89PNG\r\n\x1a\n".b },
@@ -176,9 +177,10 @@ module Validation
       if manifest["webgl"] != true && Array(manifest["libs"]).any? { |s| Pages::Libs.parse(s)&.dig(:name) == "three" }
         findings.add("E-PAGE-FLAGS", "/page.json/webgl", "a page with three in libs draws with WebGL: webgl must be true, or it would never be checked with it", rule: "webgl")
       end
-      return if manifest["game"] == true
-
-      file, = files.find { |n, b| n.match?(ROOT_MODULE) && JsScan.lex(b.dup.force_encoding("UTF-8").scrub).code.match?(/(?<![.\w$])createGame\s*\(/) }
+      modules = files.select { |n, _| n.match?(ROOT_MODULE) }.transform_values { |b| JsScan.lex(b.dup.force_encoding("UTF-8").scrub) }
+      file, = manifest["webgl"] == true ? nil : modules.find { |_, lexed| lexed.strings.intersect?(WEBGL_KINDS) }
+      findings.add("E-PAGE-FLAGS", "/page.json/webgl", "#{file} asks for a WebGL context: webgl must be true, or it would never be checked with it", rule: "webgl") if file
+      file, = manifest["game"] == true ? nil : modules.find { |_, lexed| lexed.code.match?(/(?<![.\w$])createGame\s*\(/) }
       findings.add("E-PAGE-FLAGS", "/page.json/game", "#{file} calls createGame(): game must be true, or nothing checks that it fits its window", rule: "game") if file
     end
 

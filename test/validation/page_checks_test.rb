@@ -88,6 +88,10 @@ class PageChecksTest < ActiveSupport::TestCase
     assert_equal [ [ "E-PAGE-FLAGS", "/page.json/webgl" ] ], game.call({ "webgl" => false }).findings.errors.map { |f| [ f.code, f.field ] }
     assert_equal [ [ "E-PAGE-FLAGS", "/page.json/game" ] ], game.call({ "game" => nil }).findings.errors.map { |f| [ f.code, f.field ] }
     assert_equal [ "E-PAGE-FLAGS" ], codes(game.call({ "game" => false }))
+    raw = %(import { banco } from "banco"\nawait banco.init()\nconst gl = document.createElement("canvas").getContext("webgl2")\nif (gl) banco.ready()\n)
+    plain = { "game" => nil, "libs" => [], "webgl" => false }
+    assert_equal [ [ "E-PAGE-FLAGS", "/page.json/webgl" ] ], game.call(plain, raw).findings.errors.map { |f| [ f.code, f.field ] }
+    assert_empty codes(game.call(plain.merge("webgl" => true), raw))
     talk = %(import { banco } from "banco"\nawait banco.init()\n// createGame() is not used here\nbanco.ready()\n)
     assert_empty codes(game.call({ "game" => nil, "libs" => [], "webgl" => false }, talk))
   end

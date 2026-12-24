@@ -18,10 +18,10 @@ registerHooks({
 const { makeRng } = await import("../../../lib/pages_kit/1.1/rng.mjs")
 let prefs, sent, app
 globalThis.fakeBanco = {
-  init: async () => prefs, webgl2: () => true, onPrefs() {}, ready() {}, event: (kind) => sent.events.push(kind), rng: (label) => makeRng([...label].reduce((h, c) => h * 31 + c.charCodeAt(0), 7)),
+  init: async () => prefs, webgl2: () => true, onPrefs() {}, ready() {}, event: (kind) => sent.events.push(kind), fallback: () => { sent.fallbacks += 1 }, rng: (label) => makeRng([...label].reduce((h, c) => h * 31 + c.charCodeAt(0), 7)),
   save: (state) => { sent.saves.push(JSON.parse(JSON.stringify(state))); return true }
 }
-const { createGame } = await import("../../../lib/pages_kit/1.1/game.mjs")
+const { button, createGame } = await import("../../../lib/pages_kit/1.1/game.mjs")
 
 beforeEach(() => {
   install()
@@ -29,7 +29,7 @@ beforeEach(() => {
   document.getElementById = () => app
   globalThis.window.setTimeout = (fn) => fn()
   globalThis.window.getComputedStyle = () => ({ getPropertyValue: () => "" })
-  sent = { events: [], saves: [] }
+  sent = { events: [], saves: [], fallbacks: 0 }
 })
 const questions = ["1-2", "1-3", "2-3", "1-4", "3-4", "2-5"].map((id) => ({ id }))
 const enter = (saved, more = {}) => {
@@ -56,12 +56,54 @@ test("a game that fails with what an older revision saved starts again from the 
   // the mistake an author makes: an id that is no longer in the pool
   const scene = (host, { world }) => { scenes.push([...world.shelf]); world.shelf.push("half done"); world.shelf.slice(0, -1).forEach((id) => questions.find((q) => q.id === id).id); return {} }
   const game = await enter({ round: 4, world: { shelf: ["1-2", "5-8"] } }, { world: start, scene })
-  assert.deepEqual(scenes, [["1-2", "5-8"], []])
+  assert.deepEqual(scenes, [["1-2", "5-8"], ["1-2", "5-8"], []], "twice with what was saved, as it was saved")
   assert.deepEqual(game.world.shelf, ["half done"])
   assert.deepEqual(start, { shelf: [] }, "the start value of the author is never touched")
   assert.equal(app.children.length, 1, "nothing of the failed start is left")
   assert.deepEqual(buttons(), ["Mostra come si fa"])
   assert.match(errors.mock.calls[0].arguments[0], /starts from the first world/)
+})
+
+const press = (name) => app.querySelectorAll("button").find((b) => b.textContent === name).click()
+const failing = (times) => () => { if (times-- > 0) throw new Error("Error creating WebGL context"); return {} }
+const SAVED = { kind: "round", rounds: { round: { round: 2, ids: ["1-2", "1-3", "2-3", "1-4", "3-4"], at: 2, missed: ["1-2"], again: ["1-2"], past: ["2-5"] } }, world: { shelf: ["a", "b", "c"] } }
+
+test("a scene that fails once finds what he had built, and validation hears nothing", async (t) => {
+  const errors = t.mock.method(console, "error", () => {})
+  const { world } = await enter(structuredClone(SAVED), { scene: failing(1) })
+  assert.deepEqual(world.shelf, ["a", "b", "c"])
+  assert.deepEqual([errors.mock.callCount(), sent.fallbacks], [0, 0])
+})
+
+test("a first world after two failures is not stored before he has finished a turn, and the rounds stay", async (t) => {
+  t.mock.method(console, "error", () => {})
+  let now
+  const game = await enter(structuredClone(SAVED), { scene: failing(2), turn: (q, turn) => { now = turn; turn.ask(q.id); return {} } })
+  assert.deepEqual(game.world.shelf, [])
+  assert.equal(app.querySelector(".g-ask").textContent, "2-3", "the third question of the second round, where he was")
+  now.wrong("No.")
+  game.save()
+  assert.deepEqual(sent.saves, [], "what he had built is still there for the next visit")
+  now.right("Sì.")
+  assert.deepEqual([sent.saves.length, sent.saves[0].rounds.round.round, sent.saves[0].world.shelf], [1, 2, []])
+})
+
+test("a game that cannot start says it with its own text: at the first visit and after", async (t) => {
+  t.mock.method(console, "error", () => {})
+  for (const saved of [null, structuredClone(SAVED)]) {
+    sent.fallbacks = 0
+    await assert.rejects(enter(saved, { scene: failing(9) }), /WebGL context/)
+    assert.deepEqual([sent.fallbacks, sent.saves.length, app.children.length], [1, 0, 0])
+  }
+})
+
+test("what is said in the end panel is seen", async () => {
+  await enter(null, { turn: (_q, t) => { t.right("Sì.") }, end: (t) => [button("Guarda", () => t.say("È la più alta."))] })
+  for (let i = 0; i < 5; i++) press("Avanti")
+  const words = app.querySelector(".g-say")
+  assert.equal(words.hidden, true)
+  press("Guarda")
+  assert.deepEqual([words.hidden, words.textContent], [false, "È la più alta."])
 })
 
 test("the same for a first turn that fails; without a saved state an error of the game stays an error", async (t) => {
@@ -73,7 +115,6 @@ test("the same for a first turn that fails; without a saved state an error of th
 
 test("the line of words leaves its room to the end panel and is back in the next round", async () => {
   await enter(null, { turn: (_q, t) => { t.right("Sì.") } })
-  const press = (name) => app.querySelectorAll("button").find((b) => b.textContent === name).click()
   const words = app.querySelector(".g-say")
   for (let i = 0; i < 5; i++) { assert.equal(words.hidden, false); press("Avanti") }
   assert.match(app.textContent, /Partita finita/)

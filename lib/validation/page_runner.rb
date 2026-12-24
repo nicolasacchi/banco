@@ -222,8 +222,21 @@ module Validation
         add(code, index, step, message)
       end
       add("E-PAGE-NAVIGATION", index, step, "the frame navigated (#{state['loads']} load events)") if state["loads"] > 1
-      add("E-PAGE-ERROR", index, step, "#{state['rejected']} messages of the page were rejected by the bridge (malformed, too large or unknown)") if state["rejected"] > 50
+      refused = state["rejected"].tally.map { |reason, n| "#{n} #{reason}" }.join(", ")
+      if state["rejected"].size > 50 then add("E-PAGE-ERROR", index, step, "the page around it takes a page away after 50 refused messages: #{refused}")
+      elsif refused.present? then add_warning("W-PAGE-MESSAGES", index, step, "messages the page around it refuses: #{refused}")
+      end
+      check_fallback(state, index, step) unless step == "no-webgl"
       state
+    end
+
+    # The fallback text belongs to the pass without WebGL. Shown anywhere else by a page that draws with WebGL and reports no error, the browser gave no context when
+    # the page asked for one: what was looked at is not the page, and that is no verdict.
+    def check_fallback(state, index, step)
+      return unless state["fallback"] && state["errors"].empty?
+      raise ChromeRunner::Unavailable, "the page showed fallback_it at #{step} although this Chrome has WebGL 2: it got no context, or it calls banco.fallback() by itself" if @manifest["webgl"]
+
+      add("E-PAGE-ERROR", index, step, "the page showed fallback_it instead of itself")
     end
 
     # No request outside the bundle, the kit and the declared libraries (the page's own resource timing).
@@ -285,15 +298,16 @@ module Validation
       return if again == first_png
 
       apart = pixels_apart(ctx, first_png, again)
-      return if apart && apart <= @rule.dig("same_picture", "pixels")
+      return if apart && apart.none? { |name, count| count > @rule.dig("same_picture", name, "pixels") }
 
-      add_warning("W-PAGE-NONDETERMINISTIC", index, "determinism", "two loads with seed #{seed} gave different ready screenshots (#{apart ? "#{apart} pixels" : 'another size'})")
+      seen = apart ? "#{apart['wide']} pixels, #{apart['strong']} of them strongly" : "another size"
+      add_warning("W-PAGE-NONDETERMINISTIC", index, "determinism", "two loads with seed #{seed} gave different ready screenshots (#{seen})")
     end
 
     # How many pixels of two PNG pictures (base64) differ by more than page.validate.same_picture.delta; nil when their sizes differ. Counted by the browser on
     # an empty page.
     APART = <<~JS
-      async (one, other, delta) => {
+      async (one, other, limits) => {
         const [a, b] = await Promise.all([one, other].map(async (data) => {
           const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
           const g = new OffscreenCanvas(image.width, image.height).getContext("2d")
@@ -301,9 +315,10 @@ module Validation
           return g.getImageData(0, 0, image.width, image.height)
         }))
         if (a.width !== b.width || a.height !== b.height) return null
-        let apart = 0
+        const apart = Object.fromEntries(Object.keys(limits).map((name) => [name, 0]))
         for (let i = 0; i < a.data.length; i += 4) {
-          if (Math.abs(a.data[i] - b.data[i]) > delta || Math.abs(a.data[i + 1] - b.data[i + 1]) > delta || Math.abs(a.data[i + 2] - b.data[i + 2]) > delta) apart += 1
+          const by = Math.max(Math.abs(a.data[i] - b.data[i]), Math.abs(a.data[i + 1] - b.data[i + 1]), Math.abs(a.data[i + 2] - b.data[i + 2]))
+          if (by) for (const name in limits) if (by > limits[name].delta) apart[name] += 1
         }
         return apart
       }
@@ -311,7 +326,7 @@ module Validation
     def pixels_apart(ctx, one, other)
       page = ctx.create_page
       page.go_to("about:blank")
-      page.evaluate("await (#{APART.strip})(arguments[0], arguments[1], arguments[2])", one, other, @rule.dig("same_picture", "delta"), timeout: 20)
+      page.evaluate("await (#{APART.strip})(arguments[0], arguments[1], arguments[2])", one, other, @rule["same_picture"], timeout: 20)
     end
 
     # ---- accessibility -----------------------------------------------------------------------------------------------------
@@ -491,7 +506,9 @@ module Validation
       page = open(ctx, seed, wide, saved: saved)
       ready = wait_ready(page, index, "saved")
       settle(page) if ready
-      errors = page.evaluate("window.bancoPageHost.log.errors")
+      state = page.evaluate("window.bancoPageHost.state()")
+      check_fallback(state, index, "saved")
+      errors = state["errors"]
       add("E-PAGE-SAVED", index, "saved", "the page fails when it starts from what it saved: #{errors.first || 'no ready'}") if errors.any? || !ready
       shot(page, "saved", index, wide.first) if ready
     end
@@ -532,17 +549,19 @@ module Validation
     end
 
     def idle(page, index)
-      frames = audit(page, "frames")["frames"]
-      drawn = 0
-      @rule["idle_windows"].times do # the last movement of the session may still be on its way to its end
-        sleep @rule["idle_ms"] / 1000.0
-        now = audit(page, "frames")["frames"]
-        return unless frames && now && now > frames
+      windows, quiet = @rule.values_at("idle_windows", "idle_quiet")
+      seconds = @rule["idle_ms"] / 1000.0
+      counts = [ audit(page, "frames")["frames"] ]
+      drawn = []
+      windows.times do
+        sleep seconds
+        counts << audit(page, "frames")["frames"]
+        return add_warning("W-PAGE-IDLE-LOOP", index, "idle", "the page did not answer whether it rests: it keeps its processor busy") if counts.last(2).any?(&:nil?)
 
-        drawn = now - frames
-        frames = now
+        drawn << (counts[-1] - counts[-2])
+        return if drawn.size >= quiet && drawn.last(quiet).all?(&:zero?)
       end
-      add_warning("W-PAGE-IDLE-LOOP", index, "idle", "#{drawn} frames rendered in #{@rule['idle_ms']} ms, #{@rule['idle_windows'] * @rule['idle_ms'] / 1000} s after the last interaction (render on demand: let banco.loop rest)")
+      add_warning("W-PAGE-IDLE-LOOP", index, "idle", "the page never rests: #{drawn.join(', ')} frames in the #{windows} times #{seconds.round} s after the last interaction (render on demand: let banco.loop rest)")
     end
 
     def budgets(page, index)

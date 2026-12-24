@@ -70,6 +70,7 @@ test("what the server could not read is refused: a deep nest, half of a surrogat
   assert.equal(done({ list: ["\ude00"] }).reason, "unreadable")
   assert.equal(done({ ["\ud83d"]: 1 }).reason, "unreadable")
   assert.equal(done({ text: "\u{1f600} \\ud83d" }).ok, true, "a whole pair, and a text that only looks like an escape")
+  assert.equal(guard.decide(message({ type: "save", data: { text: "a\ud83d", deep: nest(40) } }), frame, 0).ok, true, "a save stays on the device")
 })
 
 function store(entries = {}) {

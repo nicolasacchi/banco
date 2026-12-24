@@ -81,7 +81,7 @@ class HarnessController < ActionController::API
     send_file path, type: "image/svg+xml", disposition: "inline"
   end
 
-  # GET /h/:token/page-host.html and page-host.mjs: the host page of a free page validation (token kind prev). Our page and our script;
+  # GET /h/:token/page-host.html, page-host.mjs and free-page.mjs: the host page of a free page validation (token kind prev). Our page, our script and the app's own guard;
   # the frame source is fixed here from the stored revision (the validation mount of the pages app, with the kit asked for).
   def page_host
     kind, id = Validation::Harness.verify(params[:token])
@@ -90,8 +90,8 @@ class HarnessController < ActionController::API
     revision = PageRevision.find_by(id: id)
     return head :not_found unless revision
 
-    if params[:file] == "page-host.mjs"
-      return send_data Validation::Harness.file("page_host.mjs"), type: "text/javascript; charset=utf-8", disposition: "inline"
+    if (script = Validation::Harness::PAGE_SCRIPTS[params[:file]])
+      return send_data File.read(script), type: "text/javascript; charset=utf-8", disposition: "inline"
     end
 
     kit = params[:kit].to_s
