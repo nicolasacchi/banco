@@ -14,6 +14,15 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: figures-clearer
+    date: 2026-12-24
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-435]
+    title_it: "Nei disegni vedi che cosa tocchi"
+    body_it: "Quando una domanda ti chiede di toccare una parte della cellula, puoi toccare la parte stessa: si accende tutta, così vedi che cosa hai scelto. Con il tema scuro ora si legge bene anche il numero che provi al posto di x."
+    title_en: "In the drawings you see what you tap"
+    body_en: "When a question asks you to tap a part of the cell, you can tap the part itself: all of it lights up, so you see what you chose. In the dark theme you can now also read the number you try in place of x."
   - id: steps-on-the-screen
     date: 2026-12-24
     audience: [student, teacher]

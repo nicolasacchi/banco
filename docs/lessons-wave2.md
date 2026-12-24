@@ -123,8 +123,10 @@ than the window. Gallery: `test/fixtures/lesson2/gallery/code.md`, drawn by `tes
 accepts a W2-2 type once that happens). `cell` reads the vetted table `bio/cell_parts` (kinds, parts, names, jobs, colours; `lesson/data/bio-cell_parts.js`
 in the browser): each kind is a fixed drawing in fractions of its width, each part has a fixed zone (tap target, number, leader end) far from the others,
 `labels: all` puts the names in two columns or, when they do not fit, a number on each part and one key for the figure; the select figure is a neutral
-line drawing with one zone per part (`c1.nucleoid`), and no part name reaches its DOM (the page's measuring probe is never handed a name); there the
-wall's band stands a few px out from the membrane and their two targets keep each to its own band. With `labels: all` or `tap` every shape of a part
+line drawing with one target per part (`c1.nucleoid`), and no part name reaches its DOM (the page's measuring probe is never handed a name); there the
+wall's band stands out from the membrane and their two targets keep each to its own band. The targets have places of their own (`SPOTS`, D-435): each lies on
+its part and on no other, 44 px where the drawing has the room, and every shape of the part is tapped like its target and lights with it (`hitFor` is the
+target's neutral id). With `labels: all` or `tap` every shape of a part
 (and an invisible pad along a thin one) forwards its tap to the part's button (`shapes[].hitFor`, wired by `draw.js` for any type's `hits`). Its
 colours are repeated in `lesson/science.css` and held equal to the table by `test/lib/cell_parts_data_test.rb`. `true_scale` is a draft view until
 `bio/sizes` exists, and `scale` stays a draft for the same reason. `nested` draws "is made of" as boxes inside boxes, the same picture at every width;

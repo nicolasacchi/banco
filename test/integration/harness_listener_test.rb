@@ -1,8 +1,11 @@
 require "test_helper"
+require_relative "../support/page_world"
 
 # The harness listener (port 3200): the page and the files Chrome loads to run an
 # agent's generator or verify. Internal, cookie-less, token in the address (A-02).
 class HarnessListenerTest < ActionDispatch::IntegrationTest
+  include PageWorld
+
   GENERATOR = "export function generate(seed, rng) { return { display: {}, answer: 1 }; }".freeze
 
   setup do
@@ -25,6 +28,28 @@ class HarnessListenerTest < ActionDispatch::IntegrationTest
     assert_equal "no-store", response.headers["Cache-Control"]
     assert_equal "nosniff", response.headers["X-Content-Type-Options"]
     assert_no_match(/token|secret|csrf|authenticity/i, response.body.sub(/<!--.*?-->/m, ""))
+  end
+
+  test "a free page's poster is served by its digest, as the web listener serves it to a student, and only when a page validation names it (D-435)" do
+    dir = Dir.mktmpdir
+    ENV.update("BANCO_PAGE_SHOTS_DIR" => File.join(dir, "shots"), "BANCO_PAGES_DIR" => File.join(dir, "pages"))
+    named, loose, purged = %w[named loose purged].map { |text| PageShots.put("RIFF#{text}WEBP") }
+    pass_page!(store_page!, shots: [ named, purged ].map { |sha| { "kind" => "ready", "sha256" => sha } })
+    FileUtils.rm(PageShots.path(purged))
+    on(:harness, "/page-posters/#{named}")
+    assert_response :success
+    assert_equal "image/webp", response.media_type
+    assert_equal "RIFFnamedWEBP", response.body
+    assert_equal "nosniff", response.headers["X-Content-Type-Options"]
+    [ loose, purged, "0" * 64 ].each do |sha|
+      on(:harness, "/page-posters/#{sha}")
+      assert_response :not_found
+    end
+    on(:api, "/page-posters/#{named}")
+    assert_response :not_found
+  ensure
+    %w[BANCO_PAGE_SHOTS_DIR BANCO_PAGES_DIR].each { |name| ENV.delete(name) }
+    FileUtils.rm_rf(dir) if dir
   end
 
   test "the runner and the modules are JavaScript, the revision's files come from the token" do

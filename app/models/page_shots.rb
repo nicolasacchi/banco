@@ -35,6 +35,14 @@ module PageShots
     nil
   end
 
+  # The bytes of a poster asked for by its address, or nil: only a screenshot that a stored page validation names is ever served, so the routes that give
+  # posters (the web and the view listener, the harness for the lesson render check) are no file servers. `purged` when a validation names it and the file is gone.
+  def served(sha)
+    return nil unless sha.to_s.match?(SHA) && PageValidation.where("shots_json LIKE ?", "%#{sha}%").any? { |v| v.shots.any? { |s| s["sha256"] == sha } }
+
+    read(sha) || :purged
+  end
+
   def exist?(sha) = sha.to_s.match?(SHA) && File.exist?(path(sha))
 
   # The poster of a revision: the seed-0 ready shot at 1280 of its latest passed validation, or nil.

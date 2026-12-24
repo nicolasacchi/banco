@@ -8,8 +8,9 @@
 // its shapes or the invisible pads along its thin lines, which forward the tap to the part's button) says its name and its job, or the author's note.
 // Highlight lights parts (a halo and a thicker outline, the others dimmed: never colour alone), paths are arrows between two parts of one cell, `fill`
 // sets the water of the vacuole (low: the membrane pulls away from the wall). Two cells with different parts offer "Solo le differenze". Select mode
-// (L3): the cells as a line drawing in one neutral style, one zone per part as large as its button, `c1.nucleoid` and so on, no names; the wall's band
-// stands apart from the membrane and their two targets keep each to its own band; no ribosome's dot lies under another part's target.
+// (L3): the cells as a line drawing in one neutral style, one target per part (`c1.nucleoid` and so on, no names), 44 px where the drawing has the room
+// (SPOTS): it lies on its own part and on no other; every shape of a part is tapped like its target, and lights with it (D-435). The wall's band stands
+// apart from the membrane and their two targets keep each to its own band; no ribosome's dot lies under another part's target.
 // The Ruby twin is Lessons::Diagrams::Cell (the same semantic checks in the same order, the same targets and printed strings); both run
 // test/fixtures/diagrams/types/cell.json.
 import schema from "lesson/diagram_schemas/cell"
@@ -158,16 +159,12 @@ function pathOf(points, close = true) {
   return points.map(([x, y], i) => `${i ? "L" : "M"}${r1(x)} ${r1(y)}`).join(" ") + (close ? " Z" : "")
 }
 
-// A closed curve around (cx, cy): an ellipse with a little wobble (an animal cell, a vacuole), sampled in 96 points.
-function blob(cx, cy, rx, ry, wob = []) {
-  const pts = []
-  for (let k = 0; k < 96; k++) {
-    const t = (k / 96) * Math.PI * 2
-    const f = 1 + wob.reduce((s, [a, n, ph]) => s + a * Math.sin(n * t + ph), 0)
-    pts.push([cx + rx * f * Math.cos(t), cy + ry * f * Math.sin(t)])
-  }
-  return pathOf(pts)
+// A closed curve around (cx, cy): an ellipse with a little wobble (an animal cell, a vacuole), sampled in 96 points; blobAt is its point at the angle t.
+function blobAt(cx, cy, rx, ry, wob, t) {
+  const f = 1 + wob.reduce((s, [a, n, ph]) => s + a * Math.sin(n * t + ph), 0)
+  return [cx + rx * f * Math.cos(t), cy + ry * f * Math.sin(t)]
 }
+const blob = (cx, cy, rx, ry, wob = []) => pathOf(Array.from({ length: 96 }, (_, k) => blobAt(cx, cy, rx, ry, wob, (k / 96) * Math.PI * 2)))
 
 function capsule(x, y, w, h) {
   const r = h / 2
@@ -288,33 +285,56 @@ const PLACES = {
 
 export const ZONES = Object.fromEntries(Object.entries(PLACES).map(([k, v]) => [k, v.zones]))
 
-// A select figure (L3) draws the wall's band a gap away from the membrane, so the line drawing shows two lines, and their targets keep each to its own
-// band: the wall's on the top edge, above the gap (over the band and out of the cell: the figure keeps room above it), the membrane's on the bottom
-// edge, above the gap (over the line, inside the cell). `along` is where on its edge each target sits, as a fraction of the width: on the straight part
-// of the edge, away from the other targets (the bacterium's membrane target right of the nucleoid's even when the targets are 46 px wide).
-export const selectGap = (w) => Math.min(6, Math.max(5, Math.floor(w * 0.02)))
-const SELECT_EDGES = { bacterium: { wall: 0.3, membrane: 0.58 }, plant: { wall: 0.54, membrane: 0.61 } }
-// Where a select figure puts a target other than its zone: a plant cell's cytoplasm is a thin layer between the vacuole and the membrane, so its target
-// goes to the widest room of it, left of the vacuole, never against the membrane (where it would look like the membrane's).
-const SELECT_ZONES = { plant: { cytoplasm: [0.235, 0.505] } }
+// A select figure (L3) draws the wall as a thinner band on the outermost edge of the cell, so that a clear gap (8 px on a phone) parts it from the
+// membrane, and their targets keep each to its own band: the wall's on the top edge, over the band and out of the cell (the figure keeps room above it),
+// the membrane's on the bottom edge, over the line and most of the gap. Where nothing is outside it, the membrane runs through the middle of its target.
+// The outer and the inner edge of the band, as distances out of the outline of the body.
+function selectBand(w) {
+  const outer = Math.floor(w * 0.02)
+  return { outer, inner: outer - Math.max(5, Math.round(w * 0.018)) }
+}
+const BAND_CLEAR = 2.5 // how far past the wall's inner edge its target reaches, and how far from that edge the membrane's stops
+// The targets of a select figure, as fractions of the width: a point of the part, [x, y], and the room [left, top, right, bottom] its target may fill
+// around it. A room holds its own part (the cytoplasm's: nothing) and none of the others, and no two rooms of a kind meet: two targets never overlap and
+// none covers another part, at any size. A room is at least 28 px wide on a phone. The wall and the membrane take their heights from the drawing
+// (`edges`), so they have only an x and the sides of the room, and the membrane of a walled cell the room's top. The check mark of a chosen target hangs over its
+// corner: a room keeps clear of the right edge of the drawing for it.
+const SPOTS = {
+  bacterium: {
+    wall: [[0.44], [0.34, null, 0.54]], membrane: [[0.251], [0.19, 0.262, 0.312]], cytoplasm: [[0.22, 0.184], [0.14, 0.112, 0.3, 0.252]], nucleoid: [[0.44, 0.25], [0.35, 0.15, 0.53, 0.35]],
+    ribosomes: [[0.66, 0.18], [0.575, 0.125, 0.712, 0.268]], flagellum: [[0.9, 0.25], [0.843, 0.16, 0.96, 0.34]]
+  },
+  animal: {
+    membrane: [[], [0.38, null, 0.54]], cytoplasm: [[0.395, 0.19], [0.315, 0.13, 0.475, 0.25]], nucleus: [[0.43, 0.38], [0.34, 0.29, 0.52, 0.47]], ribosomes: [[0.65, 0.62], [0.565, 0.54, 0.735, 0.7]],
+    mitochondria: [[0.66, 0.15], [0.588, 0.09, 0.732, 0.212]], er: [[0.245, 0.44], [0.188, 0.37, 0.303, 0.5]], er_rough: [[0.245, 0.44], [0.188, 0.37, 0.303, 0.5]], er_smooth: [[0.21, 0.603], [0.161, 0.553, 0.26, 0.653]],
+    golgi: [[0.755, 0.42], [0.685, 0.35, 0.819, 0.5]], vesicles: [[0.69, 0.29], [0.588, 0.217, 0.713, 0.328]], lysosome: [[0.87, 0.36], [0.823, 0.3, 0.93, 0.435]], cytoskeleton: [[0.54, 0.215], [0.48, 0.13, 0.583, 0.262]]
+  },
+  plant: {
+    wall: [[0.57], [0.49, null, 0.65]], membrane: [[0.615], [0.564, 0.56, 0.666]], cytoplasm: [[0.78, 0.566], [0.715, 0.505, 0.843, 0.627]], nucleus: [[0.18, 0.22], [0.1, 0.14, 0.26, 0.3]], ribosomes: [[0.83, 0.11], [0.745, 0.06, 0.9, 0.215]],
+    mitochondria: [[0.11, 0.5], [0.06, 0.45, 0.19, 0.58]], chloroplasts: [[0.42, 0.105], [0.345, 0.06, 0.495, 0.21]], vacuole: [[0.57, 0.38], [0.45, 0.29, 0.69, 0.47]],
+    er: [[0.2, 0.39], [0.135, 0.336, 0.265, 0.445]], er_rough: [[0.2, 0.39], [0.135, 0.336, 0.265, 0.445]], er_smooth: [[0.36, 0.655], [0.303, 0.603, 0.435, 0.703]],
+    golgi: [[0.2, 0.638], [0.125, 0.585, 0.285, 0.703]], vesicles: [[0.355, 0.55], [0.312, 0.5, 0.425, 0.6]], cytoskeleton: [[0.235, 0.51], [0.198, 0.455, 0.305, 0.578]]
+  }
+}
 // The tap pads of `all` and `tap` (A3): an invisible strip along a thin part, so a tap near the line counts (the membrane, the wall, the tail), and a
 // ring around each ribosome; a tap on any shape of a part reads that part, not only a tap on its zone.
 const padWidth = (w) => Math.max(8, Math.round(w * 0.03))
+const dotSize = (w) => Math.max(2.5, w * 0.009)
 
-// opts.select: the select figure (the band apart from the membrane, `edges` for the two targets, no pads); else `pads` for the taps.
+// opts.select: the select figure, its value the size its targets would have (the band apart from the membrane, `targets`: the box of each part).
 function geometry(kind, x0, y0, w, cell, eff, opts = {}) {
   const select = !!opts.select
   const parts = new Set(cell.parts)
   const place = PLACES[kind]
-  const shapes = [] // [{ part, s, pad? }] in drawing order
+  const shapes = [] // [{ part, s, pad?, points? }] in drawing order (points: along a fibre)
   const ports = {}
-  const edges = {} // select: { wall: { mid, along }, membrane: ... }: a target spans [mid - Z, mid] upwards, Z wide along its edge, centred on along
-  const add = (part, s) => shapes.push({ part, s })
-  const pad = (part, s) => select || shapes.push({ part, s, pad: true })
+  const edges = {} // select: the heights [y, top, bottom] of the targets of the wall and of the membrane (and the x of an animal cell's)
+  const add = (part, s, points) => shapes.push({ part, s, points })
+  const pad = (part, s, points) => shapes.push({ part, s, points, pad: true })
   const pw = padWidth(w)
   const h = Math.round(w * ASPECT[kind])
-  // a select figure has no states and no fill: the cell is drawn full of water whatever the stored figure says
-  const level = select ? "high" : eff.fill?.vacuole ?? "high"
+  // a select figure has no states and no fill: the vacuole is always drawn at the middle size, which leaves the room for the targets around it
+  const level = select ? "mid" : eff.fill?.vacuole ?? "high"
   // the frame (the wall of a plant cell) at full size; the rest of a plant cell whose vacuole is low shrinks towards the middle: the membrane pulls away
   // from the wall (plasmolysis), and every part inside moves with it
   const k = kind === "plant" && level === "low" ? 0.84 : 1
@@ -322,7 +342,9 @@ function geometry(kind, x0, y0, w, cell, eff, opts = {}) {
   const P = (fx, fy) => [x0 + (centre[0] + (fx - centre[0]) * k) * w, y0 + (centre[1] + (fy - centre[1]) * k) * w]
   const s = (f) => f * w * k
   const zones = {}
-  for (const [part, [fx, fy]] of Object.entries({ ...place.zones, ...(select ? SELECT_ZONES[kind] : {}) })) zones[part] = P(fx, fy)
+  for (const [part, [fx, fy]] of Object.entries(place.zones)) zones[part] = P(fx, fy)
+  // the heights of a target that the line at y runs through the middle of
+  const across = (y) => [y, y - opts.select, y + opts.select]
   // the smooth reticulum's room; no ribosome's dot lies in it (a smooth reticulum has none on it)
   const smooth = parts.has("er_smooth") ? { centre: P(place.smooth[0], place.smooth[1]), rx: s(place.smooth[2]), ry: s(place.smooth[3]) } : null
   const inSmooth = (x, y) => !!smooth && ((x - smooth.centre[0]) / (smooth.rx * 1.3)) ** 2 + ((y - smooth.centre[1]) / (smooth.ry * 1.6)) ** 2 < 1
@@ -332,12 +354,13 @@ function geometry(kind, x0, y0, w, cell, eff, opts = {}) {
     for (const [ax, ay, bx, by, ex, ey] of place.fibres) {
       const q = ([fx, fy]) => P(fx, fy).map(r1).join(" ")
       const d = `M${q([ax, ay])} Q${q([bx, by])} ${q([ex, ey])}`
-      add("cytoskeleton", { kind: "path", d, cls: "dg-cp-ink dg-cp-fibre" })
-      pad("cytoskeleton", { kind: "path", d, cls: "dg-cp-pad dg-cp-pad-line" })
+      const points = Array.from({ length: 25 }, (_, j) => j / 24).map((t) => P((1 - t) ** 2 * ax + 2 * t * (1 - t) * bx + t * t * ex, (1 - t) ** 2 * ay + 2 * t * (1 - t) * by + t * t * ey))
+      add("cytoskeleton", { kind: "path", d, cls: "dg-cp-ink dg-cp-fibre" }, points)
+      pad("cytoskeleton", { kind: "path", d, cls: "dg-cp-pad dg-cp-pad-line" }, points)
     }
   }
   const dot = (cx, cy) => {
-    const r = Math.max(2.5, w * 0.009)
+    const r = dotSize(w)
     pad("ribosomes", { kind: "circle", cx, cy, r: Math.max(7, r * 2.5), cls: "dg-cp-pad" })
     add("ribosomes", { kind: "circle", cx, cy, r, cls: "dg-cp-dot" })
   }
@@ -360,16 +383,15 @@ function geometry(kind, x0, y0, w, cell, eff, opts = {}) {
     const ring = (d) => capsule(bx - d, by - d, bw + 2 * d, bh + 2 * d) // the outline of the body grown by d (shrunk when d < 0)
     const m = parts.has("wall") ? t : 0
     if (parts.has("wall")) {
-      // the band; a select figure moves it out by the gap (the room around the body allows it) so that it stands apart from the membrane
-      const gp = select ? selectGap(w) : 0
-      add("wall", { kind: "path", d: `${ring(gp)} ${ring(gp - t)}`, cls: "dg-cp-band", fillRule: "evenodd" })
+      const band = select ? selectBand(w) : { outer: 0, inner: -t }
+      add("wall", { kind: "path", d: `${ring(band.outer)} ${ring(band.inner)}`, cls: "dg-cp-band", fillRule: "evenodd" })
       pad("wall", { kind: "path", d: `${ring(Math.min(pw, Math.floor(w * 0.02)))} ${ring(0)}`, cls: "dg-cp-pad", fillRule: "evenodd" }) // inside the cell's box
       if (select) {
-        edges.wall = { mid: by + t - gp / 2, along: x0 + (SELECT_EDGES.bacterium.wall + sx) * w }
-        edges.membrane = { mid: by + bh - t + gp / 2, along: x0 + (SELECT_EDGES.bacterium.membrane + sx) * w }
+        edges.wall = { y: [by, -Infinity, by - band.inner + BAND_CLEAR] }
+        edges.membrane = { y: [by + bh - t, y0 + SPOTS.bacterium.membrane[1][1] * w, by + bh + band.inner - BAND_CLEAR] }
       }
-    }
-    add("cytoplasm", { kind: "path", d: ring(-m), cls: "" })
+    } else if (select) edges.membrane = { y: across(by + bh) }
+    add("cytoplasm", { kind: "path", d: ring(-m), cls: select ? "dg-cp-area" : "" })
     add("membrane", { kind: "path", d: ring(-m), cls: "dg-cp-ink dg-cp-edge" })
     // the strip of the membrane: inside it when a wall is outside it, on both sides when the membrane is the edge
     pad("membrane", { kind: "path", d: `${ring(m ? -m : pw / 2)} ${ring(-m - (m ? pw : pw / 2))}`, cls: "dg-cp-pad", fillRule: "evenodd" })
@@ -389,13 +411,17 @@ function geometry(kind, x0, y0, w, cell, eff, opts = {}) {
     ports.dna = ports.nucleoid
     for (const [fx, fy] of place.dots) dot(...Q(fx, fy))
     ports.ribosomes = { cx: zones.ribosomes[0], cy: zones.ribosomes[1], rx: w * 0.045, ry: w * 0.045 }
-    return { h, shapes, zones, ports, edges, side: place.side }
+    return { h, shapes, zones, ports, targets: select ? selectBoxes(kind, parts, x0 + sx * w, y0, w, opts.select, edges) : null, side: place.side }
   }
   if (kind === "animal") {
     const [cx, cy] = P(0.5, 0.4)
     const WOB = [[0.025, 3, 0.4], [0.018, 5, 1.3], [0.01, 7, 2.1]]
     const outline = blob(cx, cy, s(0.46), s(0.36), WOB)
-    add("cytoplasm", { kind: "path", d: outline, cls: "" })
+    if (select) {
+      const [mx, my] = blobAt(cx, cy, s(0.46), s(0.36), WOB, (-95 * Math.PI) / 180) // the top of the cell, clear of every other part
+      edges.membrane = { x: mx, y: across(my) }
+    }
+    add("cytoplasm", { kind: "path", d: outline, cls: select ? "dg-cp-area" : "" })
     add("membrane", { kind: "path", d: outline, cls: "dg-cp-ink dg-cp-edge" })
     pad("membrane", { kind: "path", d: `${blob(cx, cy, s(0.46) + pw / 2, s(0.36) + pw / 2, WOB)} ${blob(cx, cy, s(0.46) - pw / 2, s(0.36) - pw / 2, WOB)}`, cls: "dg-cp-pad", fillRule: "evenodd" })
     fibres()
@@ -406,21 +432,18 @@ function geometry(kind, x0, y0, w, cell, eff, opts = {}) {
     const bh = h - w * 0.04
     const box = (d, r) => roundRect(bx - d, by - d, bw + 2 * d, bh + 2 * d, Math.max(1, r + d)) // the frame grown by d (shrunk when d < 0)
     if (parts.has("wall")) {
-      // the band; a select figure moves its inner edge out by the gap and its outer edge by as much as the cell's box allows, so that it stands
-      // apart from the membrane
-      const gp = select ? selectGap(w) : 0
-      const out = select ? Math.min(gp, Math.floor(w * 0.02)) : 0
-      add("wall", { kind: "path", d: `${box(out, w * 0.05)} ${box(gp - t, w * 0.035 + t)}`, cls: "dg-cp-band", fillRule: "evenodd" })
+      const band = select ? selectBand(w) : null
+      add("wall", { kind: "path", d: band ? `${box(band.outer, w * 0.05)} ${box(band.inner, w * 0.045)}` : `${box(0, w * 0.05)} ${box(-t, w * 0.035 + t)}`, cls: "dg-cp-band", fillRule: "evenodd" })
       pad("wall", { kind: "path", d: `${box(Math.min(pw, Math.floor(w * 0.02)), w * 0.05)} ${box(0, w * 0.05)}`, cls: "dg-cp-pad", fillRule: "evenodd" }) // inside the cell's box
       if (select) {
-        edges.wall = { mid: by + t - gp / 2, along: x0 + SELECT_EDGES.plant.wall * w }
-        edges.membrane = { mid: by + bh - t + gp / 2, along: x0 + SELECT_EDGES.plant.membrane * w }
+        edges.wall = { y: [by, -Infinity, by - band.inner + BAND_CLEAR] }
+        edges.membrane = { y: [by + bh - t, y0 + SPOTS.plant.membrane[1][1] * w, by + bh + band.inner - BAND_CLEAR] }
       }
-    }
+    } else if (select) edges.membrane = { y: across(by + bh - t) }
     const [ix, iy] = P(0.02 + t / w, 0.02 + t / w)
     const [iw, ih, ir] = [(bw - 2 * t) * k, (bh - 2 * t) * k, w * (k < 1 ? 0.09 : 0.035)]
     const inner = roundRect(ix, iy, iw, ih, ir)
-    add("cytoplasm", { kind: "path", d: inner, cls: "" })
+    add("cytoplasm", { kind: "path", d: inner, cls: select ? "dg-cp-area" : "" })
     add("membrane", { kind: "path", d: inner, cls: "dg-cp-ink dg-cp-edge" })
     pad("membrane", { kind: "path", d: `${inner} ${roundRect(ix + pw, iy + pw, iw - 2 * pw, ih - 2 * pw, Math.max(1, ir - pw))}`, cls: "dg-cp-pad", fillRule: "evenodd" })
     fibres()
@@ -508,7 +531,24 @@ function geometry(kind, x0, y0, w, cell, eff, opts = {}) {
     }
   }
   dots()
-  return { h, shapes, zones, ports, edges, side: place.side }
+  return { h, shapes, zones, ports, targets: select ? selectBoxes(kind, parts, x0, y0, w, opts.select, edges) : null, side: place.side }
+}
+
+// The box of each part's target (SPOTS): `size` wide and high, less where its room is smaller, centred on the part's point as far as the room allows.
+function selectBoxes(kind, parts, x0, y0, w, size, edges) {
+  const fit = (c, lo, hi) => {
+    const side = Math.min(size, hi - lo)
+    return [Math.max(lo, Math.min(hi - side, Math.round(c - side / 2))), side].map(r1)
+  }
+  const boxes = {}
+  for (const part of ORDER) {
+    if (!parts.has(part)) continue
+    const [[cx, cy], [left, top, right, bottom]] = SPOTS[kind][part]
+    const [x, bw] = fit(edges[part]?.x ?? x0 + cx * w, x0 + left * w, x0 + right * w)
+    const [y, bh] = fit(...(edges[part]?.y ?? [y0 + cy * w, y0 + top * w, y0 + bottom * w]))
+    boxes[part] = { x, y, w: bw, h: bh }
+  }
+  return boxes
 }
 
 // ---- layout -----------------------------------------------------------------------------------------------------------------------------
@@ -575,13 +615,8 @@ function noteOf(eff, cell, part) {
 
 // The size of a zone as the text asks, or a little larger on a large drawing.
 const nominalZone = (F, cw) => Math.max(Math.round(F * 1.45), Math.round(cw * 0.085))
-// A select check's targets are buttons of at least 28 px on the page (draw.js selectTargets): the scene draws them that large, so that what the tests
-// measure is what the student taps.
-const SELECT_MIN = 28
-
-// The target of the wall or of the membrane of a select figure: Z wide along its edge, from the gap between the two bands upwards (the wall's on the
-// top edge: outwards; the membrane's on the bottom edge: inwards), so it never reaches the other band.
-const edgeBox = (e, Z) => ({ x: Math.round(e.along - Z / 2), y: Math.floor(e.mid - Z), w: Z, h: Z })
+// A select check's targets: the size a finger wants (WCAG 2.5.5), where the drawing has the room.
+const SELECT_SIZE = 44
 
 // The size of the zones of a cell: as large as the text size asks, but never so large that two zones of the cell touch; at least 24 px (A3).
 function zoneSize(zones, F, W, cw) {
@@ -660,16 +695,15 @@ function build(data, ctx) {
     const top = beside ? 0 : y
     const avail = style === "sides" ? colW - sw.left - sw.right - 2 * leader - 8 : colW
     const cw = Math.max(Math.min(avail, maxCell), Math.min(avail, minCell))
-    const geo = (x0, y0) => geometry(cell.kind, x0, y0, cw, cell, eff, { select })
+    const geo = (x0, y0) => geometry(cell.kind, x0, y0, cw, cell, eff, { select: select ? Math.max(SELECT_SIZE, nominalZone(F, cw)) : 0 })
     const left = style === "sides" ? colX + sw.left + leader + 4 + Math.max(0, Math.floor((avail - cw) / 2)) : colX + Math.floor((colW - cw) / 2)
     let cy = top
     if (cell.label_it) {
       const t = say(ctx, cell.label_it, colX + colW / 2, cy, { anchor: "middle", cls: "dg-ctitle", maxW: colW - 8, key: select ? undefined : `cell:${i}:title` })
       cy += t.h + Math.round(F * 0.35)
     }
-    // a select figure keeps room above a wall for the wall's target, which reaches out of the cell's top edge (its targets are at most this large)
-    const wallEdge = geo(0, 0).edges.wall
-    if (wallEdge) cy += Math.max(0, Math.ceil(Math.max(SELECT_MIN, nominalZone(F, cw)) - wallEdge.mid))
+    // a select figure keeps room above the cell for the target that reaches out of its top edge (a wall's, an animal cell's membrane)
+    if (select) cy += Math.max(0, ...Object.values(geo(0, 0).targets).map((b) => -b.y))
     const g = geo(left, cy)
     const drawnLit = (part) => lit.has(part) || (part === dnaHome(cell) && cell.kind === "bacterium" && lit.has("dna"))
     const anyLit = lit.size > 0 // a lit part anywhere dims the rest of the figure, a cell without it included
@@ -679,31 +713,34 @@ function build(data, ctx) {
     // part's button); the threads of a nucleus whose DNA has no label of its own read the nucleus
     const hitOf = (part) => (tappable ? `cell:${i}:${parts.includes(part) ? part : "nucleus"}` : undefined)
     const z = zoneSize(Object.fromEntries(parts.map((p) => [p, g.zones[p]])), F, W, cw)
-    // select: one neutral zone per part (no name anywhere), in the canonical order, each as large as its button on the page; the wall's and the
-    // membrane's of a walled cell keep to their own band (edgeBox)
-    const Z = Math.max(z, SELECT_MIN)
-    const boxes = select ? ORDER.filter((p) => cell.parts.includes(p)).map((part) => [part, g.edges[part] ? edgeBox(g.edges[part], Z) : zoneBox(...g.zones[part], Z)]) : []
+    // select: one neutral target per part (no name anywhere), in the canonical order
+    const boxes = Object.entries(g.targets ?? {}).map(([part, box], k) => ({ part, box, target: `t${targets.length + k + 1}` }))
+    // every shape of a part and the pads along its thin lines are tapped like its target, by its neutral id (the threads of a nucleus are the nucleus's)
+    const targetOf = (part) => (boxes.find((b) => b.part === part) ?? boxes.find((b) => b.part === "nucleus")).target
     // a dot under a target is left out of a select figure: with a dot in it, that target would look like the ribosomes' (the ribosomes' own target keeps its cluster)
-    const underOther = (own, s) => boxes.some(([part, b]) => (own !== "ribosomes" || part !== "ribosomes") && s.cx + s.r + 2 > b.x && s.cx - s.r - 2 < b.x + b.w && s.cy + s.r + 2 > b.y && s.cy - s.r - 2 < b.y + b.h)
+    const underOther = (own, s) => boxes.some(({ part, box: b }) => (own !== "ribosomes" || part !== "ribosomes") && s.cx + s.r + 2 > b.x && s.cx - s.r - 2 < b.x + b.w && s.cy + s.r + 2 > b.y && s.cy - s.r - 2 < b.y + b.h)
+    // and so is a fibre that would run through the target of the cytoplasm, which holds nothing, or of the membrane, which is a line too
+    const clear = boxes.filter(({ part }) => part === "cytoplasm" || part === "membrane")
+    const crossed = (points) => clear.some(({ box: b }) => points.some(([px, py]) => px > b.x - 2 && px < b.x + b.w + 2 && py > b.y - 2 && py < b.y + b.h + 2))
     // the shapes, part by part, with the halo of a lit part behind it
-    for (const { part, s, pad } of g.shapes) {
+    for (const { part, s, pad, points } of g.shapes) {
+      if (select && points && crossed(points)) continue
+      if (select && (s.cls === "dg-cp-dot" || (pad && part === "ribosomes")) && underOther(part, { ...s, r: Math.min(s.r, dotSize(cw)) })) continue // the dot, and its pad with it
       if (pad) {
-        if (tappable) shape(ctx, s.kind, { ...s, hitFor: hitOf(part) })
+        if (tappable || select) shape(ctx, s.kind, { ...s, hitFor: select ? targetOf(part) : hitOf(part) })
         continue
       }
-      if (select && s.cls === "dg-cp-dot" && underOther(part, s)) continue
       const own = part === "dna" ? (drawnLit("dna") ? "is-lit" : anyLit ? "is-dim" : "") : drawnLit(part) ? "is-lit" : anyLit ? "is-dim" : ""
       const cls = select ? `dg-cp dg-cp-neutral ${s.cls}`.trim() : `dg-cp dg-cp-${part} ${s.cls} ${own}`.replace(/\s+/g, " ").trim()
       if (!select && own === "is-lit" && haloed(part, s.cls)) shape(ctx, s.kind, { ...s, cls: `dg-cp-halo${HALO_OF[s.cls.split(" ").find((c) => HALO_OF[c]) ?? ""] ?? ""}`, hitFor: hitOf(part) })
-      shape(ctx, s.kind, { ...s, cls, hitFor: hitOf(part) })
+      shape(ctx, s.kind, { ...s, cls, hitFor: select ? targetOf(part) : hitOf(part) })
     }
-    for (const [, b] of boxes) {
-      const t = `t${targets.length + 1}`
-      shape(ctx, "rect", { ...b, r: 6, cls: "dg-czone", target: t })
-      targets.push({ target: t, bbox: b })
+    for (const { box, target } of boxes) {
+      shape(ctx, "rect", { ...box, r: 6, cls: "dg-czone", target })
+      targets.push({ target, bbox: box })
     }
     // the names
-    let colBottom = cy + g.h
+    let colBottom = Math.max(cy + g.h, ...boxes.map(({ box }) => box.y + box.h))
     if (style === "sides") {
       for (const sideName of ["left", "right"]) {
         const list = parts.filter((p) => (g.side[p] ?? "right") === sideName).sort((a, b) => g.zones[a][1] - g.zones[b][1])

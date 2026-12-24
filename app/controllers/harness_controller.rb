@@ -81,6 +81,15 @@ class HarnessController < ActionController::API
     send_file path, type: "image/svg+xml", disposition: "inline"
   end
 
+  # GET /page-posters/:sha: the poster of a free page, as the student's <img> asks for it (PagePostersController, D-435): the same stored bytes under the
+  # same rule, on the internal listener and without a token, like an item's figure: the render host's <img src> cannot carry one.
+  def page_poster
+    bytes = PageShots.served(params[:sha])
+    return head(:not_found) unless bytes.is_a?(String)
+
+    send_data bytes, type: "image/webp", disposition: "inline"
+  end
+
   # GET /h/:token/page-host.html, page-host.mjs and free-page.mjs: the host page of a free page validation (token kind prev). Our page, our script and the app's own guard;
   # the frame source is fixed here from the stored revision (the validation mount of the pages app, with the kit asked for).
   def page_host
