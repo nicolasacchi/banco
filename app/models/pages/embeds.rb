@@ -19,6 +19,11 @@ module Pages
     # run) is forgotten, as in LedgerReads: SQLite gives the ids of the rows that went away to the next ones. A test starts with none.
     PINS = Concurrent::Map.new
 
+    # The lesson revisions that hold a page, from a partial index: no body is read (the texts are large, and spread over the whole file). The condition is the index's own
+    # (migration IndexLessonRevisionsWithPages), and the bodies are JSON.generate's, with no space after the colon. INDEXED BY: if the two ever differ the query fails, it
+    # does not become slow.
+    WITH_PAGES = %q(SELECT id FROM lesson_revisions INDEXED BY index_lesson_revisions_with_pages WHERE instr(body_json, '"type":"page"') > 0).freeze
+
     # The same for many lesson revisions, without loading their texts (D-428, D-429): {lesson revision id => [{card:, block:, key:, revision:, caption_it:, skill:}]};
     # a lesson with no page is not in it.
     def of_revisions(lesson_revision_ids)
@@ -31,10 +36,13 @@ module Pages
       lesson_revision_ids.index_with { |id| PINS[id] }.reject { |_, pins| pins.empty? }
     end
 
-    # One query for all of them; SQLite reads the pins inside the stored bodies.
+    # Two queries for all of them: which hold a page, then the pins inside the bodies of those alone, read by SQLite.
     def read_pins(ids)
+      ids &= LessonRevision.connection.select_values(WITH_PAGES)
+      return {} if ids.empty?
+
       columns = [ "card.value, '$.n'", "block.value, '$.n'", "block.value, '$.page'", "block.value, '$.revision'", "block.value, '$.caption_it'", "block.value, '$.skill'" ]
-      rows = LessonRevision.where(id: ids).where("instr(lesson_revisions.body_json, ?) > 0", %("type":"page"))
+      rows = LessonRevision.where(id: ids)
                            .joins("JOIN json_each(lesson_revisions.body_json, '$.cards') AS card JOIN json_each(card.value, '$.blocks') AS block")
                            .where("json_extract(block.value, '$.type') = 'page'").order(:id, Arel.sql("card.key"), Arel.sql("block.key"))
                            .pluck(:id, *columns.map { |at| Arel.sql("json_extract(#{at})") })

@@ -287,6 +287,7 @@ CREATE INDEX "index_lesson_revisions_on_lesson_id" ON "lesson_revisions" ("lesso
 CREATE INDEX "index_lesson_revisions_on_base_revision_id" ON "lesson_revisions" ("base_revision_id");
 CREATE INDEX "index_lesson_revisions_on_author_session_id" ON "lesson_revisions" ("author_session_id");
 CREATE UNIQUE INDEX "index_lesson_revisions_on_lesson_id_and_seq" ON "lesson_revisions" ("lesson_id", "seq");
+CREATE INDEX "index_lesson_revisions_with_pages" ON "lesson_revisions" ("id") WHERE instr(body_json, '"type":"page"') > 0;
 CREATE TABLE "lesson_reviews" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "lesson_revision_id" integer NOT NULL, "agent_session_id" integer NOT NULL, "checklist_json" text NOT NULL, "recomputed_json" text NOT NULL, "findings_json" text NOT NULL, "brief_sha256" varchar, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_1575fe637b"
 FOREIGN KEY ("lesson_revision_id")
   REFERENCES "lesson_revisions" ("id")
@@ -800,6 +801,7 @@ BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER comments_no_delete BEFORE DELETE ON comments
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 INSERT INTO "schema_migrations" (version) VALUES
+('20261224090000'),
 ('20261223170000'),
 ('20261128120000'),
 ('20261128100000'),

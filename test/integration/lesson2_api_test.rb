@@ -106,6 +106,9 @@ class Lesson2ApiTest < ActionDispatch::IntegrationTest
         assert_response :created, json.inspect
         stored = LessonRevision.find(json["revision_id"])
         assert_equal [ first.id ], Pages::Embeds.revision_ids(stored.body)
+        # the partial index knows it by the exact text `"type":"page"` in what the submit stored: without it «Giochi» would never show the page
+        assert_equal [ stored.id ], LessonRevision.connection.select_values(Pages::Embeds::WITH_PAGES)
+        assert_equal [ first.id ], Pages::Embeds.of_revisions([ stored.id ]).fetch(stored.id).map { |pin| pin[:revision] }
         submit(md, base: stored.id)
         assert_equal true, json["replayed"], json.inspect
         second = store_page!(page_files { |files| files["maths.mjs"] += "\n// a second revision\n" }).tap { |page| pass_page!(page) }

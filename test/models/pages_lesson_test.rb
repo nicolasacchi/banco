@@ -65,6 +65,18 @@ class PagesLessonTest < ActiveSupport::TestCase
     assert refused.first.field.end_with?("/skill"), refused.first.field
   end
 
+  # The bodies are large and spread over the whole file: read on every page of the student after a restart, they held up the whole server (D-429).
+  test "which lessons hold a page is read from the partial index alone: no row of the table is read and no body is searched" do
+    connection = LessonRevision.connection
+    plan = connection.select_rows("EXPLAIN QUERY PLAN #{Pages::Embeds::WITH_PAGES}").map(&:last)
+    assert_equal 1, plan.size, plan.inspect
+    assert_match(/\ASCAN lesson_revisions USING (COVERING )?INDEX index_lesson_revisions_with_pages\z/, plan.first)
+    # SQLite may still open the table and prepare a seek; the row is read only by a step that takes a column of it, and the condition is run only by a function
+    steps = ->(sql) { connection.select_all("EXPLAIN #{sql}").map { |step| step["opcode"] } & %w[Column Function PureFunc] }
+    assert_empty steps.(Pages::Embeds::WITH_PAGES)
+    assert_equal %w[Column Function], steps.(Pages::Embeds::WITH_PAGES.sub(/INDEXED BY \w+/, "NOT INDEXED")).sort, "the same query without the index does read them"
+  end
+
   test "an unknown page, a page of another subject and an unknown revision are refused" do
     pass_page!(@revision)
     assert_match(/no page math.nope/, messages(lesson(key: "math.nope")).first)
