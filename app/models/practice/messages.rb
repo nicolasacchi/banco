@@ -92,7 +92,7 @@ module Practice
       I18n.t("why.#{code}", **why)
     end
 
-    # What a skill still needs to be demonstrated (practice/6 section 5: 3 distinct exercises right without help, 2 of them hard
+    # What a skill still needs to be demonstrated (practice/7 section 5: 3 distinct exercises right without help, 2 of them hard
     # to guess), read from the fold's why: {exercises:, long:, more_long:} or nil when nothing is missing.
     #   exercises: new right exercises needed (the larger of the 3 in all and the 2 hard to guess); long: how many of them hard to guess;
     #   more_long: true when the hard ones are asked on top of the plain count (the plain count is the larger need). When the hard ones alone are
@@ -105,8 +105,8 @@ module Practice
       when "not_seen", "seed_to_recover", "seed_to_learn" then done = low = 0
       else return nil
       end
-      need = [ Rules::V6::DEMONSTRATE_CORRECT_UNAIDED - done, 0 ].max
-      need_long = [ Rules::V6::DEMONSTRATE_MIN_LOW_GUESS - low, 0 ].max
+      need = [ Rules::V7::DEMONSTRATE_CORRECT_UNAIDED - done, 0 ].max
+      need_long = [ Rules::V7::DEMONSTRATE_MIN_LOW_GUESS - low, 0 ].max
       return nil if need.zero? && need_long.zero?
 
       return { exercises: need_long, long: need_long, more_long: false } if need_long > need

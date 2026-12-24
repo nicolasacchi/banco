@@ -45,11 +45,12 @@ export function parseDraft(text) {
 // channel), isEmpty() (nothing entered yet), focus() (never moves the page, D-432: items/view.js does), and mounted(), which the page
 // calls once the element is in the document (a MathLive field can only be set up
 // then). draft() is the PARTIAL answer as text ("" when nothing is typed or chosen), restore(draft) puts it back and ignores,
-// without throwing, a draft that is broken or not of this item (the half-typed answer of an exercise left open, practice/2).
+// without throwing, a draft that is broken or not of this item (the half-typed answer of an exercise left open, practice/2). restoreRaw(raw) puts back an answer that was
+// sent and refused (D-432): the same as restore, but for a testlet, whose draft has another shape.
 // showMissing() is only on a component that can be answered in part (matching, testlet): it marks what is left empty and focuses the first;
 // callers use handle.showMissing?.() and bring the message, with the marked part when both fit, on the screen.
-export function handle(element, { raw, isEmpty, source = "text", focus = () => {}, mounted = () => {}, draft = () => "", restore = () => {}, showMissing }) {
-  const result = { element, raw, isEmpty, source: () => (typeof source === "function" ? source() : source), focus: () => stayingPut(focus), mounted, draft, restore }
+export function handle(element, { raw, isEmpty, source = "text", focus = () => {}, mounted = () => {}, draft = () => "", restore = () => {}, restoreRaw = restore, showMissing }) {
+  const result = { element, raw, isEmpty, source: () => (typeof source === "function" ? source() : source), focus: () => stayingPut(focus), mounted, draft, restore, restoreRaw }
   if (showMissing) result.showMissing = (...args) => stayingPut(() => showMissing(...args))
   return result
 }

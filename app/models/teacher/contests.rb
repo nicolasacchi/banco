@@ -18,8 +18,8 @@ module Teacher
     Settled = Data.define(:kind, :at, :by, :verdict, :reason_it, :comment_id)
     # question: what he was asked: {item:} (the presentation the page draws) or {tasks:, choices:}. grader: the outcome the grader gave (nil for a lesson check,
     # which is only wrong); why: the sentence behind it, when there is one. verdict, error_code: what «the grader is right» records. place: a lesson check's
-    # row of Lessons::Contests. rows: a matching row by row (Attempts::Shown#rows), where one long line for him and one for the key cannot be compared. comments: his comments on the exercise or the check.
-    Row = Data.define(:kind, :ref, :id, :at, :subject, :topic, :item, :replaced, :place, :question, :answer, :rows, :key, :accepted, :explain, :grader, :why, :verdict, :error_code,
+    # row of Lessons::Contests. drawn: whether his answer is written with formulas (AnswerWords.drawn?). rows: a matching row by row (Attempts::Shown#rows), where one long line for him and one for the key cannot be compared. comments: his comments on the exercise or the check.
+    Row = Data.define(:kind, :ref, :id, :at, :subject, :topic, :item, :replaced, :place, :question, :answer, :drawn, :rows, :key, :accepted, :explain, :grader, :why, :verdict, :error_code,
                       :comments, :settled) do
       def practice? = kind == "practice"
     end
@@ -91,12 +91,16 @@ module Teacher
       grade = Practice::Instances.grade(attempt, Grading::Spec.from_instance(serve.item_instance), contested_ids: [])
       shown = Attempts::Shown.new(serve) if full
       Row.new(kind: "practice", ref: "practice-#{attempt.id}", id: attempt.id, at: at.utc.iso8601, subject: revision.item.subject.key, topic: topics[serve.topic_revision_id], item: revision.item.key,
-              replaced: revision.id != newest[revision.item_id], place: nil, question: shown && { item: shown.item }, answer: AnswerWords.of(attempt, serve), rows: shown&.rows(attempt.raw), key: shown&.key_words,
-              accepted: shown&.accepted_words, explain: nil, grader: grade.outcome.to_s, why: full ? why(shown.body, grade) : nil, verdict: attempt.latest_grading.verdict,
+              replaced: revision.id != newest[revision.item_id], place: nil, question: shown && { item: shown.item }, answer: AnswerWords.of(attempt, serve), drawn: AnswerWords.drawn?(revision.body["component"]), rows: shown&.rows(attempt.raw), key: shown&.key_words,
+              accepted: shown&.accepted_words, explain: nil, grader: grade.outcome.to_s, why: full ? why(shown.body, grade) : nil, verdict: verdict_of(attempt, grade),
               error_code: grade.codes.first,
               comments: comments.select { |c| c.practice_serve_id ? c.practice_serve_id == serve.id : c.item_instance_id == serve.item_instance_id },
               settled: full ? nil : resolved(resolutions.fetch(attempt.id), logins))
     end
+
+    # The verdict that gives the try the outcome it had. A near miss that the engine reads in a `wrong` text (Grading::NearText) is no `wrong`: that would count
+    # against him.
+    def verdict_of(attempt, grade) = grade.outcome == :near_miss ? "near_miss" : attempt.latest_grading.verdict
 
     def resolved(resolution, logins)
       Settled.new(kind: :resolved, at: resolution.at, by: logins[resolution.decision_id], verdict: resolution.verdict, reason_it: resolution.reason_it, comment_id: nil)
@@ -159,7 +163,7 @@ module Teacher
       contests.map do |c|
         q = questions[c[:id]]
         Row.new(kind: c[:kind], ref: c[:ref], id: c[:id], at: c[:at], subject: c[:subject], topic: c[:topic], item: nil, replaced: nil, place: c,
-                question: q && { tasks: q.tasks, choices: q.choices }, answer: c[:answer], rows: nil, key: q&.key, accepted: q&.accepted, explain: q&.explain, grader: nil, why: q&.message,
+                question: q && { tasks: q.tasks, choices: q.choices }, answer: c[:answer], drawn: AnswerWords.drawn?(q&.component), rows: nil, key: q&.key, accepted: q&.accepted, explain: q&.explain, grader: nil, why: q&.message,
                 verdict: nil, error_code: nil, comments: full ? lesson_comments_of(c) : [], settled: lesson_settled[c[:id]])
       end
     end

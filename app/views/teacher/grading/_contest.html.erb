@@ -25,7 +25,7 @@
           <% contest.rows.each do |text, given, right| %>
             <tr>
               <td data-label="<%= t("teacher.grading.contests.row") %>"><span data-markup="inline"><%= text %></span></td>
-              <td data-label="<%= t("teacher.grading.contests.his_answer") %>"><%= his_words(given || "–", as: given == right ? :span : :strong) %></td>
+              <td data-label="<%= t("teacher.grading.contests.his_answer") %>"><%= his_words(given || "–", as: given == right ? :span : :strong, drawn: true) %></td>
               <td data-label="<%= t("teacher.grading.contests.key") %>"><span data-markup="inline"><%= right %></span></td>
             </tr>
           <% end %>
@@ -36,7 +36,7 @@
   <dl class="contest-facts">
     <% unless contest.rows %>
     <div><dt><%= t("teacher.grading.contests.his_answer") %></dt>
-      <dd><% if contest.answer.present? || reader_only? %><%= his_words(contest.answer, class: "student-text grading-answer", data: { student_text: true }) %><% else %><span class="hint"><%= t("teacher.grading.contests.no_words") %></span><% end %></dd></div>
+      <dd><% if contest.answer.present? || reader_only? %><%= his_words(contest.answer, drawn: contest.drawn, class: "student-text grading-answer", data: { student_text: true }) %><% else %><span class="hint"><%= t("teacher.grading.contests.no_words") %></span><% end %></dd></div>
     <% if contest.key.present? %>
       <div><dt><%= t("teacher.grading.contests.key") %></dt>
         <dd data-contest-key><span data-markup="formula"><%= contest.key %></span>
@@ -58,6 +58,7 @@
   <% if contest.practice? %>
     <%= decision_form("/teacher/attempts/#{contest.id}/resolve") do %>
       <%= hidden_field_tag :attempt_kind, "practice", id: nil %>
+      <%= hidden_field_tag :seen_decision_id, "", id: nil %><%# the card is drawn only while nobody has decided: a tab left open since then is refused %>
       <%= hidden_field_tag :error_code, contest.error_code, id: nil if contest.error_code %>
       <label for="contest-reason-<%= contest.id %>"><%= t("teacher.corrections.resolve_reason") %></label>
       <input id="contest-reason-<%= contest.id %>" class="answer-input wide" type="text" name="reason_it" value="<%= t("teacher.grading.contests.default_reason") %>" required>

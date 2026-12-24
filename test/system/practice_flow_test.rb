@@ -530,6 +530,19 @@ class PracticeFlowTest < ApplicationSystemTestCase
     assert_selector "[aria-invalid='true']"
     assert_equal 0, PracticeAttempt.count
     assert_clean "the empty answers"
+    # D-432: the same answer sent with no network and refused on the next page: it is back in its row, with the reason
+    chosen = all(".match-row").first.find("select").value
+    PracticeDraft.stub(:create!, nil) do
+      page.execute_script("window.fetch = function () { return Promise.reject(new TypeError('offline')) }")
+      assert_selector "#check:not([disabled])"
+      click_button "Controlla"
+      assert_selector "#feedback", text: "Non riesco a salvare ora."
+      visit current_url
+    end
+    assert_selector "#feedback", text: MISSING_ROW, wait: 30
+    assert_equal chosen, all(".match-row").first.find("select").value
+    assert_selector ".match-row.missing", minimum: 1
+    assert_equal 0, PracticeAttempt.count
   end
 
   # A matching with the first row left empty is refused with the sentence that says what is missing, and the empty row is marked.

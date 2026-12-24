@@ -12,7 +12,7 @@ class PracticeSelectorTest < ActiveSupport::TestCase
     choice = serve!
     assert_equal [ "next", true ], [ choice.reason, choice.created ]
     assert_equal @revisions.first.id, choice.instance.item_revision_id
-    assert_equal [ "practice/6", @skill, @student.id, @clock.now ], choice.serve.then { |s| [ s.rules_version, s.skill_key, s.student_id, s.created_at ] }
+    assert_equal [ "practice/7", @skill, @student.id, @clock.now ], choice.serve.then { |s| [ s.rules_version, s.skill_key, s.student_id, s.created_at ] }
     assert_kind_of Integer, choice.serve.seed
     assert_nil choice.parent_serve_id
     assert_nil choice.error_code
@@ -137,8 +137,8 @@ class PracticeSelectorTest < ActiveSupport::TestCase
     assert_equal oldest.item_instance_id, serve!(item: item_key(0)).instance.id
   end
 
-  test "after one correct unaided answer on an item the next item is served (practice/6: ADVANCE_AFTER_CORRECT_UNAIDED is 1)" do
-    assert_equal 1, Practice::Rules::V6::ADVANCE_AFTER_CORRECT_UNAIDED
+  test "after one correct unaided answer on an item the next item is served (practice/7: ADVANCE_AFTER_CORRECT_UNAIDED is 1)" do
+    assert_equal 1, Practice::Rules::V7::ADVANCE_AFTER_CORRECT_UNAIDED
     one = correct_serves!(1)
     assert_equal [ @revisions.first.id ], one.map { |s| s.item_instance.item_revision_id }
     second = serve!

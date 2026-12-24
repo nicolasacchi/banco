@@ -34,8 +34,9 @@ export default class extends Controller {
     this.onLeaveClick = (event) => this.leaveClicked(event)
     document.addEventListener("click", this.onLeaveClick)
     this.keepalive = setInterval(() => this.ping(), this.keepaliveSecondsValue * 1000)
+    this.returned = null // { entry, message }: an answer refused when it went out on its own, to give back with its question
     // An answer left in the outbox by an earlier page goes out first, on its own.
-    if (this.outbox.size > 0) this.outbox.flush()
+    if (this.outbox.size > 0) this.deliver()
   }
 
   disconnect() {
@@ -61,7 +62,7 @@ export default class extends Controller {
 
   async advance() {
     this.setStatus(this.texts.loading)
-    const flushed = await this.outbox.flush()
+    const flushed = await this.deliver()
     if (flushed.blocked) return this.showBlocked(flushed.reason)
     const { body: reply, reason } = await this.request(this.stepUrlValue)
     if (!reply) return this.showBlocked(reason)
@@ -75,6 +76,18 @@ export default class extends Controller {
       case "final": window.location.replace(reply.results_url); return null
       default: return this.showBlocked("unexpected reply")
     }
+  }
+
+  // Sends what waits in the outbox, away from the moment he pressed «Invia» (a retry, a new load of the page). An answer the server refuses there leaves the outbox:
+  // it is kept for showItem(), which gives it back with the reason (D-432).
+  async deliver() {
+    const waiting = this.outbox.pending()
+    const flushed = await this.outbox.flush()
+    for (const entry of waiting) {
+      const reply = flushed.results[entry.client_attempt_id]
+      if (reply?.status === "invalid" && reply.message_it !== this.texts.gone) this.returned = { entry, message: reply.message_it || this.texts.unreadable }
+    }
+    return flushed
   }
 
   async showItem(reply) {
@@ -104,6 +117,13 @@ export default class extends Controller {
     if (touchOnly()) this.headingTarget.focus({ preventScroll: true })
     else this.handle.focus()
     openAt(this.headingTarget, this.headingTarget)
+    const { entry, message } = this.returned ?? {}
+    this.returned = null
+    if (entry && String(entry.served_event_id) === String(reply.served_event_id)) {
+      this.setButtons(false)
+      this.handle.restoreRaw(entry.raw)
+      this.refused(message)
+    }
     return null
   }
 
@@ -245,7 +265,9 @@ export default class extends Controller {
     window.location.reload()
   }
 
+  // The end of the sitting, or a day to wait for: nothing is asked of the server any more. A retry left running would start the next sitting by itself, on a page nobody looks at.
   showOnly(target) {
+    this.hideBlocked()
     this.workTarget.hidden = true
     this.stageTarget.hidden = true
     this.active = false

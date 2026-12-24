@@ -57,6 +57,24 @@ class SecondSittingTest < ApplicationSystemTestCase
     assert_text "Puoi riprendere domani."
   end
 
+  # D-432: the sitting that ends on a retry (the connection was down) stops the retry: left running, it would start the second sitting by itself after midnight.
+  test "a page left open after the end of a sitting never starts the next one" do
+    script = "(() => { const real = window.setInterval.bind(window); window.setInterval = (f, ms, ...rest) => real(f, ms === 20000 ? 200 : ms, ...rest) })()"
+    watch = page.driver.current_page.command("Page.addScriptToEvaluateOnNewDocument", source: script)["identifier"]
+    visit "/diagnosis/runs/#{@run.id}"
+    assert_text "Test d'ingresso · Matematica"
+    page.driver.current_page.network.offline = true
+    click_button "Riprendi"
+    assert_text "Non riesco a caricare la domanda ora."
+    page.driver.current_page.network.offline = false
+    assert_selector "h1", text: "C'è ancora una parte"
+    travel_to(1.day.from_now) { sleep 1.5 }
+    assert_equal 1, @run.events.where(kind: "sitting_started").count
+    assert_selector "h1", text: "C'è ancora una parte"
+  ensure
+    page.driver.current_page.command("Page.removeScriptToEvaluateOnNewDocument", identifier: watch) if watch
+  end
+
   # D-432: when the last question is answered nothing is left for tomorrow: the page goes to the results, and there a solution written as bare LaTeX is a formula.
   test "a test that is finished ends on its results, with the solutions as formulas" do
     @bare_latex = true

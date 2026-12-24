@@ -6,6 +6,7 @@ module Teacher
     RULES = [
       [ /\Athe graph revision (\d+) of this test is not approved\z/, ->(_names, *) { "Prima approva il grafo su cui poggia questo test." } ],
       [ /\Aa reason is required\z/, ->(_names, *) { "Scrivi il motivo." } ],
+      [ /\Athe answer was already decided as (\w+)\z/, ->(_names, verdict) { "Questa risposta era già decisa: #{I18n.t("teacher.grading.outcome.#{verdict}", locale: :it, default: verdict)}. La tua scelta di adesso non è stata registrata: la pagina era vecchia." } ],
       [ /\Aa comment is required\z/, ->(_names, *) { "Scrivi il commento." } ],
       [ /\Athe reply is empty\z/, ->(_names, *) { "Scrivi la risposta." } ],
       [ /\Athe reply is longer than (\d+) characters\z/, ->(_names, n) { "La risposta è troppo lunga: al massimo #{n} caratteri." } ],

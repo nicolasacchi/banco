@@ -50,6 +50,17 @@ export async function render(part, ctx) {
 
   const draftOf = (entry) => ({ d: entry.handle.draft(), g: entry.give_up.checked })
   const value = (entry) => (entry.give_up.checked ? DONT_KNOW : entry.handle.raw())
+  const restore = (draft) => {
+    const parts = parseDraft(draft)
+    if (!parts) return
+    for (const entry of subs) {
+      const part = parts[entry.id]
+      if (part === null || typeof part !== "object") continue
+      if (typeof part.d === "string") entry.handle.restore(part.d)
+      entry.give_up.checked = part.g === true
+      entry.section.classList.toggle("given-up", entry.give_up.checked)
+    }
+  }
   return handle(wrapper, {
     raw: () => JSON.stringify(Object.fromEntries(subs.map((entry) => [entry.id, value(entry)]))),
     isEmpty: () => subs.some((entry) => !entry.give_up.checked && entry.handle.isEmpty()),
@@ -79,16 +90,11 @@ export async function render(part, ctx) {
       const all = subs.map((entry) => [entry.id, draftOf(entry)])
       return all.every(([, part]) => part.d === "" && !part.g) ? "" : JSON.stringify(Object.fromEntries(all))
     },
-    restore: (draft) => {
-      const parts = parseDraft(draft)
-      if (!parts) return
-      for (const entry of subs) {
-        const part = parts[entry.id]
-        if (part === null || typeof part !== "object") continue
-        if (typeof part.d === "string") entry.handle.restore(part.d)
-        entry.give_up.checked = part.g === true
-        entry.section.classList.toggle("given-up", entry.give_up.checked)
-      }
+    restore,
+    // The raw answer holds that part's raw answer, or the «Non lo so», under each sub item id.
+    restoreRaw: (raw) => {
+      const answers = parseDraft(raw)
+      if (answers) restore(JSON.stringify(Object.fromEntries(Object.entries(answers).map(([id, a]) => [id, a === DONT_KNOW ? { d: "", g: true } : { d: a, g: false }]))))
     },
     mounted: () => subs.forEach((entry) => entry.handle.mounted())
   })

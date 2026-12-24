@@ -26,6 +26,10 @@ test("an exponent of two digits is read whole", () => {
   assert.equal(said("2^10 = 1024"), "<2^{10} = 1024>")
 })
 
+test("a program, a cell and a pattern keep the ^ that is to be typed", () => {
+  for (const code of ["r = x ^ 2", "=A1^2", "^[a-z]{2}", "a ^= b", "Dim r As Integer = x ^ 2"]) assert.equal(formulaNodes(code), null, code)
+})
+
 test("what has no bare formula is left to the reader of the markup", () => {
   for (const text of ["perciò", "3 euro", "45 km/h", "x = 14", "-6(a-3) = -6a+18", "$x = \\frac{3}{4}$", "«Yo ___ mucho.»: leo", "Validi: voli_oggi, peso_max.", "Dim min As Integer = s \\ 60",
                       "=A4*\\$B\\$1", "[[code:x^2]]", "**verbo**", "", null]) assert.equal(formulaNodes(text), null, String(text))

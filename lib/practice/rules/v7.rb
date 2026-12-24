@@ -2,12 +2,12 @@
 
 module Practice
   module Rules
-    # Rules of the guided practice, version 6 (docs/rules/practice-6.md is the prose; this file holds the
+    # Rules of the guided practice, version 7 (docs/rules/practice-7.md is the prose; this file holds the
     # numbers, and a test fails when the two drift apart). Every serve records RULES_VERSION. A change of
     # any constant is a new version and a D- entry; every state is derived, so nothing is rewritten.
     # No I/O, no Rails.
-    module V6
-      RULES_VERSION = "practice/6"
+    module V7
+      RULES_VERSION = "practice/7"
       DEMONSTRATE_CORRECT_UNAIDED = 3   # distinct fingerprints
       DEMONSTRATE_MIN_LOW_GUESS = 2     # of those fingerprints; low guess as Diagnosis::Rules::V1.low_guess?
       CONSOLIDATE_AFTER_DAYS = 14

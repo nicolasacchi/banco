@@ -64,7 +64,7 @@
                     <% if try[:resolution] %><br><span class="hint"><%= t("teacher.grading.resolution", verdict: t("teacher.grading.outcome.#{try[:resolution][:verdict]}")) %></span><% end %>
                   </td>
                   <td data-label="<%= t("teacher.grading.col.answer") %>">
-                    <%= his_words(words[try[:ref]].to_s.truncate(600), class: "student-text grading-answer", data: { student_text: true }) %>
+                    <%= his_words(words[try[:ref]].to_s.truncate(600), drawn: Teacher::AnswerWords.drawn?(item[:component]), class: "student-text grading-answer", data: { student_text: true }) %>
                   </td>
                   <td data-label="<%= t("teacher.grading.col.signals") %>">
                     <ul class="plain">

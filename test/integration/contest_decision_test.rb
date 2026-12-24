@@ -88,6 +88,72 @@ class ContestDecisionTest < ActionDispatch::IntegrationTest
     assert_not payload.key?("error_code")
   end
 
+  def serve_status(serve) = Practice::Loader.status_of(PracticeServe.find(serve.id), now: @clock.now)
+
+  test "«Ha ragione il correttore» does not open again the exercise whose solution he has seen, and he cannot send the same try twice" do
+    assert_equal [ :closed, :contested ], serve_status(@contested_serve).then { |s| [ s.state, s.closed_by ] }
+    press(@contested_try, 1)
+    assert_equal [ :closed, :solution, %i[after_solution back] ], serve_status(@contested_serve).then { |s| [ s.state, s.closed_by, s.actions ] }
+    view = Course::StudentView.new(@official)
+    assert_no_difference "PracticeContest.count" do
+      assert_equal 409, Practice::Contest.new(student: @official, course_view: view, clock: @clock).call(serve_id: @contested_serve.id).http
+    end
+    twice = text_serve(@sentence, 5, at: @clock.now) # the solution came with the last try, not with the contest
+    %w[play sleep].each_with_index { |raw, i| make_try(twice, try_number: i + 1, raw: raw, verdict: "wrong", at: @clock.now) }
+    make_practice_event(@official, "solution_shown", serve: twice, payload: { reason: "after_last_try" }, at: @clock.now)
+    assert_equal 200, Practice::Contest.new(student: @official, course_view: view, clock: @clock).call(serve_id: twice.id).http
+    press(twice.attempts.reload.max_by(&:try_number), 1)
+    assert_equal [ :closed, :wrong ], serve_status(twice).then { |s| [ s.state, s.closed_by ] }
+    assert_equal 409, Practice::Contest.new(student: @official, course_view: view, clock: @clock).call(serve_id: twice.id).http
+  end
+
+  test "«Ha ragione il correttore» leaves a near miss a near miss: it counts neither way" do
+    PracticeContest.create!(student: @official, practice_serve: @near_try.practice_serve, practice_attempt: @near_try)
+    page
+    assert_select "#contest-#{ref(@near_try)} [data-contest-why]", /Quasi giusta/
+    before = counts_of_skill
+    press(@near_try, 1)
+    assert_equal "near_miss", JSON.parse(Decision.order(:id).last.payload_json)["verdict"]
+    assert_equal [ before[:wrong], before[:unrecognised], before[:near_miss] + 1 ], counts_of_skill.values_at(:wrong, :unrecognised, :near_miss)
+  end
+
+  test "a page left open does not reverse a decision taken since: it is refused with a sentence; the console decides again on purpose" do
+    page
+    fields = css_select("#contest-#{ref(@contested_try)} form.decide").first.css("input[name]").to_h { |i| [ i["name"], i["value"] ] }
+    path = "/teacher/attempts/#{@contested_try.id}/resolve"
+    send_form = ->(verdict) { on(:web, path, method: :post, headers: TEACHER, params: fields.merge("verdict" => verdict), remote_addr: EDGE) }
+    send_form.call("correct")
+    assert_equal "Risposta risolta.", flash[:notice]
+    assert_no_difference "Decision.count" do
+      send_form.call("wrong")
+      assert_response :see_other
+      assert_equal "Questa risposta era già decisa: giusta. La tua scelta di adesso non è stata registrata: la pagina era vecchia.", flash[:alert]
+    end
+    assert_difference "Decision.count", 1 do
+      assert DecisionConsole.call(kind: "resolve_attempt", teacher: "owner", os_user: "operator", reason: "Ripensato.", confirm: true, params: { attempt_id: ref(@contested_try), verdict: "wrong" }).ok
+    end
+
+    diagnosis = { "attempt_kind" => "diagnosis", "seen_decision_id" => "", "verdict" => "wrong", "reason_it" => "No.", "back" => "/teacher/corrections" }
+    assert_no_difference "Decision.count" do
+      on(:web, "/teacher/attempts/#{@diag_resolved.id}/resolve", method: :post, headers: TEACHER, params: fields.slice("authenticity_token").merge(diagnosis), remote_addr: EDGE)
+      assert_match(/era già decisa/, flash[:alert])
+    end
+  end
+
+  test "a dollar he typed is a dollar: only the answer of the maths field and the exercise's own texts are drawn" do
+    typed = make_try(text_serve(@word, 4, at: @text_t), raw: "It costs $5, not $7", verdict: "wrong", at: @text_t + 60)
+    revision = make_revision("expr-1", SKILL, component: "expression", instances: 1)
+    formula = make_try(make_serve(@official, @topic_revision, revision.instances.first, skill_key: SKILL, at: @text_t), raw: "x^2", verdict: "wrong", at: @text_t + 60)
+    [ typed, formula ].each { |try| PracticeContest.create!(student: @official, practice_serve: try.practice_serve, practice_attempt: try) }
+    make_comment(practice_serve: typed.practice_serve, page_kind: "practice", text_it: "Da $5 a $7.")
+    page
+    assert_select "#contest-#{ref(typed)} q[data-student-text]:not([data-markup])", "It costs $5, not $7"
+    assert_select "#contest-#{ref(typed)} [data-contest-comment] span:not([data-markup])", "Da $5 a $7."
+    assert_select "#contest-#{ref(formula)} q[data-student-text][data-markup=inline]", "$x^2$"
+    trail = Teacher::PracticeProgress.new(@subject, @official).trail(SKILL)
+    assert_equal [ false, true ], [ "It costs $5, not $7", "$x^2$" ].map { |words| trail.find { |step| step.answer == words }.drawn }
+  end
+
   test "a guest, a view link, the student and his computer cannot decide, and nobody without the token, the flag or the web listener" do
     page
     token = css_select("meta[name=csrf-token]").first["content"]

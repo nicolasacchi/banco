@@ -22,12 +22,12 @@ module TeacherHelper
   end
 
   # The student's own words on a teacher's page (what he typed, wrote or answered, and a text that quotes it): the teacher reads them, a guest and a view link read
-  # that they are hidden (D-346, D-433). Every view that shows them goes through here. as: the element; a formula in the words is drawn. With a block, the
-  # words are the block's.
-  def his_words(text = nil, as: :q, data: {}, **attrs, &block)
+  # that they are hidden (D-346, D-433). Every view that shows them goes through here. as: the element. drawn: the words may hold formulas
+  # (Teacher::AnswerWords.drawn?); what he typed or wrote is shown as it is, a dollar is a dollar. With a block, the words are the block's.
+  def his_words(text = nil, as: :q, drawn: false, data: {}, **attrs, &block)
     return tag.span(t("teacher.words_hidden"), class: "hint", data: { hidden_text: true }) if reader_only?
 
-    data = data.merge(markup: "inline") if text.to_s.include?("$")
+    data = data.merge(markup: "inline") if drawn
     content_tag(as, block ? capture(&block) : text, data: data, **attrs)
   end
 

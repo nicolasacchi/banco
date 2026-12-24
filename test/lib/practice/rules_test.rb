@@ -1,10 +1,10 @@
 require "test_helper"
 
-# docs/rules/practice-6.md and lib/practice/rules/v6.rb must say the same (the register is the prose,
+# docs/rules/practice-7.md and lib/practice/rules/v7.rb must say the same (the register is the prose,
 # the module the numbers).
 class PracticeRulesTest < ActiveSupport::TestCase
-  DOC = Rails.root.join("docs/rules/practice-6.md").read
-  V6 = Practice::Rules::V6
+  DOC = Rails.root.join("docs/rules/practice-7.md").read
+  V7 = Practice::Rules::V7
 
   def documented
     DOC[/## 1\. Constants\n(.*?)\n## 2/m, 1].lines.filter_map do |line|
@@ -15,10 +15,10 @@ class PracticeRulesTest < ActiveSupport::TestCase
 
   test "every documented constant exists with the documented value, and the reverse" do
     doc = documented
-    constants = V6.constants.map(&:to_s)
+    constants = V7.constants.map(&:to_s)
     assert_equal constants.sort, doc.keys.sort
     doc.each do |name, text|
-      value = V6.const_get(name)
+      value = V7.const_get(name)
       expected = case value
       when Array then value.join(" ")
       else value.to_s
@@ -28,12 +28,12 @@ class PracticeRulesTest < ActiveSupport::TestCase
   end
 
   test "the version names the rules" do
-    assert_equal "practice/6", V6::RULES_VERSION
-    assert_equal V6::MAX_WRONG_TRIES + V6::MAX_NEAR_MISS_RETRIES, V6::MAX_TRIES
+    assert_equal "practice/7", V7::RULES_VERSION
+    assert_equal V7::MAX_WRONG_TRIES + V7::MAX_NEAR_MISS_RETRIES, V7::MAX_TRIES
   end
 
   test "an exercise left half done is kept two weeks" do
-    assert_equal 14 * 24, V6::OPEN_SERVE_HOURS
+    assert_equal 14 * 24, V7::OPEN_SERVE_HOURS
   end
 
   test "the document keeps what version 2 changed: superseded serves, the item and advance cases, resume" do
@@ -53,8 +53,8 @@ class PracticeRulesTest < ActiveSupport::TestCase
   end
 
   test "the states are the seven of the register" do
-    assert_equal 7, V6::STATES.size
-    assert_equal V6::STATES.sort, I18n.t("states").keys.map(&:to_s).sort
+    assert_equal 7, V7::STATES.size
+    assert_equal V7::STATES.sort, I18n.t("states").keys.map(&:to_s).sort
   end
 
   test "the serve actions of the document are the actions the machine produces" do
@@ -93,13 +93,23 @@ class PracticeRulesTest < ActiveSupport::TestCase
   end
 
   test "version 6 (D-366) changes one number: the selector moves on after each right answer without help, and demonstrating a skill is as before" do
-    assert_equal 1, V6::ADVANCE_AFTER_CORRECT_UNAIDED
-    assert_equal [ 3, 2 ], [ V6::DEMONSTRATE_CORRECT_UNAIDED, V6::DEMONSTRATE_MIN_LOW_GUESS ]
+    assert_equal 1, V7::ADVANCE_AFTER_CORRECT_UNAIDED
+    assert_equal [ 3, 2 ], [ V7::DEMONSTRATE_CORRECT_UNAIDED, V7::DEMONSTRATE_MIN_LOW_GUESS ]
     assert_match(/Version 6 \(D-366\) changes one number, `ADVANCE_AFTER_CORRECT_UNAIDED`, from 2 to 1/, DOC)
     assert_includes Rails.root.join("docs/rules/practice-5.md").read, "`practice/5`"
     assert_not Practice::Rules.const_defined?(:V5, false)
     section5 = DOC[/## 5\. Skill states.*?## 6/m]
     assert_match(/at least 3 distinct\s+fingerprints, with at least 2 of those fingerprints low-guess/, section5)
+  end
+
+  test "version 7 (D-433) says what it changed: a serve whose solution was sent never opens again, a sent try is not sent again; the numbers are those of version 6" do
+    assert_match(/Version 7 \(D-433\) changes the serve state machine, not a number/, DOC)
+    assert_match(/^\| 19 \|.*settles.*closed `solution`.*never `contest`/, DOC[/## 3\. Serve state machine.*?## 4/m])
+    six = Rails.root.join("docs/rules/practice-6.md").read
+    assert_includes six, "`practice/6`"
+    numbers = ->(doc) { doc[/## 1\. Constants.*?## 2/m].lines.grep(/\A\| `/).reject { |l| l.include?("RULES_VERSION") } }
+    assert_equal numbers.call(six), numbers.call(DOC)
+    assert_not Practice::Rules.const_defined?(:V6, false)
   end
 
   test "the end of a topic (D-366) is in section 7: the reply, the words, the next topic, not a lock" do

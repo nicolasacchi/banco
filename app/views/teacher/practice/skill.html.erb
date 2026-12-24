@@ -11,7 +11,7 @@
         <li class="trail-step card" data-outcome="<%= step.outcome %>" data-to-correct="<%= step.to_correct %>">
           <p><strong><%= teacher_time(step.at) %></strong> · <%= t("teacher.practice.reason.#{step.reason}") %></p>
           <p data-markup="inline"><%= step.stem %></p>
-          <p><%= t("teacher.practice.answer") %> <%= his_words(step.answer, class: "grading-answer", data: { raw: true }) %></p>
+          <p><%= t("teacher.practice.answer") %> <%= his_words(step.answer, drawn: step.drawn, class: "grading-answer", data: { raw: true }) %></p>
           <%= render "teacher/refused_tries", tries: step.refused %>
           <p><strong data-outcome-label><%= t("teacher.practice.outcome.#{step.outcome}") %></strong>
             <% if step.codes.any? %> · <%= t("teacher.practice.code") %> <%= step.codes.join(", ") %><% end %>

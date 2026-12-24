@@ -125,9 +125,9 @@ export default class extends Controller {
         headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRF-Token": this.csrf() },
         ...options
       })
-      const reason = response.type === "opaqueredirect" ? "redirect" : `status ${response.status}`
-      if (reason !== "status 200") return this.show(connectionLost(reason) ? this.texts.warmup_offline : this.texts.blocked)
-      return await response.json()
+      const json = (response.headers.get("content-type") || "").includes("json")
+      if (response.status === 200 && json) return await response.json()
+      return this.show(connectionLost(`status ${response.status}`) ? this.texts.warmup_offline : this.texts.blocked) // a redirect has status 0; a 200 page is the login's
     } catch (_error) {
       return this.show(this.texts.warmup_offline)
     }

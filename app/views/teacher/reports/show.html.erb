@@ -122,7 +122,7 @@
         <h2><%= t("teacher.nearly_correct.title") %></h2>
         <ul class="plain">
           <% row[:nearly_correct].each do |r| %>
-            <li data-skill="<%= r[:skill] %>"><strong><%= ref_for(r[:skill]) %></strong> · <%= t("teacher.nearly_correct.line") %> <%= his_words(r[:note_it], as: :span) %></li>
+            <li data-skill="<%= r[:skill] %>"><strong><%= ref_for(r[:skill]) %></strong> · <%= t("teacher.nearly_correct.line") %> <%= his_words(r[:note_it], as: :span, drawn: true) %></li>
           <% end %>
         </ul>
       </section>

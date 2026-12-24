@@ -395,3 +395,14 @@ test("testlet: showMissing marks the parts with no answer, the empty rows of a m
   sections[0].byTag("input")[0].type("1")
   assert.equal(sections[0].classList.contains("missing"), false)
 })
+
+test("testlet: an answer sent and refused is put back from its raw text, «Non lo so» included", async () => {
+  const sent = await renderPart(testlet, ctx)
+  const ids = testlet.sub_items.map((sub) => sub.id)
+  sent.restore(JSON.stringify(Object.fromEntries(ids.map((id, i) => [id, { d: "", g: i === 1 }]))))
+  const raw = sent.raw()
+  const back = await renderPart(testlet, ctx)
+  back.restoreRaw(raw)
+  assert.equal(back.raw(), raw)
+  assert.equal(JSON.parse(back.draft())[ids[1]].g, true)
+})

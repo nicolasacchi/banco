@@ -11,9 +11,9 @@ module Lessons
     KIND = "check_contested"
     PLACE_KEYS = %w[step ex part].freeze
 
-    # The check behind a contest, for the teacher: tasks (the exercise's text, the prompt, the sentence), choices, the key and the accepted answers in words,
+    # The check behind a contest, for the teacher: its component, tasks (the exercise's text, the prompt, the sentence), choices, the key and the accepted answers in words,
     # the explanation, and the message of the typical error his answer matches. Each text in both languages when the lesson has two.
-    Question = Data.define(:tasks, :choices, :key, :accepted, :explain, :message)
+    Question = Data.define(:component, :tasks, :choices, :key, :accepted, :explain, :message)
 
     module_function
 
@@ -56,7 +56,7 @@ module Lessons
       box = [ both.(check, "input_before"), both.(check, "input_after") ]
       tasks = [ both.(located.example, "problem"), both.(exercise, "text"), both.(check, "prompt") || both.(block, "prompt"), both.(check, "sentence"),
                 (both.(check, "text") if check["component"] == "span_select"), (box.compact.any? ? box.join(" ___ ").strip : nil) ].compact.uniq
-      Question.new(tasks: tasks, choices: %w[options left right items tiles].flat_map { |list| check[list].to_a.filter_map { |entry| both.(entry, "text") } },
+      Question.new(component: check["component"], tasks: tasks, choices: %w[options left right items tiles].flat_map { |list| check[list].to_a.filter_map { |entry| both.(entry, "text") } },
                    key: CheckWords.call(check, check["answer"]), accepted: check["accept"].to_a.filter_map { |given| CheckWords.call(check, given) },
                    explain: both.(check, "explain"), message: message(body, located, answer))
     end

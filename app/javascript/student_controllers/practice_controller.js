@@ -104,7 +104,10 @@ export default class extends Controller {
     this.say(this.labels.loading)
     // An answer left in the outbox by an earlier page goes out first, on its own; the page was away, so its verdict is told
     // once the exercise is on the screen.
-    const flushed = this.outbox.size > 0 ? Object.values((await this.outbox.flush()).results) : []
+    const waiting = this.outbox.pending()
+    const replies = waiting.length > 0 ? (await this.outbox.flush()).results : {}
+    const flushed = Object.values(replies)
+    const refused = waiting.filter((entry) => replies[entry.client_attempt_id]?.status === "invalid").pop()
     const left = flushed.filter((reply) => reply?.status === "graded").pop()
     const updated = flushed.filter((reply) => reply?.status === "replaced").pop() // an answer to an exercise that was replaced by a newer version (D-377)
     // `?item=KEY` (a link from the list of another skill) opens that exercise once; a reload then resumes the last one.
@@ -115,7 +118,12 @@ export default class extends Controller {
       url.searchParams.delete("item")
       window.history.replaceState(window.history.state, "", url)
     }
-    if (left && !this.workTarget.hidden) this.sayEarlier(left)
+    if (refused && !this.workTarget.hidden && String(refused.serve_id) === String(this.serveId)) {
+      // refused with nobody on the page: his answer is back in the exercise, with the reason (D-432)
+      this.setControls(false)
+      this.handle.restoreRaw(refused.raw)
+      this.answered(replies[refused.client_attempt_id])
+    } else if (left && !this.workTarget.hidden) this.sayEarlier(left)
     else if (updated && !this.workTarget.hidden) {
       this.say(updated.message_it, { tone: "info" })
       this.showStep({ after: [], with: this.scopeTarget })
