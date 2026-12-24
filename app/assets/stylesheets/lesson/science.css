@@ -33,7 +33,6 @@
 .dg-anglearc { fill: none; stroke: var(--text); stroke-width: 2.5; }
 
 /* ---- formula ---- */
-.dg-formula .dg-svg { margin: 0 auto; }
 .dg-fbig { font-weight: 700; letter-spacing: 0.02em; line-height: 1.4; color: var(--text); }
 .dg-fsym { color: var(--text); }
 .dg-fsub { font-weight: 700; }
@@ -65,7 +64,6 @@
 .dg-keytext { color: var(--text); }
 
 /* ---- periodic_table: cells, highlight sets (a tint, an outline style and a marker shape each), the latin ring, the list by group on a phone ---- */
-.dg-periodic_table .dg-svg { margin: 0 auto; }
 .dg-pcell { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
 .dg-hl { stroke: var(--text); }
 .dg-hl-0 { fill: var(--r-common-highlight-tint, #fff1a8); stroke-width: 3; }
@@ -97,7 +95,6 @@
 
 /* ---- strand: the ladder of a nucleotide, a strand or two strands. Colours come from the biology roles (pair_at, pair_cg, phosphate, sugar, base) through the
    figure's home palette; every base also has its letter, and its shape: angular for A, T and U, rounded for C and G. ---- */
-.dg-strand .dg-svg { margin: 0 auto; }
 .dg-backbone { stroke: var(--text); stroke-width: 4; stroke-linecap: round; }
 .dg-phosphate { fill: var(--role-phosphate-mark, var(--text)); stroke: var(--text); stroke-width: 2; }
 .dg-sugar { fill: var(--role-sugar-mark, var(--text)); stroke: var(--text); stroke-width: 2; }
@@ -162,7 +159,6 @@
     --cp-cytoskeleton-fill: #2c3050; --cp-cytoskeleton-line: #a3acf2;
   }
 }
-.dg-cell .dg-svg { margin: 0 auto; }
 .dg-cp { stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; transition: opacity 250ms ease; }
 .dg-cp-wall { fill: var(--cp-wall-fill); stroke: var(--cp-wall-line); }
 .dg-cp-membrane { fill: none; stroke: var(--cp-membrane-line); }
@@ -217,6 +213,20 @@
 .dg-cp.dg-cp-neutral.dg-cp-nucleolus { fill: var(--text); stroke: none; }
 .dg-cp.dg-cp-neutral.dg-cp-thread { stroke-width: 1.4; } /* the tangle of DNA under its target: lighter than the target's outline */
 .dg-czone { fill: transparent; stroke: none; }
+/* the part whose target is chosen, or has the mouse or the keyboard on it: all its shapes, in every place it is drawn; a fuller fill and a thicker line,
+   the same for every part (D-435). The cytoplasm (dg-cp-area) has the membrane for its outline, so only its fill changes. Paper shows no choice (P3). */
+@media not print {
+  .dg-cp.dg-cp-neutral.is-aimed, .dg-cp.dg-cp-neutral.is-selected { fill: color-mix(in srgb, var(--text) 26%, var(--surface)); stroke-width: 3.5; }
+  .dg-cp.dg-cp-neutral.dg-cp-ink.is-aimed, .dg-cp.dg-cp-neutral.dg-cp-ink.is-selected { fill: none; }
+  .dg-cp.dg-cp-neutral.dg-cp-edge.is-aimed, .dg-cp.dg-cp-neutral.dg-cp-edge.is-selected { stroke-width: 6; }
+  .dg-cp.dg-cp-neutral.dg-cp-band.is-aimed, .dg-cp.dg-cp-neutral.dg-cp-band.is-selected { fill: var(--text); stroke-width: 2; }
+  .dg-cp.dg-cp-neutral.dg-cp-area.is-aimed, .dg-cp.dg-cp-neutral.dg-cp-area.is-selected { stroke-width: 2; }
+  .dg-cp.dg-cp-neutral.dg-cp-dot.is-aimed, .dg-cp.dg-cp-neutral.dg-cp-dot.is-selected { fill: var(--text); stroke-width: 5; }
+  .dg-cp.dg-cp-neutral.dg-cp-tube.is-aimed, .dg-cp.dg-cp-neutral.dg-cp-tube.is-selected { stroke-width: 9; }
+  .dg-cp.dg-cp-neutral.dg-cp-tubecore.is-aimed, .dg-cp.dg-cp-neutral.dg-cp-tubecore.is-selected { stroke-width: 2.4; }
+  .dg-cp.dg-cp-neutral.dg-cp-zonefill.is-aimed, .dg-cp.dg-cp-neutral.dg-cp-zonefill.is-selected { stroke: none; }
+  .dg-cp.dg-cp-neutral.dg-cp-nucleolus.is-aimed, .dg-cp.dg-cp-neutral.dg-cp-nucleolus.is-selected { fill: var(--text); }
+}
 /* a select check's targets over a cell: a ring of the surface around each dashed outline, so it reads over the line work under it (D-312) */
 .dg-cell .dg-targets .dg-target { box-shadow: 0 0 0 2px var(--surface); }
 /* labels all and tap: every shape of a part reads that part when tapped; the pads are invisible strips along its thin lines (A3) */
@@ -248,6 +258,7 @@
   .dg-cp.dg-cp-tubecore { stroke: Canvas; }
   .dg-cp.dg-cp-dot, .dg-cp.dg-cp-nucleolus, .dg-cp.dg-cp-grain { fill: CanvasText; }
   .dg-cp.is-dim { opacity: 1; stroke: GrayText; }
+  .dg-cp.dg-cp-neutral.is-aimed, .dg-cp.dg-cp-neutral.is-selected { stroke: Highlight; }
   .dg-cp-halo { stroke: Highlight; }
   .dg-cleader, .dg-cpath { stroke: CanvasText; }
   .dg-cpathhead, .dg-cleader-dot { fill: CanvasText; }

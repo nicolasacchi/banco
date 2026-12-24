@@ -117,7 +117,8 @@ states:
 - **A select check** asks `targets: parts`; the ids are `c1.nucleoid`, `c2.wall` (cell 1 or 2, then the part). Its figure has `labels: none`, is drawn as a
   line drawing in one style, and its `alt_it` never names an answer (`E-CHECK-ANSWER-IN-ALT`): "un bordo doppio, dentro tanti puntini e un groviglio di filo".
   There the wall and the membrane are two lines with a gap, the wall's target on the top edge and the membrane's on the bottom edge, so a check may
-  ask one against the other (and an error may say "è la parete, il bordo esterno").
+  ask one against the other (and an error may say "è la parete, il bordo esterno"). The student can tap the part itself anywhere, and all of it lights:
+  say "Tocca la membrana" of a part, never "il quadratino".
 - **A tap** (`labels: all` or `tap`) works on any shape of a part (every chloroplast, anywhere on the wall), not only on its number: say "Tocca una
   parte", never "tocca il numero".
 - Not yet: `true_scale` (the real size ratio waits for the vetted sizes `bio/sizes`), the red blood cell (`kind: red_blood`, `omit_shared`): say them in

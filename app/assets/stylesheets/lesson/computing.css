@@ -4,7 +4,6 @@
    lesson_roles.css; no colour alone (A4); a forced-colors block per type; print rules for P1 to P6; targets at least 24 px. */
 
 /* ---- the digits of a register: every digit in its own cell (register, column_calc) ---- */
-.dg-register .dg-svg, .dg-column_calc .dg-svg { margin: 0 auto; }
 .dg-bit { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
 .dg-bit.dg-on { fill: var(--soft); stroke: var(--text); }
 .dg-bit.dg-empty { fill: none; stroke: var(--muted); stroke-dasharray: 5 5; }

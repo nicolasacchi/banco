@@ -45,7 +45,7 @@
 .dg-targets { position: absolute; inset: 0; pointer-events: none; }
 .dg-target { position: absolute; pointer-events: auto; padding: 0; border: 2px dashed var(--text); border-radius: 0.5em; background: transparent; color: var(--bg); cursor: pointer; display: grid; place-items: center; }
 .dg-target:hover { border-style: solid; border-color: var(--muted); }
-.dg-target .dg-target-ic { width: 1.2em; height: 1.2em; padding: 0.1em; border-radius: 50%; background: var(--text); color: var(--bg); visibility: hidden; position: absolute; top: -0.5em; right: -0.5em; }
+.dg-target .dg-target-ic { width: 1.2em; height: 1.2em; padding: 0.1em; border-radius: 50%; background: var(--text); color: var(--bg); visibility: hidden; position: absolute; top: -0.5em; right: -0.5em; pointer-events: none; } /* it hangs over the neighbours: a tap on it is theirs (D-435) */
 .dg-target.is-on { border: 3px solid var(--text); background: color-mix(in srgb, var(--text) 14%, transparent); }
 .dg-target.is-on .dg-target-ic { visibility: visible; }
 .dg-target::after { content: attr(data-n); position: absolute; left: 0.15em; top: 0.1em; font-size: 0.7em; font-weight: 800; color: var(--text); display: none; }

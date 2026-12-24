@@ -157,7 +157,8 @@ measured like the card and has its own 5 s; an error and a shot carry `state` (n
 a viewport run after its last picture (an opened part can make a short page scrollable, and the fixed bars of the next pictures were
 then painted differently from run to run). Pictures: the card as drawn at every viewport (the cover, with the lesson's hero figure, too: card 0, D-335), another exercise at the first viewport
 (the phone), and any further state where it found something. The oral is drawn with the student's form. Not drawn: solutions,
-feedback and the oral's model answer (answers, from the server).
+feedback and the oral's model answer (answers, from the server). A free page is its poster, never the page itself: the
+harness listener serves `/page-posters/SHA` under the rule of the web listener (D-435).
 
 | code | what |
 |---|---|

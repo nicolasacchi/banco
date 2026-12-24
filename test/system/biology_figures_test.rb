@@ -4,7 +4,7 @@ require_relative "../support/student_session"
 
 # cell and nested on the student's page in Chrome (D-312): the numbers and the key, Avanti lighting the four shared parts, a tap that reads a part's job
 # or the author's note (on any shape of the part, not only on its button), "Solo le differenze", the water of the vacuole, the select checks over a
-# cell's parts (one cell and two, never with chips; the wall's and the membrane's buttons each on its own band) and the levels (neither the drawing nor
+# cell's parts (one cell and two, never with chips; the wall's and the membrane's buttons each on its own band; the part that is tapped lights, D-435) and the levels (neither the drawing nor
 # the page source names a candidate), an example that moves its linked cell and asks the kind of a cell only its label names, the focus moving out
 # through the levels, and reduced motion. The gallery test/fixtures/lesson2/gallery/science-biology.md is the lesson.
 # D-415: the lysosomes, the cytoskeleton (fibres) and the rough and the smooth reticulum (cards 13 to 15 of the gallery) at 390 px: drawn, named, read on a tap
@@ -176,6 +176,69 @@ class BiologyFiguresTest < ApplicationSystemTestCase
     %w[t1 t7 t8].each { |t| find("#scheda-8 .dg-target[data-target='#{t}']").click }
     click_button "Controlla"
     assert_selector "#scheda-8 .verdict-right", wait: 5
+  end
+
+  # Every target of the card's select figure: its box, and whether a tap in the middle of the box reaches its own button.
+  def targets_of(card)
+    page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("#scheda-#{card} .dg-target")].map((b) => {
+        b.scrollIntoView({ block: "center" })
+        const r = b.getBoundingClientRect()
+        const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+        return { id: b.dataset.target, x: r.x + window.scrollX, y: r.y + window.scrollY, w: r.width, h: r.height, own: b.contains(hit) }
+      })
+    JS
+  end
+
+  # A point of the window on a shape of the target that no button covers, or nil: where a finger lands on the part itself.
+  def point_on_part(card, target)
+    page.evaluate_script(<<~JS)
+      (() => {
+        const shapes = [...document.querySelectorAll("#scheda-#{card} [data-hit-for='#{target}']")].filter((s) => s.matches(".dg-cp-neutral"))
+        for (const shape of shapes) {
+          const m = shape.getScreenCTM()
+          for (let k = 0; k < 60; k++) {
+            const p = shape.getPointAtLength((shape.getTotalLength() * k) / 60).matrixTransform(m)
+            if (document.elementFromPoint(p.x, p.y)?.dataset?.hitFor === "#{target}") return [p.x, p.y]
+          }
+          const r = shape.getBoundingClientRect() // the cytoplasm: its outline is the membrane's, so a point inside
+          for (let k = 0; k < 400; k++) {
+            const [x, y] = [r.x + (r.width * ((k % 20) + 0.5)) / 20, r.y + (r.height * (Math.floor(k / 20) + 0.5)) / 20]
+            if (document.elementFromPoint(x, y)?.dataset?.hitFor === "#{target}") return [x, y]
+          }
+        }
+        return null
+      })()
+    JS
+  end
+
+  # D-435: the student sees what he taps. The cards are a leaf's cell, a bacterium with a cheek's cell, an animal cell with the new parts.
+  { 320 => 24, 390 => 28, 1280 => 36 }.each do |width, least|
+    test "select over a cell at #{width} px: no button covers another, a tap on the part itself chooses it, and the whole part lights" do
+      [ 8, 10, 15 ].each do |card|
+        open_card(card, size: [ width, width < 600 ? 844 : 900 ])
+        list = targets_of(card)
+        assert list.all? { |t| t["own"] && [ t["w"], t["h"] ].min >= least }, "card #{card}: #{list.inspect}"
+        list.combination(2) do |a, b|
+          both = %w[x y].zip(%w[w h]).map { |at, side| [ a[at] + a[side], b[at] + b[side] ].min - [ a[at], b[at] ].max }
+          assert_operator both.min, :<=, width == 320 ? 4 : 0.5, "card #{card}: #{a['id']} and #{b['id']} overlap" # at 320 px a button keeps 28 px
+        end
+        page.execute_script("document.querySelector('#scheda-#{card} .dg').scrollIntoView({ block: 'center' })")
+        list.each do |t|
+          on = -> { page.evaluate_script("[...new Set([...document.querySelectorAll('#scheda-#{card} .dg-cp.is-selected')].map((s) => s.dataset.hitFor))]") }
+          point = point_on_part(card, t["id"])
+          assert point, "card #{card}: #{t['id']} has no point to tap outside the buttons"
+          tap_at(*point)
+          assert_selector "#scheda-#{card} .dg-target[data-target='#{t['id']}'][aria-pressed='true']"
+          assert_includes on.call, t["id"]
+          tap_at(*point)
+          assert_selector "#scheda-#{card} .dg-target[data-target='#{t['id']}'][aria-pressed='false']"
+          assert_not_includes on.call, t["id"]
+        end
+        find("#scheda-#{card} .dg-target[data-target='t2']").click
+        shot("select-#{width}-card#{card}")
+      end
+    end
   end
 
   test "an example moves its linked cell step by step, its blank asks the kind of a cell the figure never names, and the answer opens the next states" do

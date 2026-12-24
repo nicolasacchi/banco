@@ -62,6 +62,14 @@ async function iconsDrawn() {
   }
   for (const use of blank) undrawn.add(use.getAttribute("href"))
 }
+// The pictures of the card (the poster of a free page) are asked for only near the window (loading="lazy"): the host asks at once and waits until each is
+// decoded, or cannot be, under the same limit (D-435).
+async function picturesDrawn(card) {
+  const pictures = [...card.querySelectorAll("img")]
+  if (pictures.length === 0) return
+  for (const img of pictures) img.loading = "eager"
+  await Promise.race([Promise.allSettled(pictures.map((img) => img.decode())), new Promise((resolve) => setTimeout(resolve, ICON_WAIT_MS))])
+}
 const text = (node) => (node.textContent || "").replace(/\s+/g, " ").trim().slice(0, 60)
 const shown = (node) => node.getClientRects().length > 0 // nothing under display: none (a hidden exercise, a closed card) has a box
 
@@ -426,6 +434,7 @@ async function inspect(n, state = null) {
     await iconsDrawn()
     const card = root.querySelector(`#scheda-${n}`)
     if (!card) return { n, state, findings: [{ code: "E-LESSON-RENDER", message: `card ${n} was not drawn`, where: "card" }], height: 0, states, segments }
+    await picturesDrawn(card)
     const hear = () => segments.push(...heardIn(card))
     const match = state ? String(state).match(STATE) : null
     if (state && !match) throw new Error(`unknown state ${state}`)

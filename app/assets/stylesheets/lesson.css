@@ -26,8 +26,9 @@
 /* the frame: one slim top bar (title, card counter, notices chip, icon buttons), the thin positional bar, shell, bottom bar */
 .l2 { --m1: var(--r-math-left-fg); --m1-bg: var(--r-math-left-tint); --m1-mark: var(--r-math-left-mark); --m2: var(--r-math-right-fg); --m2-bg: var(--r-math-right-tint); --m2-mark: var(--r-math-right-mark);
   --x: var(--r-math-unknown-fg); --xfill: var(--r-math-unknown-mark); --num: var(--r-math-known-fg); --brass: #c79a38; --brass-dark: #8a6119; --metal: #1d3b5c;
+  --xtint: #ece4fb; /* the violet of the unknown as a surface: a dark one in the dark theme, below (D-435) */
   --soft-primary: color-mix(in srgb, var(--primary) 13%, var(--surface)); --paper: color-mix(in srgb, var(--surface) 55%, var(--bg)); --card-shadow: 0 1px 0 rgba(60, 45, 10, 0.05), 0 0.7em 1.7em -0.8em rgba(60, 45, 10, 0.3); }
-@media not print { [data-theme="dark"] .l2, .l2-box[data-theme="dark"] .l2 { --metal: #8fb0d9; --card-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 0.9em 2em -0.9em rgba(0, 0, 0, 0.7); } }
+@media not print { [data-theme="dark"] .l2, .l2-box[data-theme="dark"] .l2 { --metal: #8fb0d9; --xtint: #3a2f49; --card-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 0.9em 2em -0.9em rgba(0, 0, 0, 0.7); } }
 body.student:has(.l2-top) { background-image: linear-gradient(rgba(38, 58, 92, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(38, 58, 92, 0.06) 1px, transparent 1px); background-size: 1.3rem 1.3rem; }
 [data-theme="dark"] body.student:has(.l2-top) { background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px); }
 /* in a lesson the layout's own notices and menu fold into the bar (a chip and a "Menu" button) */
@@ -133,7 +134,7 @@ body.student:has(.l2-top) #student-menu, body.student:has(.l2-top) .topbar, body
 .l2-cover { padding-top: calc(var(--pad) * 0.9); }
 .l2-cover h1 { margin: 0.1em 0 0.3em; font-size: clamp(1.9em, 5.6vw, 3em); line-height: 1.05; letter-spacing: -0.02em; font-weight: 800; }
 .cover-lead { font-size: 1.15em; margin: 0.4em 0 0.6em; max-width: 34em; }
-.cover-hero { margin: 0.6em 0; padding: 0.3em; border-radius: 1.2em; background: radial-gradient(120% 90% at 50% 10%, color-mix(in srgb, var(--surface) 70%, var(--r-math-unknown-tint, #ece4fb)) 0%, var(--soft-primary) 80%); }
+.cover-hero { margin: 0.6em 0; padding: 0.3em; border-radius: 1.2em; }
 .cover-hero .dg-top, .cover-hero .dg-controls, .cover-hero .dg-desc { display: none; }
 .cover-hero .dg-caption { text-align: center; margin: 0 0 0.4em; }
 .goals { list-style: none; padding: 0; margin: 0.4em 0 0.4em; display: grid; gap: 0.6em; }
@@ -228,7 +229,7 @@ body.student:has(.l2-top) #student-menu, body.student:has(.l2-top) .topbar, body
 .step-example .eqd { font-size: 1.05em; }
 
 /* cases: compact rows (name, condition tile, one line, a small balance); one stepper on top sets x in all of them */
-.cases-try { display: flex; align-items: center; justify-content: center; gap: 0.5em 0.8em; flex-wrap: wrap; margin: 0.3em 0 0.8em; padding: 0.4em 0.9em; border-radius: 1em; background: color-mix(in srgb, var(--r-math-unknown-tint, #ece4fb) 75%, var(--surface)); border: 2px solid color-mix(in srgb, var(--x) 40%, var(--surface)); }
+.cases-try { display: flex; align-items: center; justify-content: center; gap: 0.5em 0.8em; flex-wrap: wrap; margin: 0.3em 0 0.8em; padding: 0.4em 0.9em; border-radius: 1em; background: color-mix(in srgb, var(--xtint) 75%, var(--surface)); border: 2px solid color-mix(in srgb, var(--x) 40%, var(--surface)); }
 .cases-try .dg-trylabel { flex: none; font-size: 1em; color: var(--text); margin-right: 0.3em; }
 .cases-try .dg-tryvalue { min-width: 3.4em; }
 .cases-try .button.dg-round { font-size: 1em; }
@@ -420,6 +421,8 @@ details.more { border: 1px solid var(--rule); border-radius: 0.8em; padding: 0 1
 /* diagrams */
 .dg { margin: 0.6em 0; max-width: 100%; }
 .dg-stage { position: relative; width: 100%; max-width: 100%; }
+/* the drawing and the layer of its labels and tap targets start at the same corner of the stage: never a margin on the svg, which would move the drawing
+   alone while the stage is wider than the last layout (D-435) */
 .dg-svg { display: block; max-width: 100%; overflow: visible; }
 .dg-labels { position: absolute; inset: 0; pointer-events: none; }
 .dg-label { position: absolute; line-height: 1.4; white-space: nowrap; }

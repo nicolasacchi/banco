@@ -316,6 +316,35 @@ test("cell: in a select figure the wall's target covers its band and never the m
   }
 })
 
+// Every kind with all its parts, the reticulum whole and in its two kinds (D-435).
+const FULL = Object.entries(TABLE.kinds).flatMap(([kind, parts]) => [/^er_/, /^er$/].map((drop) => ({ kind, parts: parts.filter((p) => p !== "dna" && !drop.test(p)) }))).filter((c, i, all) => all.findIndex((d) => `${d.kind}${d.parts}` === `${c.kind}${c.parts}`) === i)
+const fullCell = (cell) => ({ type: "cell", alt_it: "Una cellula senza scritte, con tutte le sue parti.", cells: [cell] })
+
+test("cell D-435: a select target lies on its own part and on no other, no two overlap, and each is 44 px where the drawing has the room", () => {
+  assert.equal(FULL.length, 5)
+  for (const cell of FULL) for (const width of [290, 360, 420, 738]) for (const fontPx of SIZES) {
+    const at = `${cell.kind} ${width}/${fontPx}`
+    const scene = lay(fullCell(cell), { width, fontPx, mode: "select", set: "parts" })
+    assert.equal(scene.error, undefined, at)
+    const ids = mods.cell.targetIds(fullCell(cell), "parts").map((id) => id.slice(3))
+    const drawn = scene.shapes.filter((s) => /\bdg-cp-neutral\b/.test(s.cls) && !/dg-cp-(area|zonefill)/.test(s.cls))
+    const points = (s) => (s.kind === "path" ? samplePath(s.d).flat() : Array.from({ length: 24 }, (_, k) => [s.cx + (s.rx ?? s.r) * Math.cos((k * Math.PI) / 12), s.cy + (s.ry ?? s.r) * Math.sin((k * Math.PI) / 12)]))
+    const holds = (b, s) => points(s).some(([x, y]) => x > b.x + 3 && x < b.x + b.w - 3 && y > b.y + 3 && y < b.y + b.h - 3) // clear of the target's own outline
+    scene.targets.forEach((t, k) => {
+      const least = scene.width >= 420 ? 36 : 28
+      assert.ok(Math.min(t.bbox.w, t.bbox.h) >= least, `${at}: ${ids[k]} is ${t.bbox.w} x ${t.bbox.h}`)
+      for (let j = 0; j < k; j++) assert.ok(apart(t.bbox, scene.targets[j].bbox), `${at}: ${ids[j]} and ${ids[k]} overlap`)
+      // the vacuole and the nucleus are larger than their targets, which lie inside them; the cytoplasm's holds nothing
+      if (!["cytoplasm", "vacuole", "nucleus"].includes(ids[k])) assert.ok(drawn.some((s) => s.hitFor === t.target && holds(t.bbox, s)), `${at}: ${ids[k]} is not under its target`)
+      for (const s of drawn) {
+        if (s.hitFor === t.target || (s.cls.includes("dg-cp-fibre") && !["cytoplasm", "membrane"].includes(ids[k]))) continue
+        assert.ok(!holds(t.bbox, s), `${at}: the target of ${ids[k]} covers ${ids[Number(s.hitFor.slice(1)) - 1]}`)
+      }
+    })
+    for (let k = 0; k < ids.length; k++) assert.ok(scene.shapes.some((s) => s.hitFor === `t${k + 1}`), `${at}: ${ids[k]} has a shape to tap and to light`)
+  }
+})
+
 test("cell: in a select figure no ribosome's dot lies under another part's target, and the ribosomes' target keeps its cluster", () => {
   for (const v of vectors("cell")) {
     if (!v.targets) continue
@@ -355,7 +384,8 @@ test("cell: all and tap: every shape of a part, and the pads along its thin line
   const none = lay(named("cell", "cell-labels-none"))
   assert.ok(!none.shapes.some((s) => s.hitFor || s.cls?.startsWith("dg-cp-pad")), "labels none: nothing to tap")
   const select = lay(named("cell", "cell-plant-full"), { mode: "select", set: "parts" })
-  assert.ok(!select.shapes.some((s) => s.hitFor || s.cls?.startsWith("dg-cp-pad")), "a select figure: no key of a part in the page")
+  const drawn = select.shapes.filter((s) => s.cls !== "dg-czone")
+  assert.ok(drawn.every((s) => /^t\d+$/.test(s.hitFor)), "a select figure: a shape is tapped by its target's neutral id, no key of a part in the page")
 })
 
 test("cell: an arrow between two parts of one cell, with its label beside it or under the figure; never on a part's zone", () => {

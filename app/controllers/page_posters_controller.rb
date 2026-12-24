@@ -5,10 +5,9 @@ class PagePostersController < ApplicationController
   before_action :require_identity!
 
   def show
-    sha = params[:sha].to_s
-    return head(:not_found) unless sha.match?(PageShots::SHA) && PageValidation.where("shots_json LIKE ?", "%#{sha}%").any? { |v| v.shots.any? { |s| s["sha256"] == sha } }
+    bytes = PageShots.served(params[:sha]) or return head(:not_found)
+    return head(:gone) if bytes == :purged
 
-    bytes = PageShots.read(sha) or return head(:gone)
     response.headers["Cache-Control"] = "private, max-age=31536000, immutable"
     send_data bytes, type: "image/webp", disposition: "inline"
   end

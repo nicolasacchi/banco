@@ -538,6 +538,7 @@ export function mountDiagram(data, ctx, options = {}) {
       b.style.height = `${h}px`
       return b
     })
+    const shapes = [...stageSvg.querySelectorAll("[data-hit-for]")]
     const sync = () => {
       for (const b of buttons) {
         const on = sel.isOn(b.dataset.target)
@@ -545,6 +546,12 @@ export function mountDiagram(data, ctx, options = {}) {
         b.classList.toggle("is-on", on)
       }
       for (const { id: tid, node } of found) node.classList.toggle("is-selected", sel.isOn(tid))
+      for (const s of shapes) s.classList.toggle("is-selected", sel.isOn(s.dataset.hitFor))
+    }
+    // a target can stand on a part that is larger than its button, or drawn in several places (a cell's membrane, its mitochondria): the shapes that
+    // carry its id light while the finger, the mouse or the keyboard is on it, and stay lit once it is chosen, so he sees what he picks (D-435)
+    const aim = (tid, on) => {
+      for (const s of shapes) if (s.dataset.hitFor === tid) s.classList.toggle("is-aimed", on)
     }
     const boxes = found.map(({ box }) => ({ x: box.x, y: box.y, w: box.width, h: box.height }))
     let current = Math.max(0, buttons.findIndex((b) => sel.isOn(b.dataset.target)))
@@ -583,7 +590,16 @@ export function mountDiagram(data, ctx, options = {}) {
     // the finger or the mouse on the shape (or on its invisible pad) is a click on its button
     const buttonOf = new Map(buttons.map((b) => [b.dataset.target, b]))
     for (const { id: tid, node } of found) if (node.parentNode !== stageSvg) node.addEventListener("click", () => buttonOf.get(tid).click())
-    for (const pad of stageSvg.querySelectorAll("[data-hit-for]")) pad.addEventListener("click", () => buttonOf.get(pad.dataset.hitFor)?.click())
+    for (const s of shapes) s.addEventListener("click", () => buttonOf.get(s.dataset.hitFor)?.click())
+    for (const node of [...buttons, ...shapes]) {
+      const tid = node.dataset.target ?? node.dataset.hitFor
+      node.addEventListener("pointerenter", () => aim(tid, true))
+      node.addEventListener("pointerleave", () => aim(tid, false))
+    }
+    for (const b of buttons) {
+      b.addEventListener("focus", () => aim(b.dataset.target, b.matches(":focus-visible")))
+      b.addEventListener("blur", () => aim(b.dataset.target, false))
+    }
     sync()
     labelsLayer.appendChild(layer)
   }
