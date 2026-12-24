@@ -14,7 +14,7 @@ class TopicRevision < ApplicationRecord
   # A list of topics asks which skills a revision practises, never its pins: `light` reads the row from an index (D-430), without body_json. The schema
   # allows four skills in a topic (config/banco/schemas/topic.json). `body` of a light row reads the text when it is asked; a page that asks it of many
   # rows calls `read_bodies` first.
-  FACTS_SQL = "json_extract(body_json, #{Array.new(4) { |n| "'$.practice[#{n}].skill'" }.join(', ')})".freeze
+  FACTS_SQL = "json_extract(body_json, '$.practice[0].skill', '$.practice[1].skill', '$.practice[2].skill', '$.practice[3].skill')".freeze
   LIGHT = [ :id, :lesson_id, :seq, :course_revision_id, :lesson_revision_id, "#{FACTS_SQL} AS skills_json".freeze ].freeze
   scope :light, -> { from("topic_revisions INDEXED BY index_topic_revisions_on_facts").select(*LIGHT) }
 

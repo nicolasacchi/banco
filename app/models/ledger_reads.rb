@@ -35,7 +35,7 @@ class LedgerReads < ActiveSupport::CurrentAttributes
     end
 
     def version_sql
-      @version_sql ||= "SELECT #{watermarks.map { |table, condition| condition ? "(SELECT MAX(id) FROM #{table} WHERE #{condition})" : "(SELECT seq FROM sqlite_sequence WHERE name = '#{table}')" }.join(', ')}".freeze
+      @version_sql ||= "SELECT #{watermarks.map { |table, condition| condition ? "(SELECT MAX(id) FROM #{table} WHERE #{condition})" : "(SELECT seq FROM main.sqlite_sequence WHERE name = '#{table}')" }.join(', ')}".freeze
     end
   end
 end

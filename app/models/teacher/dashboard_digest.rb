@@ -37,7 +37,7 @@ module Teacher
 
     # [[table, max id]]
     def watermarks
-      parts = TABLES.map { |t| "SELECT '#{t}' AS name, (SELECT seq FROM sqlite_sequence WHERE name = '#{t}') AS m" }
+      parts = TABLES.map { |t| "SELECT '#{t}' AS name, (SELECT seq FROM main.sqlite_sequence WHERE name = '#{t}') AS m" }
       parts << "SELECT 'app_events', MAX(id) FROM app_events WHERE #{APP_EVENTS_WHERE}"
       parts << Lessons::Contests.sql_watermark # «Per me va bene così» on a lesson check (D-400); the other lesson events are the student's reading
       ApplicationRecord.connection.select_rows(parts.join(" UNION ALL "))
