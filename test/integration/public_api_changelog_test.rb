@@ -63,7 +63,7 @@ class PublicApiChangelogTest < ActionDispatch::IntegrationTest
       assert_response :success, role
       assert_equal %w[audience content_updates entries student], json.keys.sort
       assert_equal [ "student", "student" ], [ json["audience"], json["student"] ]
-      assert_equal Changelog::Entries.for(:student).map(&:id), json["entries"].map { |e| e["id"] }
+      assert_equal Changelog::Entries.for(:student).reject(&:waits_for).map(&:id), json["entries"].map { |e| e["id"] }
       assert json["entries"].none? { |e| e.key?("decisions") }, "the student's list names no decision"
       assert_equal [ { "date" => "2026-11-19", "topics" => [ { "topic" => TOPIC, "title_it" => TOPIC_TITLE, "line_it" => "Esercizi o lezione rivisti." } ] } ], json["content_updates"]
       assert_not_includes response.body, HIDDEN_TOPIC

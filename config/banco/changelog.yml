@@ -10,6 +10,7 @@
 #   decisions  optional: the decisions of docs/decisions.md behind it, shown to the teacher only
 #   topics     optional: the keys of the topics it is about
 #   link       optional: a page of the app, for example /schemas
+#   waits_for  optional: `games`, the student reads the entry only once he has a game to open (give it the day of the opening as its date)
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
@@ -36,6 +37,7 @@ entries:
     kind: software
     decisions: [D-429]
     link: /games
+    waits_for: games
     title_it: "C'è una pagina per i giochi"
     body_it: "Nel menu trovi «Giochi». Scegli un gioco e gioca quando ne hai voglia: lì non ci sono voti. Quello che trovi o costruisci lo ritrovi la volta dopo, sullo stesso dispositivo."
     title_en: "There is a page for the games"

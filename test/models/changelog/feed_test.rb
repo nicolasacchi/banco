@@ -118,7 +118,7 @@ class ChangelogFeedTest < ActiveSupport::TestCase
     travel_to(Time.zone.local(2026, 11, 19, 9, 0)) { revise! }
     comment_on(@official, "/topics/#{@topic_key}", "topic", at: Time.zone.local(2026, 11, 18, 9, 0))
     feed = Changelog::Feed.student(@official, view)
-    assert_equal Changelog::Entries.for(:student), feed.entries
+    assert_equal Changelog::Entries.for(:student).reject(&:waits_for), feed.entries
     assert_equal 1, feed.updates.size
     assert_equal 1, feed.followups.size
     assert_equal 1, feed.days.size

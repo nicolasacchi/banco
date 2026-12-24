@@ -26,6 +26,9 @@ class GamesTest < ActionDispatch::IntegrationTest
     assert_select "#games-empty", EMPTY
     assert_select "#games-shelf", 0
     assert_select "#menu-games", 0
+    page(headers, "/novita")
+    assert_select "#changelog-entries li[data-entry]"
+    assert_select "#changelog-entries li[data-entry=games]", 0 # not told before there is one
     page(headers, "/games/#{KEY}")
     assert_response :not_found
     page(headers, "/today")
@@ -52,6 +55,9 @@ class GamesTest < ActionDispatch::IntegrationTest
     assert_includes response.headers["Content-Security-Policy"], "frame-src 'none'"
     assert_select "h1", "Giochi"
     assert_equal [ KEY, "math.pages-bare" ], games
+    page(OFFICIAL, "/novita")
+    assert_select "li[data-entry=games] a[href='/games']"
+    page(OFFICIAL, "/games")
     assert_select "li[data-game='#{KEY}']" do
       assert_select ".game-picture img[src='/page-posters/#{PageShots.poster_sha(revision)}']"
       assert_select "h2 a[href='/games/#{KEY}']", "Le lampade"

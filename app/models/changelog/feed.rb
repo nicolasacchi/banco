@@ -19,16 +19,22 @@ module Changelog
       all = ContentUpdates.for_student(view)
       updates = recent ? ContentUpdates.recent(all) : all
       groups = followups ? Followups.group(Followups.for(student, view, all)) : []
-      new(entries: Entries.for(:student), updates: updates, followups: groups, since: since, view: view)
+      new(entries: entries_for(view), updates: updates, followups: groups, since: since, view: view)
     end
 
     # Is anything of the student's page newer than +since+ (a moment)? What the dot of the menu asks on every page (D-428): the same three sources
     # as `student(recent: true)`, without building the page. An older update counts only through a comment of his that it followed.
     def self.newer?(student, view, since)
-      return true if Entries.for(:student).any? { |entry| entry.at > since }
+      return true if entries_for(view, Entries.for(:student).select { |entry| entry.at > since }).any?
 
       updates = ContentUpdates.for_student(view, ContentUpdates.all(since: since, titles: false))
       ContentUpdates.recent(updates).any? || Followups.for(student, view, updates).any?
+    end
+
+    # The entries this student reads: one that waits for the games (`waits_for`, D-429) is told when he has a game to open, never before.
+    def self.entries_for(view, entries = Entries.for(:student))
+      waiting, ready = entries.partition(&:waits_for)
+      waiting.any? && Course::Games.new(view).any? ? entries : ready
     end
 
     def self.teacher(since: nil)

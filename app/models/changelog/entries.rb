@@ -11,7 +11,9 @@ module Changelog
     AUDIENCES = %w[student teacher].freeze
     KINDS = %w[software content fix].freeze
     REQUIRED = %w[id date audience kind title_it body_it].freeze
-    OPTIONAL = %w[title_en body_en decisions topics link].freeze
+    OPTIONAL = %w[title_en body_en decisions topics link waits_for].freeze
+    # What an entry can wait for before the student reads it (Changelog::Feed.entries_for): a part of the app that others still have to open.
+    WAITS_FOR = %w[games].freeze
     ID = /\A[a-z0-9][a-z0-9-]{2,63}\z/
     DECISION = /\AD-\d{3,}\z/
     TITLE_MAX = 70
@@ -22,7 +24,7 @@ module Changelog
     DECISION_IN_TEXT = /\bD-\d{2,}\b/
     JARGON = /\b(api|json|token|database|ledger|endpoint|csrf|backend|deploy|cache|migrazione|migration|rails|ruby|cli|schema\.org)\b/i
 
-    Entry = Data.define(:id, :date, :audience, :kind, :title_it, :body_it, :title_en, :body_en, :decisions, :topics, :link) do
+    Entry = Data.define(:id, :date, :audience, :kind, :title_it, :body_it, :title_en, :body_en, :decisions, :topics, :link, :waits_for) do
       def student? = audience.include?("student")
 
       def teacher? = audience.include?("teacher")
@@ -72,7 +74,7 @@ module Changelog
 
     def build(hash)
       Entry.new(id: hash["id"], date: hash["date"], audience: hash["audience"], kind: hash["kind"], title_it: hash["title_it"], body_it: hash["body_it"],
-                title_en: hash["title_en"], body_en: hash["body_en"], decisions: Array(hash["decisions"]), topics: Array(hash["topics"]), link: hash["link"])
+                title_en: hash["title_en"], body_en: hash["body_en"], decisions: Array(hash["decisions"]), topics: Array(hash["topics"]), link: hash["link"], waits_for: hash["waits_for"])
     end
 
     # The problems of a parsed file, as sentences naming the entry; [] when it is valid.
@@ -142,6 +144,7 @@ module Changelog
         list = entry["topics"]
         found << "#{name}: topics is a list of topic keys" unless list.is_a?(Array) && list.any? && list.all? { |t| t.to_s.match?(/\A#{Comments::Pages::TOPIC}\z/) }
       end
+      found << "#{name}: waits_for is one of #{WAITS_FOR.join(', ')}" if entry.key?("waits_for") && !WAITS_FOR.include?(entry["waits_for"])
       found << "#{name}: link is a path of the app such as /schemas" if entry.key?("link") && !entry["link"].to_s.match?(LINK)
       found
     end

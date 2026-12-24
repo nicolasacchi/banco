@@ -49,7 +49,7 @@ class ChangelogPagesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Novità"
     assert_select "#topbar-title", "Novità"
-    assert_equal Changelog::Entries.for(:student).map(&:id), entry_ids
+    assert_equal Changelog::Entries.for(:student).reject(&:waits_for).map(&:id), entry_ids
     assert_select "#changelog-entries li[data-entry=my-schemas]" do
       assert_select "h3", "I miei schemi"
       assert_select "time[datetime='2026-11-19']", "19 novembre 2026"
@@ -143,7 +143,7 @@ class ChangelogPagesTest < ActionDispatch::IntegrationTest
 
   test "the newest entries are in full and the older ones in one closed bar" do
     page(OFFICIAL, "/novita")
-    ids = Changelog::Entries.for(:student).map(&:id)
+    ids = Changelog::Entries.for(:student).reject(&:waits_for).map(&:id)
     assert_operator ids.size, :>, Changelog::Feed::FEATURED_ENTRIES + 1
     assert_equal ids, entry_ids, "every entry is on the page, newest first"
     assert_select "#changelog-entries > ul > li[data-entry]", Changelog::Feed::FEATURED_ENTRIES
