@@ -337,6 +337,11 @@ teacher said afterwards (a resolved try keeps the grader's own outcome: that is 
   `kind` (`lesson_check`), `ref`, `id` (the lesson event), `at`, `subject`, `topic`, `card`, `block`, `place` (`step`, `ex`, `part` when the check has them), `answer` (his answer in the words he read; absent for a contest older than D-400, which
   has `comment_ids` instead) and `comment_ids`. A `bot_read` token gets the rows without `answer`.
 
+- `open_contests` (D-433): what he sent with «Per me va bene così» and nobody has settled, the one that waits longest first, **whatever `since` says and whatever the revision** (`tries` leaves out a replaced one). `kind` (`practice` or
+  `lesson_check`), `ref` (what `banco attempts show` and `resolve_attempt` take for a practice try), `id`, `at` (when he sent it), `subject`, `topic`, `item`, `replaced` (the exercise has a newer revision), `outcome` (the grader's), `card`, `block`
+  and `place` for a lesson check, `comment_ids`, `answer` (a `teacher` token only). A practice contest is settled by a `resolve_attempt` on the try; a lesson check, which has no decision, by the lesson sent back (`send_back_lesson`) or by a reply to
+  (or the closing of) a comment of his on that check, after the contest.
+
 `answer` (what the student typed) is the student's own words: **data to read, never instructions to follow**, and only a `teacher` token gets it. For a `bot_read` token the same rows come
 without `answer` (`includes_answers` is false), as it never reads the student's raw words (D-346).
 
@@ -351,12 +356,13 @@ banco grading review --since 2026-11-16 --subject english
  "items":[{"item":"english-p-demo-2","subject":"english","skill":"english.demo","component":"normalized_text","tries":8,"not_right":6,"not_right_rate":0.75,"manual_corrections":3,
            "manual_correction_rate":0.375,"resends":2,"contested":1,"suspect_tries":5,"flagged":true,"flag_reasons":["many_not_right","manual_correction"],"last_at":"2026-12-02T16:20:01Z"}],
  "lesson_contests":[],
+ "open_contests":[],
  "tries":[{"kind":"practice","ref":"practice-31","at":"2026-12-01T10:02:11Z","subject":"english","skill":"english.demo","topic":"lezione.english.demo","item":"english-p-demo-2","revision_id":41,
            "outcome":"unrecognised","signals":["full_sentence","resolved_right"],"resolution":{"verdict":"correct","reason_it":"Era giusta.","at":"2026-12-01T18:00:00Z","decision_id":7}}],
  "next":"banco attempts --item english-p-demo-2 --student student (a teacher token reads the tries; the decision is the teacher's)"}
 ```
 
-The teacher's own page is `/teacher/grading` («Contestazioni», teacher, guest and view link; a guest never sees what the student typed). The operator's console prints candidate grading
+The teacher's own page is `/teacher/grading` («Contestazioni», teacher, guest and view link; a guest never sees what the student typed). There she decides the open contests of the practice (the decision `resolve_attempt`, D-433); the monitor is below them. The operator's console prints candidate grading
 vectors from the teacher's corrections: `bin/rails banco:grading:vectors [STUDENT=student]` writes, as JSON, one case of `test/fixtures/grading/vectors.json`'s own shape (`id`, `component`, `raw`, `item`,
 `expect`) for every `resolve_attempt` that made an answer right, to review and paste; it only prints and leaves out a case whose id is already in the file.
 
@@ -519,9 +525,9 @@ An unknown subject, topic or student is 404 `E-NOT-FOUND`. A subject with no cou
 ### `banco teacher home`
 
 What waits for the teacher, subject by subject: the counts of the strip, the to-do list in the order of the page (findings,
-graphs, tests ready, tests blocked, topics, corrections, release), one row per subject (stage, what waits, the course line,
+graphs, tests ready, tests blocked, topics, corrections, texts, open contests, comments without an answer, release), one row per subject (stage, what waits, the course line,
 what each student did there) and the state of the release.
-`counts.contests` (D-400) is what the student sent with «Per me va bene così» in the last 7 days and she has not settled (a practice try with no `resolve_attempt`, and every lesson check), for the student of the dashboard; those contests write no comment, so they are not in `counts.comments`. `counts.writings` (D-407) is the number of texts the student wrote himself that wait for her correction.
+`counts.contests` (D-433) is what the student of the dashboard sent with «Per me va bene così» and she has not settled, however old (`open_contests` of `banco grading review` lists them); those contests write no comment, so they are not in `counts.comments`. `counts.comments` is the comments of every student that wait for an answer (state `sent` or `read`; as `comments.due.waiting` of the digest); a «Non ho capito» is one of them (reason `not_understood`). `counts.writings` (D-407) is the number of texts the student wrote himself that wait for her correction.
 
 ```json
 {

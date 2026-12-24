@@ -323,21 +323,17 @@ class CommentsTest < ActionDispatch::IntegrationTest
 
   # ---- the teacher's page and actions ---------------------------------------------------------------------
 
-  test "the teacher sees the comments and the questions; a guest sees the counts and no text" do
+  test "the teacher sees the comments; a guest sees the counts and no text" do
     send_comment(OFFICIAL, text_it: "Testo #{MARKER}")
-    StudentQuestion.create!(student: @official, client_question_id: "q-" + SecureRandom.hex(6), text_it: "Domanda vecchia", created_at: Time.current)
     on(:web, "/teacher/comments", headers: TEACHER, remote_addr: EDGE)
     assert_response :success
     assert_includes response.body, MARKER
-    assert_includes response.body, "Domanda vecchia"
     assert_select "[data-comment]", 1
     assert_select "#menu-comments"
     on(:web, "/teacher/comments", headers: GUEST, remote_addr: EDGE)
     assert_response :success
     assert_not_includes response.body, MARKER
-    assert_not_includes response.body, "Domanda vecchia"
     assert_select "#comment-counts li[data-state=sent]", /Nuovi: 1/
-    assert_select "#comment-counts li[data-state=questions]", /1/
     assert_select "#comment-inbox", 0
     [ OFFICIAL, TRIAL ].each do |who|
       on(:web, "/teacher/comments", headers: who, remote_addr: EDGE)

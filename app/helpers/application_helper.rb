@@ -37,6 +37,7 @@ module ApplicationHelper
   def student_texts
     warmup = I18n.t("warmup")
     I18n.t("items").merge(I18n.t("sitting").except(:intro)).merge(
+      offline: I18n.t("practice.blocked"), warmup_offline: warmup[:offline],
       accents_label: I18n.t("accents.label"),
       translation_toggle: I18n.t("translation.toggle"), translation_unit: I18n.t("translation.unit"),
       retry: warmup[:retry], warmup_step: warmup[:step], warmup_paused: warmup[:paused], warmup_right: warmup[:right],
@@ -52,6 +53,7 @@ module ApplicationHelper
             :skip, :exercises, :exercises_count, :exercises_count_one, :exercises_topic_known, :exercises_topic_done, :status_optional, :exercise_n,
             :status_todo, :status_done, :status_finished,
             :status_finished_solution, :status_contested, :status_unfinished, :done_group, :status_opened, :now, :redo, :draft_restored, :contest_note, :contest_button, :reminder_label)
+     .merge(signed_out: I18n.t("sitting.blocked"), sign_in_again: I18n.t("sitting.sign_in_again"))
   end
 
   # What a state tag means (D-348), said once per page and kind: the first tag of a page carries the line, the others do not. kind: "to_recover" or

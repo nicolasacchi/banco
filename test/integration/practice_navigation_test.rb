@@ -120,7 +120,7 @@ class PracticeNavigationTest < ActionDispatch::IntegrationTest
   test "a draft written on an abandoned serve is refused as closed" do
     build_nav_world
     id = serve_for(OFFICIAL)["serve_id"]
-    travel_to(Time.current + (Practice::Rules::V6::OPEN_SERVE_HOURS + 1).hours) do
+    travel_to(Time.current + (Practice::Rules::V7::OPEN_SERVE_HOURS + 1).hours) do
       assert_equal({ "status" => "closed" }, draft_for(OFFICIAL, id, "7"))
       assert_response :conflict
     end
@@ -158,7 +158,8 @@ class PracticeNavigationTest < ActionDispatch::IntegrationTest
 
     again = serve_for(OFFICIAL)
     assert_equal id, again["serve_id"], "the same open serve"
-    assert_equal({ "raw" => "7", "source" => "mathlive" }, again["draft"])
+    assert_equal({ "raw" => "7", "source" => "mathlive" }, again["draft"].except("age_ms"))
+    travel_to(90.seconds.from_now) { assert_in_delta 90_000, serve_for(OFFICIAL)["draft"]["age_ms"], 5_000 }
     assert_equal serve["exercise"], again["exercise"]
 
     draft_for(OFFICIAL, id, "")
@@ -171,7 +172,7 @@ class PracticeNavigationTest < ActionDispatch::IntegrationTest
     assert_nil reload["draft"], "what was typed before the try is not given back"
 
     assert_equal({ "status" => "saved" }, draft_for(OFFICIAL, id, "7"), "the same text typed after the try is a new draft")
-    assert_equal({ "raw" => "7", "source" => "text" }, serve_for(OFFICIAL)["draft"])
+    assert_equal({ "raw" => "7", "source" => "text" }, serve_for(OFFICIAL)["draft"].except("age_ms"))
     assert_equal 4, PracticeDraft.count
   end
 
@@ -482,13 +483,13 @@ class PracticeNavigationTest < ActionDispatch::IntegrationTest
     assert_equal "Finito: con la soluzione", I18n.t("practice.status_finished_solution")
   end
 
-  test "a right answer without help moves on to the next item (practice/6), with no line; the line is only for a repeat, and not for a chosen exercise" do
+  test "a right answer without help moves on to the next item (practice/7), with no line; the line is only for a repeat, and not for a chosen exercise" do
     build_nav_world
     first = serve_for(OFFICIAL)
     assert_nil first["reason_it"], "the first serve of the skill has no serve before it"
     assert_equal "correct", answer_for(OFFICIAL, first, right_raw(first))["outcome"]
     second = serve_for(OFFICIAL, advance: true)
-    assert_equal 1, Practice::Rules::V6::ADVANCE_AFTER_CORRECT_UNAIDED, "the rule changes item after each right answer without help"
+    assert_equal 1, Practice::Rules::V7::ADVANCE_AFTER_CORRECT_UNAIDED, "the rule changes item after each right answer without help"
     assert_not_equal item_key_of(first), item_key_of(second), "one right without help: the next item"
     assert_nil second["reason_it"], "a different item: no line"
     assert_equal "correct", answer_for(OFFICIAL, second, right_raw(second))["outcome"]

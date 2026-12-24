@@ -4,7 +4,14 @@ module Teacher
   # (Teacher::GradingReview#answer_words) and of the comment card's tries (CommentsHelper#comment_try_words); the stored text is what it says
   # when the serve is gone or the answer does not read as that exercise's.
   module AnswerWords
+    # The components whose words are not typed: a formula is in the maths field's own LaTeX (`$…$`), the others are the exercise's texts he chose from. Anything
+    # else is what he typed, where a dollar is a dollar (D-433).
+    DRAWN = %w[expression choice matching ordering].freeze
+
     module_function
+
+    # Whether the words of an answer to this component are drawn with formulas on the teacher's page.
+    def drawn?(component) = DRAWN.include?(component.to_s)
 
     # {ref => words} of the practice and diagnosis tries among these rows (each with :kind, :id and :ref, as Attempts::Log gives them); other kinds have none.
     def call(rows)

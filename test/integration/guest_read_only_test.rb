@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../support/multi_user"
 require_relative "../support/decision_world"
 require_relative "../support/topic_world"
+require_relative "../support/practice_rows"
 
 # D-217: the guest reads every teacher page and writes nothing. The routes come from the routes
 # table, so a route added later is covered without touching this file.
@@ -9,6 +10,7 @@ class GuestReadOnlyTest < ActionDispatch::IntegrationTest
   include MultiUser
   include DecisionWorld
   include TopicWorld
+  include PracticeRows
 
   setup do
     ENV["BANCO_TEACHER_USERS"] = "owner,teacher-a@example.test"
@@ -77,6 +79,57 @@ class GuestReadOnlyTest < ActionDispatch::IntegrationTest
     assert_select "#finding-#{finding.id} [data-evidence-key]"
     assert_select "#finding-#{finding.id} form", 0
     assert_select "#finding-#{finding.id} button", 0
+  end
+
+  # Everything the student can type or write, each text with the marker in it: an entry-test answer that waits, a short answer with the proposal that quotes it, a typical
+  # error's answer, a try of the practice, one sent to the teacher, one that could not be read, a comment, a question, a rating and a text of his own.
+  def his_texts!(marker)
+    answer = ->(seq, raw, verdict, codes = []) do
+      revision = @world[:revisions]["normalized_text"]
+      event = DiagnosisEvent.create!(diagnosis_run: @run, seq: seq, kind: "item_served", at: Time.current)
+      ItemServed.create!(diagnosis_event: event, item_instance: revision.instances.order(:id)[seq], skill_key: revision.body["skill"])
+      attempt = Attempt.create!(student: @student, context: "diagnosis", served_event: event, client_attempt_id: "m-#{seq}", item_instance: revision.instances.order(:id)[seq], raw: raw,
+                                source: "text", answered_at: Time.current)
+      AttemptGrading.create!(attempt: attempt, seq: 1, verdict: verdict, error_codes_json: JSON.generate(codes), grader: "closed", grader_version: "t", source: "sync")
+      AppEvent.create!(kind: "invalid_input", student: @student, payload_json: JSON.generate(served_event_id: event.id, text: "#{marker} illeggibile"))
+      attempt
+    end
+    answer.call(2, "#{marker} incerta", "near_miss")
+    answer.call(3, "#{marker} tipica", "typical_error", [ "slip" ])
+    GradeProposal.create!(attempt: @attempt, agent_session: @session, total: 1, max_total: 2, threshold: 0.6, meets_threshold: false, missing_it: "Dopo «#{marker}» manca il seguito.",
+                          points_json: JSON.generate([ { point_id: "a", score: 1, rationale_it: "Scrive «#{marker}»." }, { point_id: "b", score: 0 } ]))
+    serves = Array.new(2) { |i| make_serve(@student, @topic, @topic_items.first.instances.order(:id)[i], skill_key: "math.number") }
+    tries = serves.map { |serve| make_try(serve, raw: "#{marker} provata", verdict: "wrong") }
+    AppEvent.create!(kind: "practice_invalid_input", student: @student, payload_json: JSON.generate(serve_id: serves.first.id, text: "#{marker} illeggibile"))
+    PracticeContest.create!(student: @student, practice_serve: serves.first, practice_attempt: tries.first)
+    Comment.create!(student: @student, client_comment_id: "c-marker-1", reason: "error", text_it: "#{marker} commento", page_kind: "practice", page_path: "/today", subject: @subject,
+                    practice_serve: serves.first)
+    StudentQuestion.create!(student: @student, client_question_id: "q-marker-1", topic_revision: @topic, text_it: "#{marker} domanda")
+    Rating.create!(student: @student, client_rating_id: "r-marker-1", target_kind: "item", target_key: @topic_items.first.item.key, subject: @subject, topic_revision: @topic,
+                   item_revision: @topic_items.first, practice_serve: serves.first, stars: 3, text_it: "#{marker} voto", language: "it")
+    WritingSubmission.create!(student: @student, topic_revision: @topic, item_revision: @short, client_writing_id: "w-marker-1", text: "#{marker} testo mio", word_count: 3)
+  end
+
+  test "D-433: no teacher's page shows a guest or a view link what the student typed or wrote; the teacher reads it on the same pages" do
+    his_texts!("zirbolo")
+    pages = teacher_routes.select { |verb, _| verb == "GET" }.map(&:last).reject { |path| path.include?("/preview") || path.include?("/shots/") || path.end_with?("/data") }
+    with_marker = pages.select do |path|
+      on(:web, path, headers: TEACHER, remote_addr: EDGE)
+      response.body.include?("zirbolo")
+    end
+    assert_equal %w[/teacher/comments /teacher/corrections /teacher/grading /teacher/ratings /teacher/subjects/math/practice /teacher/subjects/math/practice/skills/math.number
+                    /teacher/subjects/math/report /teacher/writings], with_marker.sort
+    with_env("BANCO_VIEW_LINKS_ENABLED" => "1", "BANCO_VIEW_URL" => "https://api.banco.scc.im") do
+      raw = ApiToken.issue!(role: "bot_read", label: "view words", expires_at: 30.days.from_now)
+      _, secret = ViewLinks.create!(token: ApiToken.find_by!(public_id: Banco::TokenAuth::FORMAT.match(raw)[1]), path: "/teacher", minutes: 30)
+      on(:view, "/v?view_token=#{secret}", remote_addr: EDGE)
+      pages.each do |path|
+        on(:web, path, headers: GUEST, remote_addr: EDGE)
+        assert_not_includes response.body, "zirbolo", "guest, #{path}"
+        on(:view, path, remote_addr: EDGE)
+        assert_not_includes response.body, "zirbolo", "view link, #{path}"
+      end
+    end
   end
 
   test "a guest cannot play an item: the play page and its data are a 403 (a guest has no preview, D-217), the teacher's is open and writes nothing" do

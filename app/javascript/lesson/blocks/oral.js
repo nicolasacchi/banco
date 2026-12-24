@@ -5,6 +5,7 @@
 // The outline uses the ordering component of lesson/checks when it is available (the frozen signature render(check, ctx, hooks), WAVE2 2.11);
 // until then a small list with "su" and "giù" buttons stands in, with the same answer: the shown ids in the order S built.
 import { newId } from "items/outbox"
+import { bringIntoView, settle } from "items/view"
 import { button, el, icon, uid } from "lesson/dom"
 import { isAvailable, load } from "lesson/checks/registry"
 import { renderInlineRich, renderRich, scoped } from "lesson/text"
@@ -100,6 +101,7 @@ export function render(block, ctx, loc = {}) {
       const cx = ctx.lang && reply?.tr ? scoped(ctx, reply) : ctx
       feedback.replaceChildren(el("p", { class: `verdict verdict-${kind}` }, icon(kind === "right" ? "circle-check" : "wrong-hint", "verdict-ic"), el("strong", { text: kind === "right" ? ctx.t.right : kind === "wrong" ? ctx.t.wrong : ctx.t.invalid })))
       if (text) feedback.appendChild(el("div", { class: "verdict-text" }, renderRich(text, cx)))
+      settle(() => bringIntoView(feedback))
     }
     // the answer is the shown ids in the order S built; both the stand-in and T1's component end here
     const answer = async (response) => {

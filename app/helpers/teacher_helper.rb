@@ -21,6 +21,16 @@ module TeacherHelper
     end
   end
 
+  # The student's own words on a teacher's page (what he typed, wrote or answered, and a text that quotes it): the teacher reads them, a guest and a view link read
+  # that they are hidden (D-346, D-433). Every view that shows them goes through here. as: the element. drawn: the words may hold formulas
+  # (Teacher::AnswerWords.drawn?); what he typed or wrote is shown as it is, a dollar is a dollar. With a block, the words are the block's.
+  def his_words(text = nil, as: :q, drawn: false, data: {}, **attrs, &block)
+    return tag.span(t("teacher.words_hidden"), class: "hint", data: { hidden_text: true }) if reader_only?
+
+    data = data.merge(markup: "inline") if drawn
+    content_tag(as, block ? capture(&block) : text, data: data, **attrs)
+  end
+
   # "Accesso: LOGIN · insegnante|ospite", on every teacher page.
   def access_line
     identity = current_identity or return nil
@@ -60,10 +70,13 @@ module TeacherHelper
   # Where a lesson check sits, as «scheda 3, blocco 2, esercizio 1» (a Teacher::LessonContests row): the card and the block, then the exercise, the part and the step it has.
   def lesson_contest_place(contest)
     place = contest[:place]
-    parts = [ t("teacher.grading.lesson_contests.card", n: contest[:card]), t("teacher.grading.lesson_contests.block", n: contest[:block]) ]
-    %w[ex part step].each { |key| parts << t("teacher.grading.lesson_contests.#{key}", n: place[key]) if place[key] }
+    parts = [ t("teacher.grading.contests.card", n: contest[:card]), t("teacher.grading.contests.block", n: contest[:block]) ]
+    %w[ex part step].each { |key| parts << t("teacher.grading.contests.#{key}", n: place[key]) if place[key] }
     parts.join(", ")
   end
+
+  # The title of a topic in the course map of its subject, the key when the map has it no more.
+  def topic_name(subject_key, topic) = Approval::TopicGate.map_entry(Course::Reads.subject(subject_key), topic)&.dig("title_it") || topic
 
   def stage_label(stage) = t("teacher.stage.#{stage}")
 

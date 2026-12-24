@@ -5,7 +5,20 @@ module Teacher
   class Dashboard
     # One line of "Da fare adesso". kind is the locale key under teacher.dashboard.todo; subject is nil for
     # the lines about the whole system. extra: the "di cui M con un parere chiaro" count and the link to the bulk section.
-    Todo = Data.define(:kind, :subject, :count, :href, :extra, :extra_href, :reason)
+    Todo = Data.define(:kind, :subject, :count, :href, :extra, :extra_href, :reason) do
+      # The line in words, for the page and for the API.
+      def text_it
+        case kind
+        when :release
+          return I18n.t("teacher.dashboard.todo.release_ready") if reason.empty?
+
+          I18n.t("teacher.dashboard.todo.release", missing: reason.map { |m| I18n.t("teacher.dashboard.missing.#{m}") }.to_sentence(two_words_connector: " e ", last_word_connector: " e "))
+        when :test_blocked then I18n.t("teacher.dashboard.todo.test_blocked", reason: reason)
+        when :jobs, :backup then reason
+        else count ? I18n.t("teacher.dashboard.todo.#{kind}", count: count) : I18n.t("teacher.dashboard.todo.#{kind}")
+        end
+      end
+    end
     # What one student did in one subject: the diagnosis line (official student only), the last activity, the
     # skills the student practised.
     StudentCell = Data.define(:student, :diagnosis, :last_at, :practised)
@@ -36,34 +49,24 @@ module Teacher
       end
     end
 
-    # The pending actions, most blocking first: findings, graphs, tests ready, tests blocked, topics, corrections, the system's lines
-    # (failed jobs, a late backup), release.
+    # The pending actions, most blocking first: findings, graphs, tests ready, tests blocked, topics, corrections, texts, contests, comments, the
+    # system's lines (failed jobs, a late backup), release.
     def todos
-      @todos ||= [ findings, graphs, tests_ready, tests_blocked, topics, corrections, writings, system_lines, release_line ].flatten
+      @todos ||= [ findings, graphs, tests_ready, tests_blocked, topics, corrections, writings, contested, comments, system_lines, release_line ].flatten
     end
 
-    # Days a «Per me va bene così» counts as waiting for the teacher (D-400: it writes no comment, so it is no «commento nuovo»).
-    CONTEST_DAYS = 7
-
-    # The numbers of what waits, for the strip above the list: findings to decide, answers to correct, topics to approve, new comments, contests.
+    # The numbers of what waits, for the strip above the list: findings to decide, answers to correct, topics to approve, comments without an answer (of every
+    # student, as the inbox), open contests, texts.
     Counts = Data.define(:findings, :corrections, :topics, :comments, :contests, :writings)
 
     def counts
       @counts ||= Counts.new(rows.sum { |r| r.waiting.to_h[:findings].to_i }, home.corrections, rows.sum { |r| r.course&.awaiting.to_i },
-                             Comments::Inbox.counts["sent"].to_i, contests, writing_board.count)
+                             waiting_comments, contests, writing_board.count)
     end
 
-    # What the student sent to the teacher with «Per me va bene così» in the last CONTEST_DAYS days (from the start of the day, so the number
-    # changes at midnight only; DashboardDigest says so): the practice tries she has not corrected (no `resolve_attempt` on them) and the checks of the
-    # lessons. The page behind it is «Contestazioni».
-    def contests
-      return 0 unless student
-
-      since = CONTEST_DAYS.days.ago.beginning_of_day
-      settled = Practice::Resolutions.for_student(student.id).keys
-      practice = PracticeContest.where(student_id: student.id).where("created_at >= ?", since).where.not(practice_attempt_id: settled).count
-      practice + Lessons::Contests.count(student: student, since: since)
-    end
+    # What the student sent to the teacher with «Per me va bene così» and she has not settled, however old (Teacher::Contests, D-433). The page behind it is
+    # «Contestazioni».
+    def contests = @contests ||= student ? Contests.new(student: student).open_count : 0
 
     # The cell of one student in one subject (D-217 student list).
     def cell(student, subject)
@@ -101,6 +104,13 @@ module Teacher
     def writings
       writing_board.pending_by_subject.sort_by { |s, _| s.position.to_i }.map { |s, n| Todo.new(:writings, s, n, with_student("/teacher/writings"), nil, nil, nil) }
     end
+
+    def contested = contests.zero? ? [] : [ Todo.new(:contests, nil, contests, "#{with_student("/teacher/grading")}#open-contests", nil, nil, nil) ]
+
+    def comments = waiting_comments.zero? ? [] : [ Todo.new(:comments, nil, waiting_comments, "/teacher/comments#comment-due", nil, nil, nil) ]
+
+    # The comments where the student has the last word (Comment#waiting_for_teacher?): one she only marked as read still waits.
+    def waiting_comments = @waiting_comments ||= Comments::Inbox.counts.values_at("sent", "read").sum
 
     def writing_board = @writing_board ||= Writings::Board.new(student: student)
 

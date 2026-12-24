@@ -276,7 +276,7 @@ en:
   question:
     button: "I didn't understand"
     label: "What is not clear to you? (optional, one line)"
-    sent: "Done: the teacher will see it."
+    sent: "Done: the teacher will answer you in «My comments»."
     send: "Send"
     close: "Close"
     error: "I couldn't send it. Try again."

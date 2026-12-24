@@ -57,24 +57,21 @@
     <h3><%= t("teacher.skill.samples") %></h3>
     <% card.samples.each do |sample| %>
       <section class="sample" data-instance="<%= sample.id %>">
-        <p><strong><%= t("teacher.skill.instance", n: sample.number) %></strong> <%= sample.stem %></p>
+        <p><strong><%= t("teacher.skill.instance", n: sample.number) %></strong> <span data-markup="inline"><%= sample.stem %></span></p>
         <% sample.choices.each do |name, list| %>
-          <ul class="plain choices" data-choices="<%= name %>"><% list.each do |c| %><li><%= c %></li><% end %></ul>
+          <ul class="plain choices" data-choices="<%= name %>"><% list.each do |c| %><li data-markup="inline"><%= c %></li><% end %></ul>
         <% end %>
-        <p class="key-line"><strong><%= t("teacher.skill.key") %></strong> <span data-key><%= sample.key %></span></p>
+        <p class="key-line"><strong><%= t("teacher.skill.key") %></strong> <span data-key data-markup="formula"><%= sample.key %></span></p>
         <% if sample.errors.any? %>
           <ul class="plain errors">
-            <% sample.errors.each do |e| %><li><strong><%= e[:code] %></strong> → <%= e[:value] %><% if e[:message].present? %><br><%= t("teacher.skill.message") %> <q data-markup="inline"><%= e[:message] %></q><% end %></li><% end %>
+            <% sample.errors.each do |e| %><li><strong><%= e[:code] %></strong> → <span data-markup="formula"><%= e[:value] %></span><% if e[:message].present? %><br><%= t("teacher.skill.message") %> <q data-markup="inline"><%= e[:message] %></q><% end %></li><% end %>
           </ul>
         <% end %>
         <% if sample.hints.any? %>
           <p class="hint-label"><strong><%= t("teacher.skill.hints") %></strong></p>
           <ol class="plain hints" data-hints><% sample.hints.each do |h| %><li data-markup="inline"><%= h %></li><% end %></ol>
         <% end %>
-        <% if sample.steps.any? %>
-          <ol class="steps"><% sample.steps.each do |s| %><li data-markup="inline"><%= s %></li><% end %></ol>
-          <% if sample.final %><p><%= t("teacher.skill.final") %> <span data-markup="inline"><%= sample.final %></span></p><% end %>
-        <% end %>
+        <%= render "teacher/items/solution", view: sample, final_label: t("teacher.skill.final") %>
       </section>
     <% end %>
 

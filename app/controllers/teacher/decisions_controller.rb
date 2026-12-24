@@ -15,7 +15,7 @@ module Teacher
     before_action :check_csrf
     before_action :allow_decisions!
 
-    PERMITTED = %i[revision_id finding_id disposition reason_it grade_proposal_id attempt_id verdict error_code run_id
+    PERMITTED = %i[revision_id finding_id disposition reason_it grade_proposal_id attempt_id attempt_kind seen_decision_id verdict error_code run_id
                    item_revision_id acknowledged statement_it subject skill override_kind reason_code comment_it enabled back lesson_revision_id confirm_seen lesson_findings_reason_it open writing_submission_id text_it].freeze
     # follow_opinions reads params[:pairs] itself.
 

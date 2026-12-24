@@ -1,4 +1,4 @@
-# "Non ho capito": a short line the teacher reads. No model answers the student.
+# "Non ho capito": where the student pressed it, and a short line. No model answers the student: the teacher does, on its comment (Comments::FromQuestion).
 class StudentQuestion < ApplicationRecord
   SECTIONS = %w[why idea example mistakes try solutions book summary practice].freeze
 

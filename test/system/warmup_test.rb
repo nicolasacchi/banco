@@ -128,6 +128,20 @@ class WarmupTest < ApplicationSystemTestCase
     assert_equal first, task_text
   end
 
+  # D-432: a login page that answers 200 is a lost login, not a lost connection.
+  test "a login that is gone is told as such, a server that does not answer is not" do
+    visit "/diagnosis/warmup"
+    find(".option-text", text: "4", exact_text: true).click
+    SessionExpiry.mode = :html
+    click_button "Invia"
+    assert_selector "[data-warmup-target=status]", text: "Accedi di nuovo"
+    SessionExpiry.mode = :lose_reply
+    click_button "Invia"
+    assert_selector "[data-warmup-target=status]", text: "Non riesco a collegarmi ora."
+  ensure
+    SessionExpiry.reset!
+  end
+
   test "after the release the warm-up is still reachable" do
     release_diagnosis!
     visit "/diagnosis/warmup"

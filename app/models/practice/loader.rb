@@ -6,7 +6,7 @@ module Practice
   #   input = Practice::Loader.for(student, subject: subject)
   #   Practice::Fold.call(seeds: input.seeds, tries: input.tries, serves: input.serves)
   class Loader
-    V6 = Rules::V6
+    V7 = Rules::V7
 
     Input = Data.define(:seeds, :tries, :serves, :voided_item_revision_ids)
 
@@ -135,18 +135,18 @@ module Practice
           previous = attempt.answered_at
           grade = Instances.grade(attempt, exercise.spec, contested_ids: contested_ids(serve), resolution: resolutions(serve)[attempt.id], details: false) or next
 
-          Try.new(skill: serve.skill_key, at: attempt.answered_at, day: attempt.answered_at.in_time_zone(V6::ZONE).to_date, serve_id: serve.id,
+          Try.new(skill: serve.skill_key, at: attempt.answered_at, day: attempt.answered_at.in_time_zone(V7::ZONE).to_date, serve_id: serve.id,
                   fingerprint: exercise.fingerprint, item_id: exercise.item_id, item_revision_id: exercise.item_revision_id,
                   low_guess: exercise.low_guess, try_number: attempt.try_number, aided: attempt.aided || serve.reason == "reseen", reseen: serve.reason == "reseen",
-                  evidence: Outcome.evidence(grade.outcome), outcome: grade.outcome, error_codes: grade.codes, contested: grade.contested,
-                  seconds: (attempt.answered_at - started).to_i.clamp(0, V6::TIME_CAP_SECONDS))
+                  evidence: Outcome.evidence(grade.outcome), outcome: grade.outcome, error_codes: grade.codes, contested: grade.contested, sent: contested_ids(serve).include?(attempt.id),
+                  seconds: (attempt.answered_at - started).to_i.clamp(0, V7::TIME_CAP_SECONDS))
         end.then { |list| ServeState.counted(list) } # a try after the one that closed the serve (a resolved earlier try) no longer counts (D-352)
       end
     end
 
     # Whether a newer serve or a newer version of the topic took its place is asked only of a serve that is not closed: a closed one stays closed.
     def status_for(serve)
-      facts = { serve: serve, tries: serve_tries(serve).map { |t| ServeTry.new(t.try_number, t.outcome, t.contested) },
+      facts = { serve: serve, tries: serve_tries(serve).map { |t| ServeTry.new(t.try_number, t.outcome, t.contested, t.sent) },
                 events: serve.events.sort_by(&:id).map { |e| serve_event(e) }, hints_total: exercise(serve).hints, now: @now }
       status = ServeState.call(**facts)
       status.state == :closed ? status : ServeState.call(**facts, superseded: superseded?(serve), replaced: replaced?(serve))

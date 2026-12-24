@@ -1,6 +1,6 @@
 <% review = @review %>
 <% content_for :title, t("teacher.topic.title", title: review.entry ? review.entry["title_it"] : review.key) %>
-<main class="page wide review" data-controller="markup lesson-preview">
+<main class="page wide review" data-controller="lesson-preview">
   <header class="page-header">
     <h1><%= review.entry ? review.entry["title_it"] : review.key %> <span class="key">(<%= review.key %>)</span>
       <% if review.extra? %><span class="badge pill" id="topic-extra-badge" data-extra-badge><%= t("teacher.path.extra_badge") %></span><% end %></h1>
@@ -156,23 +156,20 @@
               <details class="more" data-more="errors">
                 <summary><%= t("teacher.review.errors") %></summary>
                 <% card.catalogue.each do |e| %>
-                  <p data-code="<%= e['code'] %>"><strong><%= e["code"] %></strong>: <%= e["description_it"] %><br><%= t("teacher.skill.message") %> <q><%= Items::Text.both_of(e, "message") %></q></p>
+                  <p data-code="<%= e['code'] %>"><strong><%= e["code"] %></strong>: <%= e["description_it"] %><br><%= t("teacher.skill.message") %> <q data-markup="inline"><%= Items::Text.both_of(e, "message") %></q></p>
                 <% end %>
                 <% ex.samples.each do |sample| %>
                   <% if sample.view.errors.any? %>
                     <p class="hint"><%= t("teacher.skill.instance", n: sample.view.number) %></p>
-                    <ul class="plain errors"><% sample.view.errors.each do |e| %><li><strong><%= e[:code] %></strong> → <%= e[:value] %></li><% end %></ul>
+                    <ul class="plain errors"><% sample.view.errors.each do |e| %><li><strong><%= e[:code] %></strong> → <span data-markup="formula"><%= e[:value] %></span></li><% end %></ul>
                   <% end %>
                 <% end %>
               </details>
               <details class="more" data-more="solution">
                 <summary><%= t("teacher.review.solution") %></summary>
                 <% ex.samples.each do |sample| %>
-                  <p class="hint"><%= t("teacher.skill.instance", n: sample.view.number) %> <%= t("teacher.skill.key") %> <span data-key><%= sample.view.key %></span></p>
-                  <% if sample.view.steps.any? %>
-                    <ol class="steps"><% sample.view.steps.each do |s| %><li data-markup="inline"><%= s %></li><% end %></ol>
-                    <% if sample.view.final %><p><%= t("teacher.skill.final") %> <span data-markup="inline"><%= sample.view.final %></span></p><% end %>
-                  <% end %>
+                  <p class="hint"><%= t("teacher.skill.instance", n: sample.view.number) %> <%= t("teacher.skill.key") %> <span data-key data-markup="formula"><%= sample.view.key %></span></p>
+                  <%= render "teacher/items/solution", view: sample.view, final_label: t("teacher.skill.final") %>
                 <% end %>
               </details>
               <details class="more" data-more="review">

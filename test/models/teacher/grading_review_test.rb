@@ -92,7 +92,7 @@ class TeacherGradingReviewTest < ActiveSupport::TestCase
   test "D-400: the checks of the lessons that he sent are listed with his answer in words, oldest first, in the window and the subject" do
     r = review
     row = r.lesson_contests.sole
-    assert_equal [ "lesson_check", "lesson_check-#{@lesson_contest.id}", @lesson_contest.id, @subject.key, TOPIC, 2, 1, { "ex" => 2 }, "legge Marco un libro", [] ],
+    assert_equal [ "lesson_check", "lesson_check-#{@lesson_contest.id}", @lesson_contest.id, @subject.key, TOPIC, *@check_place.values, {}, "legge Marco un libro", [] ],
                  row.values_at(:kind, :ref, :id, :subject, :topic, :card, :block, :place, :answer, :comment_ids)
     assert_equal 1, r.totals[:lesson_contested]
 

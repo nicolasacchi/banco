@@ -8,6 +8,7 @@ import { renderCheck } from "lesson/blocks/check"
 import { figureFor } from "lesson/blocks/diagram"
 import { tagInfo } from "lesson/blocks/procedure"
 import { renderInlineRich, renderMath, renderRich, scoped } from "lesson/text"
+import { bringIntoView, settle } from "items/view"
 
 // "Risolvi $(x - 1)^2 = x^2 + 5$." -> the lead word and the formula, so that the formula can be the big picture of the card.
 export function splitProblem(text) {
@@ -95,6 +96,8 @@ export function render(block, ctx, loc) {
     for (let k = index + 1; k < rows.length; k++) rows[k].hidden = true
     shown = index + 1
     update()
+    // the answered step takes the place of its question: its own verdict is the one to see (D-432)
+    settle(() => bringIntoView(rows[index]?.querySelector(".verdict"), [controls, result], { with: rows[index] }))
   }
 
   function reveal(upTo) {

@@ -145,6 +145,12 @@ it:
         corrections:
           one: "Una correzione da fare."
           other: "%{count} correzioni da fare."
+        contests:
+          one: "Una risposta contestata da decidere."
+          other: "%{count} risposte contestate da decidere."
+        comments:
+          one: "Un commento senza risposta."
+          other: "%{count} commenti senza risposta."
         jobs:
           one: "Un lavoro in background è fallito nelle ultime 24 ore: %{classes}."
           other: "%{count} lavori in background sono falliti nelle ultime 24 ore: %{classes}."
@@ -188,7 +194,7 @@ it:
         findings: "Rilievi"
         corrections: "Correzioni"
         topics: "Argomenti"
-        comments: "Commenti nuovi"
+        comments: "Commenti senza risposta"
         contests: "Contestazioni"
       next:
         graph: "Approva il grafo"
@@ -764,6 +770,7 @@ it:
     nearly_correct:
       title: "Quasi tutto giusto"
       line: "Contata giusta, ma una coppia è sbagliata."
+    words_hidden: "testo visibile solo all'insegnante"
     refused_tries:
       title: "Tentativi non letti"
       line: "Tentativi non letti:"

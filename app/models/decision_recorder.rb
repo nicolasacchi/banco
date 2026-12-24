@@ -53,6 +53,16 @@ class DecisionRecorder
     end
   end
 
+  # The same choice pressed twice: the decision that is there already is the answer.
+  class Already < StandardError
+    attr_reader :decision
+
+    def initialize(decision)
+      @decision = decision
+      super("already decided")
+    end
+  end
+
   Context = Struct.new(:login, :groups, keyword_init: true)
 
   # The origin of a decision recorded from the host console (bin/rails banco:decide, D-260), in place of
@@ -172,6 +182,8 @@ class DecisionRecorder
         user_agent: @request.user_agent.to_s.first(300), request_path: @request.path.to_s.first(300)
       )
     end
+  rescue Already => e
+    e.decision
   end
 
   private
@@ -276,6 +288,20 @@ class DecisionRecorder
     [ run.subject, run.student, { grade_proposal_id: proposal.id, attempt_id: proposal.attempt_id, reason_it: reason! } ]
   end
 
+  # A form says which decision on the answer it was drawn with (seen_decision_id, empty for none): when there is a newer one the teacher is told instead of
+  # reversing it without knowing (a tab left open, D-433). Whoever does not say (the console, the API) decides again on purpose: the latest counts.
+  def refuse_stale!(attempt_id, practice:)
+    return unless @params.key?(:seen_decision_id)
+
+    latest = Course::Reads.decisions("resolve_attempt").reverse_each.find { |d| d.payload["attempt_id"].to_i == attempt_id && Practice::Resolutions.practice?(d.payload) == practice }
+    return if latest.nil? || latest.id == @params[:seen_decision_id].to_i
+
+    same = %w[verdict error_code reason_it].all? { |key| latest.payload[key].to_s == (key == "reason_it" ? reason! : @params[key].to_s) }
+    raise Already, Decision.find(latest.id) if same # a double click: the choice was recorded
+
+    raise Invalid, "the answer was already decided as #{latest.payload["verdict"]}"
+  end
+
   # The teacher settles one answer: an uncertain answer of a diagnosis run, or (D-352) a practice try, which then counts as the verdict
   # says (Practice::Resolutions). attempt_id is a number, or a ref «practice-12» / «diagnosis-5» (the attempts API's refs); attempt_kind
   # "practice" or "diagnosis" says which table a bare number is in.
@@ -284,6 +310,7 @@ class DecisionRecorder
     return resolve_practice_attempt(id) if kind == :practice
 
     attempt = Attempt.find_by(id: id) or raise Missing, "no Attempt #{id}"
+    refuse_stale!(id, practice: false)
     run = student_run_of!(attempt)
     verdict = resolve_verdict!
     payload = { attempt_id: attempt.id, verdict: verdict, reason_it: reason! }
@@ -294,7 +321,7 @@ class DecisionRecorder
   ATTEMPT_REF = /\A(practice|diagnosis)-([1-9]\d{0,14})\z/
 
   # [:practice | :diagnosis, id]. A bare number is a diagnosis attempt, as it always was, unless only a practice try has that id; when both
-  # have it, the browser (which has no button for a practice try) means the diagnosis attempt and the console and the API must say which.
+  # have it, a form that does not say means the diagnosis attempt («Correzioni»; «Contestazioni» says practice, D-433) and the console and the API must say which.
   def attempt_target
     raw = @params[:attempt_id].to_s.strip
     if (ref = ATTEMPT_REF.match(raw))
@@ -331,12 +358,14 @@ class DecisionRecorder
     student = attempt.student
     raise Invalid, "practice try #{id} is not a student's" unless student.kind == "student"
 
+    refuse_stale!(id, practice: true)
+
     serve = attempt.practice_serve
     spec = Grading::Spec.from_instance(serve.item_instance)
     raise Invalid, "practice try #{id} is not a graded try (no grading, or an answer that was refused or «Non lo so»)" unless Practice::Instances.grade(attempt, spec)
 
     verdict = resolve_verdict!
-    code = @params[:error_code].to_s.presence
+    code = @params[:error_code].to_s.presence unless verdict == "correct" # one form posts either answer: a right one has no error
     key = Grading::Evidence.key(verdict: verdict, spec: spec, error_codes: Array(code), method: nil)
     raise Invalid, "a practice try cannot be resolved as #{verdict}" unless Practice::Outcome.try?(key)
 

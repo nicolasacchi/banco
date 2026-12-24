@@ -13,6 +13,23 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: steps-on-the-screen
+    date: 2026-12-24
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-432]
+    title_it: "Vedi subito com'è andata"
+    body_it: "Quando rispondi, la pagina ti mostra subito il risultato, e ogni esercizio si apre dalla sua domanda. Le formule nelle soluzioni sono scritte come sul libro. Se la connessione si interrompe durante un test d'ingresso, la pagina te lo dice e riprova da sola."
+    title_en: "You see at once how it went"
+    body_en: "When you answer, the page shows you the result at once, and every exercise opens at its question. The formulas in the solutions are written as in a book. If the connection drops during an entry test, the page tells you and tries again by itself."
+  - id: teacher-decides-contests
+    date: 2026-12-24
+    audience: [teacher]
+    kind: software
+    decisions: [D-433]
+    link: /teacher/grading
+    title_it: "Le contestazioni si decidono dalla pagina"
+    body_it: "In «Contestazioni» ogni «Per me va bene così» ha la domanda, la risposta dello studente, quella giusta e due pulsanti: «È giusta» e «Ha ragione il correttore». Resta nel conto finché non decidi. Il Cruscotto elenca anche i commenti senza risposta, e un «Non ho capito» ora è un commento a cui rispondi."
   - id: games
     date: 2026-12-23
     audience: [student]

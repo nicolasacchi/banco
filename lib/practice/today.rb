@@ -10,7 +10,7 @@ module Practice
   #   last_topic: key of the topic of the student's latest serve or lesson_opened, or nil
   #   focus:      key of the subject the teacher recommends the student start from (D-399), or nil
   module Today
-    V6 = Rules::V6
+    V7 = Rules::V7
 
     # focus: the suggestion was put first because the teacher recommends this subject (D-399); Oggi adds one line to it.
     Suggestion = Data.define(:topic_key, :reason, :skill, :focus) do
@@ -29,7 +29,7 @@ module Practice
     # focus: the first ranked suggestion of that subject (the topic Oggi proposes for it) goes before the round robin, marked `focus`,
     # unless the student is already resuming a topic of that subject (his «Riprendi» card is there already) or the subject has no topic
     # left. Without a focus nothing changes.
-    def call(catalog:, states:, graph_order:, last_topic:, focus: nil, limit: V6::SUGGESTIONS_MAX)
+    def call(catalog:, states:, graph_order:, last_topic:, focus: nil, limit: V7::SUGGESTIONS_MAX)
       views = catalog.flat_map { |sv| sv.topics.each_with_index.map { |t, i| [ sv, t, i ] } }
       visible = views.to_h { |sv, t, i| [ t.key, [ sv, t, i ] ] }
       resume = last_topic if last_topic && visible.key?(last_topic) && !done?(visible.fetch(last_topic)[1], states)
