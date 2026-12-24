@@ -799,7 +799,19 @@ CREATE TRIGGER lesson_finding_responses_no_update BEFORE UPDATE ON lesson_findin
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER lesson_finding_responses_no_delete BEFORE DELETE ON lesson_finding_responses
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE INDEX "index_decisions_on_kind_with_payload" ON "decisions" ("kind", "id", "subject_id", "student_id", "created_at", "payload_json");
+CREATE INDEX "index_item_revisions_on_facts" ON "item_revisions" (id, item_id, json_extract(body_json, '$.kind', '$.component', '$.skill', '$.accent_policy', '$.form', '$.form_skill', '$.expected_seconds'));
+CREATE INDEX "index_item_revisions_on_item_with_sessions" ON "item_revisions" ("item_id", "seq", "author_session_id", "file_sessions_json");
+CREATE INDEX "index_item_instances_on_facts" ON "item_instances" (id, item_revision_id, fingerprint, json_array_length(display_json, '$.elements'), json_array_length(display_json, '$.left'), json_array_length(hints_json, '$.hints_en'), json_array_length(hints_json, '$.hints_es'), json_array_length(hints_json, '$.hints_it'), json_array_length(hints_json));
+CREATE INDEX "index_item_validations_on_verdict" ON "item_validations" ("item_revision_id", "seq", "status", "codes_json", "rules_version");
+CREATE INDEX "index_topic_revisions_on_facts" ON "topic_revisions" (id, lesson_id, seq, course_revision_id, lesson_revision_id, json_extract(body_json, '$.practice[0].skill', '$.practice[1].skill', '$.practice[2].skill', '$.practice[3].skill'));
+CREATE INDEX "index_lesson_revisions_on_lesson_with_session" ON "lesson_revisions" ("lesson_id", "seq", "author_session_id");
+CREATE INDEX "index_item_reviews_on_item_revision_id_and_agent_session_id" ON "item_reviews" ("item_revision_id", "agent_session_id");
+CREATE INDEX "index_blind_solves_on_item_revision_id_and_agent_session_id" ON "blind_solves" ("item_revision_id", "agent_session_id");
+CREATE INDEX "index_review_findings_on_item_revision_id_and_severity" ON "review_findings" ("item_revision_id", "severity");
+CREATE INDEX "index_app_events_on_kind" ON "app_events" ("kind");
 INSERT INTO "schema_migrations" (version) VALUES
+('20261224101500'),
 ('20261128120000'),
 ('20261128100000'),
 ('20261123200000'),

@@ -137,7 +137,9 @@ module Teacher
       @descriptions ||= begin
         out = {}
         Array(Course::State.latest(subject)&.body&.dig("skills")).each { |s| Array(s["errors"]).each { |e| out[e["code"]] ||= e["description_it"] } }
-        ids = rows.values.filter_map(&:latest).flat_map { |r| r.body["practice"].flat_map { |p| p["items"].map { |i| i["revision"] } } }
+        latest = rows.values.filter_map(&:latest)
+        TopicRevision.read_bodies(latest)
+        ids = latest.flat_map { |r| r.body["practice"].flat_map { |p| p["items"].map { |i| i["revision"] } } }
         ItemRevision.where(id: ids).select(:id, :body_json).each { |r| ItemCard.catalogue_of(r.body).each { |e| out[e["code"]] ||= e["description_it"] } }
         out
       end

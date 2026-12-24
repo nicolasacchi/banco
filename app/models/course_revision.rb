@@ -7,8 +7,8 @@ class CourseRevision < ApplicationRecord
   belongs_to :author_session, class_name: "AgentSession", optional: true
   has_many :topic_revisions
 
-  # The newest revision of each subject.
-  scope :newest, -> { where("course_revisions.seq = (SELECT MAX(newer.seq) FROM course_revisions newer WHERE newer.subject_id = course_revisions.subject_id)") }
+  # The newest revision of each subject. SQLite gives `id` of the row that has the MAX, and the index of the numbers answers it: no other row is opened.
+  scope :newest, -> { where("course_revisions.id IN (SELECT id FROM (SELECT id, MAX(seq) FROM course_revisions GROUP BY subject_id))") }
 
   # Parsed once and frozen: the row never changes and every reader of the request shares it.
   def body = @body ||= JSON.parse(body_json, freeze: true)

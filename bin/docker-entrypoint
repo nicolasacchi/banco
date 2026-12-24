@@ -7,4 +7,11 @@ if [ "${1:-}" = "bundle" ] || [ "${1:-}" = "./bin/rails" ] || [ "${1:-}" = "bin/
   bin/rails db:prepare
 fi
 
+# The server only: read the two databases once in order, beside the start (D-430). After a restart they are out of memory, and the first pages would
+# read them at random, one seek at a time, with the whole server waiting. Nothing is written; a missing file is no error.
+if [ "${1:-}" = "bundle" ]; then
+  data="${BANCO_DATA_DIR:-/data/db}"
+  cat "$data/production.sqlite3" "$data/production_search.sqlite3" > /dev/null 2>&1 &
+fi
+
 exec "${@}"

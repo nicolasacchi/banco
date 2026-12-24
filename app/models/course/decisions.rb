@@ -56,7 +56,7 @@ module Course
       wanted = course.body["topics"].to_h { |t| [ t["key"], t["skills"].sort ] }
       approved = Reads.decisions("approve_topic").select { |d| d.subject_id == course.subject_id && wanted.key?(d.payload["topic"]) }
                       .map { |d| [ d.payload["topic_revision_id"], d.payload["topic"] ] }.uniq
-      revisions = TopicRevision.where(id: approved.map(&:first)).index_by(&:id)
+      revisions = TopicRevision.light.where(id: approved.map(&:first)).index_by(&:id)
       approved.any? { |id, topic| (revision = revisions[id]) && Catalog.skills_of(revision) == wanted.fetch(topic) }
     end
 

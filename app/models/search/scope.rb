@@ -70,6 +70,7 @@ module Search
       # {item revision id => [topic key, skill]} for the practice items pinned by the topics this student sees (the first topic wins).
       def practice_targets
         @practice_targets ||= begin
+          TopicRevision.read_bodies(topics.map(&:topic_revision))
           pins = topics.flat_map do |topic|
             Array(topic.topic_revision.body["practice"]).flat_map { |p| Array(p["items"]).map { |i| [ i["revision"], topic.key, p["skill"] ] } }
           end

@@ -263,11 +263,11 @@ module Course
     end
 
     def served_keys
-      PracticeServe.where(student: @student).joins(topic_revision: :lesson).distinct.pluck("lessons.key")
+      PracticeServe.where(student: @student).joins(TopicRevision.joined_to("practice_serves")).distinct.pluck("lessons.key")
     end
 
     def opened_keys
-      @opened_keys ||= PracticeEvent.where(student: @student, kind: "lesson_opened").joins(topic_revision: :lesson).distinct.pluck("lessons.key").to_set
+      @opened_keys ||= PracticeEvent.where(student: @student, kind: "lesson_opened").joins(TopicRevision.joined_to("practice_events")).distinct.pluck("lessons.key").to_set
     end
   end
 end

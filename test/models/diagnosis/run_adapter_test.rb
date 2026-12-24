@@ -292,7 +292,7 @@ class DiagnosisRunAdapterTest < ActiveSupport::TestCase
 
     info = Validation::ItemInfo.for(rev)
     assert info.instances.none? { |i| i[:low_guess] }
-    inst = Diagnosis::PlanLoader.allocate.send(:revision_instances, rev).first
+    inst = Diagnosis::PlanLoader.instances_of_revision(rev).first
     assert_not inst.low_guess
     assert inst.choice
     assert inst.choice_for("math.a")
@@ -305,7 +305,7 @@ class DiagnosisRunAdapterTest < ActiveSupport::TestCase
     rev = ItemRevision.create!(item: item, seq: 1, body_json: body.to_json, author_session: @session, file_sessions_json: "{}", brief_sha256: "0" * 64)
     ItemValidation.create!(item_revision: rev, seq: 1, status: "passed")
     ItemInstance.create!(item_revision: rev, seed: 1, display_json: { sub_items: [] }.to_json, answer_json: "{}", fingerprint: "tl2-1")
-    assert_equal [ "math.a" ], Diagnosis::PlanLoader.allocate.send(:revision_instances, rev).first.skills
+    assert_equal [ "math.a" ], Diagnosis::PlanLoader.instances_of_revision(rev).first.skills
     assert_equal [ "math.a" ], Validation::ItemInfo.for(rev).skills
   end
 end

@@ -148,7 +148,7 @@ module Teacher
       @cells ||= students.to_h do |s|
         diagnosis = s.official? ? diagnosis_lines(s) : {}
         last = last_activity(s)
-        practised = PracticeServe.where(student: s).joins(topic_revision: :lesson).group("lessons.subject_id").distinct.count(:skill_key)
+        practised = PracticeServe.where(student: s).joins(TopicRevision.joined_to("practice_serves")).group("lessons.subject_id").distinct.count(:skill_key)
         [ s.id, subject_ids.to_h { |id| [ id, StudentCell.new(s, diagnosis[id], last[id], practised[id].to_i) ] } ]
       end
     end
@@ -160,8 +160,8 @@ module Teacher
     def last_activity(student)
       found = []
       found << DiagnosisEvent.joins(:diagnosis_run).where(diagnosis_runs: { student_id: student.id }).group("diagnosis_runs.subject_id").maximum(:at)
-      found << PracticeServe.where(student: student).joins(topic_revision: :lesson).group("lessons.subject_id").maximum(:created_at)
-      found << PracticeAttempt.where(student: student).joins(practice_serve: { topic_revision: :lesson }).group("lessons.subject_id").maximum(:answered_at)
+      found << PracticeServe.where(student: student).joins(TopicRevision.joined_to("practice_serves")).group("lessons.subject_id").maximum(:created_at)
+      found << PracticeAttempt.where(student: student).joins(:practice_serve).joins(TopicRevision.joined_to("practice_serves")).group("lessons.subject_id").maximum(:answered_at)
       found.each_with_object({}) do |h, out|
         h.each do |subject_id, at|
           at = Time.zone.parse(at.to_s) unless at.respond_to?(:utc)

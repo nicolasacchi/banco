@@ -1,7 +1,8 @@
 module Teacher
   # A cheap fingerprint of everything the dashboard shows, from the watermarks of the ledger: the row count and
   # the largest id of each table that can change a number on the page. The ledger is append-only (firm rule 4),
-  # so a change anywhere is a new row with a larger id: MAX(id) alone is enough and is an index-only read. The heartbeat of the teacher's own minutes is left out: it would change
+  # so a change anywhere is a new row with a larger id: the largest id alone is enough, and SQLite keeps it for every table in the
+  # one page of sqlite_sequence (D-430). The heartbeat of the teacher's own minutes is left out: it would change
   # the digest every minute. One query.
   module DashboardDigest
     TABLES = %w[decisions item_revisions item_validations item_reviews blind_solves review_findings finding_responses
@@ -36,7 +37,7 @@ module Teacher
 
     # [[table, max id]]
     def watermarks
-      parts = TABLES.map { |t| "SELECT '#{t}' AS name, MAX(id) AS m FROM #{t}" }
+      parts = TABLES.map { |t| "SELECT '#{t}' AS name, (SELECT seq FROM sqlite_sequence WHERE name = '#{t}') AS m" }
       parts << "SELECT 'app_events', MAX(id) FROM app_events WHERE #{APP_EVENTS_WHERE}"
       parts << Lessons::Contests.sql_watermark # «Per me va bene così» on a lesson check (D-400); the other lesson events are the student's reading
       ApplicationRecord.connection.select_rows(parts.join(" UNION ALL "))
