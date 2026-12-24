@@ -23,7 +23,7 @@ class ChangelogProcessTest < ActiveSupport::TestCase
   end
 
   def entry(decisions) = Changelog::Entries::Entry.new(id: "x-entry", date: Date.new(2026, 11, 19), audience: [ "student" ], kind: "software", title_it: "A", body_it: "B.",
-                                                       title_en: "A", body_en: "B.", decisions: decisions, topics: [], link: nil)
+                                                       title_en: "A", body_en: "B.", decisions: decisions, topics: [], link: nil, waits_for: nil)
 
   test "every decision from D-375 on that mentions the student's pages is named by a changelog entry" do
     missing = unnamed(Updates.changes, Changelog::Entries.all)
