@@ -801,6 +801,7 @@ BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER comments_no_delete BEFORE DELETE ON comments
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 INSERT INTO "schema_migrations" (version) VALUES
+('20261224101500'),
 ('20261224090000'),
 ('20261223170000'),
 ('20261128120000'),

@@ -14,6 +14,16 @@ class ItemRevision < ApplicationRecord
   def counting_reviews = Providers.counting(with_sessions(:reviews), item, revision: self)
   def counting_blind_solves = Providers.counting(with_sessions(:blind_solves), item, revision: self)
 
+  # The short fields of item.json that lists, states and the engines ask of hundreds of revisions, read from an index (D-430): item.json is 20 KB, and
+  # with generator.mjs behind it a row crosses ten pages of the file. `body` holds them under the names of item.json, nil where the item has none.
+  FACTS = %w[kind component skill accent_policy form form_skill expected_seconds].freeze
+  FACTS_SQL = "json_extract(body_json, #{FACTS.map { |name| "'$.#{name}'" }.join(', ')})".freeze
+  Facts = Data.define(:id, :item_id, :body)
+  # SQLite takes the row by its id unless it is told that the index holds all that is asked.
+  scope :by_facts, -> { from("item_revisions INDEXED BY index_item_revisions_on_facts") }
+  # All but the files behind item.json: whoever reads the text of an exercise and not its generator.
+  scope :without_files, -> { select(column_names - %w[files_json]) }
+
   # item.json, parsed once and frozen: the row never changes and every reader of the request shares it.
   def body = @body ||= JSON.parse(body_json, freeze: true)
 
@@ -45,8 +55,9 @@ class ItemRevision < ApplicationRecord
   #   verdicts(ids)   # => {revision id => its latest ItemValidation (status, codes, rules version)}, without the ids that have none
   #   statuses(ids)   # => {revision id => passed | failed | error | validating}
   #   item_ids(ids)   # => {revision id => item id}, without the ids that do not exist
+  #   facts(ids)      # => {revision id => Facts}, the same
   def self.verdicts(ids)
-    held(:verdicts, ids) do |missing|
+    Course::Reads.set(:verdicts, ids) do |missing|
       ItemValidation.where(item_revision_id: missing).order(:seq).select(:id, :item_revision_id, :seq, :status, :codes_json, :rules_version).index_by(&:item_revision_id)
     end
   end
@@ -56,16 +67,13 @@ class ItemRevision < ApplicationRecord
     ids.uniq.to_h { |id| [ id, verdicts[id]&.status || "validating" ] }
   end
 
-  def self.item_ids(ids) = held(:item_ids, ids) { |missing| where(id: missing).pluck(:id, :item_id).to_h }
+  def self.item_ids(ids) = Course::Reads.set(:item_ids, ids) { |missing| by_facts.where(id: missing).pluck(:id, :item_id).to_h }
 
-  # The values of the ids, those not read yet asked of the block; nil values are left out.
-  def self.held(name, ids)
-    known = Course::Reads.fetch(:item_revisions, name) { {} }
-    missing = ids.uniq.reject { |id| known.key?(id) }
-    known.merge!(missing.index_with(nil), yield(missing)) if missing.any?
-    known.slice(*ids).compact
+  def self.facts(ids)
+    Course::Reads.set(:facts, ids) do |missing|
+      by_facts.where(id: missing).pluck(:id, :item_id, Arel.sql(FACTS_SQL)).to_h { |id, item_id, json| [ id, Facts.new(id, item_id, FACTS.zip(JSON.parse(json, freeze: true)).to_h.freeze) ] }
+    end
   end
-  private_class_method :held
 
   def latest_validation = validations.max_by(&:seq)
 

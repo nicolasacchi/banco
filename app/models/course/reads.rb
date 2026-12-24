@@ -18,6 +18,15 @@ module Course
       def subject(key) = fetch(:subjects) { Subject.all.index_by(&:key) }[key]
       def subject_by_id(id) = fetch(:subjects_by_id) { Subject.all.index_by(&:id) }[id]
 
+      # What a list asks of many rows by their ids, read once for all of them and kept: the block gets the ids not asked yet and answers {id => value}.
+      # Returns {id => value}, without the ids that have none.
+      def set(name, ids)
+        known = fetch(:sets, name) { {} }
+        missing = ids.uniq.reject { |id| known.key?(id) }
+        known.merge!(missing.index_with(nil), yield(missing)) if missing.any?
+        known.slice(*ids).compact
+      end
+
       # The decisions of one kind, oldest first.
       def decisions(kind)
         fetch(:decisions, kind) do

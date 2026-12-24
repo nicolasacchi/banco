@@ -29,14 +29,15 @@ module Diagnosis
     def norm(text) = text.is_a?(String) ? Grading::Closed::Text.normalize(text) : ""
 
     # The texts of a display, worked out on first use. Normalizing them is most of the time it takes to load a plan,
-    # and only the choice between two instances of an item (Overlap) reads them: a page that only derives states never does.
-    # Reads like the hash `call` returns.
+    # and only the choice between two instances of an item (Overlap) reads them: a page that only derives states never does, and never reads
+    # the display either (the block gives it, D-430). Reads like the hash `call` returns.
     class Lazy
-      def initialize(display)
+      def initialize(display = nil, &read)
         @display = display
+        @read = read
       end
 
-      def value = @value ||= InstanceTexts.call(@display)
+      def value = @value ||= InstanceTexts.call(@read ? @read.call : @display)
       def [](key) = value[key]
       def to_h = value
       def ==(other) = other.respond_to?(:to_h) && value == other.to_h

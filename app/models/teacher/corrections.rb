@@ -58,8 +58,23 @@ module Teacher
     private
 
     def attempts
-      @attempts ||= Attempt.where(context: "diagnosis", student_id: @student&.id).includes(:gradings, item_instance: { item_revision: { item: :subject } }).order(:id)
-                           .reject { |a| settled?(a) || voided?(a) }
+      @attempts ||= begin
+        left = Attempt.where(context: "diagnosis", student_id: @student&.id).includes(:gradings).order(:id).reject { |a| settled?(a) }
+        instances = ItemInstance.facts(left.map(&:item_instance_id))
+        revisions = ItemRevision.facts(instances.values.map(&:item_revision_id))
+        waiting = left.select { |a| (revision = revisions.fetch(instances.fetch(a.item_instance_id).item_revision_id)) && !voided_revisions.include?(revision.id) && waits?(a, revision.body) }
+        whole = ItemInstance.whole(waiting.map(&:item_instance_id).uniq)
+        ActiveRecord::Associations::Preloader.new(records: whole.values.map(&:item_revision), associations: { item: :subject }).call
+        waiting.each { |a| a.association(:item_instance).target = whole.fetch(a.item_instance_id) }
+      end
+    end
+
+    # Whether an answer may wait for the teacher, from its verdict and the short fields of its exercise (D-430): the texts are read only of those that do.
+    def waits?(attempt, body)
+      grading = latest(attempt) or return false
+      return body["kind"] == "short_answer" if grading.verdict == "short_answer"
+
+      Grading::Evidence.for_grading(grading, Grading::Spec.of_facts(body)) == :pending
     end
 
     def decisions
@@ -76,8 +91,6 @@ module Teacher
     def settled?(attempt)
       resolved_attempts.include?(attempt.id) || proposals_by_attempt.fetch(attempt.id, []).any? { |p| confirmed_proposals.include?(p.id) }
     end
-
-    def voided?(attempt) = voided_revisions.include?(attempt.item_instance.item_revision_id)
 
     def latest(attempt) = attempt.gradings.max_by(&:seq)
 

@@ -61,6 +61,7 @@ module Teacher
     # those of the programme.
     def steps
       @steps ||= begin
+        TopicRevision.read_bodies(topics.filter_map(&:latest))
         ids = topics.filter_map { |r| r.latest && Approval::TopicGate.item_revision_ids(r.latest) }.flatten
         open_ids = ReviewFinding.must_be_disposed.where(item_revision_id: ids).pluck(:id, :item_revision_id)
         disposed = ReviewFinding.dispositions
