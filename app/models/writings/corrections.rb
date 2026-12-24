@@ -22,7 +22,8 @@ module Writings
     def of_student(student)
       return {} unless student
 
-      for_decisions(Decision.where(kind: KIND, student_id: student.id).order(:id))
+      ids = Course::Reads.decisions(KIND).select { |d| d.student_id == student.id }.map(&:id)
+      ids.empty? ? {} : for_decisions(Decision.where(id: ids).order(:id))
     end
 
     def for_decisions(decisions)

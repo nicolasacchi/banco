@@ -82,7 +82,10 @@ module Approval
     # [{revision:, skills:}] for each pinned testlet whose sub items span several skills: stored
     # before E-TESTLET-SKILLS (D-098) and still "passed", it would charge all answers to its first skill.
     def multi_skill_testlets(revision)
-      ItemRevision.where(id: revision.pinned_item_revision_ids).where("json_extract(item_revisions.body_json, '$.kind') = 'testlet'").select(:id, :body_json).filter_map do |r|
+      testlets = ItemRevision.facts(revision.pinned_item_revision_ids).select { |_, facts| facts.body["kind"] == "testlet" }.keys
+      return [] if testlets.empty?
+
+      ItemRevision.where(id: testlets).order(:id).select(:id, :body_json).filter_map do |r|
         skills = Array(r.body["sub_items"]).filter_map { |s| s["skill"] }.uniq
         { revision: r.id, skills: skills } if skills.size > 1
       end

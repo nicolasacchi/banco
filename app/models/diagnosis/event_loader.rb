@@ -45,6 +45,9 @@ module Diagnosis
 
       def served(event_id) = (@served ||= ItemServed.where(diagnosis_event_id: event_ids).index_by(&:diagnosis_event_id)).fetch(event_id)
 
+      # The short fields of the exercise an attempt answered (ItemRevision::Facts): the events hold no text of it.
+      def exercise(attempt) = exercises.fetch(@instances.fetch(attempt.item_instance_id).item_revision_id)
+
       # The attempts of a run, one per served event at most.
       def attempts(run) = events(run).filter_map { |event| by_event[event.id] }
 
@@ -52,10 +55,17 @@ module Diagnosis
 
       def by_run = @by_run ||= DiagnosisEvent.where(diagnosis_run_id: @run_ids).order(:seq).group_by(&:diagnosis_run_id)
 
+      def exercises
+        @exercises ||= begin
+          @instances = ItemInstance.facts(by_event.values.map(&:item_instance_id))
+          ItemRevision.facts(@instances.values.map(&:item_revision_id))
+        end
+      end
+
       def event_ids = @event_ids ||= by_run.values.flatten.map(&:id)
 
       def by_event
-        @by_event ||= Attempt.where(served_event_id: event_ids, context: %w[diagnosis teacher_preview]).includes(:gradings, item_instance: :item_revision).index_by(&:served_event_id)
+        @by_event ||= Attempt.where(served_event_id: event_ids, context: %w[diagnosis teacher_preview]).includes(:gradings).index_by(&:served_event_id)
       end
     end
 
@@ -90,12 +100,12 @@ module Diagnosis
       @voided_revisions ||= Course::Reads.decisions("void_revision_attempts").select { |d| d.student_id == @run.student_id }.filter_map { |d| d.payload["item_revision_id"] }
     end
 
-    def attempts = @attempts ||= @rows.attempts(@run).reject { |a| voided_revisions.include?(a.item_instance.item_revision_id) }
+    def attempts = @attempts ||= @rows.attempts(@run).reject { |a| voided_revisions.include?(@rows.exercise(a).id) }
 
     def attempt_events
       attempts.flat_map do |attempt|
         serve = seq_by_event_id.fetch(attempt.served_event_id)
-        body = attempt.item_instance.item_revision.body
+        body = @rows.exercise(attempt).body
         skill = body["skill"]
         gradings = attempt.gradings.to_a
         first = gradings.first

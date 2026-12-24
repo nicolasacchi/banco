@@ -7,7 +7,7 @@
 #   Course::Reads.fetch(:lessons, subject.id) { ... }   # the block runs once while the ledger stands still
 #
 # The memo is thrown away the moment a row the readers depend on is added (the ledger is append-only, so the largest id of
-# each table says whether anything new is there), and when the transaction it was read in is rolled back (a dry run): SQLite
+# each table says whether anything new is there: SQLite keeps it in one page, sqlite_sequence, for every table), and when the transaction it was read in is rolled back (a dry run): SQLite
 # gives the ids of the rows that went away to the next ones, so the largest id alone would not tell the two apart. One query
 # reads the largest ids; inside a request the query cache answers it until a write. `CurrentAttributes` empties the memo at the
 # end of every request, job and test. What it holds is shared by every caller: nobody changes it.
@@ -35,7 +35,7 @@ class LedgerReads < ActiveSupport::CurrentAttributes
     end
 
     def version_sql
-      @version_sql ||= "SELECT #{watermarks.map { |table, condition| "(SELECT MAX(id) FROM #{table}#{" WHERE #{condition}" if condition})" }.join(', ')}".freeze
+      @version_sql ||= "SELECT #{watermarks.map { |table, condition| condition ? "(SELECT MAX(id) FROM #{table} WHERE #{condition})" : "(SELECT seq FROM main.sqlite_sequence WHERE name = '#{table}')" }.join(', ')}".freeze
     end
   end
 end

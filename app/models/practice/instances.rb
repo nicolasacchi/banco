@@ -41,15 +41,16 @@ module Practice
     Grade = Data.define(:outcome, :key, :codes, :violations, :pair_note, :near, :contested, :resolution, :rows)
 
     # contested_ids: the attempt ids that have a contest row, when the caller already read them (the loader reads
-    # them once for all its serves); nil asks the database. resolution: the teacher's latest resolution of this try, if any
+    # them once for all its serves); nil asks the database. details: false leaves out what only a page about the try says (pair_note, rows): the fold
+    # wants the outcome alone, and then a spec of the item's short fields does (Grading::Spec.of_facts), but for a wrong text answer. resolution: the teacher's latest resolution of this try, if any
     # (a Practice::Resolutions::Resolution); the evidence comes from its verdict, the aided flag stays the try's own.
-    def grade(attempt, spec, contested_ids: nil, resolution: nil)
+    def grade(attempt, spec, contested_ids: nil, resolution: nil, details: true)
       grading = attempt.latest_grading or return nil
       codes = JSON.parse(grading.error_codes_json || "[]")
       key = Grading::Evidence.key(verdict: grading.verdict, spec: spec, error_codes: codes, method: grading[:method])
       return nil unless Practice::Outcome.try?(key)
 
-      rows = rows_count(spec, grading.normalized)
+      rows = rows_count(spec, grading.normalized) if details
       resolved = resolution && resolved_grade(attempt, spec, resolution, rows)
       return resolved if resolved
 
@@ -57,7 +58,7 @@ module Practice
       contested = contested?(attempt, contested_ids)
       outcome = contested ? :contested : Practice::Outcome.call(evidence_key: key, aided: attempt.aided, near: near)
       Grade.new(outcome: outcome, key: key, codes: codes, violations: JSON.parse(grading.form_violations_json || "[]"),
-                pair_note: key == "nearly_correct" ? Grading::PairNote.line(spec.display, grading.normalized) : nil,
+                pair_note: details && key == "nearly_correct" ? Grading::PairNote.line(spec.display, grading.normalized) : nil,
                 near: near, contested: contested, resolution: nil, rows: rows)
     end
 
@@ -90,6 +91,10 @@ module Practice
       Grade.new(outcome: Practice::Outcome.call(evidence_key: key, aided: attempt.aided), key: key, codes: codes, violations: [], pair_note: nil,
                 near: nil, contested: false, resolution: resolution, rows: rows)
     end
+
+    # Whether the outcome of an attempt needs the texts of the item and of the instance: a wrong text answer is compared with the key and the accepted
+    # forms (near_kind).
+    def compared?(attempt, component) = component == "normalized_text" && attempt.latest_grading&.verdict == "wrong"
 
     # Practice::Outcome's `near` for one answer: only a `wrong` text answer, compared with the key and the accepted
     # forms of the instance (deterministic, so old tries are re-derived the same way).

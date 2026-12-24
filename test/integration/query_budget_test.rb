@@ -57,6 +57,25 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
     assert_equal 1, queries { get_as(TEACHER, "/teacher/dashboard/state") }.size
   end
 
+  # D-430: from a cold disk a row costs a seek and a long text ten pages of the file, so a list opens neither: no page scans the rows of a table that grows
+  # with every revision, and none loads the whole row of an exercise's revision (its item.json and its generator).
+  LEDGER = %w[decisions topic_revisions course_revisions skill_graph_revisions lesson_revisions item_revisions item_instances item_validations item_reviews blind_solves
+              review_findings].join("|").freeze
+
+  test "no list scans a table of the ledger nor loads whole exercises" do
+    student = STUDENT_PAGES.values_at("Oggi", "Materie", "a subject", "a topic", "the schemas", "the settings", "the diagnosis").to_h { |path| [ path, OFFICIAL ] }
+    teacher = TEACHER_PAGES.values_at("the Cruscotto", "the course").to_h { |path| [ path, TEACHER ] }
+    found = student.merge(teacher).flat_map do |path, who|
+      get_as(who, path)
+      queries { get_as(who, path) }.uniq.filter_map do |sql|
+        plan = ApplicationRecord.connection.select_rows("EXPLAIN QUERY PLAN #{sql.gsub("?", "NULL")}").map(&:last)
+        scan = plan.grep(/\ASCAN (#{LEDGER})\b(?!.* USING (COVERING )?INDEX)/).first
+        "#{path}: #{scan || "whole rows"}: #{sql.first(200)}" if scan || sql.include?('SELECT "item_revisions".* ')
+      end
+    end
+    assert_empty found, found.join("\n")
+  end
+
   private
 
   def assert_same_budget(pages, &open)

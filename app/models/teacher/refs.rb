@@ -40,7 +40,7 @@ module Teacher
 
     # Reads the cards of many items together: item ids, or keys.
     def preload_items(ids: [], keys: [])
-      records = Item.where(id: ids).or(Item.where(key: keys)).to_a
+      records = [ *(Item.where(id: ids) if ids.any?), *(Item.where(key: keys) if keys.any?) ].uniq
       build_items(records)
       @items ||= {}
       records.each { |record| @items[record.key] = @item_cards[record.id] }

@@ -92,16 +92,16 @@ module Course
     # older approvals of the topics that are left come in one more read.
     def approved_revisions(wanted)
       candidates = wanted.keys.to_h { |topic| [ topic, Decisions.topic_approvals.fetch(topic, []).reverse.map { |payload| payload["topic_revision_id"] } ] }
-      revisions = TopicRevision.where(id: candidates.values.filter_map(&:first)).index_by(&:id)
+      revisions = TopicRevision.light.where(id: candidates.values.filter_map(&:first)).index_by(&:id)
       pick = ->(topic) { candidates.fetch(topic).lazy.filter_map { |id| revisions[id] }.find { |revision| skills_of(revision) == wanted.fetch(topic) } }
       shown = wanted.keys.to_h { |topic| [ topic, pick.call(topic) ] }.compact
       left = wanted.keys - shown.keys
-      revisions = TopicRevision.where(id: candidates.values_at(*left).flat_map { |ids| ids.drop(1) }).index_by(&:id)
+      revisions = TopicRevision.light.where(id: candidates.values_at(*left).flat_map { |ids| ids.drop(1) }).index_by(&:id)
       shown.merge(left.to_h { |topic| [ topic, pick.call(topic) ] }.compact)
     end
 
     def newest_revisions(wanted, lessons)
-      newest = TopicRevision.newest.where(lesson_id: lessons.values_at(*wanted.keys).map(&:id)).index_by(&:lesson_id)
+      newest = TopicRevision.light.where(id: TopicRevision.newest.where(lesson_id: lessons.values_at(*wanted.keys).map(&:id)).pluck(:id)).index_by(&:lesson_id)
       wanted.filter_map { |topic, skills| (revision = newest[lessons.fetch(topic).id]) && skills_of(revision) == skills ? [ topic, revision ] : nil }.to_h
     end
 
@@ -114,7 +114,7 @@ module Course
     end
 
     # The skills a topic revision practices, sorted.
-    def skills_of(topic_revision) = topic_revision.body["practice"].map { |p| p["skill"] }.sort
+    def skills_of(topic_revision) = topic_revision.skills.sort
 
     # The graph and map skills of the subject that no visible topic holds (the pages name those that
     # the diagnosis found to recover or learn). The skills of the map's extra topics are optional, never named (D-324).

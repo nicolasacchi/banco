@@ -22,7 +22,7 @@ module Course
     def older_rules?(revision) = revision.rules_version.to_s != Validation::Rules.version.to_s
 
     def comments(lesson)
-      ids = lesson.revisions.map(&:id)
+      ids = lesson.revision_ids
       Course::Decisions.lesson_send_backs(ids).flat_map do |rev_id, rows|
         rows.map { |p| { decision_id: p["decision_id"], at: p["at"], reason_code: p["reason_code"], comment_it: p["comment_it"], lesson_revision_id: rev_id } }
       end.sort_by { |c| [ c[:at], c[:decision_id] ] }

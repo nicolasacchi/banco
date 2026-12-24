@@ -59,6 +59,15 @@ module Grading
       ))
     end
 
+    # What the evidence of a stored verdict asks of the item (Grading::Evidence), from its short fields (ItemRevision::Facts) and no text:
+    # enough to say what an answer was worth, never to grade one.
+    def self.of_facts(body)
+      return new(component: "testlet", skill: body["skill"]) if body["kind"] == "testlet"
+
+      new(component: body["kind"] == "short_answer" ? "short_answer" : body["component"], skill: body["skill"], form: body["form"], form_skill: body["form_skill"],
+          accent_policy: body["accent_policy"])
+    end
+
     # A testlet instance (decision D-047): display {"sub_items":[{"id","display"}]},
     # answer {sub id => key}, errors {sub id => [{code, value}]}. Each sub item is
     # graded as a Spec of its own, with the rules of its entry in body["sub_items"].

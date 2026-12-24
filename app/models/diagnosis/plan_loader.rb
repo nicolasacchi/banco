@@ -38,15 +38,18 @@ module Diagnosis
       end
     end
 
-    # {item revision id => [the revision, its instances], or nil when it is not there or its latest validation did not pass}.
+    # {item revision id => [its body, its instances], or nil when it is not there or its latest validation did not pass}. What a plan asks of an
+    # exercise is in two indexes (ItemRevision::Facts, ItemInstance::Facts, D-430); only a testlet, whose skills are in its sub items, is read whole.
     def self.pool(ids)
       known = Reads.fetch(:pool) { {} }
       missing = ids.uniq.reject { |id| known.key?(id) }
       if missing.any?
         passed = ItemRevision.statuses(missing).select { |_, status| status == "passed" }.keys
-        revisions = ItemRevision.where(id: passed).select(:id, :item_id, :seq, :body_json).index_by(&:id)
-        stored = ItemInstance.where(item_revision_id: passed).select(:id, :item_revision_id, :display_json, :fingerprint).order(:id).group_by(&:item_revision_id)
-        missing.each { |id| known[id] = revisions[id] && [ revisions[id], stored.fetch(id, []) ] }
+        bodies = ItemRevision.facts(passed).transform_values(&:body)
+        testlets = bodies.select { |_, body| body["kind"] == "testlet" }.keys
+        bodies.merge!(ItemRevision.without_files.where(id: testlets).to_h { |revision| [ revision.id, revision.body ] }) if testlets.any?
+        stored = ItemInstance.facts_of(passed)
+        missing.each { |id| known[id] = bodies[id] && [ bodies[id], stored.fetch(id, []) ] }
       end
       known
     end
@@ -75,7 +78,7 @@ module Diagnosis
 
     # The engine's instances of one stored item revision (for `banco items list`).
     def self.instances_of_revision(revision)
-      new(nil, student: nil, seed_salt: "sim", run: nil).send(:revision_instances, revision)
+      new(nil, student: nil, seed_salt: "sim", run: nil).send(:revision_instances, revision.id, revision.body, ItemInstance.facts_of([ revision.id ]).fetch(revision.id, []))
     end
 
     def initialize(revision, student:, seed_salt:, run:, reuse: true)
@@ -159,37 +162,39 @@ module Diagnosis
     def instances(blueprint)
       ids = (blueprint["entries"].flat_map { |e| e["items"] } + Array(blueprint["descent"]).flat_map { |d| Array(d["items"]) }).uniq
       pool = PlanLoader.pool(ids.map(&:to_i))
-      ids.filter_map { |id| pool[id.to_i] }.flat_map { |revision, stored| revision_instances(revision, stored) }
+      found = ids.map(&:to_i).select { |id| pool[id] }
+      found.flat_map { |id| revision_instances(id, *pool[id]) }
     end
 
-    def revision_instances(revision, stored = revision.instances.order(:id))
-      body = revision.body
+    # The displays of the instances of a revision, read together the first time one is asked for: only the choice between two instances of an item
+    # (Overlap) and a testlet with an ordering or a matching in it (their size) ask.
+    class Displays
+      def initialize(revision_id)
+        @revision_id = revision_id
+      end
+
+      def [](id) = JSON.parse((@displays ||= ItemInstance.where(item_revision_id: @revision_id).pluck(:id, :display_json).to_h).fetch(id))
+    end
+
+    def revision_instances(revision_id, body, stored)
+      displays = Displays.new(revision_id)
+      sized = Array(body["sub_items"]).any? { |sub| %w[ordering matching].include?(sub["component"]) }
       kind = body["kind"] || "diagnosis_item"
       component = body["component"] || "number"
       # A testlet's one attempt is attributed to its first skill (D-047), so only that
       # skill is charged the serve (D-098); E-TESTLET-SKILLS keeps all sub items on it.
       skills = kind == "testlet" ? [ Array(body["sub_items"]).first&.dig("skill") ] : [ body["skill"] ]
       stored.map do |inst|
-        display = JSON.parse(inst.display_json)
-        flags = kind == "testlet" ? Rules::V1.testlet_flags(body, display) : nil
+        flags = kind == "testlet" ? Rules::V1.testlet_flags(body, sized ? displays[inst.id] : nil) : nil
         low, choice = if flags
           [ flags.values.any? { |f| f[:low_guess] }, flags.values.all? { |f| f[:choice] } ]
         else
-          [ Rules::V1.low_guess?(component, size: display_size(display, component)), component == "choice" ]
+          [ Rules::V1.low_guess?(component, size: inst.size(component)), component == "choice" ]
         end
-        Plan::Instance.new(flags: flags, id: inst.id, item: revision.id, skills: skills, component: component,
+        Plan::Instance.new(flags: flags, id: inst.id, item: revision_id, skills: skills, component: component,
                            low_guess: low,
                            choice: choice, expected_seconds: body["expected_seconds"] || 60,
-                           fingerprint: inst.fingerprint, kind: kind, texts: InstanceTexts::Lazy.new(display))
-      end
-    end
-
-    # Elements of an ordering or pairs of a matching, to decide whether it is
-    # low-guess. The display format of M4 names them elements or left.
-    def display_size(display, component)
-      case component
-      when "ordering" then Array(display["elements"]).size
-      when "matching" then Array(display["left"]).size
+                           fingerprint: inst.fingerprint, kind: kind, texts: InstanceTexts::Lazy.new { displays[inst.id] })
       end
     end
 
@@ -217,8 +222,9 @@ module Diagnosis
       return [] unless @student
 
       served = Reads.fetch(:served_fingerprints, @student.id) do
-        ItemServed.joins(diagnosis_event: :diagnosis_run).joins(:item_instance).where(diagnosis_runs: { student_id: @student.id })
-                  .pluck("diagnosis_runs.id", "item_instances.fingerprint")
+        rows = ItemServed.joins(diagnosis_event: :diagnosis_run).where(diagnosis_runs: { student_id: @student.id }).pluck("diagnosis_runs.id", :item_instance_id)
+        instances = ItemInstance.facts(rows.map(&:last))
+        rows.map { |run_id, instance_id| [ run_id, instances.fetch(instance_id).fingerprint ] }
       end
       served.filter_map { |run_id, fingerprint| fingerprint unless run_id == @run&.id }
     end

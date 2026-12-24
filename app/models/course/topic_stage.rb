@@ -50,7 +50,8 @@ module Course
 
     def build(subjects)
       entries = subjects.to_h { |subject| [ subject.id, State.latest(subject)&.body&.fetch("topics") ] }
-      latest = TopicRevision.newest.where(lesson: Lesson.where(key: entries.values.compact.flatten.map { |t| t["key"] })).includes(:lesson).index_by { |r| r.lesson.key }
+      newest = TopicRevision.newest.where(lesson: Lesson.where(key: entries.values.compact.flatten.map { |t| t["key"] })).pluck(:id)
+      latest = TopicRevision.light.where(id: newest).includes(:lesson).index_by { |r| r.lesson.key }
       approved = Decisions.latest_approvals
       # The topics with no approval need their pins for the stage; the others only when a page asks for their reasons.
       decided, undecided = latest.partition { |key, _| approved.key?(key) }.map { |pairs| Pins.new(pairs.map(&:last)) }
@@ -68,6 +69,9 @@ module Course
       def initialize(revisions)
         @revisions = revisions
       end
+
+      # The texts of the revisions, read together before the first one is asked for its pins (D-430).
+      def read_texts = TopicRevision.read_bodies(@revisions)
 
       # The ids of these that exist.
       def existing(ids) = ids.uniq.select { |id| item_ids.key?(id) }
@@ -104,6 +108,7 @@ module Course
 
     # [pins whose item has a newer passed revision, {pinned:, latest:} of the lesson]
     def stale_pins(revision, pins = Pins.new([ revision ]))
+      pins.read_texts
       exercises = revision.body["practice"].flat_map { |entry| entry["items"].map { |pin| [ entry["skill"], pin ] } }
       writing = revision.writing_pins.map { |pin| [ nil, pin ] } # D-407: a writing task is pinned like an exercise, with no skill
       stale = (exercises + writing).filter_map do |skill, pin|
