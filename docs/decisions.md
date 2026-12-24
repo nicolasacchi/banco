@@ -436,6 +436,7 @@ Entry format: `## D-NNN · date · title`, then Design ref, Design said, We do, 
 | D-431 | 2026-12-24 | `bin/check-structure` proved nothing: Rails loaded `db/structure.sql` before the migrations, so the file was compared with itself; now the migrations run on an empty file without it, and `--write` makes the file | implemented |
 | D-432 | 2026-12-24 | what the student's pages show after each step: an exercise opens on its question, the verdict of an answer is on the screen from its first line (practice, entry test, warm-up, checks of a lesson, phone and desktop, every text size), a solution stored as bare LaTeX is drawn as a formula, a finished entry test ends on its results, a lost connection is not told as a lost login | implemented |
 | D-433 | 2026-12-24 | the teacher decides a «Per me va bene così» in «Contestazioni» (question, his answer, the right one, why, the form of `resolve_attempt`), and an open contest stays counted until she settles it; the Cruscotto's list names the open contests and the comments without an answer; «Non ho capito» becomes a comment she answers; no teacher's page shows a guest or a view link what the student typed; rules `practice/7`: an exercise whose solution he has seen never opens again | implemented |
+| D-434 | 2026-12-24 | operator · the reviewer of a free page needs another model, not another family (as items and lessons since D-070) | implemented |
 | D-435 | 2026-12-24 | four defects of the figures on the student's pages and in the control pictures: the band «Prova un numero al posto di x» is dark in the dark theme, a drawing stays under its labels, in a check over a cell each target lies on its own part (44 px where there is room) and the whole part lights and can be tapped, the render check shows the poster of a free page | implemented |
 
 ## D-001 · 2026-10-02 · operator G · diagnosis grading is hybrid
@@ -5663,6 +5664,18 @@ coordinates, `AUT` with its shape): a student with devtools could read which sha
 - **Status:** implemented.
 - **Back-port:** `docs/rules/practice-7.md`, `AGENTS.md`, `docs/api.md` (grading review, `teacher home`), `docs/bot.md` (view links), `config/banco/changelog.yml` (`teacher-decides-contests`).
 - **Tests:** `test/integration/contest_decision_test.rb` (the decision, the refusals, the count after weeks and after the decision, the lesson checks, the home, «Non ho capito»), `test/integration/guest_read_only_test.rb` (every teacher's page as a guest and through a view link), `test/integration/public_api_grading_review_test.rb`, `test/integration/query_budget_test.rb`, `test/db/add_comments_of_questions_migration_test.rb`, `test/system/contest_decision_test.rb`, `test/lib/practice/{serve_state,rules,properties}_test.rb`, `test/models/practice/resolution_test.rb`.
+
+## D-434 · 2026-12-24 · operator · the reviewer of a free page needs another model, not another family
+
+- **Design ref:** D-290 (free pages, SPEC B8), D-070 (operator Q8-bis), D-316 (the true model of a session).
+- **Design said:** the reviewer of a page runs on another model family than every author of the page (`E-PROVIDER-NOT-ALLOWED`), while items and lessons have asked for another model only since D-070.
+- **We do:** the operator decided on 2026-12-24 that a Sonnet reviews the pages an Opus wrote. The rule of a page is now the one of an item and a lesson: `reviewer: { different_model_from: author }`, applied by
+  `require_session` with the page, and again by `PageRevision#counting_reviews` at every reading. The check of the family in `Api::V1::PageReviewsController` is gone; the session must still be another one, declared with the model that does the work.
+- **Why:** the only model of another family at hand had no quota left for two weeks, and one rule for the three kinds of content is easier to hold.
+- **Cost:** two models of one family may share a blind spot, and a page is code. What does not rest on the review stays as it was: the static scan, the validation in Chrome, the frame without network, storage or navigation, and the teacher's approval.
+- **Status:** implemented.
+- **Back-port:** `briefs/page-review.md` (version 3), `docs/pages.md`.
+- **Tests:** `test/integration/pages_api_test.rb`.
 
 ## D-435 · 2026-12-24 · a figure is read in every theme, stays under its labels, and shows what is tapped
 

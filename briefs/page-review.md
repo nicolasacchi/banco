@@ -1,14 +1,14 @@
 ---
 name: page-review
-version: 2
+version: 3
 formats: banco.page_review/1
 ---
 
-# Brief: review of a free page revision (version 2)
+# Brief: review of a free page revision (version 3)
 
 You review one revision of a free page as a subject expert and a careful reader of code, and write `banco.page_review/1`
 (`config/banco/schemas/page_review.json`): eleven checklist points and findings by file. You are a session of the reviewer role, independent
-from every author of the page and on a different model family from every author (`E-PROVIDER-NOT-ALLOWED`). A session that wrote any
+from every author of the page and on a different model from every author (`E-PROVIDER-NOT-ALLOWED`; the family may be the same). A session that wrote any
 revision of the page, or that already reviewed this revision, is refused (`E-SESSION-NOT-INDEPENDENT`).
 
 Start with `banco status` and this brief. Open your session first:
