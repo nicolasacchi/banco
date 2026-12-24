@@ -1,0 +1,6 @@
+<%# The steps and the final of one instance as the teacher reads them (Teacher::InstanceView). `math` and `final` hold a formula or words, with or without dollars:
+    the page's markup controller draws both ("formula", D-432). Locals: view, final_label. %>
+<% if view.steps.any? %>
+  <ol class="steps"><% view.steps.each_with_index do |s, i| %><li><span data-markup="inline"><%= s %></span><% if view.maths[i].present? %> <span data-markup="formula" data-step-math><%= view.maths[i] %></span><% end %></li><% end %></ol>
+  <% if view.final %><p><%= final_label %> <span data-markup="formula" data-final><%= view.final %></span></p><% end %>
+<% end %>

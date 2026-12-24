@@ -4,15 +4,14 @@
   <div class="q-render item" data-all-questions-target="slot" data-presentation="<%= inst.presentation.to_json %>"></div>
   <div class="q-answers sample" data-all-questions-target="answers" hidden>
     <h5><%= t("teacher.all.answers_title") %></h5>
-    <p class="key-line"><strong><%= t("teacher.all.key") %></strong> <span data-key><%= view.key %></span></p>
+    <p class="key-line"><strong><%= t("teacher.all.key") %></strong> <span data-key data-markup="formula"><%= view.key %></span></p>
     <% if view.errors.any? %>
       <p><strong><%= t("teacher.all.errors") %></strong></p>
-      <ul class="plain errors"><% view.errors.each do |e| %><li><strong><%= e[:code] %></strong>: <%= e[:value] %></li><% end %></ul>
+      <ul class="plain errors"><% view.errors.each do |e| %><li><strong><%= e[:code] %></strong>: <span data-markup="formula"><%= e[:value] %></span></li><% end %></ul>
     <% end %>
     <% if view.steps.any? %>
       <p><strong><%= t("teacher.all.solution") %></strong></p>
-      <ol class="steps"><% view.steps.each do |s| %><li data-markup="inline"><%= s %></li><% end %></ol>
-      <% if view.final %><p><%= t("teacher.all.final") %> <span data-markup="inline"><%= view.final %></span></p><% end %>
+      <%= render "teacher/items/solution", view: view, final_label: t("teacher.all.final") %>
     <% end %>
     <% if item.rubric.is_a?(Hash) %>
       <p><strong><%= t("teacher.all.rubric") %></strong>

@@ -17,6 +17,11 @@ export const DIAGNOSIS_PREFIX = "banco.outbox."
 export const PRACTICE_PREFIX = "banco.poutbox."
 // The writing box (D-407) has one outbox per task: banco.woutbox.<item revision id>. (the trailing dot keeps 12 apart from 123), the id field is client_writing_id.
 export const WRITING_PREFIX = "banco.woutbox."
+
+// Why an answer could not be delivered (`reason` of a blocked flush): true when the server or the network did not answer, which passes by itself, so the page tries
+// again; false when the reply came from somewhere else (a redirect, a 401, a login page), which needs a new login (D-432).
+export const connectionLost = (reason) => reason === "network" || /^status (408|429|5\d\d)$/.test(reason || "")
+
 const DEFAULT_FIELDS = ["served_event_id", "client_attempt_id", "raw", "source"]
 
 export class Outbox {

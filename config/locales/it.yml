@@ -115,6 +115,7 @@ it:
     loading: "Carico la domanda."
     saving: "Salvo la risposta."
     blocked: "La tua risposta è salvata su questo computer. Accedi di nuovo e continua."
+    offline_next: "Non riesco a caricare la domanda ora. Riprovo da solo. Le risposte che hai inviato sono salvate."
     sign_in_again: "Accedi di nuovo"
     unreadable: "Non riesco a leggere la risposta: controlla come l'hai scritta."
     gone: "Questa domanda non è più aperta."
@@ -295,6 +296,7 @@ it:
     editor_tip: "Scrivi con la tastiera. Premi la freccia destra per uscire da una frazione o da un esponente."
     pause_task: "Premi Pausa. Poi premi Riprendi."
     paused: "Sei in pausa."
+    offline: "Non riesco a collegarmi ora. Aspetta un momento, poi premi di nuovo il pulsante."
     fallback_note: "Per le espressioni useremo un campo di testo, con l'anteprima di come si legge."
   accents:
     label: "Lettere con l'accento"

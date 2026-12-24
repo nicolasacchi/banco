@@ -207,7 +207,6 @@ it:
         never: "mai aperta"
       questions: "Domande «Non ho capito»"
       no_questions: "Nessuna domanda."
-      text_teacher_only: "testo visibile solo all'insegnante"
       skill_title: "Risposte: %{skill}"
       skill_back: "Torna agli esercizi di %{subject}"
       trail_empty: "Nessuna risposta ancora."
@@ -216,6 +215,13 @@ it:
       aided: "con aiuto"
       unaided: "senza aiuto"
       solution_shown: "soluzione mostrata (%{reason})"
+      solution_reason:
+        after_correct: "dopo la risposta giusta"
+        after_last_try: "dopo l'ultimo tentativo"
+        after_undetermined: "dopo una risposta da decidere"
+        after_wrong: "dopo gli errori"
+        after_contest: "dopo «Per me va bene così»"
+        requested: "chiesta da lui"
       to_correct: "Da correggere: il programma non ha potuto decidere."
       reason:
         next: "Esercizio nuovo"

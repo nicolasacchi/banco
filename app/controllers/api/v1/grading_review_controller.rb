@@ -2,7 +2,7 @@ module Api
   module V1
     # «Contestazioni» over the API (D-368): where the grader may be wrong, before the student says so (Teacher::GradingReview). The exercises with their
     # tries, not-right rate and manual-correction rate (flagged «da controllare»), and the not-right tries with their signals. Read-only and derived: nothing is
-    # written, no decision, no table.
+    # written, no decision, no table. `open_contests` (D-433): what he sent with «Per me va bene così» and nobody has settled yet, whatever `since` says.
     #
     # For the tokens that read (bot_read, teacher), as the pending answers are; what the student typed is the student's own words, which only the teacher
     # token sees (D-346): a bot_read token gets the same rows without `answer`.
@@ -27,8 +27,9 @@ module Api
 
         words = @token.role == "teacher"
         review = Teacher::GradingReview.new(student: student, since: since, subject: subject)
+        contests = Teacher::Contests.new(student: student, subject: subject).api_rows(answers: words)
         render json: { notice: words ? NOTICE : NOTICE_NO_WORDS, includes_answers: words }.merge(review.to_h(answers: words))
-                 .merge(next: next_step(review))
+                 .merge(open_contests: contests, next: next_step(review, contests))
       end
 
       private
@@ -51,7 +52,10 @@ module Api
         :bad
       end
 
-      def next_step(review)
+      def next_step(review, contests)
+        waiting = contests.find { |c| c[:kind] == "practice" }
+        return "banco attempts show #{waiting[:ref]} (an open contest; the decision is the teacher's: resolve_attempt)" if waiting
+
         flagged = review.items.find { |i| i[:flagged] }
         flagged ? "banco attempts --item #{flagged[:item]} (a teacher token reads the tries; the decision is the teacher's)" : "nothing is flagged"
       end

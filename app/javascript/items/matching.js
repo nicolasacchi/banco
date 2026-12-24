@@ -46,7 +46,7 @@ export function render(part, ctx) {
     raw,
     isEmpty,
     focus: () => rows[0]?.select.focus(),
-    // Marks every row without an answer; the first one is scrolled into view and focused (pass false to mark only). Returns how many rows are marked.
+    // Marks every row without an answer; the first one is focused (pass false to mark only). Returns how many rows are marked.
     showMissing: (focusFirst = true) => {
       const missing = rows.filter(({ select }) => select.value === "")
       for (const { select, row } of missing) {
@@ -54,10 +54,7 @@ export function render(part, ctx) {
         row.dataset.missing = ctx.t.missing
         select.setAttribute("aria-invalid", "true")
       }
-      if (focusFirst && missing.length > 0) {
-        missing[0].row.scrollIntoView?.({ block: "center" })
-        missing[0].select.focus()
-      }
+      if (focusFirst) missing[0]?.select.focus()
       return missing.length
     },
     // A matching with some rows set is a draft: the raw answer, "" for a row not set.

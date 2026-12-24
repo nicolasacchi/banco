@@ -8,7 +8,7 @@ module PracticeEngineHelper
              revision: 1, codes: [], reseen: false, at: nil, seconds: 30, contested: false)
     @engine_serial = (@engine_serial || 0) + 1
     at ||= T0 + day * 86_400 + hours * 3600
-    Practice::Try.new(skill: skill, at: at, day: at.in_time_zone(Practice::Rules::V6::ZONE).to_date, serve_id: serve || @engine_serial,
+    Practice::Try.new(skill: skill, at: at, day: at.in_time_zone(Practice::Rules::V7::ZONE).to_date, serve_id: serve || @engine_serial,
                       fingerprint: fp || "fp#{@engine_serial}", item_id: item_id, item_revision_id: revision, low_guess: low,
                       try_number: try_number, aided: aided || reseen, reseen: reseen, evidence: Practice::Outcome.evidence(outcome),
                       outcome: outcome, error_codes: codes, seconds: seconds, contested: contested || outcome == :contested)
@@ -31,7 +31,6 @@ module PracticeEngineHelper
 
   # A serve for the state machine tests.
   StubServe = Struct.new(:at, :reason)
-  StubTry = Struct.new(:try_number, :outcome, :contested)
 
   def stub_serve(at: T0, reason: "next") = StubServe.new(at, reason)
 
@@ -39,8 +38,9 @@ module PracticeEngineHelper
     Practice::ServeEvent.new(kind: kind, n: n, reason: reason, auto: auto, at: T0)
   end
 
-  def serve_status(outcomes = [], events: [], hints_total: 3, now: T0 + 60, reason: "next", superseded: false, replaced: false)
-    tries = outcomes.each_with_index.map { |o, i| StubTry.new(i + 1, o, o == :contested) }
+  # sent: the number of a try he sent to the teacher and she has settled since (its outcome is her verdict's).
+  def serve_status(outcomes = [], events: [], hints_total: 3, now: T0 + 60, reason: "next", superseded: false, replaced: false, sent: nil)
+    tries = outcomes.each_with_index.map { |o, i| Practice::ServeTry.new(i + 1, o, o == :contested, i + 1 == sent || o == :contested) }
     Practice::ServeState.call(serve: stub_serve(reason: reason), tries: tries, events: events, hints_total: hints_total, now: now, superseded: superseded,
                               replaced: replaced)
   end
@@ -56,10 +56,11 @@ module PracticeEngineHelper
       @events = []
       @hints_total = hints_total
       @now = now
+      @sent = nil
       @steps = []
     end
 
-    def status = serve_status(@outcomes, events: @events, hints_total: @hints_total, now: @now)
+    def status = serve_status(@outcomes, events: @events, hints_total: @hints_total, now: @now, sent: @sent)
 
     # The same serve when the topic's new revision withdrew it (D-377).
     def replaced_status = serve_status(@outcomes, events: @events, hints_total: @hints_total, now: @now, replaced: true)
@@ -89,9 +90,17 @@ module PracticeEngineHelper
       step = Practice::ServeState.step(status, :contest)
       return step unless step.result == :accept
 
+      @before_contest = @outcomes[-1]
       @outcomes[-1] = :contested
       @events << serve_event("solution_shown", reason: step.solution_reason) if step.solution_reason
       step
+    end
+
+    # The teacher settles the contested try: the grader's own outcome back (D-433), or another one.
+    def settle(outcome = @before_contest)
+      @outcomes[-1] = outcome
+      @sent = @outcomes.size
+      self
     end
 
     def solution

@@ -1,11 +1,8 @@
 module Comments
-  # The teacher's inbox (D-304): comments and the student's older "Ho una domanda" rows (student_questions, read-only
-  # here) in one list, newest first (a comment by the student's latest message, D-342), with filters. A guest gets the
-  # counts only (`counts`), never a row.
+  # The teacher's inbox (D-304): the comments, a «Non ho capito» among them (D-433), newest first (by the student's latest message, D-342), with
+  # filters. A guest gets the counts only (`counts`), never a row.
   class Inbox
-    Row = Struct.new(:type, :record, :at, :state, keyword_init: true)
-
-    FILTERS = %i[state reason kind subject who type].freeze
+    FILTERS = %i[state reason kind subject who].freeze
 
     attr_reader :filters
 
@@ -26,28 +23,13 @@ module Comments
       end
     end
 
-    # The older questions, only in the unfiltered list or when asked for ("type=question"); a filter on a comment's
-    # own fields (state, reason, place kind) leaves them out.
-    def questions
-      return [] if filters[:type] == "comment"
-      return [] if filters.slice(:state, :reason, :kind, :who).values.any?(&:present?)
+    def rows = comments.sort_by { |c| -c.last_student_message_at.to_f }
 
-      scope = StudentQuestion.includes(:student).order(id: :desc)
-      scope = scope.where(topic_revision_id: TopicRevision.joins(lesson: :subject).where(subjects: { key: filters[:subject] })) if filters[:subject]
-      scope.limit(200).to_a
-    end
-
-    def rows
-      list = filters[:type] == "question" ? [] : comments.map { |c| Row.new(type: :comment, record: c, at: c.last_student_message_at, state: c.state) }
-      list += questions.map { |q| Row.new(type: :question, record: q, at: q.created_at, state: nil) }
-      list.sort_by { |r| -r.at.to_f }
-    end
-
-    # Counts by state, for the page head and for a guest: { "sent" => n, ..., "questions" => n, "late" => n } (late: waiting
+    # Counts by state, for the page head and for a guest: { "sent" => n, ..., "late" => n } (late: waiting
     # for the teacher longer than the promised answer time, D-349; they are also counted in their state).
     def self.counts
       comments = Comment.includes(:events).to_a
-      Comment::STATES.to_h { |s| [ s, comments.count { |c| c.state == s } ] }.merge("questions" => StudentQuestion.count, "late" => comments.count(&:late?))
+      Comment::STATES.to_h { |s| [ s, comments.count { |c| c.state == s } ] }.merge("late" => comments.count(&:late?))
     end
   end
 end

@@ -71,6 +71,7 @@ class Node {
 
 let focused = null
 let scrolled = null
+globalThis.window = { scrollX: 0, scrollY: 0 } // the focus of a template puts the page back where it was (D-432)
 globalThis.document = {
   createElement: (tag) => new Node(tag),
   createTextNode: (text) => ({ nodeType: 3, textContent: String(text) }),
@@ -280,7 +281,7 @@ test("matching: showMissing marks the empty rows, focuses the first, and a mark 
   assert.deepEqual(rows.map((r) => r.classList.contains("missing")), [true, false, true])
   assert.deepEqual(selects.map((s) => s.getAttribute("aria-invalid")), ["true", null, "true"])
   assert.equal(focused, selects[0])
-  assert.equal(scrolled, rows[0])
+  assert.equal(scrolled, null, "the page brings the message and the row together (items/view.js)")
   pick(answer, 0, "r2")
   assert.deepEqual(rows.map((r) => r.classList.contains("missing")), [false, false, true])
   assert.equal(selects[0].getAttribute("aria-invalid"), null)
@@ -393,4 +394,15 @@ test("testlet: showMissing marks the parts with no answer, the empty rows of a m
   // Typing in the part clears its mark.
   sections[0].byTag("input")[0].type("1")
   assert.equal(sections[0].classList.contains("missing"), false)
+})
+
+test("testlet: an answer sent and refused is put back from its raw text, «Non lo so» included", async () => {
+  const sent = await renderPart(testlet, ctx)
+  const ids = testlet.sub_items.map((sub) => sub.id)
+  sent.restore(JSON.stringify(Object.fromEntries(ids.map((id, i) => [id, { d: "", g: i === 1 }]))))
+  const raw = sent.raw()
+  const back = await renderPart(testlet, ctx)
+  back.restoreRaw(raw)
+  assert.equal(back.raw(), raw)
+  assert.equal(JSON.parse(back.draft())[ids[1]].g, true)
 })

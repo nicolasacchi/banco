@@ -195,10 +195,11 @@ class PracticeController < ApplicationController
     rating && { stars: rating.stars, text_it: rating.text_it }
   end
 
-  # What the student typed in this serve and has not answered yet; nil when there is nothing (or a try came after it).
+  # What the student typed in this serve and has not answered yet; nil when there is nothing (or a try came after it). `age_ms`: how long ago it was saved, so that the
+  # page can tell it from an answer of its own (D-432) with no trust in the clock of his device.
   def draft_block(serve)
     row = PracticeDraft.current_for(serve)
-    row && row.raw != "" ? { raw: row.raw, source: row.source } : nil
+    row && row.raw != "" ? { raw: row.raw, source: row.source, age_ms: ((Time.current - row.created_at) * 1000).round } : nil
   end
 
   # The place of the serve's exercise in its skill: the item key and its 1-based position in the pin order of the topic the student sees (n is

@@ -136,7 +136,7 @@ class TeacherRatingsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#read-only-notice"
     assert_equal 4, row_ids.size
-    assert_includes response.body, "Mi piace molto."
+    assert_not_includes response.body, "Mi piace molto.", "his words are the teacher's (D-433)"
     page(headers: OFFICIAL)
     assert_response :forbidden
     assert_not_includes response.body, "Mi piace molto."
@@ -156,7 +156,7 @@ class TeacherRatingsTest < ActionDispatch::IntegrationTest
     on(:view, "/teacher/ratings?kind=item", remote_addr: EDGE)
     assert_response :success
     assert_equal [ @test_row.id, @new.id, @old.id ], row_ids
-    assert_includes response.body, "Mi piace molto."
+    assert_not_includes response.body, "Mi piace molto."
     assert_no_difference [ "Rating.count", "Decision.count" ] do
       on(:view, "/teacher/ratings", method: :post, remote_addr: EDGE)
       assert_response :forbidden

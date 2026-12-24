@@ -46,8 +46,8 @@ module Teacher
       records.each { |record| @items[record.key] = @item_cards[record.id] }
     end
 
-    # The Italian name of a skill key, the key itself when the graph does not know it.
-    def skill_label(key) = skill_row(key)&.dig("label_it") || key
+    # The Italian name of a skill key: the graph's, else the course map's (a skill the course adds); the key itself when neither knows it.
+    def skill_label(key) = skill_row(key)&.dig("label_it") || course_labels(key)[key] || key
 
     def self.component_name(component) = I18n.t("teacher.refs.component.#{component}", default: component.to_s)
 
@@ -75,6 +75,12 @@ module Teacher
     def skill_row(key)
       subject = subject_of(key) or return nil
       Array(graph(subject)&.dig("skills")).find { |s| s["key"] == key }
+    end
+
+    # {skill key => its name} of the course map of the key's subject.
+    def course_labels(key)
+      subject = subject_of(key) or return {}
+      (@course_labels ||= {})[subject.id] ||= Array(Course::State.latest(subject)&.body&.dig("skills")).to_h { |s| [ s["key"], s["label_it"] ] }
     end
 
     def names(subject, keys)

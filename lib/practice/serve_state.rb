@@ -9,7 +9,7 @@ module Practice
   # event does to it (table rows 1-18), so the recorder only writes what the step names. A contest («Per me va bene così»,
   # practice/3, D-389) is the student sending the latest try, whatever is not right in it, to the teacher: the try is contested, the serve closes.
   module ServeState
-    V6 = Rules::V6
+    V7 = Rules::V7
 
     Status = Data.define(:state, :closed_by, :w, :near_misses, :hints_shown, :solution_sent, :next_try_number, :actions)
 
@@ -29,11 +29,13 @@ module Practice
     def call(serve:, tries:, events:, hints_total:, now:, superseded: false, replaced: false)
       w, near, closed_by, tries = scan(tries.sort_by(&:try_number))
       solutions = events.select { |e| e.kind.to_s == "solution_shown" }
-      closed_by ||= :solution if solutions.any? { |e| e.reason.to_s == "requested" }
+      # practice/7 (D-433): he has seen the solution, so the exercise is over whatever the tries say: he asked for it, or the teacher's verdict on a try has
+      # taken back what closed the serve when the solution was sent (a contest, a last try).
+      closed_by ||= :solution if solutions.any?
       hints = events.select { |e| e.kind.to_s == "hint_shown" }.map(&:n).uniq.size
       state = if closed_by then :closed
       elsif replaced then :replaced
-      elsif superseded || now - serve_time(serve) > V6::OPEN_SERVE_HOURS * 3600 then :abandoned
+      elsif superseded || now - serve_time(serve) > V7::OPEN_SERVE_HOURS * 3600 then :abandoned
       else :open
       end
       Status.new(state: state, closed_by: closed_by, w: w, near_misses: near, hints_shown: [ hints, hints_total.to_i ].min,
@@ -60,10 +62,10 @@ module Practice
           closed_by = :wrong
         when :unrecognised, :form
           w += 1
-          closed_by = :wrong if w >= V6::MAX_WRONG_TRIES
+          closed_by = :wrong if w >= V7::MAX_WRONG_TRIES
         when :near_miss
           near += 1
-          closed_by = :near_miss if near > V6::MAX_NEAR_MISS_RETRIES
+          closed_by = :near_miss if near > V7::MAX_NEAR_MISS_RETRIES
         when :undetermined then closed_by = :undetermined
         else raise ArgumentError, "unknown outcome #{t.outcome.inspect}"
         end
@@ -83,15 +85,16 @@ module Practice
       return [] if %i[abandoned replaced].include?(state)
 
       base = state == :open ? open_actions(last) : closed_actions(closed_by, last, solutions)
-      contest_allowed?(state, closed_by, last) ? base + %i[contest] : base
+      contest_allowed?(state, closed_by, last, solutions) ? base + %i[contest] : base
     end
 
     # Row 16 (D-389, D-395): a contest is allowed on the latest try when it is not right (CONTESTABLE: typical error, unrecognised, form,
     # near miss) and not contested yet, on an open serve or on one closed `wrong`, `near_miss` or `solution` (the solution he asked for on
-    # an open serve does not take the try back); never without a try, on a right try, twice, or on a serve closed any other way (right,
-    # undetermined, contested).
-    def contest_allowed?(state, closed_by, last)
-      return false unless last && !contested?(last) && CONTESTABLE.include?(last.outcome.to_sym)
+    # an open serve does not take the try back); never without a try, on a right try, twice (a try he sent stays sent once the teacher has
+    # settled it, and so does a serve that got its solution from a contest, D-433), or on a serve closed any other way (right, undetermined, contested).
+    def contest_allowed?(state, closed_by, last, solutions)
+      return false unless last && !contested?(last) && !last.sent && CONTESTABLE.include?(last.outcome.to_sym)
+      return false if solutions.any? { |e| e.reason.to_s == "after_contest" }
 
       state == :open || (state == :closed && %i[wrong near_miss solution].include?(closed_by))
     end
@@ -151,7 +154,7 @@ module Practice
 
     # Rows 3, 4, 6.
     def wrong_step(status, outcome, hints_total)
-      return result(:accept, closes_as: :wrong, solution_reason: "after_last_try") if status.w >= V6::MAX_WRONG_TRIES - 1
+      return result(:accept, closes_as: :wrong, solution_reason: "after_last_try") if status.w >= V7::MAX_WRONG_TRIES - 1
 
       auto = outcome == :unrecognised && status.hints_shown < hints_total
       result(:accept, auto_hint: auto, hint_n: auto ? status.hints_shown + 1 : nil)

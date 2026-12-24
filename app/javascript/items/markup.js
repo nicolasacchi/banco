@@ -4,6 +4,7 @@
 import katex from "katex"
 import { parse } from "items/markup_parser"
 import { glueFormulas } from "items/formula_punct"
+import { formulaNodes } from "items/formula_text"
 import { decimalCommas } from "items/decimal_comma"
 
 const OPTIONS = { trust: false, strict: "ignore", output: "htmlAndMathml" }
@@ -140,14 +141,35 @@ export function renderInline(text, target) {
   return target
 }
 
+// The fields of a solution that hold a formula or words, a step's `math` and the `final` (D-432): bare LaTeX is drawn as the formula it is, everything else as
+// renderInline draws it. A piece KaTeX does not know (a program's text that looks like a command) stays as it is written.
+export function renderFormula(text, target) {
+  const nodes = formulaNodes(text)
+  if (!nodes) return renderInline(text, target)
+  inlineNodes(nodes.map((node) => (node.bare && !drawable(node.v) ? { t: "text", v: node.bare } : node)), target)
+  return target
+}
+
+function drawable(tex) {
+  try {
+    katex.renderToString(decimalCommas(tex), { ...OPTIONS, throwOnError: true })
+    return true
+  } catch (error) {
+    return undefinedChem(error)
+  }
+}
+
 // Agent text that the server put in the page as plain text, marked `data-markup`, drawn again under +root+ with the reader of the items: `data-markup="block"` is
-// the item page's own (renderMarkup: paragraphs and numbered lists, as the stem of an item is drawn), any other value is the inline one (renderInline).
+// the item page's own (renderMarkup: paragraphs and numbered lists, as the stem of an item is drawn), "formula" the reader of a solution's formula fields
+// (renderFormula), any other value the inline one (renderInline).
 // The text is read with textContent and rebuilt as DOM nodes.
 export function drawMarked(root) {
   for (const node of root.querySelectorAll("[data-markup]")) {
     const text = node.textContent
     node.textContent = ""
-    if (node.getAttribute("data-markup") === "block") node.appendChild(renderMarkup(text))
+    const kind = node.getAttribute("data-markup")
+    if (kind === "block") node.appendChild(renderMarkup(text))
+    else if (kind === "formula") renderFormula(text, node)
     else renderInline(text, node)
   }
 }

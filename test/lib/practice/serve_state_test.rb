@@ -183,7 +183,7 @@ class PracticeServeStateTest < ActiveSupport::TestCase
   end
 
   test "row 15: an open serve older than 14 days (336 hours) is abandoned and refuses everything" do
-    window = Practice::Rules::V6::OPEN_SERVE_HOURS * 3600
+    window = Practice::Rules::V7::OPEN_SERVE_HOURS * 3600
     assert_equal 14 * 24 * 3600, window
     old = serve_status([], now: T0 + window + 1)
     assert_equal [ :abandoned, nil, [] ], [ old.state, old.closed_by, old.actions ]
@@ -256,7 +256,7 @@ class PracticeServeStateTest < ActiveSupport::TestCase
     longest = 0
     walk = lambda do |p, depth|
       longest = [ longest, p.outcomes.size ].max
-      assert_operator p.outcomes.size, :<=, Practice::Rules::V6::MAX_TRIES
+      assert_operator p.outcomes.size, :<=, Practice::Rules::V7::MAX_TRIES
       next if p.status.state != :open
 
       outcomes.each do |o|
@@ -419,6 +419,25 @@ class PracticeServeStateTest < ActiveSupport::TestCase
     st = Practice::ServeState.call(serve: stub_serve, tries: tries, events: [ serve_event("solution_shown", reason: "after_contest") ], hints_total: 3, now: T0 + 60)
     assert_equal [ :closed, :contested, 1, %i[next back] ], [ st.state, st.closed_by, st.w, st.actions ]
     assert_equal false, Practice::ServeTry.new(1, :correct).contested
+  end
+
+  test "row 19 (D-433): a contest the teacher settles as the grader had it leaves the exercise over, with the counts it had, and is never sent again" do
+    { [ :unrecognised ] => [ :solution, 1, 0, %i[after_solution back] ], [ :form ] => [ :solution, 1, 0, %i[after_solution back] ],
+      [ :near_miss ] => [ :solution, 0, 1, %i[after_solution back] ], [ :typical_error ] => [ :wrong, 1, 0, %i[after_solution back] ],
+      [ :unrecognised, :unrecognised ] => [ :wrong, 2, 0, %i[after_solution back] ],
+      [ :near_miss, :near_miss ] => [ :near_miss, 0, 2, %i[after_solution next back] ] }.each do |outcomes, (closed_by, w, near, actions)|
+      p = play(*outcomes)
+      p.contest
+      st = p.settle.status
+      assert_equal outcomes, p.outcomes
+      assert_equal [ :closed, closed_by, w, near, nil, actions ], [ st.state, st.closed_by, st.w, st.near_misses, st.next_try_number, st.actions ], outcomes.inspect
+      assert_equal :closed, p.contest.result, outcomes.inspect
+      assert_equal :closed, p.answer(:correct).result, outcomes.inspect
+      assert_equal 1, p.events.count { |e| e.kind == "solution_shown" }
+    end
+    right = play(:unrecognised)
+    right.contest
+    assert_equal [ :closed, :correct, %i[next back] ], right.settle(:correct).status.then { |st| [ st.state, st.closed_by, st.actions ] }
   end
 
   test "contested is never the outcome of an answer" do

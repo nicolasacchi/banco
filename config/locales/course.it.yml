@@ -276,7 +276,7 @@ it:
   question:
     button: "Non ho capito"
     label: "Che cosa non ti è chiaro? (facoltativo, una riga)"
-    sent: "Fatto: il docente lo vedrà."
+    sent: "Fatto: il docente ti risponde in «I miei commenti»."
     send: "Invia"
     close: "Chiudi"
     error: "Non sono riuscito a inviarlo. Riprova."

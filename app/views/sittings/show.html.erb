@@ -47,7 +47,7 @@
 
   <section data-sitting-target="stage" hidden>
     <header class="bar sitting-head">
-      <h1 data-sitting-target="heading"></h1>
+      <h1 data-sitting-target="heading" tabindex="-1"></h1>
     </header>
     <div class="card sitting-card" data-sitting-target="work">
       <div data-sitting-target="itemBox" class="item" data-comment-anchor="question"></div>
@@ -59,18 +59,19 @@
         <h2 id="formula-sheet-title"><%= t("sitting.sheet.title") %></h2>
         <div data-sitting-target="sheetBody"></div>
       </section>
-      <%# The button «Traduzione» of a bilingual item is put first in this bar by sitting_controller.js (D-402). %>
+      <%# The button «Traduzione» of a bilingual item is put first in this bar by sitting_controller.js (D-402). The message sits in the bar, over the buttons, so it is on the
+          screen whatever is open above it (D-432). %>
       <div class="actions button-row sticky-actions" data-sitting-target="actions">
+        <p role="status" aria-live="polite" class="status" data-sitting-target="status"></p>
         <button type="button" class="button" data-sitting-target="sendButton" data-action="sitting#send"><%= t("sitting.send") %></button>
         <button type="button" class="button secondary" data-sitting-target="unknownButton" data-action="sitting#dontKnow"><%= t("sitting.dont_know") %></button>
         <button type="button" class="button secondary" id="sheet-button" data-sitting-target="sheetButton" data-action="sitting#toggleSheet"
                 aria-expanded="false" aria-controls="formula-sheet" hidden><%= t("sitting.sheet.button") %></button>
       </div>
     </div>
-    <p role="status" aria-live="polite" class="status" data-sitting-target="status"></p>
-    <div data-sitting-target="blocked" class="notice error" hidden>
-      <p><%= t("sitting.blocked") %></p>
-      <div class="button-row"><button type="button" class="button" data-action="sitting#signIn"><%= t("sitting.sign_in_again") %></button></div>
+    <div data-sitting-target="blocked" class="notice error" role="alert" hidden>
+      <p data-sitting-target="blockedText"></p>
+      <div class="button-row" data-sitting-target="signIn"><button type="button" class="button" data-action="sitting#signIn"><%= t("sitting.sign_in_again") %></button></div>
     </div>
   </section>
 

@@ -410,7 +410,8 @@ class FreeWritingTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "article.writing-entry", 1
     assert_select "article.writing-entry form", 0
-    assert_select "[data-student-text]", TEXT
+    assert_select "[data-hidden-text]", "testo visibile solo all'insegnante" # D-433
+    assert_not_includes response.body, TEXT
 
     trial_text = "Il mio testo di prova."
     on(:web, writings_path, method: :post, headers: TRIAL.merge(JSON_HEADERS, "X-CSRF-Token" => token_for(TRIAL)),

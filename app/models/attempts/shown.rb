@@ -9,7 +9,7 @@ module Attempts
     attr_reader :body, :component, :stored, :answer, :shown_order, :id_map
 
     def initialize(serve)
-      instance = serve.item_instance
+      @instance = instance = serve.item_instance
       @body = JSON.parse(instance.item_revision.body_json)
       @component = @body["component"].to_s
       @stored = JSON.parse(instance.display_json)
@@ -32,6 +32,30 @@ module Attempts
       raw.to_s
     end
 
+    # The key in the same words as his answer; nil when it has none.
+    def key_words = value_words(answer)
+
+    # The other accepted forms of this instance, in words.
+    def accepted_words = accepted.map { |given| value_words(given) }.uniq - [ key_words ]
+
+    # A matching row by row, in the order he saw: [the row's text, what he gave it, the right one]; nil for any other component or an answer that does not read.
+    def rows(raw)
+      return nil unless component == "matching"
+
+      given = JSON.parse(raw).to_h { |left, right| [ unmap(left), unmap(right) ] }
+      left = Array(stored["left"]).map { |e| e["id"] }
+      (shown_order["left"].presence || left).map { |id| [ texts[id], texts[given[id]], texts[answer.to_h[id]] ] }
+    rescue JSON::ParserError, NoMethodError, TypeError
+      nil
+    end
+
+    # What the page drew: Items::Part on the shown display, with the members the browser got (a bilingual item in both layers, D-402; the passage's Italian
+    # too: this is read after the answer).
+    def item
+      revision = @instance.item_revision
+      Items::Part.new(subject: revision.item.subject, revision: revision, after_answer: true).call(body, component, display, answer: answer, accept: accepted)
+    end
+
     # The row an anchor segment (`row:N`, `option:N`: the Nth of the shown column, 1-based) points at, resolved through the shown order:
     # the shown id, the stored id and the text, and what the try did with it. nil when the anchor names no row or option;
     # resolved: false when it does and this item has no such row.
@@ -52,6 +76,14 @@ module Attempts
     end
 
     private
+
+    def accepted = @accepted ||= Items::Part.accepted(body, @instance.accept_json.present? ? JSON.parse(@instance.accept_json) : [])
+
+    # A stored value (the key, an accepted form) in words: the stored ids are the texts' own.
+    def value_words(value)
+      value = value["latex"] if component == "expression" && value.is_a?(Hash)
+      Diagnosis::AnswerText.words(component, value.is_a?(Hash) || value.is_a?(Array) ? JSON.generate(value) : value.to_s, ->(id) { texts[id.to_s] || id.to_s })
+    end
 
     def hash_of(json)
       parsed = json.present? ? JSON.parse(json) : {}

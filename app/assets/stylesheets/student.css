@@ -246,6 +246,13 @@ li.skill .skill-side .button { margin: 0; align-self: center; }
 #hints ol { margin: var(--space-1) 0 0; padding-left: 1.25rem; }
 .practice .solution { background: transparent; border: 0; border-top: var(--border-soft); border-radius: 0; margin-top: var(--space-4); padding: var(--space-3) 0 0; }
 .practice .solution h2 { font-size: var(--text-l); margin: 0 0 var(--space-2); }
+/* A step with a tall formula (a fraction) does not touch the next one. */
+:is(.practice .solution, article.solution) ol > li + li { margin-top: var(--space-3); }
+.practice .solution h2:focus, .sitting-head h1:focus { outline: none; } /* focused by the script only: the place to read from, not a control */
+/* Once the exercise is over the hints he took go back over the verdict, so that the verdict and the solution are one after the other (D-432). */
+.exercise-card.is-over #hints { order: 1; }
+/* `order` is a property that transitions, and with reduced motion every property has a transition of 0.01 ms (application.css): the hints would move some frames after the script has placed the page. */
+.exercise-card #hints { transition-property: none; }
 #next-actions { margin-top: var(--space-4); }
 #serve-reason.notice { margin-top: 0; }
 
@@ -315,7 +322,9 @@ details.help.disclosure { border: var(--border-soft); padding: 0; margin: var(--
 details.help.disclosure > div { padding-bottom: var(--space-1); }
 .sitting-card .sheet { border: var(--border-soft); border-radius: var(--radius-m); }
 .sitting-card .actions { margin: var(--space-4) 0 0; }
-.sitting-card .status { margin: var(--space-2) 0 0; }
+/* The message of a sitting and of the warm-up is the first line of the bar with the buttons (D-432): on the screen whenever they are, no line when there is none. */
+.sitting-card .actions > .status { order: -1; flex: 1 1 100%; margin: 0; min-height: 0; color: var(--text); font-weight: 700; }
+.sitting-card .actions > .status:empty { margin-bottom: calc(-1 * var(--space-2)); }
 .start-row { margin-top: var(--space-4); }
 ul.check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 ul.check-list > li { display: flex; align-items: flex-start; gap: var(--space-3); }
@@ -345,6 +354,10 @@ article.solution.card { margin-top: var(--space-4); }
   .exercise-card .sticky-actions { gap: var(--space-1) var(--space-2); }
   /* The bar covers the bottom of the screen: the box that takes the focus is scrolled above it, not under it. */
   html:has(.exercise-card .sticky-actions), html:has(.sitting-card .sticky-actions) { scroll-padding-bottom: 15rem; }
+  /* At «Molto grande» the bar and the top bar took two thirds of a phone, and the verdict had a few words left (D-432): there the buttons stay where they are in the card, one under the other. */
+  html[data-size="larger"] :is(.exercise-card, .sitting-card) .sticky-actions { position: static; }
+  html[data-size="larger"] .exercise-card .sticky-actions .button.text { flex-basis: 100%; }
+  html[data-size="larger"]:has(.sticky-actions) { scroll-padding-bottom: 0; }
 }
 /* «Traduzione» (D-402) sits next to «Controlla» in the action bar of a bilingual exercise, on one row: «Controlla» takes the rest of the row, never a row more. */
 .exercise-card .sticky-actions .tr-toggle, .sitting-card .sticky-actions .tr-toggle { min-height: var(--tap); flex: 0 0 auto; }

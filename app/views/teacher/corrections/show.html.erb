@@ -11,21 +11,21 @@
   <% corrections.short_answers.each do |entry| %>
     <article class="card correction short" data-attempt="<%= entry.attempt.id %>" data-status="<%= entry.status %>">
       <h3><%= entry.subject.name_it %> · <%= ref_for(entry.item_key) %></h3>
-      <p class="prompt"><%= entry.prompt %></p>
+      <p class="prompt" data-markup="inline"><%= entry.prompt %></p>
       <h4><%= t("teacher.corrections.student_text") %></h4>
-      <p class="student-text answer-quote" data-student-text><% entry.segments.each do |text, marked| %><% if marked %><mark><%= text %></mark><% else %><%= text %><% end %><% end %></p>
+      <%= his_words(as: :p, class: "student-text answer-quote", data: { student_text: true }) do %><% entry.segments.each do |text, marked| %><% if marked %><mark><%= text %></mark><% else %><%= text %><% end %><% end %><% end %>
       <h4><%= t("teacher.corrections.rubric") %></h4>
       <ul class="plain rubric">
         <% entry.rubric["points"].each do |point| %>
           <% given = entry.points.find { |p| p["point_id"] == point["id"] } %>
           <li data-point="<%= point['id'] %>"><strong><%= point["id"] %></strong> (<%= t("teacher.corrections.weight", count: point["weight"]) %>): <%= point["expected_it"] %>
-            <% if given %><br><%= t("teacher.corrections.proposed_score") %> <strong><%= given["score"] %></strong>. <%= given["rationale_it"] %><% end %></li>
+            <% if given %><br><%= t("teacher.corrections.proposed_score") %> <strong><%= given["score"] %></strong>. <%= his_words(given["rationale_it"], as: :span) %><% end %></li>
         <% end %>
       </ul>
       <% if entry.proposal %>
         <p data-proposal="<%= entry.proposal.id %>"><%= t("teacher.corrections.proposal_total", total: entry.proposal.total, max: entry.proposal.max_total,
                                                            result: t("teacher.corrections.#{entry.proposal.meets_threshold ? 'meets' : 'below'}")) %>
-          <% if entry.proposal.missing_it.present? %><br><%= t("teacher.corrections.missing") %> <%= entry.proposal.missing_it %><% end %></p>
+          <% if entry.proposal.missing_it.present? %><br><%= t("teacher.corrections.missing") %> <%= his_words(entry.proposal.missing_it, as: :span) %><% end %></p>
         <p class="model"><%= t("teacher.corrections.model_answer") %> <%= entry.model_answer_it %></p>
         <%= decision_form("/teacher/grade-proposals/#{entry.proposal.id}/confirm") do %>
           <div class="button-row"><button type="submit" class="button" <%= "disabled" if blocker %>><%= t("teacher.corrections.confirm") %></button></div>
@@ -59,9 +59,9 @@
   <% corrections.verdicts.each do |entry| %>
     <article class="card correction verdict" data-attempt="<%= entry.attempt.id %>" data-verdict="<%= entry.verdict %>">
       <h3><%= entry.subject.name_it %> · <%= ref_for(entry.item_key) %></h3>
-      <p class="prompt"><%= entry.prompt %></p>
-      <p><strong><%= t("teacher.corrections.given") %></strong> <span data-given><%= entry.given %></span></p>
-      <p><strong><%= t("teacher.corrections.key") %></strong> <%= entry.key %></p>
+      <p class="prompt" data-markup="inline"><%= entry.prompt %></p>
+      <p><strong><%= t("teacher.corrections.given") %></strong> <%= his_words(entry.given, as: :span, drawn: entry.drawn, data: { given: true }) %></p>
+      <p><strong><%= t("teacher.corrections.key") %></strong> <span data-markup="formula"><%= entry.key %></span></p>
       <% if entry.unreadable %>
         <p data-unreadable><%= t("teacher.corrections.grader_said") %> <strong><%= t("teacher.corrections.unreadable") %></strong>
           <% if entry.unreadable_note %> (<%= entry.unreadable_note %>)<% end %></p>
@@ -70,6 +70,7 @@
           <% if entry.near_miss %> (<%= t("teacher.corrections.near_miss_hint") %>)<% end %></p>
       <% end %>
       <%= decision_form("/teacher/attempts/#{entry.attempt.id}/resolve") do %>
+        <%= hidden_field_tag :seen_decision_id, "", id: nil %><%# as on «Contestazioni»: nobody has decided when it is drawn %>
         <label class="hint" for="verdict-reason-<%= entry.attempt.id %>"><%= t("teacher.corrections.resolve_reason") %></label>
         <input id="verdict-reason-<%= entry.attempt.id %>" class="answer-input wide" type="text" name="reason_it" value="<%= t('teacher.corrections.default_reason') %>" required>
         <div class="button-row">

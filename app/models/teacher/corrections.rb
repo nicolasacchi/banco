@@ -10,7 +10,7 @@ module Teacher
   # Read-only; the buttons post decisions (confirm_grade, reject_grade, resolve_attempt).
   class Corrections
     ShortAnswer = Data.define(:attempt, :item_key, :subject, :prompt, :segments, :rubric, :proposal, :points, :model_answer_it, :status)
-    Verdict = Data.define(:attempt, :item_key, :subject, :skill, :prompt, :given, :key, :verdict, :error_codes, :near_miss, :unreadable, :unreadable_note)
+    Verdict = Data.define(:attempt, :item_key, :subject, :skill, :prompt, :given, :drawn, :key, :verdict, :error_codes, :near_miss, :unreadable, :unreadable_note)
     # The code that marks an answer the program could not read (D-317), set by Grading::Recorder.
     UNREADABLE = Grading::Recorder::INVALID_ANSWER_CODE
 
@@ -129,7 +129,7 @@ module Teacher
       given = served ? Diagnosis::AnswerText.call(attempt, served) : attempt.raw
       codes = JSON.parse(grading.error_codes_json || "[]")
       unreadable = codes.include?(UNREADABLE)
-      Verdict.new(attempt, revision.item.key, revision.item.subject, spec.skill, prompt_of(body, attempt.item_instance), given,
+      Verdict.new(attempt, revision.item.key, revision.item.subject, spec.skill, prompt_of(body, attempt.item_instance), given, AnswerWords.drawn?(spec.component),
                   InstanceView.new(attempt.item_instance, body, 1).key, grading.verdict, codes, grading.verdict == "near_miss",
                   unreadable, unreadable ? ((code = (codes - [ UNREADABLE ]).first) && Grading::Result.message(code)) : nil)
     end

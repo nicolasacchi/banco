@@ -24,6 +24,8 @@ class OutboxTest < ApplicationSystemTestCase
     sign_out_env
   end
 
+  OFFLINE = "Non riesco a salvare ora. Riprovo da solo, non perdi la risposta.".freeze
+
   def queued = page.evaluate_script("Object.keys(localStorage).filter(function (k) { return k.indexOf('banco.outbox.') === 0 })")
 
   def type_answer(text)
@@ -60,6 +62,27 @@ class OutboxTest < ApplicationSystemTestCase
     assert_selector "[data-sitting-target=heading]", text: /Domanda 2/
   end
 
+  test "a connection that is down says so, offers no login, and the answer goes by itself when it is back" do
+    page.driver.current_page.network.offline = true
+    type_answer("6")
+    assert_text OFFLINE
+    assert_no_text "Accedi di nuovo", wait: 0
+    assert_equal 1, queued.size
+    page.driver.current_page.network.offline = false
+    assert_selector "[data-sitting-target=heading]", text: /Domanda 2/, wait: 25
+    assert_equal [ "6" ], Attempt.pluck(:raw)
+    assert_empty queued
+
+    # the login that expires while the page waits is told as such
+    SessionExpiry.mode = :lose_reply
+    click_button "Non lo so"
+    assert_text OFFLINE
+    SessionExpiry.mode = :redirect
+    page.execute_script("window.dispatchEvent(new Event('online'))")
+    assert_button "Accedi di nuovo"
+    assert_text "La tua risposta è salvata su questo computer."
+  end
+
   test "a login page that answers 200 is not taken for a reply" do
     SessionExpiry.mode = :html
     type_answer("7")
@@ -76,13 +99,16 @@ class OutboxTest < ApplicationSystemTestCase
     assert_equal 0, Attempt.count
   end
 
-  test "an answer whose reply was lost is sent again and still recorded once" do
+  # D-432: a server that does not answer is not a lost login: the page says that it tries again by itself, and does.
+  test "an answer whose reply was lost is sent again by the page itself and still recorded once" do
     SessionExpiry.mode = :lose_reply
     type_answer("9")
-    assert_text "La tua risposta è salvata su questo computer."
+    assert_text OFFLINE
+    assert_no_button "Accedi di nuovo", wait: 0
     assert_equal 1, Attempt.count, "the server did record it the first time"
-    signed_in_again
-    assert_text "Test d'ingresso · Matematica"
+    SessionExpiry.mode = nil
+    page.execute_script("window.dispatchEvent(new Event('online'))") # what the browser says when the network is back; without it, the next try is within 20 seconds
+    assert_selector "[data-sitting-target=heading]", text: /Domanda 2/
     Timeout.timeout(10) { sleep 0.2 until queued.empty? }
     assert_equal 1, Attempt.count
     assert_equal 1, AttemptGrading.count

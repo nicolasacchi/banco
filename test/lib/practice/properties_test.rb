@@ -71,7 +71,7 @@ class PracticePropertiesTest < ActiveSupport::TestCase
     each_case do |i, rng|
       tries = history(rng)
       s = fold(tries)
-      assert_includes Practice::Rules::V6::STATES, s.state, "seed #{i}"
+      assert_includes Practice::Rules::V7::STATES, s.state, "seed #{i}"
       assert s.demonstrated_at, "seed #{i}: #{s.state} without demonstrated_at" if %w[demonstrated consolidated].include?(s.state)
       assert s.consolidated_at, "seed #{i}: consolidated without consolidated_at" if s.state == "consolidated"
       assert_equal "not_seen", s.state, "seed #{i}" if tries.empty?
@@ -119,6 +119,26 @@ class PracticePropertiesTest < ActiveSupport::TestCase
         closed ||= status.state == :closed
         assert_nil status.next_try_number unless status.state == :open
         assert_operator status.hints_shown, :<=, play.hints_total, "seed #{i}"
+      end
+    end
+  end
+
+  test "with contests and the teacher's verdicts in any order: a serve whose solution was sent is closed for good, and a try is sent at most once (D-433)" do
+    each_case do |i, rng|
+      play = PracticeEngineHelper::Play.new(hints_total: rng.rand(0..4))
+      sent = Hash.new(0)
+      30.times do
+        case %i[answer answer hint solution contest contest settle].sample(random: rng)
+        when :answer then play.answer(%i[correct typical_error unrecognised form near_miss undetermined].sample(random: rng))
+        when :hint then play.hint(rng.rand(0..5))
+        when :solution then play.solution
+        when :contest then sent[play.outcomes.size] += 1 if play.contest.result == :accept
+        when :settle then play.settle(%i[correct typical_error unrecognised form near_miss undetermined].sample(random: rng)) if play.outcomes.last == :contested
+        end
+        status = play.status
+        assert_equal :closed, status.state, "seed #{i}: open with its solution seen" if status.solution_sent
+        assert_operator sent.values.max.to_i, :<=, 1, "seed #{i}"
+        assert_operator play.outcomes.size, :<=, 3, "seed #{i}"
       end
     end
   end

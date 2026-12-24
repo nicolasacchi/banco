@@ -3,7 +3,7 @@ namespace :banco do
   # are the API's, for a teacher token (D-327), and a content agent has no way to read a comment. Reading needs no flag; writing is a dry run unless CONFIRM=1, needs BANCO_DECISIONS_ENABLED=1 and
   # TEACHER=<login from BANCO_TEACHER_USERS>, and is recorded with origin "console".
   #
-  #   bin/rails banco:comments:list [STATE=sent|read|answered|closed|withdrawn] [REASON=..] [KIND=lesson|..] [SUBJECT=key] [WHO=official|trial] [TYPE=comment|question]
+  #   bin/rails banco:comments:list [STATE=sent|read|answered|closed|withdrawn] [REASON=..] [KIND=lesson|..] [SUBJECT=key] [WHO=official|trial]
   #   bin/rails banco:comments:show ID=3          (with the context, D-371: the revision he saw against the newest, his tries with his words,
   #                                                 his earlier comments, the hours left of the 24 h promise)
   #   bin/rails banco:comments:reply ID=3 TEACHER=<login> TEXT_IT="La risposta del docente." [CONFIRM=1]   (the tone lint warns first, never blocks, D-371)
@@ -14,21 +14,15 @@ namespace :banco do
   task comments: "comments:list"
 
   namespace :comments do
-    desc "List the student's comments: [STATE= REASON= KIND= SUBJECT= WHO= TYPE=]"
+    desc "List the student's comments: [STATE= REASON= KIND= SUBJECT= WHO=]"
     task list: :environment do
-      inbox = Comments::Inbox.new(state: ENV["STATE"], reason: ENV["REASON"], kind: ENV["KIND"], subject: ENV["SUBJECT"], who: ENV["WHO"], type: ENV["TYPE"])
+      inbox = Comments::Inbox.new(state: ENV["STATE"], reason: ENV["REASON"], kind: ENV["KIND"], subject: ENV["SUBJECT"], who: ENV["WHO"])
       rows = inbox.rows
       puts "#{rows.size} row(s)"
-      rows.each do |row|
-        if row.type == :comment
-          c = row.record
-          puts format("comment %<id>d  %<state>-8s %<reason>-14s %<page>-9s %<who>s  %<at>s  %<text>s",
-                      id: c.id, state: c.state, reason: c.reason, page: c.page_kind, who: c.trial ? "trial:#{c.student.key}" : "official",
-                      at: c.created_at.strftime("%Y-%m-%d %H:%M"), text: c.text_it.to_s.first(60))
-        else
-          q = row.record
-          puts format("question %<id>d  %<who>s  %<at>s  %<text>s", id: q.id, who: q.student.key, at: q.created_at.strftime("%Y-%m-%d %H:%M"), text: q.text_it.to_s.first(60))
-        end
+      rows.each do |c|
+        puts format("comment %<id>d  %<state>-8s %<reason>-14s %<page>-9s %<who>s  %<at>s  %<text>s",
+                    id: c.id, state: c.state, reason: c.reason, page: c.page_kind, who: c.trial ? "trial:#{c.student.key}" : "official",
+                    at: c.created_at.strftime("%Y-%m-%d %H:%M"), text: c.text_it.to_s.first(60))
       end
     end
 

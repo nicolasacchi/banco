@@ -88,7 +88,7 @@ class CourseSystemTest < ApplicationSystemTestCase
       click_button "Non ho capito"
       fill_in "Che cosa non ti è chiaro? (facoltativo, una riga)", with: "La bilancia?"
       click_button "Invia"
-      assert_text "Fatto: il docente lo vedrà."
+      assert_text "Fatto: il docente ti risponde in «I miei commenti»."
     end
     q = StudentQuestion.last
     assert_equal [ "idea", "La bilancia?" ], [ q.section, q.text_it ]

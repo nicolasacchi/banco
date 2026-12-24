@@ -62,8 +62,9 @@ class LessonContestTest < ActionDispatch::IntegrationTest
     page(TEACHER, "/teacher/grading")
     assert_response :success
     option = check["options"].find { |o| o["id"] == "a" }["text_it"]
-    assert_select "#grading-lesson-contests tbody tr", 1
-    assert_select "#grading-lesson-contests q[data-student-text]", text: option
+    assert_select "#open-contests .contest", 1
+    assert_select "#open-contests .contest q[data-student-text]", text: option
+    assert_select "#open-contests [data-contest-key]", text: check["options"].find { |o| o["id"] == check["answer"] }["text_it"]
   end
 
   test "a number typed in «Prova tu» is sent as typed, on its exercise" do

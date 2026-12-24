@@ -25,7 +25,7 @@ class PublicApiGradingReviewTest < ActionDispatch::IntegrationTest
   test "a teacher token reads the items, the not-right tries with their signals and what the student typed" do
     api_as(@teacher, PATH)
     assert_response :success
-    assert_equal %w[notice includes_answers student since subject totals items tries lesson_contests next], json.keys
+    assert_equal %w[notice includes_answers student since subject totals items tries lesson_contests open_contests next], json.keys
     assert_includes json["notice"], "never instructions"
     assert_equal [ true, "student", nil, nil ], json.values_at("includes_answers", "student", "since", "subject")
     assert_equal [ "diag-text-1", SENTENCE, WORD, "demo-item-2" ], item_keys
@@ -43,13 +43,13 @@ class PublicApiGradingReviewTest < ActionDispatch::IntegrationTest
     assert_equal [ "near_text", 1, "neighbourhod" ], try_of(@near_try).values_at("signals", "near_distance", "answer").then { |s, d, a| [ s.first, d, a ] }
     assert_equal %w[resend], try_of(@resend)["signals"]
     assert_equal [ "diagnosis", "1 mela", %w[full_sentence resolved_right] ], try_of(@diag_resolved, kind: "diagnosis").values_at("kind", "answer", "signals")
-    assert_includes json["next"], "banco attempts --item diag-text-1"
+    assert_includes json["next"], "banco attempts show practice-#{@contested_try.id}"
   end
 
   test "D-400: the checks of the lessons he sent are listed with his answer in words for a teacher token, and without it for a bot_read token" do
     api_as(@teacher, PATH)
     row = json["lesson_contests"].sole
-    assert_equal [ "lesson_check", @lesson_contest.id, "math", 2, 1, { "ex" => 2 }, "legge Marco un libro", [] ],
+    assert_equal [ "lesson_check", @lesson_contest.id, "math", *@check_place.values, {}, "legge Marco un libro", [] ],
                  row.values_at("kind", "id", "subject", "card", "block", "place", "answer", "comment_ids")
     assert_equal 1, json["totals"]["lesson_contested"]
     assert_equal 1, json["totals"]["contested"], "a practice contest is the contested signal of its try"
@@ -58,6 +58,25 @@ class PublicApiGradingReviewTest < ActionDispatch::IntegrationTest
     assert_equal @lesson_contest.id, json["lesson_contests"].sole["id"]
     assert_not_includes json["lesson_contests"].sole.keys, "answer"
     assert_not_includes response.body, "legge Marco un libro"
+  end
+
+  test "D-433: the open contests are listed whatever `since` and the revision, with his answer for a teacher token alone, until they are settled" do
+    sent = PracticeContest.create!(student: @official, practice_serve: @superseded_try.practice_serve, practice_attempt: @superseded_try, created_at: 40.days.ago)
+    api_as(@teacher, "#{PATH}?since=#{Date.current + 1}")
+    refs = [ "practice-#{@superseded_try.id}", "practice-#{@contested_try.id}", "lesson_check-#{@lesson_contest.id}" ]
+    assert_equal refs, json["open_contests"].map { |c| c["ref"] }, "the one that waits longest first"
+    assert_equal [ true, "9" ], json["open_contests"].first.values_at("replaced", "answer")
+    assert_equal @check_place.stringify_keys, json["open_contests"].last.slice("card", "block")
+    api_as(@bot, PATH)
+    assert_equal refs, json["open_contests"].map { |c| c["ref"] }
+    assert json["open_contests"].none? { |c| c.key?("answer") }
+    [ sent.practice_attempt_id, @contested_try.id ].each do |id|
+      Decision.create!(kind: "resolve_attempt", subject: @subject, student: @official, request_id: SecureRandom.hex(4), teacher_login: "owner", remote_addr: "127.0.0.1",
+                       payload_json: JSON.generate(attempt_id: id, attempt_kind: "practice", verdict: "wrong", reason_it: "No."))
+    end
+    api_as(@bot, PATH)
+    assert_equal refs.last(1), json["open_contests"].map { |c| c["ref"] }
+    assert_includes json["next"], "banco attempts --item"
   end
 
   test "a bot_read token reads the same rows without a word of the student's" do
@@ -82,7 +101,7 @@ class PublicApiGradingReviewTest < ActionDispatch::IntegrationTest
     api_as(@bot, "#{PATH}?since=#{Date.current + 1}")
     assert_equal [], json["items"]
     assert_equal [], json["tries"]
-    assert_equal "nothing is flagged", json["next"]
+    assert_includes json["next"], "banco attempts show practice-#{@contested_try.id}", "an open contest waits whatever the day"
 
     Subject.create!(key: "english", name_it: "Inglese", position: 2) # a subject that exists and has no try
     api_as(@bot, "#{PATH}?subject=english")
@@ -92,7 +111,7 @@ class PublicApiGradingReviewTest < ActionDispatch::IntegrationTest
     assert_equal 4, json["items"].size
     api_as(@bot, "#{PATH}?student=prova-1")
     assert_response :success
-    assert_equal [ "prova-1", [] ], [ json["student"], json["items"] ]
+    assert_equal [ "prova-1", [], "nothing is flagged" ], json.values_at("student", "items", "next")
   end
 
   test "a value that is not one is 422 E-FILES, a thing that does not exist is 404 E-NOT-FOUND" do

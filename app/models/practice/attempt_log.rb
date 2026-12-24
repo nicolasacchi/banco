@@ -185,7 +185,7 @@ module Practice
     # The loader's seconds: from the serve (or the try before) to this try, capped.
     def seconds_of(attempt, serve)
       before = serve.attempts.select { |a| a.try_number < attempt.try_number }.max_by(&:try_number)
-      (attempt.answered_at - (before&.answered_at || serve.created_at)).to_i.clamp(0, Rules::V6::TIME_CAP_SECONDS)
+      (attempt.answered_at - (before&.answered_at || serve.created_at)).to_i.clamp(0, Rules::V7::TIME_CAP_SECONDS)
     end
 
     def stamp(time) = time.utc.iso8601
@@ -201,15 +201,11 @@ module Practice
 
     # `reminders` (D-358): the «Ricorda» lines the page showed with this serve ({code, source: item|graph, at}); absent when none.
     # The serve and the display as the practice page drew it: the stored display re-keyed with the shown order the serve logged
-    # (Diagnosis::Rekey.replay, as PracticeController does), through Items::Part, so it carries the same members the browser got (a bilingual item in both layers, D-402; the passage's Italian too: the log is read after the answer).
+    # (Diagnosis::Rekey.replay, as PracticeController does), through Items::Part (Attempts::Shown#item).
     def served_of(serve, shown)
-      instance = serve.item_instance
-      revision = instance.item_revision
-      accept = Items::Part.accepted(shown.body, instance.accept_json.present? ? JSON.parse(instance.accept_json) : [])
-      item = Items::Part.new(subject: revision.item.subject, revision: revision, after_answer: true).call(shown.body, shown.component, shown.display, answer: shown.answer, accept: accept)
       reminders = Reminder.shown(serve.id)[serve.id].map { |r| { code: r[:code], source: r[:source], at: stamp(r[:at]) } }
       { practice_serve_id: serve.id, reason: serve.reason, parent_serve_id: serve.parent_serve_id, error_code: serve.error_code, at: stamp(serve.created_at),
-        rules_version: serve.rules_version, seed: serve.seed, shown_order: shown.shown_order, id_map: shown.id_map, item: item,
+        rules_version: serve.rules_version, seed: serve.seed, shown_order: shown.shown_order, id_map: shown.id_map, item: shown.item,
         reminders: reminders.presence, translations: translations_of(serve) }.compact
     end
 

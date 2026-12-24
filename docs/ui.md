@@ -169,9 +169,10 @@ No shared component was added to `components.css`.
 - **«Ora» card** (`.now-card`): the single next thing on Oggi (entry test, then the topic left, then the first suggestion), one primary button.
 - **Topic**: `ol.topic-steps` of two `.topic-step` cards (1 Lezione, 2 Esercizi) with a state pill each.
 - **Practice**: the exercise is `.exercise-card`; `#feedback` becomes `.notice` with the outcome's tone (`success`, `nearly`, `error`, `info`);
-  the skill state is a pill with three `.dots` (corrections without help, `skill.clean` in the payload); hints are a `.notice.hint`.
+  the skill state is a pill with three `.dots` (corrections without help, `skill.clean` in the payload); hints are a `.notice.hint`, over the verdict once the exercise is over (`.is-over`).
+  After each step `items/view.js` puts the question or the verdict on the screen, between the fixed bars (D-432).
 - **Sitting and warm-up**: question and answer in one `.sitting-card`; `.sticky-actions` keeps «Invia» and «Non lo so» on screen on a phone,
-  above the MathLive keyboard (`--keyboard-offset`, set from its `geometrychange` in `items/expression.js`); «Come si risponde» is a `details.disclosure`.
+  above the MathLive keyboard (`--keyboard-offset`, set from its `geometrychange` in `items/expression.js`), except at «Molto grande»; its first line is the page's message (`.status`, D-432); «Come si risponde» is a `details.disclosure`.
 - **End screen**: «non è un voto» first, only non-empty groups as `.result-group` cards (skills as `.tag-list`).
 
 ## The teacher's pages (D-308)

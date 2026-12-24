@@ -1,10 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
-import { Outbox, PRACTICE_PREFIX, newId } from "items/outbox"
+import { Outbox, PRACTICE_PREFIX, connectionLost, newId } from "items/outbox"
 import { practiceUrls } from "items/practice_urls"
 import { Refusals } from "items/refusals"
 import { showRefusalNotice } from "items/refusal_notice"
 import { renderItem } from "items/render"
-import { renderInline } from "items/markup"
+import { renderFormula, renderInline } from "items/markup"
+import { bringIntoView, closeMathsKeyboard, inView, openAt, settle, touchOnly } from "items/view"
 import { langOf, reveal, sides, trNode } from "items/bilingual"
 import { refresh as refreshTranslation, toggleButton } from "items/translation"
 import { spriteUrl } from "lesson/sprite"
@@ -12,7 +13,8 @@ import { spriteUrl } from "lesson/sprite"
 // The practice page (A9): one page, no Turbo. It asks the server for a serve as JSON, draws the item with the
 // templates in app/javascript/items/, and posts each answer through the practice outbox (banco.poutbox.). The
 // server grades and chooses every sentence; this controller only shows what it is told. The feedback sits in a
-// polite live region; every step works from the keyboard and the focus goes where the next step is.
+// polite live region; every step works from the keyboard and the focus goes where the next step is, without moving the page: showStep() and
+// openAt() say what is on the screen (D-432, items/view.js).
 const SPRITE = spriteUrl()
 // The tone of a feedback notice by the grader's outcome (D-307): never red and green; the words come from the server.
 const TONES = { correct: "success", correct_aided: "success", near_miss: "nearly", typical_error: "error", unrecognised: "error", form: "error", undetermined: "info" }
@@ -102,7 +104,10 @@ export default class extends Controller {
     this.say(this.labels.loading)
     // An answer left in the outbox by an earlier page goes out first, on its own; the page was away, so its verdict is told
     // once the exercise is on the screen.
-    const flushed = this.outbox.size > 0 ? Object.values((await this.outbox.flush()).results) : []
+    const waiting = this.outbox.pending()
+    const replies = waiting.length > 0 ? (await this.outbox.flush()).results : {}
+    const flushed = Object.values(replies)
+    const refused = waiting.filter((entry) => replies[entry.client_attempt_id]?.status === "invalid").pop()
     const left = flushed.filter((reply) => reply?.status === "graded").pop()
     const updated = flushed.filter((reply) => reply?.status === "replaced").pop() // an answer to an exercise that was replaced by a newer version (D-377)
     // `?item=KEY` (a link from the list of another skill) opens that exercise once; a reload then resumes the last one.
@@ -113,8 +118,18 @@ export default class extends Controller {
       url.searchParams.delete("item")
       window.history.replaceState(window.history.state, "", url)
     }
-    if (left && !this.workTarget.hidden) this.sayEarlier(left)
-    else if (updated && !this.workTarget.hidden) this.say(updated.message_it, { tone: "info" })
+    if (refused && !this.workTarget.hidden && String(refused.serve_id) === String(this.serveId) && !(this.draftAt > refused.queued_at)) {
+      // refused with nobody on the page: his answer is back in the exercise, with the reason (D-432). Words he typed after it are on the page already: they stay, and the
+      // refusal of what he has changed since is not told.
+      const hadContest = !!this.feedbackTarget.querySelector("#contest-button")
+      this.setControls(false)
+      this.handle.restoreRaw(refused.raw)
+      this.answered(replies[refused.client_attempt_id], hadContest)
+    } else if (left && !this.workTarget.hidden) this.sayEarlier(left)
+    else if (updated && !this.workTarget.hidden) {
+      this.say(updated.message_it, { tone: "info" })
+      this.showStep({ after: [], with: this.scopeTarget })
+    }
   }
 
   // The verdict of the answer the last page left behind, above the exercise now served: the notice with a title of its own.
@@ -124,6 +139,7 @@ export default class extends Controller {
     const { text, ...pair } = this.verdict(reply)
     this.say(text, { tone, title: this.labels.earlier, note: [reply.note_it, reply.count_it].filter(Boolean).join(" "), ...pair })
     this.offerContest(this.serveActions) // D-395: what the server allows now on the exercise on the screen, which the line above has just wiped
+    this.showStep({ after: [], with: this.scopeTarget })
   }
 
   // ---- serving -------------------------------------------------------------------------------------
@@ -144,7 +160,10 @@ export default class extends Controller {
   async serveNow(extra) {
     this.clearPage()
     this.say(this.labels.loading)
+    const asked = Date.now()
     const { body } = await this.post(this.urls.serve, { topic: this.topicValue, skill: this.skillValue, ...extra })
+    // when the draft was saved, by this device's clock: the reply left the server half way between the question and now
+    this.draftAt = body?.draft ? (asked + Date.now()) / 2 - body.draft.age_ms : null
     return this.showBody(body)
   }
 
@@ -225,6 +244,7 @@ export default class extends Controller {
       this.showActions(["back"])
     }
     this.say(reply.message_it || this.labels.replaced, { tone: "info" })
+    this.showStep({ after: [], with: this.scopeTarget })
     this.refreshList()
     return null
   }
@@ -239,6 +259,7 @@ export default class extends Controller {
     this.showReason({})
     this.say(reply.message_it, { tone: "info", note: reply.note_it })
     this.showActions(["back"])
+    this.showStep()
     this.refreshList()
     return null
   }
@@ -286,7 +307,8 @@ export default class extends Controller {
       extra.appendChild(a)
     }
     this.doneTarget.hidden = false
-    this.doneTitleTarget.focus()
+    this.doneTitleTarget.focus({ preventScroll: true })
+    settle(() => bringIntoView(this.doneTitleTarget, [actions, extra]))
     this.refreshList()
     return null
   }
@@ -325,11 +347,18 @@ export default class extends Controller {
     this.setQuestionServe()
     this.workTarget.hidden = false
     this.controlsTarget.hidden = false
+    this.scopeTarget.classList.remove("is-over")
     this.solutionButtonTarget.hidden = false
     this.setControls(true)
     this.say("")
     refreshTranslation(this.scopeTarget)
-    this.handle.focus()
+    const question = this.itemBoxTarget.querySelector(".prompt, .passage-title") || this.itemBoxTarget
+    if (touchOnly()) {
+      question.tabIndex = -1
+      question.focus({ preventScroll: true })
+    } else this.handle.focus()
+    openAt(this.scopeTarget, question, { arriving: !this.opened })
+    this.opened = true
     this.drafting = true
     this.lastSaved = ""
     this.restoreDraft(reply.draft)
@@ -399,7 +428,10 @@ export default class extends Controller {
 
   async check() {
     if (!this.handle || this.busy || this.refusals.cooling(Date.now())) return
-    if (this.handle.isEmpty()) return this.say(this.labels.empty)
+    if (this.handle.isEmpty()) {
+      this.say(this.labels.empty)
+      return this.showStep({ after: [] })
+    }
     // «Fai controllare» may be showing: the "saving" line below wipes it, so remember it for a refusal (see `answered`).
     const hadContest = !!this.feedbackTarget.querySelector("#contest-button")
     this.setControls(false)
@@ -416,14 +448,30 @@ export default class extends Controller {
     return null
   }
 
-  // Sends the queue until the server has the answer; waits and retries when it cannot be reached.
+  // Sends the queue until the server has the answer; waits and retries when it cannot be reached. The login is offered only when it is the login that is missing (D-432).
   async deliver(entry) {
+    let told = null
     for (;;) {
       const flushed = await this.outbox.flush()
       if (!flushed.blocked) return flushed.results[entry.client_attempt_id]
-      this.say(this.labels.blocked)
+      const lost = connectionLost(flushed.reason)
+      if (told !== lost) {
+        this.say(lost ? this.labels.blocked : this.labels.signed_out)
+        if (!lost) this.offerLogin()
+        this.showStep({ after: [] })
+        told = lost
+      }
       await new Promise((resolve) => setTimeout(resolve, 8000))
     }
+  }
+
+  // «Accedi di nuovo»: a new load of the page goes through the login; the answer is in the outbox and start() sends it.
+  offerLogin() {
+    const row = Object.assign(document.createElement("div"), { className: "button-row" })
+    const button = Object.assign(document.createElement("button"), { type: "button", id: "sign-in-again", className: "button", textContent: this.labels.sign_in_again })
+    button.addEventListener("click", () => window.location.reload())
+    row.appendChild(button)
+    this.feedbackTarget.appendChild(row)
   }
 
   answered(reply, hadContest = false) {
@@ -433,7 +481,8 @@ export default class extends Controller {
       this.refusals.cool(Date.now())
       this.say(reply.message_it)
       this.offerContest(reply.actions)
-      this.handle.focus()
+      this.focusAnswer()
+      this.showStep({ after: [] })
       setTimeout(() => { if (this.serveId === serve && this.handle) this.setControls(true) }, this.refusals.cooldownMs)
       return null
     }
@@ -447,9 +496,10 @@ export default class extends Controller {
       this.say(reply.message_it)
       if (this.refusals.showFormat(serve) && this.itemFormat) showRefusalNotice(this.handle, { message: null, format: this.itemFormat })
       this.offerContest(keepContest ? ["contest"] : reply.actions)
-      this.handle.focus()
-      // A matching with a row left empty marks the row (the other templates have nothing to mark).
-      this.handle.showMissing?.()
+      this.focusAnswer()
+      // A matching with a row left empty marks the row (the other templates have nothing to mark): the message and the row are shown together when there is room.
+      this.handle.showMissing?.(!touchOnly())
+      this.showStep({ after: [], with: this.itemBoxTarget.querySelector(".missing, .refusal-notice") })
       setTimeout(() => { if (this.serveId === serve && this.handle) this.setControls(true) }, this.refusals.cooldownMs)
       return null
     }
@@ -457,6 +507,7 @@ export default class extends Controller {
       this.close()
       this.say(reply.message_it || this.labels.closed)
       this.showActions(["next", "back"])
+      this.showStep()
       return null
     }
     this.tried = true // a graded reply: the try is stored
@@ -471,6 +522,7 @@ export default class extends Controller {
     this.revealPassage(reply.passage_it)
     if (reply.solution) this.showSolution(reply.solution)
     this.applyActions(reply.actions)
+    this.showStep()
     return null
   }
 
@@ -504,14 +556,18 @@ export default class extends Controller {
     const { status, body } = await this.post(this.urls.hint(this.serveId), { n })
     if (status === 200 && sides(body, "hint", this.itemLang)) {
       this.addHint(body.n, body)
-      this.hintListTarget.lastElementChild?.focus?.()
+      const added = this.hintListTarget.lastElementChild
+      added?.focus({ preventScroll: true })
+      settle(() => bringIntoView(added, [], { with: this.hintsTarget }))
     } else if (status === 409) {
       this.close()
       this.say(body?.message_it || this.labels.closed)
       this.showActions(["next", "back"])
+      this.showStep()
       return
     } else {
       this.say(this.labels.error)
+      this.showStep({ after: [] })
     }
     this.setControls(true)
   }
@@ -526,8 +582,11 @@ export default class extends Controller {
       this.showSolution(body.solution)
       this.offerContest(body.actions)
       this.applyActions(body.actions)
+      this.showStep({ first: this.solutionBoxTarget, with: this.feedbackTarget })
       this.refreshList()
-    } else if (status === 409) {
+      return
+    }
+    if (status === 409) {
       this.close()
       this.say(body?.message_it || this.labels.closed)
       this.showActions(["next", "back"])
@@ -535,6 +594,7 @@ export default class extends Controller {
       this.say(this.labels.error)
       this.setControls(true)
     }
+    this.showStep()
   }
 
   // ---- «Fai controllare» ---------------------------------------------------------------------------
@@ -585,6 +645,7 @@ export default class extends Controller {
         this.say(this.labels.error)
         this.offerContest(["contest"])
       }
+      this.showStep()
     } finally {
       this.contesting = false
     }
@@ -621,6 +682,7 @@ export default class extends Controller {
     box.textContent = ""
     const title = document.createElement("h2")
     title.textContent = this.labels.solution_title
+    title.tabIndex = -1
     box.appendChild(title)
     const list = document.createElement("ol")
     for (const step of solution.steps || []) {
@@ -630,7 +692,7 @@ export default class extends Controller {
       if (said?.lang) li.setAttribute("lang", said.lang)
       if (step.math) {
         li.appendChild(document.createTextNode(" "))
-        renderInline(step.math, li.appendChild(document.createElement("span")))
+        renderFormula(step.math, li.appendChild(document.createElement("span")))
       }
       // The Italian of the step goes last, under the formula too.
       if (said?.lang && said.italian) li.appendChild(trNode(said.italian, { tag: "span" }))
@@ -642,7 +704,7 @@ export default class extends Controller {
       const label = document.createElement("strong")
       label.textContent = `${this.labels.final}: `
       p.appendChild(label)
-      const final = renderInline(solution.final, p.appendChild(document.createElement("span")))
+      const final = renderFormula(solution.final, p.appendChild(document.createElement("span")))
       // `final` is the target text; `final_it` is its Italian (D-402, rule R2).
       if (this.itemLang) final.setAttribute("lang", this.itemLang)
       box.appendChild(p)
@@ -661,7 +723,7 @@ export default class extends Controller {
       this.solutionButtonTarget.hidden = !list.includes("show_solution")
       this.setControls(true)
       this.updateHintButton()
-      this.handle.focus()
+      this.focusAnswer()
     } else {
       this.close(list)
       this.showActions(list)
@@ -676,8 +738,10 @@ export default class extends Controller {
     this.busy = false
     this.drafting = false
     clearTimeout(this.draftTimer)
+    closeMathsKeyboard()
     this.itemBoxTarget.inert = true
     this.controlsTarget.hidden = true
+    this.scopeTarget.classList.add("is-over") // the hints go over the verdict (student.css)
     this.hintButtonTarget.hidden = true
     this.showReason({}) // the line above the exercise says why it was served: it has no use once the exercise is over (D-379)
     if (actions && this.tried && !actions.includes("show_solution")) this.showRating()
@@ -732,7 +796,31 @@ export default class extends Controller {
     }
     this.keepTranslationButton()
     box.hidden = false
-    first?.focus()
+    this.wayOn = first // showStep() gives it the focus
+  }
+
+  // ---- what is on the screen after a step (D-432) ---------------------------------------------------
+
+  // The verdict (or `first`) from its first line, with what follows it: the hint, the solution, the buttons; a refusal or a plain message has nothing after it. The focus
+  // goes to the way on when it is on the screen; when a long solution pushes it down, to the solution's title, so that the next Enter does not skip what he has not read.
+  showStep({ first = this.feedbackTarget, after = [this.hintsTarget, this.solutionBoxTarget, this.nextActionsTarget], with: above = null } = {}) {
+    const way = this.wayOn
+    this.wayOn = null
+    const title = this.solutionBoxTarget.hidden ? null : this.solutionBoxTarget.querySelector("h2")
+    let given = null // chosen again while the page is still drawing: a formula that grows may push the button off the screen
+    settle(() => {
+      bringIntoView(first, after, { with: above })
+      const next = way && (inView(way) || !title ? way : title)
+      if (!next || next === given) return
+      given = next
+      next.focus({ preventScroll: true })
+    })
+    return null
+  }
+
+  // After an answer that may be tried again the keyboard is back in it; a finger taps it when it wants its keyboard.
+  focusAnswer() {
+    if (!touchOnly()) this.handle.focus()
   }
 
   // ---- skipping and the half-typed answer (D-337) --------------------------------------------------
@@ -842,7 +930,7 @@ export default class extends Controller {
     this.listCountTarget.textContent = text
     if (focused) {
       const again = Array.from(body.querySelectorAll("li")).find((li) => li.dataset.skill === focused.skill && li.dataset.item === focused.item)
-      again?.querySelector(".exercise-link")?.focus()
+      again?.querySelector(".exercise-link")?.focus({ preventScroll: true })
     }
   }
 

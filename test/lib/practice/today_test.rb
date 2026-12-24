@@ -18,7 +18,7 @@ class PracticeTodayTest < ActiveSupport::TestCase
   def math = Subject.new("math", 1)
   def italian = Subject.new("italian", 2)
 
-  def call(catalog, states = {}, order: {}, last: nil, focus: nil, limit: Practice::Today::V6::SUGGESTIONS_MAX)
+  def call(catalog, states = {}, order: {}, last: nil, focus: nil, limit: Practice::Today::V7::SUGGESTIONS_MAX)
     Practice::Today.call(catalog: catalog, states: states, graph_order: order, last_topic: last, focus: focus, limit: limit)
   end
 

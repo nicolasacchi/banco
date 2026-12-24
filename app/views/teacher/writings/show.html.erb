@@ -19,10 +19,10 @@
         <p class="prompt" data-writing-task-text><%= entry.task_it %></p>
         <% if entry.notes_it.present? %><p class="writing-task-notes" data-writing-notes><strong><%= t("teacher.writings.notes") %></strong> <%= entry.notes_it %></p><% end %>
         <h4><%= t("teacher.writings.text") %></h4>
-        <p class="student-text answer-quote writing-text" data-student-text><%= submission.text %></p>
+        <%= his_words(submission.text, as: :p, class: "student-text answer-quote writing-text", data: { student_text: true }) %>
         <% if entry.correction %>
           <h4><%= t("teacher.writings.correction_done") %></h4>
-          <p class="writing-correction-text" data-writing-correction><%= entry.correction.text_it %></p>
+          <%= his_words(entry.correction.text_it, as: :p, class: "writing-correction-text", data: { writing_correction: true }) %>
           <p class="hint"><%= t("teacher.writings.corrected_by", teacher: entry.correction.teacher, at: teacher_time(entry.correction.at)) %></p>
         <% end %>
         <%= decision_form("/teacher/writing-submissions/#{submission.id}/correct") do %>

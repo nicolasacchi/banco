@@ -1,0 +1,85 @@
+<%# Where the grader may be wrong (D-368, Teacher::GradingReview): the page's filters narrow it. Local: review. %>
+<h2 id="grading-monitor-title"><%= t("teacher.grading.monitor_title") %></h2>
+<p class="hint"><%= t("teacher.grading.monitor_intro") %></p>
+<% if review.items.empty? %>
+<div id="grading-empty"><%= ui_empty t(@filters.any? ? "teacher.grading.empty" : "teacher.grading.empty_unfiltered") %></div>
+<% else %>
+<% totals = review.totals %>
+<h3 id="grading-totals-title"><%= t("teacher.grading.totals.title") %></h3>
+<ul class="plain" id="grading-totals">
+  <li data-total="tries"><%= t("teacher.grading.totals.tries", n: totals[:tries]) %></li>
+  <li data-total="not_right"><%= t("teacher.grading.totals.not_right", n: totals[:not_right]) %></li>
+  <li data-total="written"><%= t("teacher.grading.totals.written", n: totals[:written_not_right], total: totals[:written_tries]) %></li>
+  <li data-total="manual"><%= t("teacher.grading.totals.manual", n: totals[:manual_corrections]) %></li>
+  <li data-total="resends"><%= t("teacher.grading.totals.resends", n: totals[:resends]) %></li>
+  <li data-total="contested"><%= t("teacher.grading.totals.contested", n: totals[:contested]) %></li>
+  <li data-total="lesson_contested"><%= t("teacher.grading.totals.lesson_contested", n: totals[:lesson_contested]) %></li>
+  <li data-total="flagged"><%= t("teacher.grading.totals.flagged", n: totals[:flagged_items]) %></li>
+  <% if totals[:superseded].positive? %><li data-total="superseded" class="hint"><%= t("teacher.grading.totals.superseded", n: totals[:superseded]) %></li><% end %>
+</ul>
+
+<% flagged, others = review.items.partition { |item| item[:flagged] } %>
+<h3 id="grading-items-title"><%= t("teacher.grading.items_title") %></h3>
+<p class="hint"><%= t("teacher.grading.items_hint") %></p>
+<% if flagged.any? %>
+  <%= render "teacher/grading/items", id: "grading-items", rows: flagged, label: t("teacher.grading.items_title") %>
+<% else %>
+  <p class="hint" id="grading-flagged-none"><%= t("teacher.grading.flagged_none") %></p>
+<% end %>
+<% if others.any? %>
+  <details class="disclosure" id="grading-items-others"<%= " open" if flagged.empty? %>>
+    <summary><%= t("teacher.grading.others", count: others.size) %></summary>
+    <%= render "teacher/grading/items", id: "grading-items-rest", rows: others, label: t("teacher.grading.others", count: others.size) %>
+  </details>
+<% end %>
+
+<h3 id="grading-tries-title"><%= t("teacher.grading.tries_title") %></h3>
+<% suspect = review.suspect_tries %>
+<% if suspect.empty? %>
+  <%= ui_empty t("teacher.grading.tries_none") %>
+<% else %>
+  <p class="hint"><%= t("teacher.grading.tries_hint") %></p>
+  <% words = reader_only? ? {} : review.answer_words %>
+  <% by_item = suspect.group_by { |try| try[:item] } %>
+  <div id="grading-tries">
+    <%# one fold per exercise, the flagged ones first (the order of the list above) and open; the others closed: on a phone the page stays short %>
+    <% review.items.select { |item| by_item.key?(item[:item]) }.each do |item| %>
+      <% tries = by_item.fetch(item[:item]) %>
+      <details class="disclosure grading-group" id="grading-group-<%= item[:item] %>" data-item="<%= item[:item] %>" data-flagged="<%= item[:flagged] %>"<%= " open" if item[:flagged] %>>
+        <summary>
+          <span class="grading-group-title"><%= ref_for(item[:item], popover: false) %> <span class="hint"><%= @subject_names.fetch(item[:subject], item[:subject]) %></span></span>
+          <span class="grading-group-count"><%= t("teacher.grading.group_count", count: tries.size) %></span>
+          <% if item[:flagged] %><%= ui_pill(t("teacher.grading.flagged"), :nearly, icon: "alert") %><% end %>
+        </summary>
+        <%= ui_table_wrap(label: t("teacher.grading.tries_title")) do %>
+          <table class="data stack">
+            <thead><tr><th><%= t("teacher.grading.col.when") %></th><th><%= t("teacher.grading.col.kind") %></th><th><%= t("teacher.grading.col.outcome") %></th><th><%= t("teacher.grading.col.answer") %></th><th><%= t("teacher.grading.col.signals") %></th></tr></thead>
+            <tbody>
+              <% tries.each do |try| %>
+                <tr id="grading-try-<%= try[:ref] %>" data-ref="<%= try[:ref] %>" data-signals="<%= try[:signals].join(" ") %>">
+                  <td data-label="<%= t("teacher.grading.col.when") %>"><%= ui_time(try[:at]) %></td>
+                  <td data-label="<%= t("teacher.grading.col.kind") %>"><%= t("teacher.grading.kind.#{try[:kind]}") %></td>
+                  <td data-label="<%= t("teacher.grading.col.outcome") %>">
+                    <span data-outcome="<%= try[:outcome] %>"><%= t("teacher.grading.outcome.#{try[:outcome]}") %></span>
+                    <% if try[:resolution] %><br><span class="hint"><%= t("teacher.grading.resolution", verdict: t("teacher.grading.outcome.#{try[:resolution][:verdict]}")) %></span><% end %>
+                  </td>
+                  <td data-label="<%= t("teacher.grading.col.answer") %>">
+                    <%= his_words(words[try[:ref]].to_s.truncate(600), drawn: Teacher::AnswerWords.drawn?(item[:component]), class: "student-text grading-answer", data: { student_text: true }) %>
+                  </td>
+                  <td data-label="<%= t("teacher.grading.col.signals") %>">
+                    <ul class="plain">
+                      <% try[:signals].each do |signal| %>
+                        <li data-signal="<%= signal %>"><%= signal == "near_text" ? t("teacher.grading.signal.near_text", count: try[:near_distance]) : t("teacher.grading.signal.#{signal}") %></li>
+                      <% end %>
+                    </ul>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% end %>
+      </details>
+    <% end %>
+  </div>
+<% end %>
+<% end %>
