@@ -8,7 +8,7 @@ and D-290.
 ## Flow
 
 `banco page open KEY` (the card text and a skeleton) -> `banco page submit DIR --dry-run` -> submit -> the job validates in Chrome
-(`banco page status|shots`) -> `banco page-review` by another model family -> the lesson pins the page (`::: page`, `revision: latest`, in an
+(`banco page status|shots`) -> `banco page-review` by another model -> the lesson pins the page (`::: page`, `revision: latest`, in an
 extra card beside a still visual) -> the teacher ticks "Ho provato ..." in `approve_topic`.
 
 ## Switch and storage
@@ -29,7 +29,7 @@ button). Page bytes are the source of truth: `BANCO_PAGES_DIR` (default `$BANCO_
 - **The Chrome that validates** needs WebGL 2, in software where there is no graphics card. A local Chrome (tests, CI) is started with
   `ChromeRunner::WEBGL_FLAGS` for a page with `webgl: true` and with the plain flags, `--disable-gpu` included, for everything else (lessons, items, figures: drawn
   that way they are faster and two pictures are equal to the byte). The sidecar is one Chrome for both: `--use-gl=angle --use-angle=swiftshader
-  --disable-gpu-rasterization` (`docs/validation.md`) gives WebGL 2 (tried with Chrome 158 and 160), never `--disable-gpu`; `--enable-unsafe-swiftshader`, which a later
+  --disable-gpu-rasterization` (`docs/validation.md`) gives WebGL 2 (tried with Chrome 158 and 160), never `--disable-gpu`, with `--hide-scrollbars` as the local one has (a phone's scroll bar takes no width; without it a page 390 px wide is drawn in 375); `--enable-unsafe-swiftshader`, which a later
   Chrome may ask for, does not change a lesson's pictures more than two runs without it differ (a few levels of colour on some pixels). A page with `webgl: true` in a Chrome without it gets no verdict: the
   validation is an `error` row that says so (before D-429 it was checked only in its fallback, and passed).
 
