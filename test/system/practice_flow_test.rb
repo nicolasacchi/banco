@@ -543,6 +543,49 @@ class PracticeFlowTest < ApplicationSystemTestCase
     assert_equal chosen, all(".match-row").first.find("select").value
     assert_selector ".match-row.missing", minimum: 1
     assert_equal 0, PracticeAttempt.count
+    walk_refused_after_a_newer_draft
+    walk_refused_after_a_wrong_try
+  end
+
+  # The answer goes nowhere and the page stays with it in the outbox; everything else of the page works.
+  def send_into_the_void
+    page.execute_script("const real = window.fetch; window.fetch = (url, o) => (String(url).endsWith('/practice/answers') ? Promise.reject(new TypeError('offline')) : real(url, o))")
+    assert_selector "#check:not([disabled])"
+    click_button "Controlla"
+    assert_selector "#feedback", text: "Non riesco a salvare ora."
+  end
+
+  # While the answer waits he fills the rows that were missing: that newer draft is on the server, and the refusal of the old answer does not take it away.
+  def walk_refused_after_a_newer_draft
+    selects = all(".match-row").map { |row| row.find("select") }
+    selects.drop(1).each { |select| select.find("option[value='']").select_option }
+    serve = served
+    send_into_the_void
+    selects.drop(1).each { |select| select.all("option").find { |o| o.value.present? && !o.disabled? }.select_option }
+    filled = selects.map(&:value)
+    assert(filled.all?(&:present?))
+    wait_until { PracticeDraft.current_for(serve)&.raw.to_s.then { |raw| raw.present? && JSON.parse(raw).values.all?(&:present?) } }
+    visit current_url
+    assert_selector "#check:not([disabled])", wait: 30
+    assert_selector "#feedback", text: I18n.t("practice.draft_restored")
+    assert_equal filled, all(".match-row").map { |row| row.find("select").value }
+    assert_no_selector ".match-row.missing"
+  end
+
+  # «Per me va bene così» was there after a wrong try: the refusal of the next answer does not take it away.
+  def walk_refused_after_a_wrong_try
+    serve = open_practice("matching")
+    answer_wrong(serve)
+    click_button "Controlla"
+    assert_selector "#feedback #contest-button"
+    assert_selector "#check:not([disabled])"
+    PracticeDraft.stub(:create!, nil) do
+      all(".match-row").last.find("select").find("option[value='']").select_option
+      send_into_the_void
+      visit current_url
+    end
+    assert_selector "#feedback", text: MISSING_ROW, wait: 30
+    assert_selector "#feedback #contest-button"
   end
 
   # A matching with the first row left empty is refused with the sentence that says what is missing, and the empty row is marked.

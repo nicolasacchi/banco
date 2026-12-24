@@ -158,7 +158,8 @@ class PracticeNavigationTest < ActionDispatch::IntegrationTest
 
     again = serve_for(OFFICIAL)
     assert_equal id, again["serve_id"], "the same open serve"
-    assert_equal({ "raw" => "7", "source" => "mathlive" }, again["draft"])
+    assert_equal({ "raw" => "7", "source" => "mathlive" }, again["draft"].except("age_ms"))
+    travel_to(90.seconds.from_now) { assert_in_delta 90_000, serve_for(OFFICIAL)["draft"]["age_ms"], 5_000 }
     assert_equal serve["exercise"], again["exercise"]
 
     draft_for(OFFICIAL, id, "")
@@ -171,7 +172,7 @@ class PracticeNavigationTest < ActionDispatch::IntegrationTest
     assert_nil reload["draft"], "what was typed before the try is not given back"
 
     assert_equal({ "status" => "saved" }, draft_for(OFFICIAL, id, "7"), "the same text typed after the try is a new draft")
-    assert_equal({ "raw" => "7", "source" => "text" }, serve_for(OFFICIAL)["draft"])
+    assert_equal({ "raw" => "7", "source" => "text" }, serve_for(OFFICIAL)["draft"].except("age_ms"))
     assert_equal 4, PracticeDraft.count
   end
 

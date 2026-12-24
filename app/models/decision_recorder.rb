@@ -53,6 +53,16 @@ class DecisionRecorder
     end
   end
 
+  # The same choice pressed twice: the decision that is there already is the answer.
+  class Already < StandardError
+    attr_reader :decision
+
+    def initialize(decision)
+      @decision = decision
+      super("already decided")
+    end
+  end
+
   Context = Struct.new(:login, :groups, keyword_init: true)
 
   # The origin of a decision recorded from the host console (bin/rails banco:decide, D-260), in place of
@@ -172,6 +182,8 @@ class DecisionRecorder
         user_agent: @request.user_agent.to_s.first(300), request_path: @request.path.to_s.first(300)
       )
     end
+  rescue Already => e
+    e.decision
   end
 
   private
@@ -283,6 +295,9 @@ class DecisionRecorder
 
     latest = Course::Reads.decisions("resolve_attempt").reverse_each.find { |d| d.payload["attempt_id"].to_i == attempt_id && Practice::Resolutions.practice?(d.payload) == practice }
     return if latest.nil? || latest.id == @params[:seen_decision_id].to_i
+
+    same = %w[verdict error_code reason_it].all? { |key| latest.payload[key].to_s == (key == "reason_it" ? reason! : @params[key].to_s) }
+    raise Already, Decision.find(latest.id) if same # a double click: the choice was recorded
 
     raise Invalid, "the answer was already decided as #{latest.payload["verdict"]}"
   end

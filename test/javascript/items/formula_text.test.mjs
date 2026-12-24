@@ -30,6 +30,14 @@ test("a program, a cell and a pattern keep the ^ that is to be typed", () => {
   for (const code of ["r = x ^ 2", "=A1^2", "^[a-z]{2}", "a ^= b", "Dim r As Integer = x ^ 2"]) assert.equal(formulaNodes(code), null, code)
 })
 
+test("a step that starts with = or with an exponent, or has a space before one, is still a formula", () => {
+  for (const tex of ["= \\dfrac{3}{4}", "= 2x^2 + 3", "^{235}U", "x ^2 + 1", "(a+b) ^2 = a^2 + 2ab + b^2", "2 \\cdot x ^ 2"]) {
+    const nodes = formulaNodes(tex)
+    assert.deepEqual(nodes?.map((node) => node.t), ["math"], tex)
+    assert.ok(katex.renderToString(nodes[0].v, { throwOnError: true, strict: "ignore" }))
+  }
+})
+
 test("what has no bare formula is left to the reader of the markup", () => {
   for (const text of ["perciò", "3 euro", "45 km/h", "x = 14", "-6(a-3) = -6a+18", "$x = \\frac{3}{4}$", "«Yo ___ mucho.»: leo", "Validi: voli_oggi, peso_max.", "Dim min As Integer = s \\ 60",
                       "=A4*\\$B\\$1", "[[code:x^2]]", "**verbo**", "", null]) assert.equal(formulaNodes(text), null, String(text))

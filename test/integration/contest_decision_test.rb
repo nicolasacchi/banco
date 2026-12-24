@@ -125,6 +125,8 @@ class ContestDecisionTest < ActionDispatch::IntegrationTest
     send_form.call("correct")
     assert_equal "Risposta risolta.", flash[:notice]
     assert_no_difference "Decision.count" do
+      send_form.call("correct") # the button pressed twice
+      assert_equal [ "Risposta risolta.", nil ], [ flash[:notice], flash[:alert] ]
       send_form.call("wrong")
       assert_response :see_other
       assert_equal "Questa risposta era già decisa: giusta. La tua scelta di adesso non è stata registrata: la pagina era vecchia.", flash[:alert]

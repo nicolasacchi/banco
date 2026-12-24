@@ -118,11 +118,13 @@ export default class extends Controller {
       url.searchParams.delete("item")
       window.history.replaceState(window.history.state, "", url)
     }
-    if (refused && !this.workTarget.hidden && String(refused.serve_id) === String(this.serveId)) {
-      // refused with nobody on the page: his answer is back in the exercise, with the reason (D-432)
+    if (refused && !this.workTarget.hidden && String(refused.serve_id) === String(this.serveId) && !(this.draftAt > refused.queued_at)) {
+      // refused with nobody on the page: his answer is back in the exercise, with the reason (D-432). Words he typed after it are on the page already: they stay, and the
+      // refusal of what he has changed since is not told.
+      const hadContest = !!this.feedbackTarget.querySelector("#contest-button")
       this.setControls(false)
       this.handle.restoreRaw(refused.raw)
-      this.answered(replies[refused.client_attempt_id])
+      this.answered(replies[refused.client_attempt_id], hadContest)
     } else if (left && !this.workTarget.hidden) this.sayEarlier(left)
     else if (updated && !this.workTarget.hidden) {
       this.say(updated.message_it, { tone: "info" })
@@ -158,7 +160,10 @@ export default class extends Controller {
   async serveNow(extra) {
     this.clearPage()
     this.say(this.labels.loading)
+    const asked = Date.now()
     const { body } = await this.post(this.urls.serve, { topic: this.topicValue, skill: this.skillValue, ...extra })
+    // when the draft was saved, by this device's clock: the reply left the server half way between the question and now
+    this.draftAt = body?.draft ? (asked + Date.now()) / 2 - body.draft.age_ms : null
     return this.showBody(body)
   }
 

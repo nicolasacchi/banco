@@ -7,8 +7,8 @@ import { inline } from "items/markup_parser"
 
 const COMMAND = /\\[A-Za-z]{2,}/
 const MARK = /\\[A-Za-z]{2,}|\^|\{,\}|\d\\[,;%]/
-// a program, a cell or a pattern, where the `^` is a character to type: «=A1^2», «r = x ^ 2», «^[a-z]{2}»
-const CODE = /^[=^]|\s\^|\^\s/
+// a program, a cell or a pattern, where the `^` is a character to type: «=A1^2», «r = x ^ 2», «^[a-z]{2}»; «= 2x^2 + 3», «^{235}U» and «x ^2» are formulas, and so is any LaTeX command
+const CODE = /^=[A-Z]|^\^(?!\{)|\s\^\s|\^=/
 const GROUP = "\\{(?:[^{}]|\\{(?:[^{}]|\\{[^{}]*\\})*\\})*\\}"
 // what stands for words or a name inside a formula, and the environments
 const WORDS_IN_TEX = new RegExp(`\\\\(?:text[a-z]*|mathrm|operatorname|begin|end|ce|pu)\\s*${GROUP}`, "g")
@@ -39,7 +39,7 @@ function pieces(text) {
 
 export function formulaNodes(value) {
   const text = String(value ?? "").trim()
-  if (!MARK.test(text) || CODE.test(text)) return null
+  if (!MARK.test(text) || (CODE.test(text) && !COMMAND.test(text))) return null
   if (!/\$|\*\*|\[\[/.test(text) && isFormula(text)) return [{ t: "math", v: exponents(text), bare: text }]
   const nodes = inline(text)
   const read = nodes.flatMap((node) => (node.t === "text" ? pieces(node.v) : [node]))
