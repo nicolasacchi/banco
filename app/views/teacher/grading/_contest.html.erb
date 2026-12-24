@@ -1,0 +1,73 @@
+<%# One open «Per me va bene così» (D-433, a Teacher::Contests::Row): the question as he saw it, his answer, the right one, why the grader said no, his comments and what
+    the teacher can do: the decision `resolve_attempt` for a try of the practice; a lesson check has none, and the card says so. Locals: contest, blocker. %>
+<% question = contest.question || {} %>
+<article class="card correction contest" id="contest-<%= contest.ref %>" data-ref="<%= contest.ref %>" data-kind="<%= contest.kind %>" aria-labelledby="contest-<%= contest.ref %>-title">
+  <h3 id="contest-<%= contest.ref %>-title"><%= @subject_names.fetch(contest.subject, contest.subject) %> · <%= contest.practice? ? ref_for(contest.item) : t("teacher.grading.contests.lesson_title", place: lesson_contest_place(contest.place)) %></h3>
+  <p class="hint"><%= t("teacher.grading.contests.sent_#{contest.kind}", at: ui_time(contest.at)) %>
+    <a href="<%= teacher_topic_path(key: contest.subject, topic: contest.topic) %>"><%= topic_name(contest.subject, contest.topic) %></a>
+    <% if contest.replaced %><br><%= t("teacher.grading.contests.replaced") %><% end %></p>
+  <h4><%= t("teacher.grading.contests.question") %></h4>
+  <% if question[:item] %>
+    <div class="q-render item" data-all-questions-target="slot" data-presentation="<%= question[:item].to_json %>"></div>
+  <% elsif question[:tasks] %>
+    <div class="contest-task" data-contest-task>
+      <% question[:tasks].each do |task| %><div data-markup="block"><%= task %></div><% end %>
+      <% if question[:choices].any? %><ul><% question[:choices].each do |choice| %><li data-markup="inline"><%= choice %></li><% end %></ul><% end %>
+    </div>
+  <% else %>
+    <p class="hint"><%= t("teacher.grading.contests.no_question") %></p>
+  <% end %>
+  <% if contest.rows %>
+    <%= ui_table_wrap(label: t("teacher.grading.contests.rows_label")) do %>
+      <table class="data stack" data-contest-rows>
+        <thead><tr><th><%= t("teacher.grading.contests.row") %></th><th><%= t("teacher.grading.contests.his_answer") %></th><th><%= t("teacher.grading.contests.key") %></th></tr></thead>
+        <tbody>
+          <% contest.rows.each do |text, given, right| %>
+            <tr>
+              <td data-label="<%= t("teacher.grading.contests.row") %>"><span data-markup="inline"><%= text %></span></td>
+              <td data-label="<%= t("teacher.grading.contests.his_answer") %>"><%= his_words(given || "–", as: given == right ? :span : :strong) %></td>
+              <td data-label="<%= t("teacher.grading.contests.key") %>"><span data-markup="inline"><%= right %></span></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% end %>
+  <dl class="contest-facts">
+    <% unless contest.rows %>
+    <div><dt><%= t("teacher.grading.contests.his_answer") %></dt>
+      <dd><% if contest.answer.present? || reader_only? %><%= his_words(contest.answer, class: "student-text grading-answer", data: { student_text: true }) %><% else %><span class="hint"><%= t("teacher.grading.contests.no_words") %></span><% end %></dd></div>
+    <% if contest.key.present? %>
+      <div><dt><%= t("teacher.grading.contests.key") %></dt>
+        <dd data-contest-key><span data-markup="formula"><%= contest.key %></span>
+          <% if contest.accepted.any? %><br><span class="hint"><%= t("teacher.grading.contests.accepted") %></span> <%= safe_join(contest.accepted.map { |a| tag.span(a, data: { markup: "formula", accepted: true }) }, " · ") %><% end %></dd></div>
+    <% end %>
+    <% end %>
+    <div><dt><%= t("teacher.grading.contests.why") %></dt>
+      <dd data-contest-why><%= t("teacher.grading.outcome.#{contest.grader || "wrong"}").upcase_first %>.
+        <% if contest.why.present? %><span data-markup="inline"><%= contest.why %></span><% elsif %w[unrecognised wrong].include?(contest.grader || "wrong") %><%= t("teacher.grading.contests.why_plain") %><% end %></dd></div>
+    <% if contest.explain.present? %><div><dt><%= t("teacher.grading.contests.explain") %></dt><dd data-markup="inline"><%= contest.explain %></dd></div><% end %>
+    <% if contest.comments.any? %>
+      <div><dt><%= t("teacher.grading.contests.comments") %></dt>
+        <dd><ul class="plain"><% contest.comments.each do |comment| %>
+          <li data-contest-comment="<%= comment.id %>"><%= his_words(comment.text_it || t("teacher.comments.no_text"), as: :span) %>
+            <% unless reader_only? %><a href="/teacher/comments#comment-<%= comment.id %>"><%= t("teacher.grading.contests.#{comment.waiting_for_teacher? ? "answer_comment" : "open_comment"}", id: comment.id) %></a><% end %></li>
+        <% end %></ul></dd></div>
+    <% end %>
+  </dl>
+  <% if contest.practice? %>
+    <%= decision_form("/teacher/attempts/#{contest.id}/resolve") do %>
+      <%= hidden_field_tag :attempt_kind, "practice", id: nil %>
+      <%= hidden_field_tag :error_code, contest.error_code, id: nil if contest.error_code %>
+      <label for="contest-reason-<%= contest.id %>"><%= t("teacher.corrections.resolve_reason") %></label>
+      <input id="contest-reason-<%= contest.id %>" class="answer-input wide" type="text" name="reason_it" value="<%= t("teacher.grading.contests.default_reason") %>" required>
+      <div class="button-row">
+        <button type="submit" name="verdict" value="correct" class="button" <%= "disabled" if blocker %>><%= t("teacher.grading.contests.right") %></button>
+        <button type="submit" name="verdict" value="<%= contest.verdict %>" class="button secondary" <%= "disabled" if blocker %>><%= t("teacher.grading.contests.wrong") %></button>
+      </div>
+    <% end %>
+  <% elsif !reader_only? %>
+    <p data-contest-lesson-help><%= t("teacher.grading.contests.lesson_help") %>
+      <a href="<%= teacher_topic_path(key: contest.subject, topic: contest.topic) %>#lesson-send-back"><%= t("teacher.grading.contests.lesson_send_back") %></a></p>
+  <% end %>
+</article>

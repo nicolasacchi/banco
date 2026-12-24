@@ -84,12 +84,12 @@
           <h3><%= t("summary.solution") %></h3>
           <ol>
             <% s.steps.each do |step| %>
-              <li><span data-markup="inline"><%= step["text_it"] %></span> <% if step["math"] %><span data-markup="inline"><%= step["math"] %></span><% end %></li>
+              <li><span data-markup="inline"><%= step["text_it"] %></span> <% if step["math"] %><span data-markup="formula"><%= step["math"] %></span><% end %></li>
             <% end %>
           </ol>
         <% end %>
         <% if s.final %>
-          <p><%= t("summary.final") %>: <strong data-markup="inline"><%= s.final %></strong></p>
+          <p><%= t("summary.final") %>: <strong data-markup="formula"><%= s.final %></strong></p>
         <% end %>
         <% if s.flaggable? %>
         <p class="flag-row">

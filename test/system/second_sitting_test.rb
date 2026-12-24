@@ -25,6 +25,14 @@ class SecondSittingTest < ApplicationSystemTestCase
 
   teardown { sign_out_env }
 
+  # The solutions of `build_ui_subject`, written as formulas with no dollars when a test asks for it.
+  def ui_instance_spec(component, index)
+    spec = super
+    return spec unless @bare_latex
+
+    spec.merge(solution: { steps: [ { text_it: "Stesso denominatore.", math: "\\dfrac{14}{30} - \\dfrac{25}{30} = -\\dfrac{11}{30}" } ], final: "16a^2-24a+9" })
+  end
+
   test "the sitting ends with C'è ancora una parte, then the subject waits for the next day" do
     visit "/diagnosis"
     assert_selector "li.subject[data-subject=math] .subject-state", text: "In pausa"
@@ -47,5 +55,28 @@ class SecondSittingTest < ApplicationSystemTestCase
     click_button "Comincia"
     assert_selector "h1", text: "Per oggi basta così."
     assert_text "Puoi riprendere domani."
+  end
+
+  # D-432: when the last question is answered nothing is left for tomorrow: the page goes to the results, and there a solution written as bare LaTeX is a formula.
+  test "a test that is finished ends on its results, with the solutions as formulas" do
+    @bare_latex = true
+    build_ui_subject(key: "chemistry", name: "Chimica", position: 2, components: %w[number])
+    visit "/diagnosis"
+    within("li.subject[data-subject=chemistry]") { click_button "Comincia" }
+    click_button "Comincia"
+    questions = 0
+    loop do
+      questions += 1
+      assert_selector "[data-sitting-target=heading]", text: /Domanda #{questions}\z/
+      assert_selector "[data-controller=sitting][data-ready=true]"
+      click_button "Non lo so"
+      assert_text(/Domanda #{questions + 1}|Hai finito Scienze integrate Chimica\./, wait: 20)
+      break if page.has_text?("Hai finito", wait: 0)
+    end
+    assert_match %r{/runs/\d+/results\z}, page.current_path
+    assert_selector "article.solution", count: questions
+    assert_no_text "\\dfrac"
+    assert_no_text "16a^2"
+    assert_selector "article.solution ol .katex", count: questions
   end
 end

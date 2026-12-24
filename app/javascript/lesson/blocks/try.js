@@ -9,6 +9,7 @@ import { tagInfo } from "lesson/blocks/procedure"
 import { questionControl } from "lesson/question"
 import { materialOf, renderInlineRich, renderRich, scoped } from "lesson/text"
 import { exerciseNotes } from "lesson/teacher_notes"
+import { bringIntoView, settle } from "items/view"
 
 function solutionNode(reply, root) {
   // the reply's own table of translations in front of the block's (D-402)
@@ -69,6 +70,7 @@ export function render(block, ctx, loc) {
       out.replaceChildren(solutionNode(reply, ctx))
       out.dataset.loaded = "1"
       show.setAttribute("aria-expanded", "true")
+      settle(() => bringIntoView(out))
     })
     li.append(el("p", { class: "exercise-actions" }, show), out)
     if (ctx.teacher) {

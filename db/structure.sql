@@ -811,6 +811,7 @@ CREATE INDEX "index_blind_solves_on_item_revision_id_and_agent_session_id" ON "b
 CREATE INDEX "index_review_findings_on_item_revision_id_and_severity" ON "review_findings" ("item_revision_id", "severity");
 CREATE INDEX "index_app_events_on_kind" ON "app_events" ("kind");
 INSERT INTO "schema_migrations" (version) VALUES
+('20261224130000'),
 ('20261224101500'),
 ('20261128120000'),
 ('20261128100000'),

@@ -10,7 +10,6 @@
         <% Comment::STATES.each do |state| %>
           <li data-state="<%= state %>"><%= t("teacher.comments.counts.#{state}", n: @counts[state]) %></li>
         <% end %>
-        <li data-state="questions"><%= t("teacher.comments.counts.questions", n: @counts["questions"]) %></li>
         <li data-state="late"><%= t("teacher.comments.late_count", n: @counts["late"]) %></li>
       </ul>
     </section>
@@ -21,16 +20,13 @@
     <% link_to_filter = lambda do |key, value|
          current = f.compact_blank
          current = current[key].to_s == value.to_s ? current.except(key) : current.merge(key => value)
-         current = current.except(:type) if key == :state
-         current = current.except(:state) if key == :type
          teacher_comments_path(current)
        end %>
     <nav aria-label="<%= t("teacher.comments.tabs.label") %>">
       <ul class="comment-tabs" id="comment-tabs">
         <% all_n = Comment::STATES.sum { |s| @counts[s] } %>
-        <% tabs = [ [ "all", t("teacher.comments.tabs.all"), all_n, teacher_comments_path(f.compact_blank.except(:state, :type)), f[:state].nil? && f[:type].nil? ] ] +
-                  Comment::STATES.map { |s| [ s, t("teacher.comments.tabs.#{s}"), @counts[s], teacher_comments_path(f.compact_blank.except(:type).merge(state: s)), f[:state] == s ] } +
-                  [ [ "questions", t("teacher.comments.tabs.questions"), @counts["questions"], teacher_comments_path(type: "question"), f[:type] == "question" ] ] %>
+        <% tabs = [ [ "all", t("teacher.comments.tabs.all"), all_n, teacher_comments_path(f.compact_blank.except(:state)), f[:state].nil? ] ] +
+                  Comment::STATES.map { |s| [ s, t("teacher.comments.tabs.#{s}"), @counts[s], teacher_comments_path(f.compact_blank.merge(state: s)), f[:state] == s ] } %>
         <% tabs.each do |key, label, n, href, current| %>
           <li data-state="<%= key %>" data-tab="<%= key %>">
             <a href="<%= href %>" <%= 'aria-current="page"'.html_safe if current %>><%= label %> <span class="comment-tab-n<%= ' zero' if n.zero? %>"><%= n %></span></a>
@@ -95,98 +91,77 @@
         <p><strong><%= t("teacher.comments.empty") %></strong></p>
       </div>
     <% else %>
-      <% comments = @rows.filter_map { |row| row.record if row.type == :comment } %>
-      <% teacher_refs.preload_items(ids: comments.filter_map { |comment| comment.item_revision&.item_id }.uniq) %>
-      <% contexts = Comments::Contexts.new(comments, words: true) %>
+      <% teacher_refs.preload_items(ids: @rows.filter_map { |comment| comment.item_revision&.item_id }.uniq) %>
+      <% contexts = Comments::Contexts.new(@rows, words: true) %>
       <ul class="comment-inbox" id="comment-inbox">
-        <% @rows.each do |row| %>
-          <% if row.type == :comment %>
-            <% comment = row.record %>
-            <% place = Comments::Place.new(comment) %>
-            <li class="comment-row" id="comment-<%= comment.id %>" data-comment="<%= comment.id %>" data-state="<%= comment.state %>" data-reason="<%= comment.reason %>" style="<%= comment_accent_style(comment) %>">
-              <div class="comment-row-head">
-                <span class="comment-place-badge"><%= comment_place_icon(comment) %></span>
-                <span class="comment-number"><%= t("teacher.comments.due.row", id: comment.id) %></span>
-                <span class="comment-state" data-state="<%= comment.state %>"><%= comment_state_icon(comment.state) %><%= t("teacher.comments.state.#{comment.state}") %></span>
-                <% if (since = comment.waiting_since) %>
-                  <span class="comment-waited" data-waiting="true"><%= t("teacher.comments.waiting", span: Comments::ReplyWindow.waited_it(since)) %></span>
-                  <% if comment.late? %><span class="comment-pill comment-late" data-late="true"><%= comment_icon("alert") %><%= t("teacher.comments.late") %></span><% end %>
-                <% end %>
-                <span class="comment-pill comment-reason" data-reason="<%= comment.reason %>"><%= comment_icon("reason-#{comment.reason.dasherize}") %><%= t("teacher.comments.reason.#{comment.reason}") %></span>
-                <span class="comment-who">
-                  <%= student_name(comment.student) %><% if comment.trial %> (<%= t("teacher.comments.trial") %>)<% end %>
-                  · <%= t("teacher.comments.when", at: comment.created_at.in_time_zone.strftime("%d/%m/%Y %H:%M")) %>
-                </span>
-              </div>
-              <p class="comment-place-line">
-                <strong><%= t("teacher.comments.page.#{comment.page_kind}") %><% if comment.subject %>, <%= comment.subject.name_it %><% end %></strong>
-                <% if (card = place.card) %><span><%= t("teacher.comments.card", n: card[0], title: card[1]) %></span><% elsif comment.card %><span><%= t("teacher.comments.card", n: comment.card, title: "") %></span><% end %>
-                <% if (block = place.block) %><span><%= t("teacher.comments.block", n: block[0], type: block[1]) %></span><% end %>
-                <% if place.page&.skill %><%= ref_for(place.page.skill) %><% end %>
-                <% if comment.item_revision %><%= ref_for(comment.item_revision) %><% end %>
-                <% if place.link %><a href="<%= place.link %>"><%= t("teacher.comments.open_place") %></a><% end %>
-              </p>
-              <% if comment.selected_text %><p class="comment-quote"><%= t("teacher.comments.selected") %>: <q><%= comment.selected_text %></q></p><% end %>
-              <p class="comment-text"><%= comment.text_it || t("teacher.comments.selection_only") %></p>
-              <p class="comment-meta">
-                <% if (spot = comment_anchor_words(comment)) %><%= t("teacher.comments.element") %>: <%= spot %> · <% end %>
-                <%= comment_device_line(comment) %>
-              </p>
-              <%= render "teacher/comments/context", comment: comment, contexts: contexts %>
-              <% if comment.events.any? %>
-                <details open>
-                  <summary><%= t("teacher.comments.history") %></summary>
-                  <ol class="comment-thread comment-history">
-                    <% comment.events.each do |event| %>
-                      <li data-event="<%= event.kind %>">
-                        <strong><%= t("teacher.comments.history_event.#{event.kind}") %></strong>
-                        <% unless event.origin == "student" %><%= t("teacher.comments.by", actor: event.actor) %><% end %><% if %w[console api].include?(event.origin) %> <%= t("teacher.comments.from_#{event.origin}") %><% end %>
-                        · <%= event.created_at.in_time_zone.strftime("%d/%m/%Y %H:%M") %>
-                        <% if event.text_it %><%= simple_format(h(event.text_it)) %><% end %>
-                      </li>
-                    <% end %>
-                  </ol>
-                </details>
+        <% @rows.each do |comment| %>
+          <% place = Comments::Place.new(comment) %>
+          <li class="comment-row" id="comment-<%= comment.id %>" data-comment="<%= comment.id %>" data-state="<%= comment.state %>" data-reason="<%= comment.reason %>" style="<%= comment_accent_style(comment) %>">
+            <div class="comment-row-head">
+              <span class="comment-place-badge"><%= comment_place_icon(comment) %></span>
+              <span class="comment-number"><%= t("teacher.comments.due.row", id: comment.id) %></span>
+              <span class="comment-state" data-state="<%= comment.state %>"><%= comment_state_icon(comment.state) %><%= t("teacher.comments.state.#{comment.state}") %></span>
+              <% if (since = comment.waiting_since) %>
+                <span class="comment-waited" data-waiting="true"><%= t("teacher.comments.waiting", span: Comments::ReplyWindow.waited_it(since)) %></span>
+                <% if comment.late? %><span class="comment-pill comment-late" data-late="true"><%= comment_icon("alert") %><%= t("teacher.comments.late") %></span><% end %>
               <% end %>
-              <% unless %w[closed withdrawn].include?(comment.state) %>
-                <%= form_with url: teacher_comment_reply_path(comment_id: comment.id), method: :post, class: "comment-reply-form" do %>
-                  <%= hidden_field_tag :back, back %>
-                  <label for="reply-<%= comment.id %>"><%= t("teacher.comments.reply_label") %></label>
-                  <%= text_area_tag :text_it, nil, id: "reply-#{comment.id}", rows: 3, maxlength: CommentEvent::REPLY_MAX, class: "answer-input wide", required: true, placeholder: t("teacher.comments.reply_placeholder") %>
-                  <button type="submit" class="button small"><%= comment_icon("send") %><%= t("teacher.comments.send_reply") %></button>
-                <% end %>
+              <span class="comment-pill comment-reason" data-reason="<%= comment.reason %>"><%= comment_icon("reason-#{comment.reason.dasherize}") %><%= t("teacher.comments.reason.#{comment.reason}") %></span>
+              <span class="comment-who">
+                <%= student_name(comment.student) %><% if comment.trial %> (<%= t("teacher.comments.trial") %>)<% end %>
+                · <%= t("teacher.comments.when", at: comment.created_at.in_time_zone.strftime("%d/%m/%Y %H:%M")) %>
+              </span>
+            </div>
+            <p class="comment-place-line">
+              <strong><%= t("teacher.comments.page.#{comment.page_kind}") %><% if comment.subject %>, <%= comment.subject.name_it %><% end %></strong>
+              <% if (card = place.card) %><span><%= t("teacher.comments.card", n: card[0], title: card[1]) %></span><% elsif comment.card %><span><%= t("teacher.comments.card", n: comment.card, title: "") %></span><% end %>
+              <% if (block = place.block) %><span><%= t("teacher.comments.block", n: block[0], type: block[1]) %></span><% end %>
+              <% if place.page&.skill %><%= ref_for(place.page.skill) %><% end %>
+              <% if comment.item_revision %><%= ref_for(comment.item_revision) %><% end %>
+              <% if place.link %><a href="<%= place.link %>"><%= t("teacher.comments.open_place") %></a><% end %>
+            </p>
+            <% if comment.selected_text %><p class="comment-quote"><%= t("teacher.comments.selected") %>: <q><%= comment.selected_text %></q></p><% end %>
+            <p class="comment-text"><%= comment.text_it || t("teacher.comments.#{comment.selected_text || comment.anchor ? "selection_only" : "no_text"}") %></p>
+            <p class="comment-meta">
+              <% if (spot = comment_anchor_words(comment)) %><%= t("teacher.comments.element") %>: <%= spot %> · <% end %>
+              <%= comment_device_line(comment) %>
+            </p>
+            <%= render "teacher/comments/context", comment: comment, contexts: contexts %>
+            <% if comment.events.any? %>
+              <details open>
+                <summary><%= t("teacher.comments.history") %></summary>
+                <ol class="comment-thread comment-history">
+                  <% comment.events.each do |event| %>
+                    <li data-event="<%= event.kind %>">
+                      <strong><%= t("teacher.comments.history_event.#{event.kind}") %></strong>
+                      <% unless event.origin == "student" %><%= t("teacher.comments.by", actor: event.actor) %><% end %><% if %w[console api].include?(event.origin) %> <%= t("teacher.comments.from_#{event.origin}") %><% end %>
+                      · <%= event.created_at.in_time_zone.strftime("%d/%m/%Y %H:%M") %>
+                      <% if event.text_it %><%= simple_format(h(event.text_it)) %><% end %>
+                    </li>
+                  <% end %>
+                </ol>
+              </details>
+            <% end %>
+            <% unless %w[closed withdrawn].include?(comment.state) %>
+              <%= form_with url: teacher_comment_reply_path(comment_id: comment.id), method: :post, class: "comment-reply-form" do %>
+                <%= hidden_field_tag :back, back %>
+                <label for="reply-<%= comment.id %>"><%= t("teacher.comments.reply_label") %></label>
+                <%= text_area_tag :text_it, nil, id: "reply-#{comment.id}", rows: 3, maxlength: CommentEvent::REPLY_MAX, class: "answer-input wide", required: true, placeholder: t("teacher.comments.reply_placeholder") %>
+                <button type="submit" class="button small"><%= comment_icon("send") %><%= t("teacher.comments.send_reply") %></button>
               <% end %>
-              <% unless comment.state == "withdrawn" %><%# D-397: the student deleted it; nothing to answer, mark or close %>
-              <div class="actions comment-actions">
-                <% if comment.state == "sent" %>
-                  <%= button_to teacher_comment_read_path(comment_id: comment.id), params: { back: back }, class: "button secondary small", form: { class: "inline" } do %><%= comment_icon("show") %><%= t("teacher.comments.mark_read") %><% end %>
-                <% end %>
-                <% if comment.state == "closed" %>
-                  <%= button_to teacher_comment_reopen_path(comment_id: comment.id), params: { back: back }, class: "button secondary small", form: { class: "inline" } do %><%= t("teacher.comments.reopen") %><% end %>
-                <% else %>
-                  <%= button_to teacher_comment_resolve_path(comment_id: comment.id), params: { back: back }, class: "button secondary small", form: { class: "inline" } do %><%= comment_icon("check") %><%= t("teacher.comments.resolve") %><% end %>
-                <% end %>
-              </div>
+            <% end %>
+            <% unless comment.state == "withdrawn" %><%# D-397: the student deleted it; nothing to answer, mark or close %>
+            <div class="actions comment-actions">
+              <% if comment.state == "sent" %>
+                <%= button_to teacher_comment_read_path(comment_id: comment.id), params: { back: back }, class: "button secondary small", form: { class: "inline" } do %><%= comment_icon("show") %><%= t("teacher.comments.mark_read") %><% end %>
               <% end %>
-            </li>
-          <% else %>
-            <% question = row.record %>
-            <li class="comment-row question-row" id="question-<%= question.id %>" data-question="<%= question.id %>">
-              <div class="comment-row-head">
-                <span class="comment-place-badge"><%= comment_icon("circle-help") %></span>
-                <strong><%= t("teacher.comments.question_title") %></strong>
-                <span class="comment-who">
-                  <%= student_name(question.student) %>
-                  · <%= t("teacher.comments.when", at: question.created_at.in_time_zone.strftime("%d/%m/%Y %H:%M")) %>
-                  <% if question.section %> · <%= t("teacher.comments.question_section", section: question.section) %><% end %>
-                  <% if question.exercise %> · <%= t("teacher.comments.question_exercise", n: question.exercise) %><% end %>
-                  <% if question.card %> · <%= t("teacher.comments.card", n: question.card, title: "") %><% end %>
-                </span>
-              </div>
-              <p class="comment-text"><%= question.text_it || t("teacher.comments.no_text") %></p>
-              <p class="comment-meta"><%= t("teacher.comments.question_note") %></p>
-            </li>
-          <% end %>
+              <% if comment.state == "closed" %>
+                <%= button_to teacher_comment_reopen_path(comment_id: comment.id), params: { back: back }, class: "button secondary small", form: { class: "inline" } do %><%= t("teacher.comments.reopen") %><% end %>
+              <% else %>
+                <%= button_to teacher_comment_resolve_path(comment_id: comment.id), params: { back: back }, class: "button secondary small", form: { class: "inline" } do %><%= comment_icon("check") %><%= t("teacher.comments.resolve") %><% end %>
+              <% end %>
+            </div>
+            <% end %>
+          </li>
         <% end %>
       </ul>
     <% end %>

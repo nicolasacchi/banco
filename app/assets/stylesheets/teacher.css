@@ -328,3 +328,12 @@ article.skill, .gm-legend li, .gm-strip li { overflow-wrap: anywhere; min-width:
 .grading-group > summary .grading-group-title { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
 .grading-group > summary .grading-group-count { color: var(--muted); }
 .grading-answer { white-space: pre-line; overflow-wrap: anywhere; }
+/* One contest to decide (D-433): the question as the student saw it, then the facts as term and text, side by side where there is room. */
+.contest .q-render [disabled], .contest .q-render math-field[disabled] { opacity: 1; color: inherit; cursor: default; }
+.contest-task { overflow-wrap: anywhere; }
+.contest-facts { margin: var(--space-3) 0 0; display: grid; gap: var(--space-2); }
+.contest-facts > div { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: var(--space-1) var(--space-4); padding-top: var(--space-2); border-top: var(--border-soft); }
+.contest-facts dt { font-weight: 700; }
+.contest-facts dd { margin: 0; overflow-wrap: anywhere; }
+.contest-facts ul { margin: 0; }
+@media (max-width: 40rem) { .contest-facts > div { grid-template-columns: minmax(0, 1fr); } }

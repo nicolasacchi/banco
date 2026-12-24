@@ -68,7 +68,7 @@
                   <span class="rating-stars-it" aria-hidden="true"><%= "★" * rating.stars %><%= "☆" * (5 - rating.stars) %></span><span class="sr-only"><%= t("teacher.ratings.stars_of", n: rating.stars) %></span>
                 <% else %><span class="hint"><%= t("teacher.ratings.no_stars") %></span><% end %>
               </td>
-              <td data-label="<%= t("teacher.ratings.col.text") %>"><% if rating.text_it %><span class="rating-text-it"><%= rating.text_it %></span><% end %></td>
+              <td data-label="<%= t("teacher.ratings.col.text") %>"><% if rating.text_it %><%= his_words(rating.text_it, as: :span, class: "rating-text-it") %><% end %></td>
               <td data-label="<%= t("teacher.ratings.col.target") %>"><%= render "teacher/ratings/target", rating: rating, kind: rating.target_kind, key: rating.target_key %></td>
               <td data-label="<%= t("teacher.ratings.col.revision") %>"><%= t("teacher.ratings.revision", seq: (rating.item? ? rating.item_revision : rating.lesson_revision).seq) %></td>
               <td data-label="<%= t("teacher.ratings.col.who") %>">

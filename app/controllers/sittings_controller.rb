@@ -109,7 +109,8 @@ class SittingsController < ApplicationController
   def require_open_diagnosis!
     return if preview?
     return head(:forbidden) unless diagnosis_open?
-    return unless action_name == "step" && !@conductor.closed? && !@conductor.holding?
+    # A run with nothing left to ask (closed, held for a pending answer, or about to close, D-432) is not waiting for another day: step! answers with the results.
+    return unless action_name == "step" && !@conductor.completed?
 
     row = Diagnosis::Availability.for(acting_student).find { |r| r.subject == @run.subject }
     return if row&.startable || row&.status == "in_progress"

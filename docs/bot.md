@@ -111,7 +111,7 @@ banco view-link revoke --all         # ends every active link of this token at o
 - It **expires**: `--minutes` is 5 to 1440 (60 by default); ask for the time the user needs, not more. Revoke it when the user is done or the
   url went to the wrong place. A user whose link says it expired gets a new one.
 - `--path` is only the page the user lands on (`/teacher`, `/teacher/subjects/KEY/course`, `/teacher/subjects/KEY/topics/TOPIC`, …), **not a limit**: the link opens
-  the **whole** read-only teacher site, including the corrections and reports with the student's typed answers. The student's pages and the preview are not available.
+  the **whole** read-only teacher site, including the corrections and the reports, but never what the student typed or wrote (D-433). The student's pages and the preview are not available.
 - The link shows the teacher's pages **read-only**: it never decides, never answers, never records that a page was read. Decisions stay with
   `banco decide` or the teacher in the browser; a link is only for looking.
 - `E-VIEW-DISABLED` means the operator has switched the feature off: say so, do not retry. `E-VIEW-LIMIT` (20 active links): revoke one you no longer need.

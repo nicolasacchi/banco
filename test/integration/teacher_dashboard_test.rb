@@ -79,7 +79,7 @@ class TeacherDashboardTest < ActionDispatch::IntegrationTest
     assert_select "li[data-count=comments] b", "0"
   end
 
-  test "D-400: a practice contest the teacher has not corrected counts, one she resolved does not, an old one does not" do
+  test "D-400, D-433: a practice contest the teacher has not settled counts however old, one she resolved does not" do
     build_topic_world
     item = @topic_items.first
     attempts = Array.new(3) do |i|
@@ -89,11 +89,11 @@ class TeacherDashboardTest < ActionDispatch::IntegrationTest
     attempts.each_with_index do |attempt, i|
       PracticeContest.create!(student: @student, practice_serve: attempt.practice_serve, practice_attempt: attempt, created_at: i == 2 ? 10.days.ago : Time.current)
     end
-    assert_equal 2, Teacher::Dashboard.new(student: @student).contests
+    assert_equal 3, Teacher::Dashboard.new(student: @student).contests
     Decision.create!(kind: "resolve_attempt", subject: @subject, student: @student, request_id: SecureRandom.uuid, teacher_login: "owner", groups: "banco-teacher", remote_addr: EDGE,
                      payload_json: JSON.generate(attempt_id: attempts[0].id, attempt_kind: "practice", practice_serve_id: attempts[0].practice_serve_id, try_number: 1,
                                                  verdict: "correct", reason_it: "Era giusta."))
-    assert_equal 1, Teacher::Dashboard.new(student: @student).contests
+    assert_equal 2, Teacher::Dashboard.new(student: @student).contests
   end
 
   test "state and fragment answer the teacher and the guest, refuse the student, and are never cached" do

@@ -42,14 +42,22 @@ export function parseDraft(text) {
 }
 
 // An answer from an item template: raw (the text posted), source (the input
-// channel), isEmpty() (nothing entered yet), focus(), and mounted(), which the page
+// channel), isEmpty() (nothing entered yet), focus() (never moves the page, D-432: items/view.js does), and mounted(), which the page
 // calls once the element is in the document (a MathLive field can only be set up
 // then). draft() is the PARTIAL answer as text ("" when nothing is typed or chosen), restore(draft) puts it back and ignores,
 // without throwing, a draft that is broken or not of this item (the half-typed answer of an exercise left open, practice/2).
-// showMissing() is only on a component that can be answered in part (matching, testlet): it marks what is left empty, scrolls to the first
-// and focuses it; callers use handle.showMissing?.().
+// showMissing() is only on a component that can be answered in part (matching, testlet): it marks what is left empty and focuses the first;
+// callers use handle.showMissing?.() and bring the message, with the marked part when both fit, on the screen.
 export function handle(element, { raw, isEmpty, source = "text", focus = () => {}, mounted = () => {}, draft = () => "", restore = () => {}, showMissing }) {
-  const result = { element, raw, isEmpty, source: () => (typeof source === "function" ? source() : source), focus, mounted, draft, restore }
-  if (showMissing) result.showMissing = showMissing
+  const result = { element, raw, isEmpty, source: () => (typeof source === "function" ? source() : source), focus: () => stayingPut(focus), mounted, draft, restore }
+  if (showMissing) result.showMissing = (...args) => stayingPut(() => showMissing(...args))
+  return result
+}
+
+// Runs +act+ (a focus) and puts the page back where it was: preventScroll would not do, MathLive's own focus() scrolls and takes no option.
+function stayingPut(act) {
+  const [x, y] = [window.scrollX, window.scrollY]
+  const result = act()
+  if (window.scrollX !== x || window.scrollY !== y) window.scrollTo({ left: x, top: y, behavior: "instant" })
   return result
 }

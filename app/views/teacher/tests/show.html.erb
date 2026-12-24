@@ -119,7 +119,7 @@
     </details>
 
     <% sheet = review.formula_sheet %>
-    <details class="disclosure" id="test-formula-sheet" data-enabled="<%= sheet[:enabled] %>" data-controller="markup">
+    <details class="disclosure" id="test-formula-sheet" data-enabled="<%= sheet[:enabled] %>">
       <summary><%= t("teacher.test.sheet.title") %></summary>
       <% if sheet[:text] || sheet[:enabled] %>
         <p class="hint"><%= t("teacher.test.sheet.intro") %></p>

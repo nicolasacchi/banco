@@ -1,6 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 import { DONT_KNOW, el } from "items/dom"
+import { connectionLost } from "items/outbox"
 import { renderItem } from "items/render"
+import { bringIntoView, openAt, settle, touchOnly } from "items/view"
 
 // The warm-up, "prova dei comandi" (B-11): one task per component, then Pausa,
 // "Non lo so", the decimal comma, accents and the editor. It does not count and
@@ -46,8 +48,10 @@ export default class extends Controller {
       this.handle = await renderItem(part, { t: this.texts })
       this.itemBoxTarget.appendChild(this.handle.element)
       this.handle.mounted()
-      this.handle.focus()
+      if (!touchOnly()) this.handle.focus()
     }
+    openAt(this.stageTarget, box, { arriving: !this.opened })
+    this.opened = true
     return null
   }
 
@@ -72,11 +76,10 @@ export default class extends Controller {
   pause() {
     this.pauseButtonTarget.hidden = true
     this.resumeButtonTarget.hidden = false
-    this.statusTarget.textContent = this.texts.warmup_paused
+    this.show(this.texts.warmup_paused)
   }
 
   resume() {
-    this.resumeButtonTarget.hidden = true
     this.statusTarget.textContent = ""
     return this.answer("done")
   }
@@ -103,6 +106,7 @@ export default class extends Controller {
 
   show(text) {
     this.statusTarget.textContent = text
+    settle(() => bringIntoView(this.statusTarget.parentElement)) // the bar with the buttons
     return null
   }
 
@@ -121,10 +125,11 @@ export default class extends Controller {
         headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRF-Token": this.csrf() },
         ...options
       })
-      if (response.type === "opaqueredirect" || response.status !== 200) return this.show(this.texts.blocked)
+      const reason = response.type === "opaqueredirect" ? "redirect" : `status ${response.status}`
+      if (reason !== "status 200") return this.show(connectionLost(reason) ? this.texts.warmup_offline : this.texts.blocked)
       return await response.json()
     } catch (_error) {
-      return this.show(this.texts.blocked)
+      return this.show(this.texts.warmup_offline)
     }
   }
 }

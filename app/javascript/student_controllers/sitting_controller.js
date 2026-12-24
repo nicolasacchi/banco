@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { DONT_KNOW } from "items/dom"
-import { Outbox, newId } from "items/outbox"
+import { Outbox, connectionLost, newId } from "items/outbox"
 import { renderItem } from "items/render"
 import { renderHelp } from "items/help"
 import { renderMarkup } from "items/markup"
@@ -8,6 +8,7 @@ import { Refusals } from "items/refusals"
 import { showRefusalNotice } from "items/refusal_notice"
 import { langOf, sides } from "items/bilingual"
 import { refresh as refreshTranslation, toggleButton } from "items/translation"
+import { bringIntoView, openAt, settle, touchOnly } from "items/view"
 
 // The one app page of a sitting (X-02, E-10): Turbo is not loaded. This controller
 // asks the server for each item as JSON (POST step), draws it with the templates in
@@ -15,7 +16,7 @@ import { refresh as refreshTranslation, toggleButton } from "items/translation"
 // timer, bar or total. Pause and visibility are posted when they change; one request
 // every ten minutes while the page is visible keeps the session alive (B-05).
 export default class extends Controller {
-  static targets = ["intro", "stage", "heading", "itemBox", "sendButton", "unknownButton", "work", "status", "blocked", "over", "wait", "help", "helpBody", "actions", "sheetButton", "sheet", "sheetBody", "leaveBox"]
+  static targets = ["intro", "stage", "heading", "itemBox", "sendButton", "unknownButton", "work", "status", "blocked", "blockedText", "signIn", "over", "wait", "help", "helpBody", "actions", "sheetButton", "sheet", "sheetBody", "leaveBox"]
   static values = { stepUrl: String, eventsUrl: String, supportUrl: String, answerUrl: String, listUrl: String, subject: String,
                     resuming: Boolean, keepaliveSeconds: { type: Number, default: 600 }, texts: Object }
 
@@ -27,6 +28,8 @@ export default class extends Controller {
     this.active = false
     this.onVisibility = () => this.visibilityChanged()
     document.addEventListener("visibilitychange", this.onVisibility)
+    this.onOnline = () => { if (!this.blockedTarget.hidden) this.retry() }
+    window.addEventListener("online", this.onOnline)
     // The menu of a sitting has one link, "Pausa: torna a Oggi" (D-240). It sits in the layout, outside this element.
     this.onLeaveClick = (event) => this.leaveClicked(event)
     document.addEventListener("click", this.onLeaveClick)
@@ -37,6 +40,7 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener("visibilitychange", this.onVisibility)
+    window.removeEventListener("online", this.onOnline)
     document.removeEventListener("click", this.onLeaveClick)
     clearInterval(this.keepalive)
     clearInterval(this.retryTimer)
@@ -58,9 +62,9 @@ export default class extends Controller {
   async advance() {
     this.setStatus(this.texts.loading)
     const flushed = await this.outbox.flush()
-    if (flushed.blocked) return this.showBlocked()
-    const reply = await this.postJson(this.stepUrlValue)
-    if (!reply) return this.showBlocked()
+    if (flushed.blocked) return this.showBlocked(flushed.reason)
+    const { body: reply, reason } = await this.request(this.stepUrlValue)
+    if (!reply) return this.showBlocked(reason)
     this.setStatus("")
     switch (reply.type) {
       case "item": return this.showItem(reply)
@@ -69,7 +73,7 @@ export default class extends Controller {
       // D-355: the sitting's page leaves the history (replace, not assign): the arrow back from the results must go to the page the student
       // came from, not to this one, which only redirects to the results again.
       case "final": window.location.replace(reply.results_url); return null
-      default: return this.showBlocked()
+      default: return this.showBlocked("unexpected reply")
     }
   }
 
@@ -97,7 +101,9 @@ export default class extends Controller {
     this.setTranslation(reply.item)
     this.showSupports(reply)
     this.setButtons(true)
-    this.handle.focus()
+    if (touchOnly()) this.headingTarget.focus({ preventScroll: true })
+    else this.handle.focus()
+    openAt(this.headingTarget, this.headingTarget)
     return null
   }
 
@@ -151,7 +157,7 @@ export default class extends Controller {
 
   send() {
     if (!this.handle || this.refusals.cooling(Date.now())) return
-    if (this.handle.isEmpty()) return this.setStatus(this.texts.empty)
+    if (this.handle.isEmpty()) return this.tell(this.texts.empty)
     this.submit(this.handle.raw(), this.handle.source())
   }
 
@@ -167,7 +173,7 @@ export default class extends Controller {
     })
     this.setStatus(this.texts.saving)
     const flushed = await this.outbox.flush()
-    if (flushed.blocked) return this.showBlocked()
+    if (flushed.blocked) return this.showBlocked(flushed.reason)
     const reply = flushed.results[entry.client_attempt_id]
     if (reply?.status === "invalid") {
       const message = reply.message_it || this.texts.unreadable
@@ -186,22 +192,31 @@ export default class extends Controller {
   refused(message) {
     const item = this.current
     const count = this.refusals.record(item.served_event_id, Date.now())
+    if (!touchOnly()) this.handle.focus()
+    this.handle.showMissing?.(!touchOnly())
+    const missing = this.itemBoxTarget.querySelector(".missing")
     if (this.refusals.showFormat(item.served_event_id)) {
       this.setStatus("")
-      showRefusalNotice(this.handle, { message, format: sides(item.item, "answer_format", langOf(item.item))?.text })
+      const notice = showRefusalNotice(this.handle, { message, format: sides(item.item, "answer_format", langOf(item.item))?.text })
+      settle(() => bringIntoView(notice, [missing]))
     } else {
-      this.setStatus(message)
+      this.tell(message, { with: missing })
     }
-    this.handle.focus()
-    this.handle.showMissing?.()
     setTimeout(() => { if (this.current === item && this.handle) this.setButtons(true) }, this.refusals.cooldownMs)
     return count
   }
 
-  // ---- blocked: session expired, network down ---------------------------------
+  // ---- blocked: the network or the server does not answer, or the session has expired ---------------------------------
 
-  showBlocked() {
+  // The page tries again by itself in both cases. A connection that is down says so, and asks for nothing: only a reply from elsewhere (a login page, a redirect)
+  // offers the login (D-432). `reason`: of the outbox or of request().
+  showBlocked(reason) {
+    const lost = connectionLost(reason)
+    const waiting = this.outbox.size > 0 ? this.texts.offline : this.texts.offline_next
     this.workTarget.hidden = true
+    this.blockedTextTarget.textContent = lost ? waiting : this.texts.blocked
+    this.blockedTarget.className = `notice ${lost ? "info" : "error"}`
+    this.signInTarget.hidden = lost
     this.blockedTarget.hidden = false
     this.setStatus("")
     clearInterval(this.retryTimer)
@@ -218,15 +233,10 @@ export default class extends Controller {
     if (this.retrying) return
     this.retrying = true
     try {
-      const flushed = await this.outbox.flush()
-      if (!flushed.blocked) {
-        const reply = await this.postJson(this.stepUrlValue)
-        if (reply) return this.advance()
-      }
+      return await this.advance()
     } finally {
       this.retrying = false
     }
-    return null
   }
 
   // "Accedi di nuovo": a full navigation sends the browser through the login of the
@@ -268,6 +278,7 @@ export default class extends Controller {
   stay() {
     this.leaveBoxTarget.hidden = true
     this.handle?.focus()
+    openAt(this.headingTarget, this.headingTarget)
   }
 
   async leaveNow() {
@@ -302,19 +313,31 @@ export default class extends Controller {
     this.statusTarget.textContent = text || ""
   }
 
+  // A message about the answer: brought on the screen (D-432), with the part of the answer it is about when both fit.
+  tell(text, { with: part = null } = {}) {
+    this.setStatus(text)
+    settle(() => bringIntoView(this.actionsTarget, [], { with: part })) // the message is the first line of the bar
+  }
+
   // POST JSON; null when the reply is not JSON, is a redirect or is not a 200.
-  async postJson(url, body = {}, { keepalive = false } = {}) {
+  async postJson(url, body = {}, options = {}) {
+    return (await this.request(url, body, options)).body
+  }
+
+  // The same with the reason of a failure, in the words of the outbox: { body, reason }.
+  async request(url, body = {}, { keepalive = false } = {}) {
     try {
       const response = await fetch(url, {
         method: "POST", redirect: "manual", credentials: "same-origin", keepalive,
         headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRF-Token": this.csrf() },
         body: JSON.stringify(body)
       })
-      if (response.type === "opaqueredirect" || response.status !== 200) return null
-      if (!(response.headers.get("content-type") || "").includes("json")) return null
-      return await response.json()
+      if (response.type === "opaqueredirect") return { body: null, reason: "redirect" }
+      if (response.status !== 200) return { body: null, reason: `status ${response.status}` }
+      if (!(response.headers.get("content-type") || "").includes("json")) return { body: null, reason: "not json" }
+      return { body: await response.json(), reason: null }
     } catch (_error) {
-      return null
+      return { body: null, reason: "network" }
     }
   }
 }

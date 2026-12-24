@@ -68,7 +68,7 @@
     </section>
 
     <div id="feedback" class="feedback" data-comment-anchor="feedback" role="status" aria-live="polite" tabindex="-1" data-practice-target="feedback"></div>
-    <div id="solution" class="solution" data-comment-anchor="solution" data-practice-target="solutionBox" hidden></div>
+    <div id="solution" class="solution markup" data-comment-anchor="solution" data-practice-target="solutionBox" hidden></div>
     <div class="actions button-row" id="next-actions" data-practice-target="nextActions" hidden></div>
     <%# «Ti è piaciuto questo esercizio?» (D-365): under the exercise, shown by practice_controller.js once it is over; never in the preview. %>
     <% if rating_box? %><%= render "ratings/box", kind: "item", dom: "rating-box", hidden: true %><% end %>

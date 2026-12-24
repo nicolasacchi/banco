@@ -10,6 +10,7 @@ import { render as numberT } from "items/number"
 import { render as fractionT } from "items/fraction"
 import { render as choiceT } from "items/choice"
 import { render as textT } from "items/normalized_text"
+import { bringIntoView, settle } from "items/view"
 import { button, el, icon, uid } from "lesson/dom"
 import { beside, inButton, insideControl, materialOf, noTranslation, renderInlineRich, renderRich, scoped } from "lesson/text"
 import { checkNotes } from "lesson/teacher_notes"
@@ -189,6 +190,7 @@ export function renderCheck(spec, ctx, loc, options = {}) {
       if (reply?.status !== "contested") {
         send.disabled = false
         contestBox.appendChild(el("p", { class: "contest-error", role: "alert", text: ctx.t.checks.contest_error }))
+        settle(() => bringIntoView(contestBox))
         return
       }
       done = true
@@ -198,6 +200,7 @@ export function renderCheck(spec, ctx, loc, options = {}) {
         el("p", { class: "verdict verdict-sent", role: "status" }, icon("circle-check", "verdict-ic"), el("strong", { text: ctx.t.checks.contested })),
         el("p", { class: "contest-note", text: ctx.t.checks.contested_note })
       )
+      settle(() => bringIntoView(contestBox, [], { with: feedback }))
       options.onDone?.(reply, tries)
     })
     contestBox.replaceChildren(note, send)
@@ -218,6 +221,8 @@ export function renderCheck(spec, ctx, loc, options = {}) {
     if (text) feedback.appendChild(el("div", { class: "verdict-text" }, renderRich(text, cx)))
     if (explain) feedback.appendChild(el("div", { class: "verdict-explain" }, renderRich(explain, cx)))
   }
+  // what was said is on the screen, above the lesson's bar (D-432), with «Per me va bene così» when there is room
+  const look = () => settle(() => bringIntoView(feedback, [contestBox]))
   const clear = (node) => {
     while (node.firstChild) node.removeChild(node.firstChild)
   }
@@ -227,6 +232,7 @@ export function renderCheck(spec, ctx, loc, options = {}) {
     if (handleInput.isEmpty()) {
       say("invalid", ctx.t.check_empty)
       handleInput.focus()
+      look()
       return
     }
     submit.disabled = true
@@ -244,11 +250,13 @@ export function renderCheck(spec, ctx, loc, options = {}) {
     submit.textContent = label
     if (!reply) {
       say("invalid", ctx.t.check_error)
+      look()
       return
     }
     pending = null
     if (reply.verdict === "invalid") {
       say("invalid", reply.message_it || ctx.t.check_empty, undefined, reply)
+      look()
       return
     }
     tries = reply.try ?? tries + 1
@@ -257,10 +265,12 @@ export function renderCheck(spec, ctx, loc, options = {}) {
       done = true
       if (contestBox) contestBox.hidden = true
       lock(form)
+      look()
       options.onDone?.(reply, tries)
     } else {
       say("wrong", reply.message_it || ctx.t.try_again, reply.explain_it, reply)
       offerContest()
+      look()
       if (reply.explain_it || reply.steps) options.onDone?.(reply, tries)
     }
   })

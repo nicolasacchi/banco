@@ -29,7 +29,6 @@ it:
         answered: "Con risposta: %{n}"
         closed: "Chiusi: %{n}"
         withdrawn: "Ritirati: %{n}"
-        questions: "Domande «Ho una domanda»: %{n}"
       tabs:
         label: "Stato dei commenti"
         all: "Tutti"
@@ -38,7 +37,6 @@ it:
         answered: "Risposti"
         closed: "Chiusi"
         withdrawn: "Ritirati"
-        questions: "Domande"
       reply_placeholder: "Scrivi una risposta breve e chiara."
       filters:
         label: "Filtri"
@@ -47,14 +45,11 @@ it:
         kind: "Dove"
         subject: "Materia"
         who: "Chi"
-        type: "Tipo"
         all: "Tutti"
         apply: "Filtra"
         clear: "Togli i filtri"
         official: "Studente ufficiale"
         trial: "Account di prova"
-        comment: "Commenti"
-        question: "Domande"
       state:
         sent: "Nuovo"
         read: "Letto"
@@ -167,10 +162,6 @@ it:
       mark_read: "Segna letto"
       resolve: "Chiudi"
       reopen: "Riapri"
-      question_title: "Domanda «Ho una domanda»"
-      question_note: "Solo lettura: la risposta a voce, come sempre."
-      question_section: "Sezione: %{section}"
-      question_exercise: "Esercizio %{n}"
       done:
         reply: "Risposta inviata."
         read: "Segnato come letto."

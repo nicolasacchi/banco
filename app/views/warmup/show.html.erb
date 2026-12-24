@@ -11,12 +11,12 @@
     <p class="step-line"><span class="pill info" data-warmup-target="step"></span></p>
     <div data-warmup-target="itemBox"></div>
     <div class="actions button-row sticky-actions">
+      <p role="status" aria-live="polite" class="status" data-warmup-target="status"></p>
       <button type="button" class="button" data-warmup-target="sendButton" data-action="warmup#send"><%= t("warmup.send") %></button>
       <button type="button" class="button secondary" data-warmup-target="unknownButton" data-action="warmup#dontKnow"><%= t("warmup.dont_know") %></button>
       <button type="button" class="button secondary" data-warmup-target="pauseButton" data-action="warmup#pause" hidden><%= t("sitting.pause") %></button>
       <button type="button" class="button secondary" data-warmup-target="resumeButton" data-action="warmup#resume" hidden><%= t("sitting.resume") %></button>
     </div>
-    <p role="status" aria-live="polite" class="status" data-warmup-target="status"></p>
   </section>
   <section class="card" data-warmup-target="done" hidden>
     <h2 class="card-title"><%= ui_icon("circle-check") %> <%= t("warmup.done_title") %></h2>

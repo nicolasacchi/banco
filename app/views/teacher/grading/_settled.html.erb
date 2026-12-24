@@ -1,0 +1,25 @@
+<%# The latest settled contests (D-433): who decided what, and when. Locals: contests (Teacher::Contests). %>
+<details class="disclosure" id="settled-contests">
+  <summary><%= t("teacher.grading.contests.settled", count: contests.settled_count) %></summary>
+  <% if contests.settled_count > contests.settled.size %><p class="hint"><%= t("teacher.grading.contests.settled_last", n: contests.settled.size) %></p><% end %>
+  <%= ui_table_wrap(label: t("teacher.grading.contests.settled_label")) do %>
+    <table class="data stack">
+      <thead><tr><th><%= t("teacher.grading.col.when") %></th><th><%= t("teacher.grading.contests.about") %></th><th><%= t("teacher.grading.col.answer") %></th><th><%= t("teacher.grading.contests.decision") %></th></tr></thead>
+      <tbody>
+        <% contests.settled.each do |contest| %>
+          <% done = contest.settled %>
+          <tr id="settled-<%= contest.ref %>" data-ref="<%= contest.ref %>" data-settled="<%= done.kind %>">
+            <td data-label="<%= t("teacher.grading.col.when") %>"><%= ui_time(contest.at) %></td>
+            <td data-label="<%= t("teacher.grading.contests.about") %>"><%= @subject_names.fetch(contest.subject, contest.subject) %><br><%= contest.practice? ? ref_for(contest.item, popover: false) : t("teacher.grading.contests.lesson_title", place: lesson_contest_place(contest.place)) %></td>
+            <td data-label="<%= t("teacher.grading.col.answer") %>"><%= contest.answer.present? || reader_only? ? his_words(contest.answer.to_s.truncate(600), class: "student-text grading-answer", data: { student_text: true }) : t("teacher.grading.contests.no_words") %></td>
+            <td data-label="<%= t("teacher.grading.contests.decision") %>">
+              <strong><%= done.kind == :resolved ? t("teacher.grading.outcome.#{done.verdict}").upcase_first : t("teacher.grading.contests.#{done.kind}", id: done.comment_id) %></strong>
+              <br><span class="hint"><%= reader_only? ? ui_time(done.at) : t("teacher.grading.contests.by", teacher: done.by, at: ui_time(done.at)) %></span>
+              <% if done.reason_it.present? && !reader_only? %><br><%= done.reason_it %><% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</details>

@@ -71,6 +71,7 @@ class Node {
 
 let focused = null
 let scrolled = null
+globalThis.window = { scrollX: 0, scrollY: 0 } // the focus of a template puts the page back where it was (D-432)
 globalThis.document = {
   createElement: (tag) => new Node(tag),
   createTextNode: (text) => ({ nodeType: 3, textContent: String(text) }),
@@ -280,7 +281,7 @@ test("matching: showMissing marks the empty rows, focuses the first, and a mark 
   assert.deepEqual(rows.map((r) => r.classList.contains("missing")), [true, false, true])
   assert.deepEqual(selects.map((s) => s.getAttribute("aria-invalid")), ["true", null, "true"])
   assert.equal(focused, selects[0])
-  assert.equal(scrolled, rows[0])
+  assert.equal(scrolled, null, "the page brings the message and the row together (items/view.js)")
   pick(answer, 0, "r2")
   assert.deepEqual(rows.map((r) => r.classList.contains("missing")), [false, false, true])
   assert.equal(selects[0].getAttribute("aria-invalid"), null)

@@ -543,13 +543,16 @@ class CoursePagesTest < ActionDispatch::IntegrationTest
              text_it: "Non capisco il segno." }
     reply = post_json(OFFICIAL, "/questions", body)
     assert_response :success
-    assert_equal({ "ok" => true, "message_it" => "Fatto: il docente lo vedrà." }, reply)
+    assert_equal({ "ok" => true, "message_it" => "Fatto: il docente ti risponde in «I miei commenti»." }, reply)
     post_json(OFFICIAL, "/questions", body)
     assert_response :success
     assert_equal 1, StudentQuestion.count
     q = StudentQuestion.first
     assert_equal [ @official.id, @topic_revision.id, @lesson_revision.id, id, "practice", nil, "Non capisco il segno." ],
                  [ q.student_id, q.topic_revision_id, q.lesson_revision_id, q.practice_serve_id, q.section, q.exercise, q.text_it ]
+    comment = Comment.sole # D-433: the one the teacher answers
+    assert_equal [ "question-#{q.id}", "not_understood", "/topics/#{TOPIC}/practice/#{SKILL}", id, "Non capisco il segno." ],
+                 [ comment.client_comment_id, comment.reason, comment.page_path, comment.practice_serve_id, comment.text_it ]
   end
 
   test "a question may be empty, and its refusals" do

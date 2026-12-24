@@ -294,7 +294,7 @@ class DecisionRecorder
   ATTEMPT_REF = /\A(practice|diagnosis)-([1-9]\d{0,14})\z/
 
   # [:practice | :diagnosis, id]. A bare number is a diagnosis attempt, as it always was, unless only a practice try has that id; when both
-  # have it, the browser (which has no button for a practice try) means the diagnosis attempt and the console and the API must say which.
+  # have it, a form that does not say means the diagnosis attempt («Correzioni»; «Contestazioni» says practice, D-433) and the console and the API must say which.
   def attempt_target
     raw = @params[:attempt_id].to_s.strip
     if (ref = ATTEMPT_REF.match(raw))
@@ -336,7 +336,7 @@ class DecisionRecorder
     raise Invalid, "practice try #{id} is not a graded try (no grading, or an answer that was refused or «Non lo so»)" unless Practice::Instances.grade(attempt, spec)
 
     verdict = resolve_verdict!
-    code = @params[:error_code].to_s.presence
+    code = @params[:error_code].to_s.presence unless verdict == "correct" # one form posts either answer: a right one has no error
     key = Grading::Evidence.key(verdict: verdict, spec: spec, error_codes: Array(code), method: nil)
     raise Invalid, "a practice try cannot be resolved as #{verdict}" unless Practice::Outcome.try?(key)
 

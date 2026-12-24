@@ -107,6 +107,7 @@ en:
     loading: "Loading the question."
     saving: "Saving the answer."
     blocked: "Your answer is saved on this computer. Sign in again and carry on."
+    offline_next: "I can't load the question right now. I will try again by myself. The answers you sent are saved."
     sign_in_again: "Sign in again"
     unreadable: "I can't read the answer: check how you wrote it."
     gone: "This question is no longer open."
@@ -287,6 +288,7 @@ en:
     editor_tip: "Write with the keyboard. Press the right arrow to leave a fraction or an exponent."
     pause_task: "Press Pause. Then press Resume."
     paused: "You are paused."
+    offline: "I can't connect right now. Wait a moment, then press the button again."
     fallback_note: "For expressions we will use a text field, with a preview of how it reads."
   accents:
     label: "Letters with an accent"

@@ -7,7 +7,7 @@ module Comments
 
     # Newest first; state "open" (the default) is every state but closed and withdrawn (D-397: nothing left to do). Filters are the controller's checked values.
     def list(state: "open", subject: nil, who: nil, reason: nil, kind: nil)
-      inbox = Comments::Inbox.new(subject: subject, who: who, reason: reason, kind: kind, type: "comment", state: (state if Comment::STATES.include?(state)))
+      inbox = Comments::Inbox.new(subject: subject, who: who, reason: reason, kind: kind, state: (state if Comment::STATES.include?(state)))
       rows = inbox.comments
       state == "open" ? rows.reject { |c| %w[closed withdrawn].include?(c.state) } : rows
     end

@@ -106,12 +106,24 @@ module GradingReviewWorld
                                         payload_json: JSON.generate(attempt_id: @diag_resolved.id, verdict: "correct", reason_it: "Va bene anche così."))
   end
 
-  # A check of the lesson sent to the teacher with «Per me va bene così» (D-396, D-400): a lesson event with his answer in words, no comment.
+  # A check of a lesson/2 («Costruisci la frase.», the words to put in order) answered wrong and sent to the teacher with «Per me va bene così» (D-396, D-400): a
+  # lesson event with his answer in words, no comment.
   def make_lesson_contest
     at = @text_t + 900
-    @lesson_contest = LessonEvent.create!(student: @official, topic_revision: @text_topic, lesson_revision: @lesson_revision, kind: "check_contested", card: 2, block: 1,
-                                          payload_json: JSON.generate(of: 1, try: 1, words: "legge Marco un libro", ex: 2), client_event_id: "contest-#{SecureRandom.hex(6)}",
-                                          at: at, created_at: at)
+    body = Lessons::Parser2.call(Rails.root.join("test/fixtures/lesson2/check_kinds.md").read, Validation::Findings.new).body.merge("key" => TOPIC)
+    @check_revision = LessonRevision.create!(lesson: @lesson, seq: 2, source_md: "---\n", source_sha256: "2" * 64, rules_version: Validation::Rules.version.to_s, warnings_json: "[]",
+                                             body_json: JSON.generate(body))
+    card = body["cards"].find { |c| c["blocks"].any? { |b| b["component"] == "tiles" } }
+    @check_place = { card: card["n"], block: card["blocks"].find { |b| b["component"] == "tiles" }["n"] }
+    reader = Lessons::CheckAnswer.new(@check_revision, student_key: @official.key)
+    located = reader.located(@check_place)
+    shown = Lessons::Checks.id_map(located.check, located.seed).invert
+    event = ->(kind, payload) do
+      LessonEvent.create!(student: @official, topic_revision: @text_topic, lesson_revision: @check_revision, kind: kind, **@check_place, payload_json: JSON.generate(payload), grader_version: ("t" if kind == "check_answered"),
+                          client_event_id: "e-#{SecureRandom.hex(6)}", at: at, created_at: at)
+    end
+    answered = event.call("check_answered", component: "tiles", response: %w[b a c d].map { |id| shown.fetch(id) }, verdict: "wrong", try: 1)
+    @lesson_contest = event.call("check_contested", of: answered.id, try: 1, words: "legge Marco un libro")
   end
 
   # The row of the review's list for a ref such as practice-12.

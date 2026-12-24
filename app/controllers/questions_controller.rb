@@ -1,5 +1,5 @@
-# "Non ho capito": one optional line that the teacher reads. No model answers (firm rule 1); nothing is
-# graded or derived from it. Idempotent on client_question_id.
+# "Non ho capito": one optional line that the teacher reads and answers, as a comment (Comments::FromQuestion, D-433). No model answers (firm rule 1);
+# nothing is graded or derived from it. Idempotent on client_question_id.
 class QuestionsController < ApplicationController
   include StudentCourse
 
@@ -30,7 +30,7 @@ class QuestionsController < ApplicationController
     raise Refused, 404 unless @topic
 
     begin
-      StudentQuestion.create!(row(client_id))
+      StudentQuestion.transaction { Comments::FromQuestion.call(StudentQuestion.create!(row(client_id))) }
     rescue ActiveRecord::RecordNotUnique
       # the same question arrived twice at once
     end

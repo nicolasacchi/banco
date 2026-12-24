@@ -56,7 +56,7 @@ export async function render(part, ctx) {
     source: "text",
     focus: () => subs[0]?.handle.focus(),
     // Marks what is missing: the sub items that show their own empty rows (matching), else the section of a part with no answer and no
-    // "Non lo so". The first mark is scrolled into view and focused. Returns how many parts are marked.
+    // "Non lo so". The first mark is focused. Returns how many parts are marked.
     showMissing: (focusFirst = true) => {
       let marked = 0
       for (const entry of subs) {
@@ -69,10 +69,7 @@ export async function render(part, ctx) {
           entry.section.dataset.missing = ctx.t.missing
           entry.section.setAttribute("aria-invalid", "true")
           marked += 1
-          if (focusIt) {
-            entry.section.scrollIntoView?.({ block: "center" })
-            entry.handle.focus()
-          }
+          if (focusIt) entry.handle.focus()
         }
       }
       return marked

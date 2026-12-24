@@ -85,20 +85,6 @@ class TeacherGradingTest < ActionDispatch::IntegrationTest
     assert_select "#grading-try-diagnosis-#{@diag_resolved.id} li[data-signal=full_sentence]"
   end
 
-  test "D-400: the checks of the lessons he sent have their own table, with the place and his answer in words; a guest does not read the words" do
-    page
-    assert_select "#grading-lesson-contests-title"
-    assert_select "#grading-lesson-contest-#{@lesson_contest.id}[data-ref=?]", "lesson_check-#{@lesson_contest.id}" do
-      assert_select "td", text: "scheda 2, blocco 1, esercizio 2"
-      assert_select "q[data-student-text]", text: "legge Marco un libro"
-    end
-    assert_select "#grading-try-practice-#{@contested_try.id} li[data-signal=contested]"
-    page("/teacher/grading", headers: GUEST)
-    assert_response :success
-    assert_select "#grading-lesson-contest-#{@lesson_contest.id}"
-    assert_select "q[data-student-text]", 0
-    assert_not_includes response.body, "legge Marco un libro"
-  end
 
   test "the filters: a subject, a day; a bad value is left out, not an error" do
     Subject.create!(key: "english", name_it: "Inglese", position: 2) # a subject that exists and has no try

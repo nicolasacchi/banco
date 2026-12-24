@@ -121,14 +121,17 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
     release_course!(map)
   end
 
-  # Three more tries of a student on the exercises of TOPIC, two wrong and one right; the official one comments each.
+  # Three more tries of a student on the exercises of TOPIC, two wrong and one right; the official one comments each and sends one to the teacher.
   def practise!(student)
     topic = TopicRevision.where(lesson: @lesson).order(:seq).last
     items = topic.pinned_item_revision_ids.last(3)
     [ [ items[0], "wrong" ], [ items[1], "correct" ], [ items[2], "wrong" ] ].each do |id, verdict|
       serve = make_serve(student, topic, ItemInstance.where(item_revision_id: id).order(:id).first, skill_key: SKILL, at: @at += 600)
-      make_try(serve, raw: "9", verdict: verdict, at: @at += 60)
-      comment!(serve) if student == @official
+      try = make_try(serve, raw: "9", verdict: verdict, at: @at += 60)
+      next unless student == @official
+
+      comment!(serve)
+      PracticeContest.create!(student: student, practice_serve: serve, practice_attempt: try, created_at: @at += 60) if verdict == "wrong" && id == items[0]
     end
   end
 

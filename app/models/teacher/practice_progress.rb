@@ -8,7 +8,7 @@ module Teacher
     SkillRow = Data.define(:skill, :label_it, :state, :why_it, :seed, :counts, :typical, :last_at, :minutes, :pool_exhausted_at)
     Typical = Data.define(:code, :description_it, :count)
     Question = Data.define(:at, :topic, :section, :exercise, :text_it, :card, :card_label)
-    Step = Data.define(:at, :stem, :raw, :outcome, :codes, :aided, :hints, :solution_shown, :reason, :to_correct, :refused)
+    Step = Data.define(:at, :stem, :answer, :outcome, :codes, :aided, :hints, :solution_shown, :reason, :to_correct, :refused)
 
     attr_reader :subject, :student
 
@@ -91,7 +91,7 @@ module Teacher
       end
     end
 
-    # Every try of one skill in time order, with the instance as served, the raw answer and the outcome.
+    # Every try of one skill in time order, with the instance as served, the answer in words and the outcome.
     def trail(skill)
       serves = PracticeServe.where(student: student, skill_key: skill).includes(:events, item_instance: { item_revision: :item }, attempts: :gradings).order(:id).to_a
       serves.flat_map { |serve| steps_of(serve) }.sort_by(&:at)
@@ -121,7 +121,7 @@ module Teacher
         mine = refused.select { |_, at| (before.nil? || at > before) && (at <= attempt.answered_at || i == attempts.size - 1) }
         grade = Practice::Instances.grade(attempt, spec, resolution: resolutions[attempt.id]) # the teacher's resolution of a try wins (D-352)
         outcome = grade&.outcome || (attempt.latest_grading ? :not_a_try : :ungraded)
-        Step.new(attempt.answered_at, view.stem, attempt.raw, outcome, grade&.codes || [], attempt.aided, hints.count { |e| e.at <= attempt.answered_at },
+        Step.new(attempt.answered_at, view.stem, AnswerWords.of(attempt, serve), outcome, grade&.codes || [], attempt.aided, hints.count { |e| e.at <= attempt.answered_at },
                  solved && solved.at <= attempt.answered_at ? JSON.parse(solved.payload_json || "{}")["reason"] : nil, serve.reason,
                  outcome == :undetermined || outcome == :ungraded, RefusedTries.collapse(mine.map(&:first)))
       end

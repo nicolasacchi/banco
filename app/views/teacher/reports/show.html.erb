@@ -95,7 +95,7 @@
           <tbody>
             <% row[:errors_observed].each do |e| %>
               <tr data-code="<%= e[:code] %>"><td data-label="<%= t("teacher.report.error_code") %>"><strong><%= e[:code] %></strong></td><td data-label="<%= t("teacher.report.error_skill") %>"><%= ref_for(e[:skill]) %></td><td data-label="<%= t("teacher.report.error_count") %>"><%= e[:count] %></td>
-                <td data-label="<%= t("teacher.report.error_examples") %>"><% Array(e[:examples]).each do |text| %><q class="example"><%= text %></q> <% end %></td></tr>
+                <td data-label="<%= t("teacher.report.error_examples") %>"><% if reader_only? %><%= his_words if e[:examples].present? %><% else %><% Array(e[:examples]).each do |text| %><%= his_words(text, class: "example") %> <% end %><% end %></td></tr>
             <% end %>
           </tbody>
         </table>
@@ -110,7 +110,7 @@
         <ul class="plain">
           <% row[:refused_tries].each do |r| %>
             <li data-skill="<%= r[:skill] %>"><strong><%= ref_for(r[:skill]) %></strong>
-              <% if r[:answer] %> · <%= t("teacher.practice.answer") %> <code><%= r[:answer] %></code><% end %>
+              <% if r[:answer] %> · <%= t("teacher.practice.answer") %> <%= his_words(r[:answer], as: :code) %><% end %>
               <%= render "teacher/refused_tries", tries: r[:tries].map { |x| Teacher::RefusedTries::Try.new(x[:text], x[:count]) } %></li>
           <% end %>
         </ul>
@@ -122,7 +122,7 @@
         <h2><%= t("teacher.nearly_correct.title") %></h2>
         <ul class="plain">
           <% row[:nearly_correct].each do |r| %>
-            <li data-skill="<%= r[:skill] %>"><strong><%= ref_for(r[:skill]) %></strong> · <%= t("teacher.nearly_correct.line") %> <%= r[:note_it] %></li>
+            <li data-skill="<%= r[:skill] %>"><strong><%= ref_for(r[:skill]) %></strong> · <%= t("teacher.nearly_correct.line") %> <%= his_words(r[:note_it], as: :span) %></li>
           <% end %>
         </ul>
       </section>

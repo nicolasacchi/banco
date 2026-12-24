@@ -12,7 +12,6 @@ module Lessons
   #   # => Lessons::CheckAnswer::Reply: 200 {status: "contested", explain_it?, model_it?, steps?...} | 409 {status: "not_contestable"} | 404 {status: "not_found"}
   class CheckContest
     Reply = CheckAnswer::Reply
-    TEXT_KEYS = Blocks::Check::TEXT_KEYS
     WORDS_MAX = 2000
     CUT = "…".freeze
 
@@ -65,54 +64,18 @@ module Lessons
 
     def answer_words(located, response)
       check = located.check
-      response = Checks.structured(check, response)
-      words =
-        case check["component"]
-        when "choice" then option_text(shown(check, located, "options"), response)
-        when "matching" then matching(check, located, response)
-        when "span_select" then spans(check, response)
-        when "tiles", "ordering" then sequence(check, located, response)
-        when "select" then select(check, located, response)
-        when "fraction" then Diagnosis::AnswerText.fraction(response.is_a?(Hash) ? response : {})
-        else response.is_a?(String) ? response : nil # number, normalized_text: as typed
-        end
-      words = words.to_s.gsub(/[[:space:]]+/, " ").strip
+      words = CheckWords.call(check, stored(Checks.structured(check, response), Checks.id_map(check, located.seed), check["component"])).to_s.gsub(/[[:space:]]+/, " ").strip
       words.empty? ? nil : self.class.fit(words)
     end
 
-    def shown(check, located, column) = Checks.rekey(check, located.seed).display.fetch(column) { [] }
-
-    def text_of(entry) = entry && TEXT_KEYS.filter_map { |k| entry[k] }.first
-
-    def option_text(list, id) = text_of(Array(list).find { |e| e["id"] == id.to_s })
-
-    def matching(check, located, response)
-      return nil unless response.is_a?(Hash)
-
-      display = Checks.rekey(check, located.seed).display
-      response.map { |l, r| "#{option_text(display['left'], l) || l} – #{option_text(display['right'], r) || r}" }.join("; ")
-    end
-
-    def spans(check, response)
-      return nil unless response.is_a?(Array)
-
-      ids = check["spans"].each_with_index.to_h { |s, i| [ "s#{i + 1}", s ] }
-      response.map { |id| text_of(ids[id]) || id }.join(", ")
-    end
-
-    def sequence(check, located, response)
-      return nil unless response.is_a?(Array)
-
-      list = shown(check, located, "elements")
-      joiner = check["component"] == "tiles" ? " " : " → " # the tiles read as the line he built (the page's own sentence), an ordering as Diagnosis::AnswerText has it
-      response.map { |id| option_text(list, id) || id }.join(joiner)
-    end
-
-    def select(check, located, response)
-      return nil unless response.is_a?(Array)
-
-      map = Checks.id_map(check, located.seed)
-      SelectTargets.names(check, response.map { |id| map.fetch(id.to_s, id.to_s) }).join(", ")
+    # The response with the shown ids of his shuffle turned back into the check's own.
+    def stored(response, id_map, component)
+      own = ->(id) { id_map.fetch(id.to_s, id) }
+      case response
+      when Array then response.map(&own)
+      when Hash then component == "matching" ? response.to_h { |l, r| [ own.call(l), own.call(r) ] } : response
+      else component == "choice" ? own.call(response) : response
+      end
     end
   end
 end

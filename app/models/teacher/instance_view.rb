@@ -5,9 +5,9 @@ module Teacher
   # student's page is not drawn here ("Prova" plays the item as S). A bilingual item (D-402) is read in both layers, «target — italiano», as the student
   # reads it with the translation open: the teacher's pages stay Italian and show the translation open.
   class InstanceView
-    attr_reader :number, :id, :stem, :choices, :key, :errors, :steps, :final, :hints
+    attr_reader :number, :id, :stem, :choices, :key, :errors, :steps, :maths, :final, :hints
 
-    # number: 1-based position among the shown samples.
+    # number: 1-based position among the shown samples. maths: the formula of each step, nil where it has none (as `steps`, by position).
     def initialize(instance, body, number)
       @number = number
       @id = instance.id
@@ -23,6 +23,7 @@ module Teacher
       @hints = hints_of(instance, body)
       solution = instance.solution_json.present? ? JSON.parse(instance.solution_json) : {}
       @steps = Array(solution["steps"]).map { |s| Items::Text.both_of(s, "text") }
+      @maths = Array(solution["steps"]).map { |s| s["math"] }
       @final = Items::Text.final_both(solution)
     end
 
