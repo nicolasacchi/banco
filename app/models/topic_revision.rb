@@ -15,9 +15,8 @@ class TopicRevision < ApplicationRecord
   # allows four skills in a topic (config/banco/schemas/topic.json). `body` of a light row reads the text when it is asked; a page that asks it of many
   # rows calls `read_bodies` first.
   FACTS_SQL = "json_extract(body_json, #{Array.new(4) { |n| "'$.practice[#{n}].skill'" }.join(', ')})".freeze
-  scope :light, -> {
-    from("topic_revisions INDEXED BY index_topic_revisions_on_facts").select(:id, :lesson_id, :seq, :course_revision_id, :lesson_revision_id, "#{FACTS_SQL} AS skills_json")
-  }
+  LIGHT = [ :id, :lesson_id, :seq, :course_revision_id, :lesson_revision_id, "#{FACTS_SQL} AS skills_json".freeze ].freeze
+  scope :light, -> { from("topic_revisions INDEXED BY index_topic_revisions_on_facts").select(*LIGHT) }
 
   # The lesson of the topic revision each row of +table+ names, for a query that groups by lesson or subject: from the same index.
   def self.joined_to(table)
