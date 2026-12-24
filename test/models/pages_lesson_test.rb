@@ -30,9 +30,9 @@ class PagesLessonTest < ActiveSupport::TestCase
                             topic: ->(k) { c["topics"].include?(k) }, page: ->(key, rev) { Pages::Embed.lookup(@subject, key, rev) })
   end
 
-  def lesson(revision: "latest", key: "math.pages-sample")
+  def lesson(revision: "latest", key: "math.pages-sample", skill: nil)
     md = F.read("good/page-extra-card.md")
-    md = md.sub("page: math.pages-sample\nrevision: latest", "page: #{key}\nrevision: #{revision}")
+    md = md.sub("page: math.pages-sample\nrevision: latest", "page: #{key}\nrevision: #{revision}#{"\nskill: #{skill}" if skill}")
     Validation::LessonChecks.call(md, subject: "math", context: context)
   end
 
@@ -52,6 +52,17 @@ class PagesLessonTest < ActiveSupport::TestCase
     block = outcome.body["cards"].flat_map { |c| c["blocks"] }.find { |b| b["type"] == "page" }
     assert_equal @revision.id, block["revision"]
     assert_equal @revision.id, lesson(revision: @revision.id).body["cards"].flat_map { |c| c["blocks"] }.find { |b| b["type"] == "page" }["revision"]
+  end
+
+  test "the skill a page trains is one of the lesson's, else the error names them; the pin carries it" do
+    pass_page!(@revision)
+    trained = lesson(skill: "math.demo-equation")
+    assert_not trained.findings.any_error?, trained.findings.errors.map(&:message).inspect
+    assert_equal [ "math.demo-equation" ], Pages::Embeds.of(trained.body).map { |pin| pin[:skill] }
+    refused = lesson(skill: "math.other-skill").findings.select { |f| f.code == "E-LESSON-FREEPAGE" }
+    assert_equal 1, refused.size
+    assert_match(/math\.other-skill is not a skill of this lesson \(math\.demo-equation\)/, refused.first.message)
+    assert refused.first.field.end_with?("/skill"), refused.first.field
   end
 
   test "an unknown page, a page of another subject and an unknown revision are refused" do

@@ -41,12 +41,25 @@ module GamesWorld
     release_course!(course) if release
   end
 
+  # The same course with two skills in the topic of the game, OTHER_SKILL first; its block names the one it trains (+trains+, or none).
+  def build_two_skills_world(page, trains:)
+    @trains = trains
+    build_games_world([ page ], approve: false, release: false)
+    course = build_course_map(skills: [], topics: [ { key: TOPIC, kind: "ripasso", title_it: TOPIC_TITLE, skills: [ OTHER_SKILL, SKILL ], minutes: 30, term: 1, after: [] } ])
+    others = Array.new(2) { |i| make_practice_item("altro-#{i + 1}", OTHER_SKILL, instances: 12) }
+    practice = { OTHER_SKILL => others, SKILL => @revisions }.map { |skill, items| { skill: skill, items: items.map { |r| { item: r.item.key, revision: r.id } } } }
+    @topic_revision = TopicRevision.create!(lesson: @lesson, seq: 2, course_revision: course, lesson_revision: @lesson_revision,
+                                            body_json: JSON.generate(schema: "banco.topic/1", key: TOPIC, practice: practice))
+    approve_topic!(@topic_revision)
+    release_course!(course)
+  end
+
   def lesson_body
     body = super
     return body unless @pinned
 
     cards = @pinned.each_with_index.map do |page, i|
-      { "n" => GAME_CARD + i, "id" => "gioco-#{i + 1}", "level" => "extra", "role" => "idea", "title_it" => "Prova", "blocks" => [ { "n" => 1, "type" => "text", "text_it" => "Prova qui." }, { "n" => 2, "type" => "page", "page" => page.page.key, "revision" => page.id, "caption_it" => CAPTION } ] }
+      { "n" => GAME_CARD + i, "id" => "gioco-#{i + 1}", "level" => "extra", "role" => "idea", "title_it" => "Prova", "blocks" => [ { "n" => 1, "type" => "text", "text_it" => "Prova qui." }, { "n" => 2, "type" => "page", "page" => page.page.key, "revision" => page.id, "caption_it" => CAPTION, "skill" => @trains }.compact ] }
     end
     body.merge("cards" => body["cards"] + cards)
   end

@@ -142,6 +142,21 @@ class ChromeRunnerTest < ActiveSupport::TestCase
     end
   end
 
+  test "a Chrome that draws WebGL is another one than the Chrome of the lessons, whose flags stay as they were" do
+    require_chrome!
+    assert Runner::FLAGS.key?("disable-gpu")
+    with_private_lock do
+      plain = Runner.session(&:browser)
+      drawing = Runner.session(webgl: true) do |session|
+        assert_not_same plain, session.browser
+        session.context { |ctx| assert ctx.create_page.evaluate("!!document.createElement('canvas').getContext('webgl2')") }
+        session.browser
+      end
+      assert_same plain, Runner.session(&:browser)
+      assert_same drawing, Runner.session(webgl: true, &:browser)
+    end
+  end
+
   test "without BROWSER_PATH there is nothing to launch: Unavailable with a clear message" do
     kept = [ Runner.instance_variable_get(:@locals), Runner.instance_variable_get(:@local_pid) ]
     Runner.instance_variable_set(:@locals, {})

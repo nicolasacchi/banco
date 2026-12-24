@@ -18,6 +18,9 @@ module Lessons
         ctx.add("E-LESSON-FREEPAGE", "", "the lesson holds #{total} free pages (at most #{rule})", rule: "max") if total > rule && block["n"] && first_beyond?(block, card, body, rule)
         other_visual = card["blocks"].any? { |b| b != block && Blocks.visual?(b) && b["type"] != "page" }
         ctx.add("E-LESSON-FREEPAGE", "", "the card needs a still visual beside the page (a diagram, a schema or a procedure): the page is never the only place an idea is taught", rule: "still-#{ctx.path}") unless other_visual
+        if block["skill"] && !body["skills"].include?(block["skill"])
+          ctx.add("E-LESSON-FREEPAGE", "skill", "#{block['skill']} is not a skill of this lesson (#{body['skills'].join(', ')})", rule: "skill-#{ctx.path}")
+        end
         found = ctx.page(block["page"], block["revision"])
         return if found.nil? # a server without pages: only the shape is checked
 

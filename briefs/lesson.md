@@ -1,6 +1,6 @@
 ---
 name: lesson
-version: 17
+version: 18
 formats: banco.lesson/2
 ---
 
@@ -190,6 +190,7 @@ Release 1 blocks (the fields are in the schema; `banco lesson submit --dry-run` 
 | `schema concept_map\|flow\|table` | the schema a student could copy by hand | see Diagrams |
 | `diagram TYPE` | a drawing | see Diagrams |
 | `table` | a table, at most 4 columns and 10 rows | `caption_it?`, `header`, `rows`. On a phone a narrow table stays a grid and a wider one stacks; a grid whose longest words and cell padding add up to more than its box (312 px at 390 px) is `W-TABLE-WIDTH` (an estimate: shorten the longest word or drop a column) |
+| `page` | a free page (a small interactive scene or a game, `banco brief page`): only in an extra card, beside a still visual, at most 2 in a lesson (`E-LESSON-FREEPAGE`) | `page` (its key), `revision` (`latest` or a number), `caption_it?`, `skill?` (the skill it trains, one of the lesson's `skills`: after a game the exercises start from it; name it for every game) |
 | `try` | the exercises, one at a time | `intro_it?`, `exercises: [{text_it, diagram?, check or checks (up to 3, for parts a, b, c), final_it?, solution_it or solution_steps}]` (4 to 8, `E-LESSON-EXERCISES`) |
 
 **«Stampa riassunto e schema» is one A4 page.** The summary card and its schema (`schema concept_map|flow|table`) are printed together, and the render check, run on the

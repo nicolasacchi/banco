@@ -244,16 +244,16 @@ validation:
   W-PAGE-A11Y: { stage: chrome, severity: warning, description: "axe found a moderate or minor violation." }
   E-PAGE-MOTION: { stage: chrome, severity: error, description: "Under reduced motion two screenshots one second apart differ." }
   E-PAGE-NO-FALLBACK: { stage: chrome, severity: error, description: "With WebGL stubbed to null the page threw or did not show its fallback text." }
-  W-PAGE-NONDETERMINISTIC: { stage: chrome, severity: warning, description: "Two loads with the same seed gave different ready screenshots." }
+  W-PAGE-NONDETERMINISTIC: { stage: chrome, severity: warning, description: "Two loads with the same seed gave different ready screenshots: more than a few pixels, and by more than the raster of Chrome changes on its own (page.validate.same_picture)." }
   W-PAGE-LONGTASK: { stage: chrome, severity: warning, description: "A task over 200 ms after ready." }
   W-PAGE-FPS: { stage: chrome, severity: warning, description: "Under 30 frames per second at 4x throttling while animating." }
-  W-PAGE-IDLE-LOOP: { stage: chrome, severity: warning, description: "Frames were still rendered 2 seconds after the last interaction." }
+  W-PAGE-IDLE-LOOP: { stage: chrome, severity: warning, description: "Frames were still rendered 12 seconds after the last interaction: the page never rests." }
   E-PAGE-SAVED: { stage: chrome, severity: error, description: "The page does not start again, or reports an error, when it finds what it saved in the scripted session (`saved` of banco.init())." }
   E-PAGE-FILL: { stage: chrome, severity: error, description: "With `fill` (the page «Giochi», 1280 x 700 and 390 x 700) the page scrolls sideways or a control is outside the window; for a game (`game: true`) also below its edge." }
   W-PAGE-SAVED: { stage: chrome, severity: warning, description: "A game saved nothing in the scripted session, so nobody has seen it start again from what it saves." }
   W-PAGE-DRAW: { stage: chrome, severity: warning, description: "The scene of a game takes more than 80 draw calls at rest: merge what does not move (model), instance what repeats (many)." }
   E-PAGE-MEMORY: { stage: chrome, severity: error, description: "The page's JavaScript heap passed 150 MB." }
-  E-LESSON-FREEPAGE: { stage: ruby, severity: error, description: "A page block pins a page revision that does not exist, has not passed validation, belongs to another subject, is a fourth page in a lesson (at most 2), or sits in a core card." }
+  E-LESSON-FREEPAGE: { stage: ruby, severity: error, description: "A page block pins a page revision that does not exist, has not passed validation, belongs to another subject, is a third page in a lesson (at most 2), sits in a core card, or names a skill that is not one of the lesson's." }
   # Grading proposals (the evening loop).
   E-GRADE-POINT: { stage: grading, severity: error, description: "A grade proposal has an unknown or missing rubric point, or a score that is not an integer between 0 and the weight." }
   E-GRADE-QUOTE: { stage: grading, severity: error, description: "A score above 0 has no quote, or the quote is shorter than 3 or longer than 300 characters." }

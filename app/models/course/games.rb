@@ -10,7 +10,7 @@ module Course
   #   games.find(key)            # => Entry or nil
   #   games.practice(entry)      # => Practice(topic:, skill:): where «Prova 3 esercizi» goes
   class Games
-    # pin: {card:, block:, key:, revision:, caption_it:} (Pages::Embeds); view: Pages::Served, what the browser is told of the page.
+    # pin: {card:, block:, key:, revision:, caption_it:, skill:} (Pages::Embeds); view: Pages::Served, what the browser is told of the page.
     Entry = Data.define(:subject_view, :topic, :pin, :view) do
       def key = pin[:key]
       def title_it = view["title_it"]
@@ -28,12 +28,14 @@ module Course
     def find(key) = (place = places[key.to_s]) && build({ key.to_s => place }).first
 
     # The topic of the page while it is not done, else the one Oggi would propose first in the same subject (its own again when the subject has none
-    # left); the skill is the one Oggi names, else the first that is not done.
+    # left); the skill is the one the page trains (`skill` of its block) while it is open, else the one Oggi names, else the first that is not done.
     def practice(entry)
       topic = entry.topic
       following = @view.next_topic(entry.subject_view) if @view.status(topic) == :done
       topic = following.topic if following
-      Practice.new(topic: topic, skill: following&.skill || topic.skills.find { |s| !StudentView::DONE.include?(@view.state(s)&.state) } || topic.skills.first)
+      unfinished = topic.skills.reject { |s| StudentView::DONE.include?(@view.state(s)&.state) }
+      trained = entry.pin[:skill] if unfinished.include?(entry.pin[:skill])
+      Practice.new(topic: topic, skill: trained || following&.skill || unfinished.first || topic.skills.first)
     end
 
     private

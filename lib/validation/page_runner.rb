@@ -21,6 +21,7 @@ module Validation
     LOAD_ATTEMPTS = 3
     SETTLE_STEP = 0.3
     SETTLE_MAX_MS = 4000
+    SETTLE_WEBGL_MAX_MS = 15_000 # a scene drawn in software on a busy machine: its first picture alone can take seconds
     MOTION_ATTEMPTS = 3
     GAME_STRETCH = 6 # actions of the session of a game before it looks at the controls again
     KEYS = {
@@ -49,6 +50,7 @@ module Validation
     end
 
     def call
+      require_webgl2 if @manifest["webgl"]
       @started = @clock.call
       @indices.each do |index|
         seed = Pages::SEEDS.fetch(index)
@@ -78,7 +80,6 @@ module Validation
         @seed_log << { "seed_index" => index, "seed" => seed, "ready_ms" => ready&.fetch("ms", nil) }
         return unless ready
 
-        require_webgl2(page) if @manifest["webgl"] && @webgl2.nil?
         settle(page)
         first_png = png(page)
         shot(page, "ready", index, wide.first)
@@ -91,12 +92,33 @@ module Validation
     end
 
     # Without WebGL 2 the page would be looked at only in its fallback and would pass: that is no verdict (the job records it as an error).
-    def require_webgl2(page)
-      @webgl2 = audit(page, "webgl2")["available"] == true
+    def require_webgl2
+      answer = webgl2
+      @webgl2 = answer["available"] == true
       return if @webgl2
 
-      raise ChromeRunner::Unavailable, "WebGL 2 is not available in the validating Chrome (#{@session.version}), so a page with webgl: true cannot be checked: " \
-                                       "start it with --use-angle=swiftshader --enable-unsafe-swiftshader and without --disable-gpu"
+      raise ChromeRunner::Unavailable, "WebGL 2 is not available in the validating Chrome (#{@session.version}: #{answer['why'].presence || 'no reason given'}), so a page with " \
+                                       "webgl: true cannot be checked: start it with --use-angle=swiftshader --enable-unsafe-swiftshader and without --disable-gpu"
+    end
+
+    # Asked of the browser on an empty page, before any page of the student's: a scene that is being drawn in software keeps its own page busy for seconds, and
+    # its silence once passed for a browser without WebGL.
+    WEBGL2 = <<~JS
+      (() => {
+        const canvas = document.createElement("canvas")
+        let why = ""
+        canvas.addEventListener("webglcontextcreationerror", (e) => { why = e.statusMessage })
+        const gl = canvas.getContext("webgl2")
+        gl?.getExtension("WEBGL_lose_context")?.loseContext()
+        return { available: !!gl, why }
+      })()
+    JS
+    def webgl2
+      @session.context do |ctx|
+        page = ctx.create_page
+        page.go_to("about:blank")
+        page.evaluate(WEBGL2, timeout: DEFINED_WAIT)
+      end
     end
 
     def full_run(ctx, page, index, seed, first_png)
@@ -169,18 +191,18 @@ module Validation
     end
 
     # Lets the first frames, the fonts and the ResizeObserver settle, then waits for a painted, steady frame: two screenshots 0.3 s apart
-    # that are the same (and the same size), within SETTLE_MAX_MS. The frame is sized by a message of the page, which a loaded host can
+    # that are the same (and the same size) with no frame drawn between them, within SETTLE_MAX_MS. The frame is sized by a message of the page, which a loaded host can
     # deliver late, and on a slow runner the frame can still be unpainted (white) well after ready; both once showed up as a false
     # E-PAGE-MOTION, and a blank poster. A page that really moves never gets two equal screenshots; the wait ends at its limit and what
     # follows (the motion check, the ready screenshot) judges the page as it is.
     def settle(page)
       sleep 0.6
       page.evaluate("document.fonts ? document.fonts.ready.then(() => true) : true") rescue nil
-      deadline = @clock.call + SETTLE_MAX_MS / 1000.0
+      deadline = @clock.call + (@manifest["webgl"] ? SETTLE_WEBGL_MAX_MS : SETTLE_MAX_MS) / 1000.0
       previous = nil
       loop do
         height = frame_height(page)
-        current = [ height, png(page, height) ]
+        current = [ height, png(page, height), audit(page, "frames")["frames"] ]
         return if current == previous || @clock.call >= deadline
 
         previous = current
@@ -259,7 +281,37 @@ module Validation
       return unless wait_ready(page, index, "determinism")
 
       settle(page)
-      add_warning("W-PAGE-NONDETERMINISTIC", index, "determinism", "two loads with seed #{seed} gave different ready screenshots") unless png(page) == first_png
+      again = png(page)
+      return if again == first_png
+
+      apart = pixels_apart(ctx, first_png, again)
+      return if apart && apart <= @rule.dig("same_picture", "pixels")
+
+      add_warning("W-PAGE-NONDETERMINISTIC", index, "determinism", "two loads with seed #{seed} gave different ready screenshots (#{apart ? "#{apart} pixels" : 'another size'})")
+    end
+
+    # How many pixels of two PNG pictures (base64) differ by more than page.validate.same_picture.delta; nil when their sizes differ. Counted by the browser on
+    # an empty page.
+    APART = <<~JS
+      async (one, other, delta) => {
+        const [a, b] = await Promise.all([one, other].map(async (data) => {
+          const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+          const g = new OffscreenCanvas(image.width, image.height).getContext("2d")
+          g.drawImage(image, 0, 0)
+          return g.getImageData(0, 0, image.width, image.height)
+        }))
+        if (a.width !== b.width || a.height !== b.height) return null
+        let apart = 0
+        for (let i = 0; i < a.data.length; i += 4) {
+          if (Math.abs(a.data[i] - b.data[i]) > delta || Math.abs(a.data[i + 1] - b.data[i + 1]) > delta || Math.abs(a.data[i + 2] - b.data[i + 2]) > delta) apart += 1
+        }
+        return apart
+      }
+    JS
+    def pixels_apart(ctx, one, other)
+      page = ctx.create_page
+      page.go_to("about:blank")
+      page.evaluate("await (#{APART.strip})(arguments[0], arguments[1], arguments[2])", one, other, @rule.dig("same_picture", "delta"), timeout: 20)
     end
 
     # ---- accessibility -----------------------------------------------------------------------------------------------------
@@ -480,12 +532,17 @@ module Validation
     end
 
     def idle(page, index)
-      a = audit(page, "frames")
-      sleep @rule["idle_ms"] / 1000.0
-      b = audit(page, "frames")
-      return unless a["frames"] && b["frames"]
+      frames = audit(page, "frames")["frames"]
+      drawn = 0
+      @rule["idle_windows"].times do # the last movement of the session may still be on its way to its end
+        sleep @rule["idle_ms"] / 1000.0
+        now = audit(page, "frames")["frames"]
+        return unless frames && now && now > frames
 
-      add_warning("W-PAGE-IDLE-LOOP", index, "idle", "#{b['frames'] - a['frames']} frames rendered in #{@rule['idle_ms']} ms without any interaction (render on demand: let banco.loop rest)") if b["frames"] > a["frames"]
+        drawn = now - frames
+        frames = now
+      end
+      add_warning("W-PAGE-IDLE-LOOP", index, "idle", "#{drawn} frames rendered in #{@rule['idle_ms']} ms, #{@rule['idle_windows'] * @rule['idle_ms'] / 1000} s after the last interaction (render on demand: let banco.loop rest)")
     end
 
     def budgets(page, index)

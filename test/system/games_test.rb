@@ -56,6 +56,17 @@ class GamesSystemTest < ApplicationSystemTestCase
     page.driver.current_page.mouse.click(x: x, y: y)
   end
 
+  # A click on the line under the frame, once it is drawn. Chrome sends a press where the last drawn picture says: until the line is on the screen, its place
+  # still belongs to the frame, and the driver is quick enough to press there (a person presses what he sees). `:hover` goes the same way as a press.
+  def click_in_line(selector)
+    button = find(selector, wait: 10)
+    wait_until do
+      button.hover
+      page.evaluate_script("document.querySelector('#{selector}').matches(':hover')")
+    end
+    button.click
+  end
+
   def events(kind) = LessonEvent.where(kind: "page_event").order(:id).map(&:payload).select { |p| p["kind"] == kind }
 
   def fits = page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
@@ -97,14 +108,14 @@ class GamesSystemTest < ApplicationSystemTestCase
     assert_equal 2, events("interacted").last["data"]["lamps"], "the lamps are still on"
     press!
     assert_selector "#game-next", wait: 10
-    find("#game-next-close").click
+    click_in_line("#game-next-close")
     assert_no_selector "#game-next"
     find("#game-back").click
     assert_selector "#games-shelf", wait: 15
     find(".game-card a").click
     assert_running
     2.times { press! }
-    find("#game-practice", wait: 10).click
+    click_in_line("#game-practice")
     assert_selector "main.practice", wait: 15
     assert_equal "/topics/#{TOPIC}/practice/#{SKILL}", page.current_path
   end

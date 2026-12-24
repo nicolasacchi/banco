@@ -342,7 +342,10 @@ page:
     heap_mb: 150                    # E-PAGE-MEMORY
     longtask_ms: 200                # W-PAGE-LONGTASK
     min_fps: 30                     # W-PAGE-FPS
-    idle_ms: 2000                   # W-PAGE-IDLE-LOOP
+    idle_ms: 2000                   # W-PAGE-IDLE-LOOP: no frame in one of idle_windows windows of this length (the last movement of the session may still end)
+    idle_windows: 6
+    same_picture: {delta: 64, pixels: 20}   # W-PAGE-NONDETERMINISTIC: more pixels than this differ by more than delta (of 255). Chrome's own raster changes some 20 to 100
+                                    # pixels of an edge between two equal loads, by 50 at most in the eight games measured; another text changes hundreds by more
     session_actions: 60             # the scripted session
     session_shots: [20, 40, 60]
     full_seeds: [0, 1]              # indices into Pages::SEEDS that run every step; the others run ready, errors and network

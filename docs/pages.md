@@ -26,8 +26,11 @@ button). Page bytes are the source of truth: `BANCO_PAGES_DIR` (default `$BANCO_
 - **The self-test, before enabling:** `CONFIRM=1 bin/rails banco:pages_selftest`, then `/teacher/pages/selftest` in Chrome, Firefox, Safari on iPadOS or iOS and
   Chrome on Android: every "bloccato" row must hold in each of them.
 
-- **The Chrome that validates** needs WebGL 2, in software where there is no graphics card: `--use-angle=swiftshader --enable-unsafe-swiftshader`
-  (with `--disable-gpu-rasterization`, `docs/validation.md`) and never `--disable-gpu`. A page with `webgl: true` in a Chrome without it gets no verdict: the
+- **The Chrome that validates** needs WebGL 2, in software where there is no graphics card. A local Chrome (tests, CI) is started with
+  `ChromeRunner::WEBGL_FLAGS` for a page with `webgl: true` and with the plain flags, `--disable-gpu` included, for everything else (lessons, items, figures: drawn
+  that way they are faster and two pictures are equal to the byte). The sidecar is one Chrome for both: `--use-gl=angle --use-angle=swiftshader
+  --disable-gpu-rasterization` (`docs/validation.md`) gives WebGL 2 (tried with Chrome 158 and 160), never `--disable-gpu`; `--enable-unsafe-swiftshader`, which a later
+  Chrome may ask for, does not change a lesson's pictures more than two runs without it differ (a few levels of colour on some pixels). A page with `webgl: true` in a Chrome without it gets no verdict: the
   validation is an `error` row that says so (before D-429 it was checked only in its fallback, and passed).
 
 ## Kit 1.1 and games (D-429)

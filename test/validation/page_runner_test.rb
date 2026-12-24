@@ -21,7 +21,7 @@ class PageRunnerTest < ActiveSupport::TestCase
   # seeds: nil runs all eight; a test of one misbehaviour runs seed 0 (it takes the whole list of steps)
   def run_page(files, scan: true, seeds: [ 0 ], kit: Pages::Kit::DEFAULT)
     revision = store_page!(files, scan: scan)
-    Validation::ChromeRunner.session(wait: 900) { |session| Validation::PageRunner.new(session, revision: revision, kit: kit, seeds: seeds).call }
+    Validation::ChromeRunner.session(wait: 900, webgl: revision.manifest["webgl"]) { |session| Validation::PageRunner.new(session, revision: revision, kit: kit, seeds: seeds).call }
   end
 
   def codes(result) = result.errors.map { |e| e["code"] }.uniq
@@ -125,18 +125,32 @@ class PageRunnerTest < ActiveSupport::TestCase
     assert_equal [ [ 1280, 700 ], [ 390, 700 ] ], kinds["fill"].map { |s| s.values_at("width", "height") }
     assert_equal 1, kinds["saved"].size, "the session went through a turn and the page saved"
     assert_not_equal kinds["ready"].first["sha256"], kinds["saved"].first["sha256"], "it goes on where he was"
-    assert_not_includes result.warnings.map { |w| w["code"] }, "W-PAGE-IDLE-LOOP"
+    assert_empty result.warnings.map { |w| w["code"] } & %w[W-PAGE-IDLE-LOOP W-PAGE-NONDETERMINISTIC W-PAGE-SAVED]
+  end
+
+  test "a page that shows something else at each load is W-PAGE-NONDETERMINISTIC" do
+    main = <<~JS
+      import { banco } from "banco"
+      await banco.init()
+      const number = document.createElement("p")
+      number.textContent = `Numero ${String(crypto.getRandomValues(new Uint32Array(1))[0]).padStart(10, "0")}`
+      document.getElementById("app").append(number)
+      banco.ready()
+    JS
+    result = run_page(page_files { |f| f["main.mjs"] = main }, scan: false)
+    assert_equal [], result.errors
+    assert_includes result.warnings.map { |w| w["code"] }, "W-PAGE-NONDETERMINISTIC"
   end
 
   test "a page with webgl gets no verdict in a Chrome without WebGL 2" do
     blind = Class.new(Validation::PageRunner) do
-      def audit(page, what, arg = nil) = what == "webgl2" ? { "available" => false } : super
+      def webgl2 = { "available" => false, "why" => "turned off here" }
     end
     revision = store_page!(page_files("math.pages-game"))
     error = assert_raises(Validation::ChromeRunner::Unavailable) do
       Validation::ChromeRunner.session(wait: 900) { |session| blind.new(session, revision: revision, kit: Pages::Kit::DEFAULT, seeds: [ 0 ]).call }
     end
-    assert_match(/WebGL 2 is not available/, error.message)
+    assert_match(/WebGL 2 is not available .*turned off here/, error.message)
   end
 
   test "a good page that does not say how it fits its window gets no verdict" do

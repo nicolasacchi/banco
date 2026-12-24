@@ -211,6 +211,26 @@ class GamesTest < ActionDispatch::IntegrationTest
     assert_select "#game-practice[href='/topics/#{TOPIC}/practice/#{SKILL}']"
   end
 
+  test "«Prova 3 esercizi» starts from the skill the game trains while it is open, then from the first open one; the skill is never served" do
+    build_two_skills_world(lamps_page!, trains: SKILL)
+    page(OFFICIAL, "/games/#{KEY}")
+    assert_select "#game-practice[href='/topics/#{TOPIC}/practice/#{SKILL}']"
+    served = Lessons::StudentBody.for(@lesson_revision, seed: "student")["cards"].flat_map { |c| c["blocks"] }.find { |b| b["type"] == "page" }
+    assert_equal KEY, served["page"]
+    assert_not served.key?("skill")
+    @clock = Diagnosis::FakeClock.new(Time.current - 20.days)
+    play_topic!(@topic_revision, SKILL, 3)
+    page(OFFICIAL, "/games/#{KEY}")
+    assert_select "#game-next p", "Vuoi provare 3 esercizi su questo argomento?"
+    assert_select "#game-practice[href='/topics/#{TOPIC}/practice/#{OTHER_SKILL}']"
+  end
+
+  test "a game that names no skill starts from the first open one" do
+    build_two_skills_world(lamps_page!, trains: nil)
+    page(OFFICIAL, "/games/#{KEY}")
+    assert_select "#game-practice[href='/topics/#{TOPIC}/practice/#{OTHER_SKILL}']"
+  end
+
   test "the events of a game are the lesson's, marked `games`; another value is refused, and an opening here is not the one in the lesson" do
     build_games_world([ lamps_page! ])
     path = "/topics/#{TOPIC}/lesson/events"
