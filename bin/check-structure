@@ -1,26 +1,38 @@
 #!/usr/bin/env bash
-# db/structure.sql must equal what the migrations produce on a fresh database:
-# drop, create, migrate and dump in a throwaway test database, then diff.
-# Parallel branches that add migrations make the committed file drift; this
-# check (also in CI) catches it. Fix: bin/rails db:migrate on a fresh database
-# and commit the new db/structure.sql.
+# db/structure.sql must equal what the migrations produce on an empty database: migrate a throwaway test database from nothing, dump it, then diff.
+# Parallel branches that add migrations make the committed file drift; this check (also in CI) catches it.
+#   bin/check-structure           exit 1 when they differ
+#   bin/check-structure --write   writes db/structure.sql from the migrations (the fix, also after a merge conflict in it)
+#
+# Two traps (D-431): `db:migrate` on an empty database loads db/structure.sql first when it finds it, and then there is nothing left to run, so the file
+# is put away; and in one process with `db:drop db:create` the migrations go to the file that was deleted, so there is no drop and no create here.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || dirname "$0"/..)"
 scratch="$(mktemp -d)"
 cp db/structure.sql "$scratch/committed.sql"
-# The tasks write db/structure.sql: it is put back whatever happens.
-trap 'cp "$scratch/committed.sql" db/structure.sql; rm -rf "$scratch" storage/test_structure_check.sqlite3*' EXIT
+keep="$scratch/committed.sql"
+# The tasks write db/structure.sql: it is put back whatever happens (but for --write that succeeded).
+trap 'cp "$keep" db/structure.sql; rm -rf "$scratch" storage/test_structure_check.sqlite3* storage/test_search_structure_check.sqlite3*' EXIT
 export RAILS_ENV=test TEST_ENV_NUMBER=_structure_check
-bin/rails db:drop db:create db:migrate db:schema:dump >"$scratch/log" 2>&1 || { cat "$scratch/log" >&2; exit 2; }
+rm -f db/structure.sql storage/test_structure_check.sqlite3*
+bin/rails db:migrate >"$scratch/log" 2>&1 || { cat "$scratch/log" >&2; exit 2; }
+ran="$(grep -c '^== .* migrated ' "$scratch/log" || true)"
+files="$(find db/migrate -name '*.rb' | wc -l)"
+[ "$ran" -eq "$files" ] || { echo "check-structure: $ran migrations ran, $files are in db/migrate: the check would prove nothing" >&2; exit 2; }
 # The sqlite3 command line that Rails dumps with differs between machines in how it spells
 # CREATE ("IF NOT EXISTS" on the CI runner's version, plain on newer ones): the schema is the
 # same, so that spelling is not compared.
 normalize() { sed -E 's/^(CREATE (TABLE|INDEX|UNIQUE INDEX|TRIGGER|VIEW)) IF NOT EXISTS /\1 /' "$1"; }
-normalize "$scratch/committed.sql" >"$scratch/committed.norm"
 normalize db/structure.sql >"$scratch/fresh.norm"
+if [ "${1:-}" = "--write" ]; then
+  keep="$scratch/fresh.norm"
+  echo "check-structure: db/structure.sql written from $ran migrations"
+  exit 0
+fi
+normalize "$scratch/committed.sql" >"$scratch/committed.norm"
 if ! diff -u "$scratch/committed.norm" "$scratch/fresh.norm" >"$scratch/diff"; then
-  echo "check-structure: db/structure.sql differs from a fresh dump of the migrations ($(wc -l <"$scratch/diff") diff lines)" >&2
+  echo "check-structure: db/structure.sql differs from what the migrations make ($(wc -l <"$scratch/diff") diff lines); bin/check-structure --write" >&2
   head -120 "$scratch/diff" | cut -c1-240 >&2
   exit 1
 fi
-echo "check-structure: db/structure.sql matches the migrations"
+echo "check-structure: db/structure.sql matches the $ran migrations"

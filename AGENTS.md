@@ -59,7 +59,7 @@ bin/build-cli-dist                           # release CLI for linux, darwin, wi
 bin/hygiene                                   # public-repo checks (private terms, e-mail addresses, home paths): the tree and the commits not yet on origin; --history checks every commit (CI)
 # the forbidden terms are private: HYGIENE_TERMS (CI secret) or untracked prep/hygiene-terms, one per line, also read from a worktree
 git config core.hooksPath .githooks           # once per clone (bin/setup does it): bin/hygiene before every push (D-426)
-bin/check-structure                           # db/structure.sql equals a fresh dump of the migrations (also in CI)
+bin/check-structure                           # db/structure.sql equals a fresh dump of the migrations (also in CI); --write makes it, after a new migration or a conflict (D-431)
 # generated lesson files, each also with --check (run by test/lib/lesson_types_test.rb): colours and icon sprites, the diagram schemas, the registries, the data tables
 bin/build-palette; bin/build-icons; bin/build-diagram-schema; bin/build-lesson-types; bin/build-lesson-data
 bin/build-icons --check                       # the committed Lucide sprite equals the build from config/banco/icons.yml
