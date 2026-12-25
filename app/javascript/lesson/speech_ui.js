@@ -13,12 +13,12 @@ function mark(node, on) {
 }
 
 // Keeps a button in step with the device: shown when a voice can be used, labelled when it is only the preview's.
-function follow(button, lang, ctx, labelled) {
+function follow(button, lang, ctx, labelled, clips = true) {
   let seen = false
   const refresh = () => {
     if (button.isConnected) seen = true
     else if (seen) { stop(); return }
-    const approved = hasVoice(lang)
+    const approved = hasVoice(lang, { clips })
     const tried = !approved && ctx.preview && hasVoice(lang, { preview: true })
     button.hidden = !(approved || tried)
     button.classList.toggle("speak-unapproved", tried)
@@ -87,14 +87,15 @@ function reads(button, ctx, segments, { unitOf = (node) => node, words = true } 
   return () => handle !== null
 }
 
-// blockListen(ctx, { lang, name, segments, unitOf, words }) : the «Ascolta» of one block of a page (a question, a step by step part): the word, or a round icon when
-// +words+ is false. +name+ says of what: the tooltip, and the name of the icon.
-export function blockListen(ctx, { lang, name, segments, unitOf, words = true }) {
+// blockListen(ctx, { lang, name, segments, unitOf, words, clips }) : the «Ascolta» of one block of a page (a question, a step by step part): the word, or a round icon when
+// +words+ is false. +name+ says of what: the tooltip, and the name of the icon. +clips+: whether the
+// server has what it says; without them only a voice of the device shows the button.
+export function blockListen(ctx, { lang, name, segments, unitOf, words = true, clips = true }) {
   const button = el("button", { type: "button", class: `${words ? "button secondary small" : "speak"} speak-block`, hidden: "", "aria-pressed": "false", "data-nospeech": "" })
   if (!words) button.setAttribute("aria-label", name)
   reads(button, ctx, segments, { unitOf, words })
   const label = (tried) => { button.title = tried ? ctx.t.speech.unapproved : name }
-  follow(button, lang, ctx, label)
+  follow(button, lang, ctx, label, clips)
   return button
 }
 

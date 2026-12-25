@@ -13,6 +13,8 @@ export function startGuide(article, labels) {
   const index = article.querySelector(".exam-index")
   const links = new Map([...index.querySelectorAll("a")].map((a) => [a.hash.slice(1), a]))
   const whole = article.querySelector(".exam-whole")
+  const print = article.querySelector(".exam-print-explained span")
+  const printAll = print.textContent
   const folds = [...article.querySelectorAll("details.exam-fold")]
   const seenKey = `exam-seen:${article.dataset.exam}`
   const seen = new Set(JSON.parse(sessionStorage.getItem(seenKey) ?? "[]"))
@@ -52,8 +54,14 @@ export function startGuide(article, labels) {
     for (const link of links.values()) link.removeAttribute("aria-current")
     if (!all) links.get(current.id).setAttribute("aria-current", "true")
     whole.textContent = all ? t.one : t.whole
-    whole.setAttribute("aria-pressed", String(all))
+    print.textContent = all ? printAll : t.print // exam_sheet_controller.js prints what is on the screen
     article.dataset.view = all ? "all" : "one"
+  }
+
+  // Where a question starts: the first of a part with the part's title, its instructions and its passage.
+  const startOf = (question) => {
+    const part = question.closest(".exam-part")
+    return part.querySelector(".exam-question") === question ? part : question
   }
 
   // +move+: he went there, so the question starts at the top of the screen and the keyboard goes on from it.
@@ -67,7 +75,7 @@ export function startGuide(article, labels) {
     if (!move) return
     question.tabIndex = -1
     question.focus({ preventScroll: true })
-    settle(() => bringIntoView(question, [], { top: true }))
+    settle(() => bringIntoView(startOf(question), [], { top: true }))
   }
 
   const follow = (event) => {
@@ -86,12 +94,14 @@ export function startGuide(article, labels) {
     explanations.forEach((explanation) => explanation.whole(all))
     folds.forEach((fold) => { fold.open = all })
     paint()
-    settle(() => bringIntoView(all ? article : current, [], { top: true }))
+    settle(() => bringIntoView(all ? article : startOf(current), [], { top: true }))
   }
   article.addEventListener("click", follow)
   whole.addEventListener("click", toggleAll)
   window.addEventListener("popstate", toAddress)
   whole.hidden = false
+  // the question is what the keyboard lands on: a screen reader says its part too
+  for (const part of parts) part.querySelector(".exam-question").setAttribute("aria-describedby", part.getAttribute("aria-labelledby"))
   // the passage and what comes under the explanation are closed until he wants them
   for (const fold of folds) fold.open = false
   if (named() && matchMedia("(max-width: 600px)").matches) index.querySelector("details").open = false
@@ -152,8 +162,12 @@ function explain(node, labels, mark) {
 function stepThrough(part, labels, { go, onDone }) {
   const rows = [...part.querySelectorAll(".example-step")]
   const result = part.querySelector(".example-result")
+  const listen = part.querySelector(".speak-slot")
+  const list = part.querySelector(".example-steps")
+  list.setAttribute("aria-live", "polite") // as in the lessons: a screen reader says the step that opened
   let shown = 0
   const bar = stepControls({ ...labels, all_steps: labels.guide.all_steps }, { onNext: () => reveal(shown + 1), onAll: () => reveal(rows.length) })
+  bar.node.dataset.nospeech = ""
   result.before(bar.node)
   if (go) result.after(go)
   const paint = () => {
@@ -161,6 +175,7 @@ function stepThrough(part, labels, { go, onDone }) {
     paintSteps(rows, shown, { ghost: shown === 0 })
     paintControls(bar, labels, { shown, total: rows.length })
     bar.node.hidden = complete
+    listen.hidden = shown === 0 // it reads the steps he sees
     result.hidden = !complete
     if (go) go.hidden = !complete
     if (complete) onDone()
@@ -176,5 +191,5 @@ function stepThrough(part, labels, { go, onDone }) {
     settle(() => bringIntoView(first, upTo === rows.length ? [result, go] : [bar.node]))
   }
   paint()
-  return { showAll() { shown = rows.length; paint() } }
+  return { showAll() { list.setAttribute("aria-live", "off"); shown = rows.length; paint() } } // the whole paper at once is not news to read out
 }

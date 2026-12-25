@@ -59,6 +59,7 @@ en:
       seen: "already opened"
       whole: "Show everything"
       one: "One question at a time"
+      print: "Print this explanation"
       all_steps: "Show all the steps"
       next_part: "Next: %{part}"
     explain:
@@ -73,4 +74,4 @@ en:
       result: "Result"
       check: "How you check it"
       mistake: "Typical mistake"
-      print: "Print with the explanations"
+      print: "Print all the explanations"

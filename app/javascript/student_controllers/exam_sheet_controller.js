@@ -23,7 +23,8 @@ export default class extends Controller {
     this.sheet?.destroy()
   }
 
-  // «Stampa con le spiegazioni»: every explanation open on paper. The browser's own print, and «Stampa», leave them out.
+  // «Stampa questa spiegazione»: the question on the screen, with everything open; «Stampa tutte le spiegazioni», the whole paper (exams.css reads `data-print` and
+  // the guide's `data-view`). The browser's own print, and «Stampa», print the whole paper without explanations.
   printExplained() {
     const closed = [...this.element.querySelectorAll("details:not([open])")]
     this.element.dataset.print = "explained"

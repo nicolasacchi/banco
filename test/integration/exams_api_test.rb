@@ -80,7 +80,8 @@ class ExamsApiTest < ActionDispatch::IntegrationTest
     submit
     first = json["revision_id"]
     assert_enqueued_with(job: RenderExamRevisionJob, args: [ first ])
-    assert_no_enqueued_jobs(only: RenderExamRevisionJob) { submit }
+    # the same file again takes up a drawing or clips that were interrupted
+    assert_enqueued_with(job: RenderExamRevisionJob, args: [ first ]) { submit }
     assert_response :ok
     assert_equal [ first, true, 1 ], [ json["revision_id"], json["replayed"], ExamRevision.count ]
     changed = exam_body(KEY).merge("minutes" => 100)

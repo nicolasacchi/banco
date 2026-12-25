@@ -145,7 +145,12 @@ browser's `playbackRate`). Without `BANCO_TTS_URL` nothing is made and the log s
 
 **Exam papers (D-437).** A new revision of a paper is drawn by `RenderExamRevisionJob` with the student's own sheet, without and with its solutions; the segments
 come from the function its «Ascolta» buttons use (`exam/speech.js` `segmentsOf`) and are stored in `exam_renders.segments_json`. `SpeakExamRevisionJob` makes the clips in the same
-way as for a lesson, also when the drawing found something to look at. The approved papers are in the backfill.
+way as for a lesson, also when the drawing found something to look at. The approved papers are in the backfill. A drawing that heard nothing (a time limit, a job that was
+killed) is made again by the backfill, or by submitting the same file again.
+
+**For the operator:** the clips of a paper take a while: it has about 400 to 760, about a second each, one job at a time and behind the lessons, so 31 papers together take hours.
+`banco exam status REV` says when they are ready (`render.clips`: `ready` equals `total`). Approve a paper after that: until then «Ascolta» may have only the device's voice, or none. After a
+deploy that interrupted the clips, run `bin/rails banco:speech:backfill CONFIRM=1` for the approved papers; for one not yet approved, submit the same file again.
 
 **Serving.** `GET /speech/clips/:key.mp3` on the web listener (student, preview, teacher, guest) and the view listener: a 64-hex key only, `audio/mpeg`,
 `Cache-Control: public, max-age=31536000, immutable`, byte ranges (Safari asks for them), 404 when the file is missing, nothing recorded

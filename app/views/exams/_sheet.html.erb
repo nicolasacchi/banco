@@ -5,7 +5,7 @@
       topic_href    ->(key) { address or nil }: a topic without an address is only named
       topic_title   ->(key) { words or nil }: a topic without words is left out
       guide         the solutions one question at a time, with their index; without it (the teacher's page, a render) everything in order, each explanation closed
-      voice         { listen:, slower:, url:, reduce_motion: }: his switches, for the «Ascolta» of each block; without it there is none
+      voice         exam_voice: his switches and the clips there are, for the «Ascolta» of each block; without it there is none
       print_lines   dotted lines to write on, on paper only (default: only a sheet without solutions has them) %>
 <% body = local_assigns[:solutions] || paper
    solved = local_assigns[:solutions].present?
@@ -24,8 +24,8 @@
   </header>
   <% if solved || voice %>
     <div class="exam-tools no-print" lang="<%= I18n.locale %>" data-nospeech>
-      <% if guide %><button type="button" class="button secondary small exam-whole" aria-pressed="false" hidden></button><% end %>
-      <% if solved %><button type="button" class="button secondary small exam-print-explained" data-action="exam-sheet#printExplained"><%= ui_icon("print") %> <%= t("exams.explain.print") %></button><% end %>
+      <% if guide %><button type="button" class="button secondary small exam-whole" hidden></button><% end %>
+      <% if solved %><button type="button" class="button secondary small exam-print-explained" data-action="exam-sheet#printExplained"><%= ui_icon("print") %> <span><%= t("exams.explain.print") %></span></button><% end %>
       <% if voice %><span class="exam-slower" hidden></span><% end %>
     </div>
   <% end %>
@@ -54,11 +54,11 @@
         <% end %>
       <% end %>
       <% part["questions"].each do |question| %>
-        <%= render "exams/question", question: question, lang: lang, draws: draws, solved: solved, lines: lines, open: guide, topic_href: local_assigns[:topic_href], topic_title: local_assigns[:topic_title] %>
+        <%= render "exams/question", question: question, alone: alone, lang: lang, draws: draws, solved: solved, lines: lines, open: guide, topic_href: local_assigns[:topic_href], topic_title: local_assigns[:topic_title] %>
       <% end %>
     </section>
   <% end %>
   <% draws["labels"] = exam_labels(figures: draws["figures"].any?)
-     draws["voice"] = voice&.slice(:listen, :slower, :url) %>
+     draws["voice"] = voice&.except(:reduce_motion) %>
   <script type="application/json" class="exam-draws"><%= json_escape(draws.to_json).html_safe %></script>
 </article>

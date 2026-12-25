@@ -17,6 +17,9 @@ class ExamRender < ApplicationRecord
   # The latest segments: a finding about the layout does not silence the paper.
   def self.segments_of(revision) = where(exam_revision_id: revision.id).where.not(segments_json: nil).order(:id).last&.segments
 
+  # Whether this version of the host has heard the paper: a drawing without segments (a time limit, a server too busy) is no answer and is made again.
+  def self.heard?(revision) = where(exam_revision_id: revision.id, harness_version: Validation::Harness.exam_version).where.not(segments_json: nil).exists?
+
   # { status: pending|passed|failed|error, ... } for `banco exam status`.
   def self.summary(revision)
     row = latest_for(revision) or return { status: "pending" }

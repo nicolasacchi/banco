@@ -6,7 +6,7 @@ module Speech
   #     hands the revision to SpeakLessonRevisionJob;
   #   - a render that failed at this version of the host, or an error row: left alone (the teacher's gate says why).
   # The approved exam papers (D-437) go the same way, with RenderExamRevisionJob and SpeakExamRevisionJob: their drawing gates nothing, so its segments count
-  # whatever else it found. And the samples of «Prova le voci» (Speech::Samples). A dry run (confirm: false) only counts.
+  # whatever else it found; one without segments, or by another version of the host, is made again. And the samples of «Prova le voci» (Speech::Samples). A dry run (confirm: false) only counts.
   module Backfill
     Row = Data.define(:revision, :action, :missing, :total) do
       def exam? = revision.is_a?(ExamRevision)
@@ -28,11 +28,12 @@ module Speech
     def rows
       (revisions + papers).map do |revision|
         entries = Plan.entries(revision)
-        verdict, version = revision.is_a?(ExamRevision) ? [ ExamRender.verdict_for(revision), Validation::Harness.exam_version ] : [ LessonRender.verdict_for(revision), Validation::Harness.lesson_version ]
-        if Plan.segments(revision)
+        exam = revision.is_a?(ExamRevision)
+        verdict = LessonRender.verdict_for(revision) unless exam
+        if exam ? ExamRender.heard?(revision) : Plan.segments(revision)
           missing = entries.count { |e| !Clips.exist?(e.key) }
           Row.new(revision: revision, action: missing.positive? ? :speak : :complete, missing: missing, total: entries.size)
-        elsif verdict&.status == "failed" && verdict.harness_version == version
+        elsif verdict&.status == "failed" && verdict.harness_version == Validation::Harness.lesson_version
           Row.new(revision: revision, action: :render_failed, missing: 0, total: 0)
         else
           Row.new(revision: revision, action: :render, missing: 0, total: 0)

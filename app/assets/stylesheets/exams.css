@@ -24,7 +24,7 @@
 .exam-start :is(ul, ol) { margin: 0; padding-left: 1.4em; }
 .exam-start .button-row { margin-top: var(--space-5); }
 .exam-print-row .button { display: inline-flex; align-items: center; gap: 0.4em; }
-@media (scripting: none) { .exam-print-row { display: none; } }
+@media (scripting: none) { .exam-print-row, .exam-sheet .exam-tools { display: none; } }
 
 /* ---- the sheet ---- */
 .exam-sheet { margin: var(--space-4) 0; padding: clamp(1em, 4vw, 2.5em); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1); overflow-wrap: break-word; }
@@ -79,12 +79,13 @@ details.explain-part > summary .exam-seen { margin-left: auto; color: var(--tone
 .exam-sheet .example-label { font-size: 0.9em; }
 .exam-sheet .example-controls { margin: 1em 0 0; }
 .explain-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; margin-bottom: 0.3em; }
+.explain-part > .explain-head { min-height: max(2.75rem, 44px); }
 .exam-sheet .exam-solution :is(.explain-head, summary) > :is(h4, h5) { min-width: 0; margin: 0; }
 
 /* ---- one question at a time (exam/guide.js) and «Ascolta» (exam/speech.js) ---- */
 .exam-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; margin-bottom: 1.2em; }
 .exam-tools:not(:has(> :not([hidden]))) { display: none; }
-.exam-sheet :is(.exam-tools .button, .speak-block, .exam-turn .button) { display: inline-flex; align-items: center; gap: 0.4em; }
+.exam-sheet :is(.exam-tools .button, .speak-block, .exam-turn .button) { display: inline-flex; align-items: center; gap: 0.4em; text-align: left; }
 .exam-sheet :is(.button, .exam-turn, .exam-slower)[hidden] { display: none; }
 /* the round «Ascolta» at the right end of a block's title: on the bar of a box, beside the text of a passage without one */
 .exam-sheet .speak.speak-block { flex: none; width: max(2.75rem, 44px); height: max(2.75rem, 44px); justify-content: center; margin: 0; border-radius: 50%; }
@@ -198,11 +199,12 @@ details.exam-fold[open] > summary::before { content: "▾"; }
   .exam-ask, .exam-passage p, .exam-rubric > li, .exam-explain :is(.callout, .example-step, .example-result) { break-inside: avoid; }
   .exam-solution h5, .explain-item, .exam-sheet summary { break-after: avoid; }
   .exam-sheet:not([data-print="explained"]) .exam-explain { display: none; }
+  .exam-sheet[data-print="explained"][data-view="one"] .is-away { display: none; }
   .exam-sheet summary::before { content: none !important; }
   .explain-next, .exam-sheet .exam-seen { display: none !important; }
   .exam-sheet details.explain-part[open] > summary { background: none; border: 0; padding: 0; }
-  .exam-sheet .example-step.is-ghost { opacity: 1; filter: none; }
-  .exam-sheet .example-step.is-ghost .step-why { display: block; }
+  .exam-sheet.l2 .example-step.is-ghost { opacity: 1; filter: none; transition: none; }
+  .exam-sheet.l2 .example-step.is-ghost .step-why { display: block; }
   .exam-sheet .exam-explain :is(.callout, .example-step, .example-result, .explain-work) { background: #fff; border-color: #000; }
   .exam-lines { display: block; margin-top: 0.4em; }
   .exam-lines i { display: block; height: 2.1em; border-bottom: 1px dotted #000; break-inside: avoid; }

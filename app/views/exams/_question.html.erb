@@ -1,7 +1,7 @@
-<%# One question of a sheet, with its solution when there is one. Locals: question, lang, draws, solved, lines, open (its explanation), topic_href, topic_title (exams/_sheet). %>
-<% number = exam_question_number(question) %>
-<div class="exam-question" id="exam-<%= question["id"] %>" data-kind="<%= question["kind"] %>" data-comment-anchor="exam_question:<%= question["id"].upcase %>" data-comment-label="<%= exam_word(lang, "question", n: number) %>" role="group" aria-label="<%= exam_word(lang, "question", n: number) %>">
-  <div class="exam-ask" data-speak="<%= lang %>" data-speak-name="<%= exam_word(lang, "question", n: number) %>">
+<%# One question of a sheet, with its solution when there is one. Locals: question, alone (the sheet has one part), lang, draws, solved, lines, open (its explanation), topic_href, topic_title (exams/_sheet). %>
+<% number = exam_question_number(question); name = exam_word(lang, "question", n: exam_question_name(question, alone: alone)) %>
+<div class="exam-question" id="exam-<%= question["id"] %>" data-kind="<%= question["kind"] %>" data-comment-anchor="exam_question:<%= question["id"].upcase %>" data-comment-label="<%= name %>" role="group" aria-label="<%= name %>">
+  <div class="exam-ask" data-speak="<%= lang %>" data-speak-name="<%= name %>">
     <span class="exam-number" data-nospeech><%= number %>.</span>
     <div class="exam-body">
       <span class="exam-points" data-nospeech><%= exam_word(lang, "points", count: question["points"]) %></span>
@@ -35,5 +35,5 @@
     </div>
   </div>
   <% if lines && question["lines"] %><div class="exam-lines" aria-hidden="true"><%= safe_join(Array.new(question["lines"]) { tag.i }) %></div><% end %>
-  <%= render "exams/solution", question: question, lang: lang, draws: draws, open: open, topic_href: topic_href, topic_title: topic_title if solved %>
+  <%= render "exams/solution", question: question, alone: alone, lang: lang, draws: draws, open: open, topic_href: topic_href, topic_title: topic_title if solved %>
 </div>

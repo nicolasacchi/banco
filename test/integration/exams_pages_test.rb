@@ -248,11 +248,41 @@ class ExamsPagesTest < ActionDispatch::IntegrationTest
     Diagnosis::Preferences.record(@official, listen: false, slower: true, reduce_motion: true)
     open_paper(OFFICIAL, MATH)
     assert_select ".exam-sheet[data-motion=reduced]"
-    assert_equal({ "listen" => false, "slower" => true, "url" => "/diagnosis/preferences" }, JSON.parse(css_select("script.exam-draws").first.text)["voice"])
+    assert_equal({ "listen" => false, "slower" => true, "url" => "/diagnosis/preferences" }, sheet_voice.except("clips"))
     page(TEACHER, "/teacher/exams/#{MATH}")
     assert_nil JSON.parse(css_select("script.exam-draws").first.text)["voice"]
     assert_select ".exam-explain[open], .exam-index, .exam-fold:not([open])", 0
     assert_select ".exam-explain", 6
+  end
+
+  def sheet_voice = JSON.parse(css_select("script.exam-draws").first.text)["voice"]
+
+  test "the page knows which clips are there; before the end it does not say which are missing" do
+    build_exam_world
+    Dir.mktmpdir do |dir|
+      with_env("BANCO_SPEECH_CLIPS_DIR" => dir) do
+        open_paper(OFFICIAL, MATH)
+        assert_equal false, sheet_voice["clips"], "not heard yet"
+        speak_exam!(@papers[MATH], texts: [ "Uno.", "Due." ])
+        page(OFFICIAL, "/exams/#{MATH}")
+        assert_equal true, sheet_voice["clips"]
+        speak_exam!(@papers[MATH], texts: [ "Uno.", "Tre." ], missing: [ "Tre." ])
+        page(OFFICIAL, "/exams/#{MATH}")
+        assert_equal false, sheet_voice["clips"]
+        finish_paper(OFFICIAL, MATH)
+        assert_equal [ Speech::Key.for(Speech::Voices.voice_for("it", 1), "Tre.").first(12) ], sheet_voice["clips"]
+      end
+    end
+  end
+
+  test "a question has one name in the index, for a screen reader, for the voice and in a comment" do
+    build_exam_world
+    finish_paper(OFFICIAL, MATH)
+    names = css_select(".exam-index a strong").map { |node| "Domanda #{node.text}" }
+    assert_equal names, names.uniq
+    assert_equal names, css_select(".exam-question").map { |node| node["aria-label"] }
+    assert_equal names, css_select(".exam-question").map { |node| node["data-comment-label"] }
+    assert_equal names, css_select(".exam-ask").map { |node| node["data-speak-name"] }
   end
 
   # ---- a login or a page that expired during the paper ----

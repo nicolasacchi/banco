@@ -59,6 +59,7 @@ it:
       seen: "già aperta"
       whole: "Mostra tutto"
       one: "Una domanda alla volta"
+      print: "Stampa questa spiegazione"
       all_steps: "Mostra tutti i passi"
       next_part: "Avanti: %{part}"
     explain:
@@ -73,4 +74,4 @@ it:
       result: "Risultato"
       check: "Come controlli"
       mistake: "Errore tipico"
-      print: "Stampa con le spiegazioni"
+      print: "Stampa tutte le spiegazioni"

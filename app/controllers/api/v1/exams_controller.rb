@@ -81,6 +81,7 @@ module Api
         author = require_session("author") or return
         exam = Exam.find_by(key: key)
         if (same = Exams::Submit.replay_of(exam, doc))
+          RenderExamRevisionJob.perform_later(same.id) unless dry_run? # it draws only what was not heard yet, and goes on with the clips that are missing
           return render json: { exam: key, revision_id: same.id, seq: same.seq, replayed: true, warnings: same.warnings }
         end
         return unless base_ok?(body["base"], exam&.latest_revision, key)
@@ -139,7 +140,7 @@ module Api
         revision, replayed = Exams::Submit.store(body: doc, subject: subject, base: base, warnings: warnings, author: author)
         return refuse("E-STALE-BASE", "base", "another revision of #{key} was stored at the same time", "banco exam open #{key}", 409) if revision.nil?
 
-        RenderExamRevisionJob.perform_later(revision.id) unless replayed
+        RenderExamRevisionJob.perform_later(revision.id)
         render json: { exam: key, revision_id: revision.id, seq: revision.seq, replayed: replayed, warnings: revision.warnings, next: next_step("in_review", revision) },
                status: replayed ? :ok : :created
       end

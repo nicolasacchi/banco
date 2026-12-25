@@ -70,6 +70,13 @@ module ExamWorld
                        checklist_json: JSON.generate((1..9).map { |id| { id: id, result: "pass", evidence: "Controllato il punto #{id} del foglio." } }), findings_json: JSON.generate(findings))
   end
 
+  # The server heard the paper say +texts+ and has their clips, but for +missing+. The caller sets BANCO_SPEECH_CLIPS_DIR.
+  def speak_exam!(revision, texts: [ "Ciao." ], missing: [])
+    segments = texts.map { |text| { lang: "it", text: text, voice: 1 } }
+    ExamRender.create!(exam_revision: revision, status: "passed", rules_version: "16", harness_version: "h", result_json: "{}", shots_json: "[]", segments_json: JSON.generate(segments))
+    (texts - missing).each { |text| Speech::Clips.put(Speech::Key.for(Speech::Voices.voice_for("it", 1), text), "clip") }
+  end
+
   def exam_finding(severity, question: "b1", quote: "Risolvi e verifica", problem_it: "Il testo non dice quante cifre servono.", fix_it: "Scrivi quante cifre servono.")
     { severity: severity, question: question, quote: quote, problem_it: problem_it, fix_it: fix_it }
   end

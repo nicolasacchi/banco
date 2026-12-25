@@ -93,8 +93,20 @@ module ExamsHelper
     [ (t("exams.explain.part", label: part["label"]) if part["label"]), part["title_it"] ].compact.join(": ").presence || t("exams.explain.steps")
   end
 
-  # The student's switches for the voice of the sheet and for its movement.
-  def exam_voice = Diagnosis::Preferences.lesson(acting_student).slice(:listen, :slower, :reduce_motion).merge(url: "#{base_path}/preferences")
+  # The voice of the sheet: his switches (with the one for its movement), and which of the server's clips there are to play.
+  def exam_voice(revision, finished:)
+    Diagnosis::Preferences.lesson(acting_student).slice(:listen, :slower, :reduce_motion).merge(url: "#{base_path}/preferences", clips: exam_clips(revision, finished: finished))
+  end
+
+  # true: every clip of the paper is there. false: none to count on. After the end, the clips that are missing, by the first letters of their keys: a key is made
+  # from the text it says, so before the end the page does not say which ones.
+  def exam_clips(revision, finished:)
+    keys = Speech::Plan.entries(revision).map(&:key)
+    missing = keys.reject { |key| Speech::Clips.exist?(key) }
+    return keys.any? if missing.empty?
+
+    finished && missing.size < keys.size ? missing.map { |key| key.first(12) } : false
+  end
 
   # The texts the scripts of the sheet need: the lesson's (all of them for a figure) and those of the solutions one question at a time.
   def exam_labels(figures:)
@@ -111,6 +123,9 @@ module ExamsHelper
 
   # The number of a question on the sheet: its place in the part ("b3" is 3).
   def exam_question_number(question) = question["id"][/\d+/]
+
+  # What a question is called: «B1», or its number in a sheet of one part.
+  def exam_question_name(question, alone:) = alone ? exam_question_number(question) : question["id"].upcase
 
   def exam_table(table, draws)
     draws["tables"] << { "caption_it" => table["caption_it"], "header" => table["header_it"], "rows" => table["rows_it"] }.compact

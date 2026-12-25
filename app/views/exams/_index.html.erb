@@ -4,7 +4,7 @@
     <summary><%= t("exams.guide.index") %></summary>
     <ul>
       <% body["parts"].flat_map { |part| part["questions"] }.each do |question| %>
-        <li><a href="#exam-<%= question["id"] %>"><strong><%= alone ? exam_question_number(question) : question["id"].upcase %></strong> <span><%= t("exams.solution.points", count: question["points"]) %></span></a></li>
+        <li><a href="#exam-<%= question["id"] %>"><strong><%= exam_question_name(question, alone: alone) %></strong> <span><%= t("exams.solution.points", count: question["points"]) %></span></a></li>
       <% end %>
     </ul>
   </details>

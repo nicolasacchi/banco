@@ -99,8 +99,10 @@ class SpeechBackfillTest < ActiveJob::TestCase
 
     draw = ->(segments, version) { ExamRender.create!(exam_revision: papers.first, status: "failed", rules_version: "16", harness_version: version, result_json: "{}", shots_json: "[]", segments_json: segments && JSON.generate(segments)) }
     draw.call(nil, Validation::Harness.exam_version)
-    assert_equal :render_failed, row.call.action
+    assert_equal :render, row.call.action, "a drawing that heard nothing is made again"
     draw.call([ seg("it", "Risolvi e verifica.") ], "an older host")
+    assert_equal :render, row.call.action, "an older host may have heard other words"
+    draw.call([ seg("it", "Risolvi e verifica.") ], Validation::Harness.exam_version)
     assert_equal [ :speak, 1 ], [ row.call.action, row.call.missing ]
     assert_enqueued_with(job: SpeakExamRevisionJob, args: [ papers.first.id ]) { Speech::Client.using(@stub) { Speech::Backfill.run(confirm: true) } }
     Speech::Client.using(@stub) { SpeakExamRevisionJob.perform_now(papers.first.id) }

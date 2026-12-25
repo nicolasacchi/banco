@@ -30,10 +30,14 @@ class ExamsSystemTest < ApplicationSystemTestCase
   setup do
     @saved_users = ENV["BANCO_STUDENT_USERS"]
     ENV.delete("BANCO_STUDENT_USERS")
+    @clips_dir = Dir.mktmpdir("exam-clips")
+    ENV["BANCO_SPEECH_CLIPS_DIR"] = @clips_dir
     sign_in_as :student
   end
 
   teardown do
+    ENV.delete("BANCO_SPEECH_CLIPS_DIR")
+    FileUtils.rm_rf(@clips_dir)
     begin
       page.driver.current_page.command("Emulation.setEmulatedMedia", media: "screen")
       page.driver.current_page.command("Emulation.setScriptExecutionDisabled", value: false)
@@ -48,7 +52,7 @@ class ExamsSystemTest < ApplicationSystemTestCase
   # The math paper with a fraction alone in an option, a table wider than a phone and a figure.
   def math_paper!
     build_exam_world(subjects: %w[math italian english])
-    approve_exam!(revise_exam!(MATH) do |body|
+    @math = revise_exam!(MATH) do |body|
       body["parts"][0]["questions"][0]["options"][2]["text_it"] = '$\frac{3}{5}$'
       body["parts"][2]["questions"][0]["figure"] = { "type" => "cartesian", "alt_it" => "Un segmento che sale da sinistra a destra.", "x" => %w[0 40], "y" => %w[0 100], "grid" => true,
                                                      "segments" => [ { "from" => %w[0 0], "to" => %w[10 40], "role" => "known" } ] }
@@ -57,7 +61,9 @@ class ExamsSystemTest < ApplicationSystemTestCase
       table = body["parts"][1]["questions"][1]["table"]
       table["header_it"] = [ "Oggetto", "Prezzo (€)", "Quantità" ]
       table["rows_it"] = [ [ LONG_CELL, "$1,50$", "due per ogni gruppo di studenti" ], [ "Quaderno", "$3$", "uno" ] ]
-    end)
+    end
+    approve_exam!(@math)
+    [ @math, *@papers.values ].each { |revision| speak_exam!(revision) }
   end
 
   def drawn(solved: false) = assert_selector(".exam-sheet[data-ready='1'][data-solved='#{solved}']", wait: 30)
@@ -238,6 +244,8 @@ class ExamsSystemTest < ApplicationSystemTestCase
     page.execute_script("document.querySelector('.exam-index details').open = true")
     find(".exam-index a[href='#exam-c1']").click
     assert_selector "#exam-c1"
+    assert in_view?("#exam-part-c"), "the first question of a part opens at the part's title"
+    assert_equal "exam-c1", page.evaluate_script("document.activeElement.id")
     assert_no_selector ".exam-index ul" # on a phone the index closes behind him
     page.go_back
     assert_selector "#exam-a2"
@@ -270,7 +278,13 @@ class ExamsSystemTest < ApplicationSystemTestCase
       assert_selector ".explain-recall li", count: 2
       assert_selector ".example-step.is-ghost", count: 1
       assert_no_selector ".example-result"
+      assert_selector ".explain-ask .speak-block"
+      assert_no_selector ".explain-part .speak-block" # nothing to read yet
+      assert_selector ".example-steps[aria-live=polite]"
       find("button", text: "Mostra il primo passo").click
+      assert_equal [ "Risolvo l'equazione." ], page.evaluate_async_script("const done = arguments[0]; import('lesson/speech').then((m) => done(m.speechOf(document.querySelector('#exam-a2 .explain-part')).map((s) => s.text)))").first(1)
+      assert_empty page.evaluate_async_script("const done = arguments[0]; import('lesson/speech').then((m) => done(m.speechOf(document.querySelector('#exam-a2 .explain-part')).map((s) => s.text)))").grep(/passo \d/)
+      assert_selector ".explain-part .speak-block"
       assert_selector ".example-step:not(.is-ghost)", count: 1
       assert_text "passo 1 di 2"
       assert in_view?("#exam-a2 .example-step"), "the step is on the screen"
@@ -380,24 +394,51 @@ class ExamsSystemTest < ApplicationSystemTestCase
     assert_empty texts.grep(/C'è un punto|C'è un segmento/)
   end
 
-  test "print: the short solutions alone, or everything open with «Stampa con le spiegazioni»" do
+  test "a block that needs a clip the server does not have has no button; without clips there is none at all" do
     math_paper!
-    solved_paper!(size: [ 1280, 900 ], place: "#exam-b1")
+    speak_exam!(@math, texts: [ "Risolvo l'equazione.", "Ciao." ], missing: [ "Risolvo l'equazione." ])
+    solved_paper!(place: "#exam-a2")
+    find("#exam-a2 button", text: "Mostra tutti i passi").click
+    assert_selector "#exam-a2 .explain-ask .speak-block"
+    assert_no_selector "#exam-a2 .explain-part .speak-block"
+    speak_exam!(@math, texts: [ "Mai detto." ], missing: [ "Mai detto." ])
+    page.refresh
+    drawn(solved: true)
+    assert_no_selector ".speak-block, .exam-slower"
+  end
+
+  test "print: the whole paper without explanations, the explanation on the screen, or all of them from «Mostra tutto»" do
+    math_paper!
+    solved_paper!(size: [ 1280, 900 ], place: "#exam-b2")
     page.execute_script("window.__printed = []; window.print = () => { window.__printed.push([document.querySelector('.exam-sheet').dataset.print, document.querySelectorAll('.exam-sheet details:not([open])').length]) }")
     emulate("print")
     assert_selector ".exam-question", count: 6
     assert_no_selector ".exam-explain, .exam-index, .exam-tools, .exam-turn, .speak-block"
     emulate("screen")
-    find(".exam-print-explained").click
-    assert_equal [ [ "explained", 0 ] ], page.evaluate_script("window.__printed")
+    print_with("Stampa questa spiegazione") do
+      assert_equal %w[exam-b2], on_screen
+      assert_selector ".exam-explain", count: 1
+      assert_selector ".exam-part", count: 1
+      assert_equal page.evaluate_script("document.querySelectorAll('#exam-b2 .example-step').length"), all(".example-step").size
+      assert_equal %w[1 block], page.evaluate_script("(() => { const s = document.querySelector('#exam-b2 .is-ghost'); return [getComputedStyle(s).opacity, getComputedStyle(s.querySelector('.step-why')).display] })()"), "a step he has not opened is in ink too"
+      assert_equal "avoid", page.evaluate_script("getComputedStyle(document.querySelector('.example-step')).breakInside")
+    end
+    assert_equal %w[exam-b2], on_screen
+    find(".exam-whole").click
+    print_with("Stampa tutte le spiegazioni") do
+      assert_selector ".exam-explain", count: 6
+      assert_selector ".example-step", count: page.evaluate_script("document.querySelectorAll('.example-step').length")
+      assert_selector ".example-result", minimum: 6
+    end
+    assert_equal [ [ "explained", 0 ] ] * 2, page.evaluate_script("window.__printed")
+  end
+
+  def print_with(name)
+    find(".exam-print-explained", text: name).click
     emulate("print")
-    assert_selector ".exam-explain", count: 6
-    assert_selector ".example-step", count: page.evaluate_script("document.querySelectorAll('.example-step').length")
-    assert_selector ".example-result", minimum: 6
-    assert_equal "avoid", page.evaluate_script("getComputedStyle(document.querySelector('.example-step')).breakInside")
+    yield
     emulate("screen")
     page.execute_script("window.dispatchEvent(new Event('afterprint'))")
-    assert_equal %w[exam-b1], on_screen
   end
 
   test "the login expired while he wrote: the browser goes to the portal, never stays still, and the address it comes back to goes on" do
@@ -443,6 +484,7 @@ class ExamsSystemTest < ApplicationSystemTestCase
     find("#exam-finish-yes").click
     assert_selector ".exam-solution", count: 6
     assert_selector ".example-step", minimum: 12
+    assert_no_selector ".exam-tools button", visible: :visible
     assert_selector ".example-result", minimum: 6
     page.driver.current_page.command("Emulation.setScriptExecutionDisabled", value: false)
   end

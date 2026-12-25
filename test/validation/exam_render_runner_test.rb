@@ -71,6 +71,22 @@ class ExamRenderRunnerTest < ActiveSupport::TestCase
     assert_nothing_raised { Speech::Client.using(nil) { SpeakExamRevisionJob.perform_now(paper.id) } }
   end
 
+  test "a drawing that heard nothing is made again when it is asked for, and then no more" do
+    build_exam_world(subjects: %w[math])
+    paper = @papers["math.prova-1"]
+    answers = [ nil, [] ]
+    runner = Struct.new(:segments) { def call = Validation::ExamRenderRunner::Result.new(errors: [], shots: [], segments: segments, elapsed: 1, chrome_version: "Test/1") }
+    Validation::ChromeRunner.stub(:session, ->(**, &block) { block.call(nil) }) do
+      Validation::ExamRenderRunner.stub(:new, ->(*, **) { runner.new(answers.shift) }) do
+        Speech::Client.using(Speech::Client::Stub.new) do
+          assert_no_enqueued_jobs(only: SpeakExamRevisionJob) { RenderExamRevisionJob.perform_now(paper.id) }
+          2.times { assert_enqueued_with(job: SpeakExamRevisionJob, args: [ paper.id ]) { RenderExamRevisionJob.perform_now(paper.id) } }
+        end
+      end
+    end
+    assert_equal [ nil, [] ], ExamRender.where(exam_revision: paper).order(:id).map(&:segments)
+  end
+
   test "the purge keeps the pictures of the approved and of the latest revision, whatever their age" do
     build_exam_world(subjects: %w[math])
     approved = @papers["math.prova-1"]

@@ -1,9 +1,9 @@
 <%# The solution of a question: the explanation step by step, then in a box each what he writes on the sheet (the short solution, what he draws or fills in, a
     sample answer), how the points are given, where to go back. All open from the server; on the student's page exam/guide.js closes the boxes. In Italian; a
     sample answer in another language has its Italian. The headings follow the interface.
-    Locals: question, lang, draws, open, topic_href, topic_title (exams/_sheet). %>
+    Locals: question, alone, lang, draws, open, topic_href, topic_title (exams/_sheet). %>
 <% model = question["model_#{lang}"] || question["model_it"] %>
-<section class="exam-solution" lang="<%= I18n.locale %>" data-comment-anchor="solution" aria-label="<%= t("exams.solution.label", n: exam_question_number(question)) %>">
+<section class="exam-solution" lang="<%= I18n.locale %>" data-comment-anchor="solution" aria-label="<%= t("exams.solution.label", n: exam_question_name(question, alone: alone)) %>">
   <%= render "exams/explain", question: question, lang: lang, open: open if question["explain"] %>
   <details class="exam-fold exam-written" open data-speak="<%= lang == "it" || question["solution_it"] ? "it" : lang %>" data-speak-name="<%= t("exams.solution.title") %>">
     <summary data-nospeech><h4><%= t("exams.solution.title") %></h4></summary>
