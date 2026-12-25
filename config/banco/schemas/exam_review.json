@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "banco.exam_review/1",
-  "description": "The review of an exam paper by an independent session (D-436): the reviewer's own answers to every question, the 8 points and the findings.",
+  "description": "The review of an exam paper by an independent session (D-436): the reviewer's own answers to every question, the 9 points and the findings.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -40,8 +40,8 @@
     },
     "checklist": {
       "type": "array",
-      "minItems": 8,
-      "maxItems": 8,
+      "minItems": 9,
+      "maxItems": 9,
       "items": false,
       "prefixItems": [
         {
@@ -237,6 +237,32 @@
           "properties": {
             "id": {
               "const": 8
+            },
+            "result": {
+              "enum": [
+                "pass",
+                "fail",
+                "na"
+              ]
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 12,
+              "maxLength": 1200
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "result",
+            "evidence"
+          ],
+          "properties": {
+            "id": {
+              "const": 9
             },
             "result": {
               "enum": [

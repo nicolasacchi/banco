@@ -79,6 +79,29 @@ module ExamsHelper
     content_tag(kind == :inline ? :span : :div, html, class: "exam-text", lang: lang, data: data)
   end
 
+  # What he writes on the sheet in a step of an explanation: a line for each paragraph or item of a list. A line of code keeps close to the next one.
+  def exam_work(text)
+    lines = Lessons::Markup.raw_blocks(text, roles: true).flat_map do |block|
+      block.type == :p ? [ block.text ] : block.items.flat_map { |item| [ block.type == :ol ? "#{item[:n]}. #{item[:text]}" : item[:text], *item[:subs] ] }
+    end
+    safe_join(lines.map { |line| tag.p(exam_text(line, kind: :inline), class: class_names("work-line", "work-code": line.start_with?("[[code:"))) })
+  end
+
+  # What a part of an explanation is called: the letter of the item it explains, its own title, or both («Punto a: il conto»); the only part of a question may
+  # have neither.
+  def exam_explain_part_name(part)
+    [ (t("exams.explain.part", label: part["label"]) if part["label"]), part["title_it"] ].compact.join(": ").presence || t("exams.explain.steps")
+  end
+
+  # The student's switches for the voice of the sheet and for its movement.
+  def exam_voice = Diagnosis::Preferences.lesson(acting_student).slice(:listen, :slower, :reduce_motion).merge(url: "#{base_path}/preferences")
+
+  # The texts the scripts of the sheet need: the lesson's (all of them for a figure) and those of the solutions one question at a time.
+  def exam_labels(figures:)
+    lesson = figures ? lesson2_texts : lesson2_texts.slice("speech", "first_step", "next_step_example", "steps_count")
+    lesson.merge("guide" => t("exams.guide").stringify_keys)
+  end
+
   # "Parte A", unless the title already says it; nothing for the only part of a sheet.
   def exam_part_label(part, lang, alone:)
     return nil if alone || part.values_at("title_#{lang}", "title_it").compact.first.match?(/\A(parte|part|traccia|sezione)\b/i)

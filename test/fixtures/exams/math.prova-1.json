@@ -46,7 +46,39 @@
           ],
           "topics": [
             "ripasso.math.demo"
-          ]
+          ],
+          "explain": {
+            "ask_it": "Devo togliere $5$ da $3$. Cerco il risultato fra tre numeri.",
+            "recall_it": [
+              "Se tolgo più di quello che ho, il risultato è negativo."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Parto da $3$ sulla retta dei numeri.",
+                    "why_it": "Il primo numero dice da dove comincio."
+                  },
+                  {
+                    "do_it": "Vado indietro di $5$ passi.",
+                    "work_it": "$3 \\to 2 \\to 1 \\to 0 \\to -1 \\to -2$",
+                    "why_it": "Togliere vuol dire andare indietro."
+                  },
+                  {
+                    "do_it": "Guardo la a): $8$. Non va bene.",
+                    "why_it": "$8$ è la somma, $3 + 5$."
+                  },
+                  {
+                    "do_it": "Guardo la c): $2$. Non va bene.",
+                    "why_it": "$2$ è $5 - 3$: i due numeri sono scambiati."
+                  }
+                ],
+                "result_it": "La risposta giusta è la b): $-2$."
+              }
+            ],
+            "check_it": "Faccio il conto contrario: $-2 + 5 = 3$. Torno al numero di partenza.",
+            "mistake_it": "Si scrive $2$ e si perde il segno. Controllo: ho tolto più di quello che avevo?"
+          }
         },
         {
           "id": "a2",
@@ -63,7 +95,32 @@
           ],
           "topics": [
             "ripasso.math.demo"
-          ]
+          ],
+          "explain": {
+            "ask_it": "Leggo una frase su $2x = 0$. Devo dire se è vera o falsa.",
+            "recall_it": [
+              "Una soluzione è un numero che rende vera l'uguaglianza.",
+              "Zero è un numero come gli altri."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Risolvo l'equazione.",
+                    "work_it": "$2x = 0$\n\n$x = 0 : 2$\n\n$x = 0$",
+                    "why_it": "Divido per $2$ da tutte e due le parti."
+                  },
+                  {
+                    "do_it": "Provo il numero trovato.",
+                    "work_it": "$2 \\cdot 0 = 0$",
+                    "why_it": "Se l'uguaglianza è vera, il numero è una soluzione."
+                  }
+                ],
+                "result_it": "La frase è falsa: la soluzione c'è ed è $x = 0$."
+              }
+            ],
+            "mistake_it": "Si legge $x = 0$ come «niente soluzione». Ma $0$ è una risposta."
+          }
         }
       ]
     },
@@ -108,7 +165,42 @@
           ],
           "topics": [
             "ripasso.math.demo"
-          ]
+          ],
+          "explain": {
+            "ask_it": "Cerco il numero $x$ che rende vera l'uguaglianza. Poi faccio la verifica.",
+            "recall_it": [
+              "Un termine che passa dall'altra parte cambia segno.",
+              "Per lasciare sola la $x$ divido per il numero che la moltiplica."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Porto $-7$ a destra.",
+                    "work_it": "$3x - 7 = 2$\n\n$3x = 2 + 7$",
+                    "why_it": "Passa dall'altra parte, quindi cambia segno: da − a +."
+                  },
+                  {
+                    "do_it": "Faccio la somma.",
+                    "work_it": "$3x = 9$"
+                  },
+                  {
+                    "do_it": "Divido per $3$ da tutte e due le parti.",
+                    "work_it": "$x = 9 : 3$\n\n$x = 3$",
+                    "why_it": "Così la $x$ resta sola."
+                  },
+                  {
+                    "do_it": "Metto $3$ al posto di $x$.",
+                    "work_it": "$3 \\cdot 3 - 7$\n\n$9 - 7$\n\n$2$",
+                    "why_it": "È la verifica: a destra c'era proprio $2$."
+                  }
+                ],
+                "result_it": "La soluzione è $x = 3$."
+              }
+            ],
+            "check_it": "Rileggo la verifica: a sinistra viene $2$, come a destra.",
+            "mistake_it": "Si porta il $7$ a destra senza cambiare il segno. Allora la verifica non torna."
+          }
         },
         {
           "id": "b2",
@@ -188,7 +280,48 @@
           ],
           "topics": [
             "ripasso.math.demo"
-          ]
+          ],
+          "explain": {
+            "ask_it": "Ci sono due domande. La prima si legge sulla retta. La seconda usa la tabella.",
+            "recall_it": [
+              "A sinistra dello zero i numeri sono negativi.",
+              "Per sapere quante volte un prezzo sta in una somma, divido."
+            ],
+            "parts": [
+              {
+                "label": "a",
+                "steps": [
+                  {
+                    "do_it": "Trovo lo zero sulla retta.",
+                    "why_it": "Lo zero sta a metà fra $-5$ e $5$."
+                  },
+                  {
+                    "do_it": "Conto i passi dallo zero al punto.",
+                    "work_it": "$-1$, poi $-2$",
+                    "why_it": "Vado a sinistra, quindi i numeri hanno il segno −."
+                  }
+                ],
+                "result_it": "Il punto segna il numero $-2$."
+              },
+              {
+                "label": "b",
+                "steps": [
+                  {
+                    "do_it": "Cerco il prezzo del quaderno nella tabella.",
+                    "work_it": "Quaderno: $3$ euro"
+                  },
+                  {
+                    "do_it": "Divido i soldi per il prezzo.",
+                    "work_it": "$12 : 3 = 4$",
+                    "why_it": "Cerco quante volte $3$ sta in $12$."
+                  }
+                ],
+                "result_it": "Con $12$ euro si comprano $4$ quaderni."
+              }
+            ],
+            "check_it": "Quattro quaderni costano $4 \\cdot 3 = 12$ euro.",
+            "mistake_it": "Si legge la riga della penna. Metto il dito sulla riga giusta."
+          }
         }
       ]
     },
@@ -218,7 +351,50 @@
           ],
           "topics": [
             "ripasso.math.demo"
-          ]
+          ],
+          "explain": {
+            "ask_it": "Cerco due numeri uno dopo l'altro. Insieme fanno $15$.",
+            "recall_it": [
+              "Due numeri consecutivi si scrivono $x$ e $x + 1$."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Do un nome ai due numeri.",
+                    "work_it": "Primo numero: $x$\n\nSecondo numero: $x + 1$",
+                    "why_it": "Il secondo viene subito dopo il primo."
+                  },
+                  {
+                    "do_it": "Scrivo la somma.",
+                    "work_it": "$x + x + 1 = 15$",
+                    "why_it": "Il testo dice che la somma è $15$."
+                  },
+                  {
+                    "do_it": "Metto insieme le due $x$.",
+                    "work_it": "$2x + 1 = 15$"
+                  },
+                  {
+                    "do_it": "Porto $1$ a destra.",
+                    "work_it": "$2x = 15 - 1$\n\n$2x = 14$",
+                    "why_it": "Cambia segno: da + a −."
+                  },
+                  {
+                    "do_it": "Divido per $2$.",
+                    "work_it": "$x = 7$"
+                  },
+                  {
+                    "do_it": "Trovo il secondo numero.",
+                    "work_it": "$7 + 1 = 8$",
+                    "why_it": "La domanda chiede tutti e due i numeri."
+                  }
+                ],
+                "result_it": "I due numeri sono $7$ e $8$."
+              }
+            ],
+            "check_it": "Sommo i due numeri: $7 + 8 = 15$.",
+            "mistake_it": "Ci si ferma a $x = 7$. Rileggo la domanda: i numeri sono due."
+          }
         },
         {
           "id": "c2",
@@ -239,7 +415,36 @@
           ],
           "topics": [
             "ripasso.math.demo"
-          ]
+          ],
+          "explain": {
+            "ask_it": "Cerco un numero. Il suo doppio più $4$ fa $18$.",
+            "recall_it": [
+              "Il doppio di $x$ si scrive $2x$."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Traduco la frase in un'equazione.",
+                    "work_it": "$2x + 4 = 18$",
+                    "why_it": "«Aumentato di $4$» vuol dire $+ 4$."
+                  },
+                  {
+                    "do_it": "Porto $4$ a destra.",
+                    "work_it": "$2x = 18 - 4$\n\n$2x = 14$",
+                    "why_it": "Cambia segno: da + a −."
+                  },
+                  {
+                    "do_it": "Divido per $2$.",
+                    "work_it": "$x = 7$",
+                    "why_it": "Così la $x$ resta sola."
+                  }
+                ],
+                "result_it": "Il numero è $7$."
+              }
+            ],
+            "check_it": "Il doppio di $7$ è $14$. Aggiungo $4$ e trovo $18$."
+          }
         }
       ]
     }

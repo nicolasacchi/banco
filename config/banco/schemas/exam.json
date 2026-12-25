@@ -240,7 +240,8 @@
         "points",
         "text_it",
         "rubric",
-        "topics"
+        "topics",
+        "explain"
       ],
       "properties": {
         "id": {
@@ -457,6 +458,114 @@
             "pattern": "^(ripasso|ponte|lezione|extra)\\.[a-z_]+\\.[a-z0-9-]+$"
           },
           "description": "the course topics to go back to"
+        },
+        "explain": {
+          "$ref": "#/$defs/explain"
+        }
+      }
+    },
+    "explain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ask_it",
+        "recall_it",
+        "parts"
+      ],
+      "description": "the guided explanation of a question, for a reader who gets tired or lost in a long text",
+      "properties": {
+        "ask_it": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 260,
+          "description": "what the question asks, in his words: one or two short sentences"
+        },
+        "recall_it": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 220,
+            "description": "one rule, formula or fact he needs, alone"
+          }
+        },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "steps",
+              "result_it"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "pattern": "^[a-l]$",
+                "description": "the item it explains, when the question has items"
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "do_it"
+                  ],
+                  "properties": {
+                    "do_it": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 220,
+                      "description": "what I do: one action"
+                    },
+                    "work_it": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 400,
+                      "description": "what I write on the sheet: one passage a line"
+                    },
+                    "why_it": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 260,
+                      "description": "why"
+                    }
+                  }
+                }
+              },
+              "result_it": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 260,
+                "description": "the result, said in full"
+              },
+              "title_it": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 60,
+                "description": "the name of the part in the list of the parts: «Il piano», «Compilo la cambiale», «Rileggo»; needed when a question has several parts and this one has no label, or repeats the label of the part before it"
+              }
+            }
+          }
+        },
+        "check_it": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300,
+          "description": "how he checks it by himself"
+        },
+        "mistake_it": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300,
+          "description": "the typical mistake here and how to see it"
         }
       }
     }

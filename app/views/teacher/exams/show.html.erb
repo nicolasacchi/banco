@@ -58,6 +58,7 @@
     <% end %>
   </div>
 
+  <%= render "teacher/exams/render", paper: paper %>
   <section class="card exam-notes" id="exam-notes" data-controller="exam-sheet">
     <h2 class="card-title"><%= t("teacher.exams.show.notes") %></h2>
     <%= exam_text(paper.body["teacher_notes_it"]) %>

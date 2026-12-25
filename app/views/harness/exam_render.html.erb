@@ -1,0 +1,21 @@
+<%# The render host of an exam revision (D-437): what Chrome loads to draw the sheet as the student has it, with the student's own partial, CSS and modules,
+    without its solutions or with them (`?solved=1`). Nothing here connects anywhere (Validation::Harness::EXAM_CSP). exam/render_host.js exposes
+    window.bancoExamRender. The importmap is inline and nothing is preloaded (as the lesson host, D-335). %>
+<!DOCTYPE html>
+<html lang="it" data-theme="<%= @theme %>" data-size="normal">
+  <head>
+    <title>render</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= stylesheet_link_tag :app %>
+    <link rel="stylesheet" href="/vendor/katex@0.19.0/katex.min.css">
+    <%= exam_sheet_head(@solutions || @paper) %>
+    <%= javascript_inline_importmap_tag(student_importmap.to_json(resolver: self)) %>
+    <%= javascript_import_module_tag "exam/render_host" %>
+  </head>
+  <body class="student">
+    <main class="page course exam-page" id="exam-page" data-state="<%= @solutions ? "finished" : "started" %>"<% if @solutions && @paper["lang"] %> data-tr-scope="page" data-translation="on"<% end %>>
+      <%= render "exams/sheet", paper: @paper, solutions: @solutions, topic_href: ->(_key) { }, topic_title: ->(key) { @topics[key] } %>
+    </main>
+  </body>
+</html>

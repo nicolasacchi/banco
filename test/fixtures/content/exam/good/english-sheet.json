@@ -44,7 +44,40 @@
           ],
           "topics": [
             "ripasso.english.demo"
-          ]
+          ],
+          "explain": {
+            "ask_it": "Devo scrivere a un amico. Racconto una mia giornata normale.",
+            "recall_it": [
+              "Per le cose che faccio ogni giorno uso il [[en:present simple]].",
+              "Una mail ha un saluto, un centro e una chiusura."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Scrivo il saluto.",
+                    "work_it": "[[en:Hi Sam,]]"
+                  },
+                  {
+                    "do_it": "Scelgo tre momenti.",
+                    "work_it": "mattina, pomeriggio, sera",
+                    "why_it": "Così so che cosa scrivere dopo."
+                  },
+                  {
+                    "do_it": "Scrivo una frase per ogni momento.",
+                    "work_it": "[[en:I get up at seven.]]",
+                    "why_it": "Una frase corta ha meno errori."
+                  },
+                  {
+                    "do_it": "Rileggo i verbi.",
+                    "why_it": "Con [[en:I]] il verbo non ha la -s."
+                  }
+                ],
+                "result_it": "La mail è pronta: ha il saluto, tre momenti della giornata e la chiusura."
+              }
+            ],
+            "check_it": "Conto le parole: servono da $60$ a $90$."
+          }
         }
       ]
     }

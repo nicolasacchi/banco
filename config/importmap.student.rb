@@ -16,3 +16,5 @@ pin "katex/mhchem", to: "/vendor/katex@0.19.0/contrib/mhchem.mjs", preload: fals
 # Lessons of version 2 (R2): the renderer, its blocks and diagrams. Loaded by lesson2_controller.js on demand
 # (a dynamic import), so no other page of the student pays for them.
 pin_all_from "app/javascript/lesson", under: "lesson", preload: false
+# The sheet of an exam paper (D-436): drawing, voice, one question at a time. Loaded by exam_sheet_controller.js and by the render host of a paper.
+pin_all_from "app/javascript/exam", under: "exam", preload: false

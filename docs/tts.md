@@ -143,11 +143,15 @@ already made being skipped; a clip the service refuses (400) is logged and left.
 refuses a voice that does not speak the language (`lang` must match the voice) and takes `speed` from 0.5 to 2.0 (banco asks for 1.0: «Più lento» is the
 browser's `playbackRate`). Without `BANCO_TTS_URL` nothing is made and the log says so. `BANCO_TTS_STUB=1` (development, CI) uses a deterministic stand-in.
 
+**Exam papers (D-437).** A new revision of a paper is drawn by `RenderExamRevisionJob` with the student's own sheet, without and with its solutions; the segments
+come from the function its «Ascolta» buttons use (`exam/speech.js` `segmentsOf`) and are stored in `exam_renders.segments_json`. `SpeakExamRevisionJob` makes the clips in the same
+way as for a lesson, also when the drawing found something to look at. The approved papers are in the backfill.
+
 **Serving.** `GET /speech/clips/:key.mp3` on the web listener (student, preview, teacher, guest) and the view listener: a 64-hex key only, `audio/mpeg`,
 `Cache-Control: public, max-age=31536000, immutable`, byte ranges (Safari asks for them), 404 when the file is missing, nothing recorded
 (`SpeechClipsController`).
 
-**Backfill.** `bin/rails banco:speech:backfill` lists, for the lesson revisions the official student sees now (`Course::Catalog`) and the approved ones,
+**Backfill.** `bin/rails banco:speech:backfill` lists, for the lesson revisions the official student sees now (`Course::Catalog`) and the approved ones, and for the approved exam papers,
 what each needs: clips to make, nothing, or a new render check to collect the segments (revisions drawn before D-359). `CONFIRM=1` enqueues the jobs and
 the samples of «Prova le voci» (the first sentence of `lesson2.voices.sentences.<lang>`, one clip per server voice, `SpeakSamplesJob`).
 

@@ -851,7 +851,17 @@ CREATE TRIGGER comments_no_update BEFORE UPDATE ON comments
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER comments_no_delete BEFORE DELETE ON comments
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE TABLE "exam_renders" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "exam_revision_id" integer NOT NULL, "status" varchar NOT NULL, "rules_version" varchar NOT NULL, "harness_version" varchar NOT NULL, "chrome_version" varchar, "attempt" integer, "result_json" text NOT NULL, "shots_json" text NOT NULL, "segments_json" text, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_525726b19d"
+FOREIGN KEY ("exam_revision_id")
+  REFERENCES "exam_revisions" ("id")
+, CONSTRAINT exam_renders_status CHECK (status IN ('passed','failed','error')));
+CREATE INDEX "index_exam_renders_on_exam_revision_id" ON "exam_renders" ("exam_revision_id");
+CREATE TRIGGER exam_renders_no_update BEFORE UPDATE ON exam_renders
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE TRIGGER exam_renders_no_delete BEFORE DELETE ON exam_renders
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 INSERT INTO "schema_migrations" (version) VALUES
+('20261225180000'),
 ('20261225150100'),
 ('20261225150000'),
 ('20261224130000'),

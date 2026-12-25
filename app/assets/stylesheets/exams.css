@@ -41,14 +41,91 @@
 .exam-text > :last-child { margin-bottom: 0; }
 .exam-sheet .exam-text :is(ul, ol) { margin: 0.4em 0; padding-left: 1.5em; }
 .exam-text { min-width: 0; }
+/* ---- the explanation (D-437): the worked example of the lessons, with short lines and room ---- */
+.exam-explain { margin-top: 1.6em; }
+.exam-explain > summary { display: flex; align-items: center; gap: 0.5em; min-height: var(--tap); cursor: pointer; border-bottom: 2px solid var(--line); }
+.exam-sheet .exam-explain > summary h4 { margin: 0; font-size: 1.2em; }
+.exam-explain > summary::before { content: "▸"; font-size: 1.2em; }
+.exam-explain[open] > summary::before { content: "▾"; }
+.exam-sheet summary::-webkit-details-marker { display: none; }
+.exam-explain > :not(summary) { max-width: 38em; margin-top: 1.2em; }
+.exam-explain :is(p, li, .exam-text) { text-align: left; hyphens: none; }
+.exam-explain :is(.callout-body, .callout-main, .step-do, .explain-rule > div, .explain-item, .example-result) .exam-text { display: block; max-width: 32em; line-height: 1.65; }
+.exam-explain .step-why { line-height: 1.6; }
+.exam-explain .step-why .exam-text { max-width: 32em; }
+.exam-sheet .exam-explain .callout { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: 0.8em 1em; }
+.exam-sheet .exam-explain h5.callout-head { margin: 0 0 0.2em; font-size: 0.9em; }
+.exam-sheet .explain-recall ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6em; }
+.exam-sheet .exam-explain .explain-part { margin-top: 2em; }
+.exam-sheet .explain-part h5 { margin: 0; font-size: 1.1em; }
+.exam-sheet details.explain-part + details.explain-part { margin-top: 0.6em; }
+details.explain-part > summary { display: flex; align-items: center; gap: 0.5em; min-height: max(2.75rem, 44px); padding: 0 0.8em; border: var(--border-soft); border-radius: var(--radius-s); background: var(--bg); cursor: pointer; }
+details.explain-part[open] > summary { margin-bottom: 1em; border: 2px solid var(--primary); background: var(--soft-primary); }
+details.explain-part > summary::before { content: "▸"; }
+details.explain-part[open] > summary::before { content: "▾"; }
+details.explain-part > summary .exam-seen { margin-left: auto; color: var(--tone-success); }
+.explain-next { margin-top: 1em; }
+.explain-item { margin-bottom: 0.8em; }
+.exam-sheet ol.example-steps { gap: 1.1em; margin-top: 0.8em; }
+.exam-sheet .example-step { padding-block: 0.9em 1em; }
+.exam-sheet .step-do { font-weight: 700; }
+.explain-work { margin: 0.8em 0; padding: 0.7em 1em; border: 1px solid var(--line); border-left: 0.3em double var(--line); border-radius: 0.3em; background: var(--bg); }
+.exam-sheet .explain-work-label { display: flex; align-items: center; gap: 0.4em; margin: 0 0 0.4em; font-size: 0.85em; font-weight: 700; color: var(--muted); }
+.exam-sheet .work-line { margin: 0.55em 0; }
+.exam-sheet .work-line .math:not(.is-wide) { font-size: 1.2em; }
+.exam-sheet .work-code { margin: 0.1em 0; }
+.exam-sheet .work-code .code-span { display: block; padding: 0.1em 0; border: 0; background: none; font-family: ui-monospace, "DejaVu Sans Mono", Consolas, monospace; font-weight: 400; white-space: pre-wrap; }
+.exam-sheet .example-result { margin-top: 1.1em; padding: 0.8em 1em; font-weight: 700; }
+.exam-sheet .example-label { font-size: 0.9em; }
+.exam-sheet .example-controls { margin: 1em 0 0; }
+.explain-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; margin-bottom: 0.3em; }
+.exam-sheet .exam-solution :is(.explain-head, summary) > :is(h4, h5) { min-width: 0; margin: 0; }
+
+/* ---- one question at a time (exam/guide.js) and «Ascolta» (exam/speech.js) ---- */
+.exam-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; margin-bottom: 1.2em; }
+.exam-tools:not(:has(> :not([hidden]))) { display: none; }
+.exam-sheet :is(.exam-tools .button, .speak-block, .exam-turn .button) { display: inline-flex; align-items: center; gap: 0.4em; }
+.exam-sheet :is(.button, .exam-turn, .exam-slower)[hidden] { display: none; }
+/* the round «Ascolta» at the right end of a block's title: on the bar of a box, beside the text of a passage without one */
+.exam-sheet .speak.speak-block { flex: none; width: max(2.75rem, 44px); height: max(2.75rem, 44px); justify-content: center; margin: 0; border-radius: 50%; }
+.exam-sheet .speak-block .speak-ic { width: 1.25rem; height: 1.25rem; }
+.exam-sheet details:has(> .speak-slot) { position: relative; }
+.exam-sheet details > .speak-slot { position: absolute; top: 0.3rem; right: 0.4rem; }
+.exam-sheet details[open]:has(> .speak-slot > button:not([hidden])) > summary { box-sizing: border-box; min-height: calc(max(2.75rem, 44px) + 0.6rem); padding-right: calc(max(2.75rem, 44px) + 0.8rem); }
+div.exam-passage > .speak-slot { float: right; margin: 0 0 0.3em 0.6em; }
+.exam-body > .speak-slot:has(button:not([hidden])) { display: block; margin-top: 0.8em; }
+.exam-index { margin-bottom: 1.6em; }
+.exam-sheet .exam-index ul { list-style: none; margin: 0; padding: 0.8em; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(6.6em, 100%), 1fr)); gap: 0.5em; }
+.exam-index a {
+  display: flex; align-items: center; gap: 0.3em; min-height: var(--tap); box-sizing: border-box; padding: 0.3em 0.5em; color: var(--text); text-decoration: none;
+  background: var(--bg); border: var(--border-soft); border-radius: var(--radius-s);
+}
+.exam-index a:hover { border-color: var(--text); }
+.exam-index a span:not(.sr-only) { font-size: 0.85em; color: var(--muted); white-space: nowrap; }
+.exam-sheet .exam-index a .exam-seen { width: 1em; height: 1em; margin-left: auto; color: var(--tone-success); }
+.exam-index a[aria-current] { border: 3px solid var(--primary); background: var(--soft-primary); }
+.exam-turn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6em; margin-top: 2.4em; padding-top: 1.2em; border-top: var(--border-soft); }
+.exam-turn #exam-next { margin-left: auto; }
+.exam-question:focus, .example-step:focus { outline: none; }
+.exam-question:focus-visible, .example-step:focus-visible { outline: var(--focus-ring); outline-offset: 0.4em; }
+.exam-sheet[data-view="one"] .exam-head { margin-bottom: 1em; }
+details.exam-fold > summary { min-height: max(2.75rem, 44px); display: flex; align-items: center; gap: 0.5em; cursor: pointer; font-weight: 700; }
+details.exam-fold > summary::before { content: "▸"; }
+details.exam-fold[open] > summary::before { content: "▾"; }
+@media not print { .exam-sheet:not([data-printing]) .is-away { display: none; } }
+
 /* the Italian of a text starts on the line of its «IT» */
 .exam-sheet .tr > .exam-text, .exam-sheet .tr > .exam-text:not(.exam-verse) > p:first-child { display: inline; }
 .exam-sheet :is(.exam-body, .exam-solution) .block { margin: 1em 0; }
 /* a formula alone on its line stands where the text stands, in ink */
 .exam-sheet.l2 p.eq-display { text-align: left; font-size: 1em; }
 .exam-sheet.l2 .eqd { font-weight: 400; }
-/* a formula that cannot break and is wider than its line scrolls in a line of its own (exam_sheet_controller.js finds them) */
-.exam-sheet .math.is-wide { display: block; max-width: 100%; overflow: auto hidden; }
+.exam-sheet.l2 .katex-display > .katex { white-space: normal; text-align: left; }
+/* A formula goes to the next line whole. Only one longer than a line goes on over a second one, or scrolls (exam/sheet.js finds them). */
+.exam-sheet .math.is-wide { display: block; max-width: 100%; padding-bottom: 0.2em; overflow: auto hidden; }
+.exam-sheet .math.is-wide.goes-on { mask-image: linear-gradient(90deg, #000 calc(100% - 2.5em), transparent); }
+.exam-sheet.l2 .exam-text .math:not(.eq-chain) .katex:not(.katex-display > *) > .katex-html { display: inline-block; max-width: 100%; white-space: normal; }
+.exam-sheet.l2 .exam-text .math.is-broken:not(.eq-chain) .katex:not(.katex-display > *) > .katex-html { display: inline; }
 .exam-blank { display: inline-block; min-width: 6em; border-bottom: 1px solid var(--text); color: transparent; line-height: 1.1; user-select: none; }
 
 .exam-passage { margin: 1em 0; padding: 1em 1.2em; border: 1px solid var(--line); }
@@ -81,9 +158,17 @@
 .exam-right { display: inline-block; white-space: nowrap; padding: 0 0.6em; border: 1px solid var(--tone-success); border-radius: var(--radius-pill); color: var(--tone-success); font-size: 0.85em; font-weight: 700; }
 .exam-lines { display: none; }
 
-.exam-solution { margin-top: 1em; padding: 0.8em 1.1em 1em; border-left: 0.3em solid var(--tone-success); background: color-mix(in srgb, var(--tone-success) 7%, var(--surface)); }
-.exam-sheet .exam-solution h4 { margin: 1em 0 0.3em; font-size: 1em; color: var(--tone-success); }
-.exam-sheet .exam-solution > h4:first-child { margin-top: 0; }
+/* ---- after the end: the explanation, then a box for what he writes on the sheet, one for the points, one for the topics ---- */
+.exam-solution { margin-top: 1.4em; }
+.exam-sheet .exam-solution :is(h4, h5) { margin: 1.4em 0 0.4em; font-size: 1.05em; line-height: var(--leading-tight); }
+.exam-sheet .exam-solution h5 { font-size: 1em; }
+.exam-solution > .exam-fold { margin-top: 0.7em; padding: 0 1em; border: var(--border-soft); border-radius: var(--radius-s); }
+.exam-explain + .exam-fold { margin-top: 2em; }
+.exam-solution > .exam-fold[open] { padding-bottom: 1em; }
+.exam-solution > .exam-fold > summary { margin: 0 -1em; padding: 0 1em; }
+.exam-solution > .exam-fold[open] > summary { margin-bottom: 0.3em; }
+.exam-sheet .exam-solution > .exam-fold > summary h4 { font-size: 1em; }
+.exam-solution > .exam-written[open] { border-left: 0.3em solid var(--tone-success); background: color-mix(in srgb, var(--tone-success) 7%, var(--surface)); }
 .exam-sheet .exam-solution .exam-rubric { margin: 0; gap: 0.3em; }
 .exam-rubric > li { display: flex; flex-wrap: wrap; gap: 0 0.5em; }
 .exam-rubric strong { flex: none; min-width: 5em; }
@@ -95,7 +180,6 @@
   .exam-page { padding-inline: var(--space-2); }
   .exam-sheet { padding: 1em 0.8em; }
   .exam-passage { padding: 0.8em; }
-  .exam-solution { padding-inline: 0.8em; }
 }
 
 /* The width and the letter of the page on A4, on the screen too while the browser prepares the print: the figures are laid out for them (exam_sheet_controller.js). */
@@ -111,12 +195,23 @@
   .exam-name i:first-of-type { flex: 3; }
   .exam-part-title, .exam-instructions, .exam-choose, .exam-solution h4 { break-after: avoid; }
   .exam-question { container-type: normal; }
-  .exam-ask, .exam-passage p, .exam-rubric > li { break-inside: avoid; }
+  .exam-ask, .exam-passage p, .exam-rubric > li, .exam-explain :is(.callout, .example-step, .example-result) { break-inside: avoid; }
+  .exam-solution h5, .explain-item, .exam-sheet summary { break-after: avoid; }
+  .exam-sheet:not([data-print="explained"]) .exam-explain { display: none; }
+  .exam-sheet summary::before { content: none !important; }
+  .explain-next, .exam-sheet .exam-seen { display: none !important; }
+  .exam-sheet details.explain-part[open] > summary { background: none; border: 0; padding: 0; }
+  .exam-sheet .example-step.is-ghost { opacity: 1; filter: none; }
+  .exam-sheet .example-step.is-ghost .step-why { display: block; }
+  .exam-sheet .exam-explain :is(.callout, .example-step, .example-result, .explain-work) { background: #fff; border-color: #000; }
   .exam-lines { display: block; margin-top: 0.4em; }
   .exam-lines i { display: block; height: 2.1em; border-bottom: 1px dotted #000; break-inside: avoid; }
-  .exam-solution { background: none; border-left: 2px solid #000; }
+  .exam-solution > .exam-fold { margin-top: 0.6em; padding: 0; border: 0; }
+  .exam-sheet .exam-fold > summary { min-height: 0; margin: 0; padding: 0 0 0.3em; }
+  .exam-solution > .exam-written[open] { padding-left: 1em; background: none; border-left: 2px solid #000; }
   .exam-sheet .dg-desc { display: none; }
+  .exam-sheet .speak-slot { display: none !important; }
   .exam-sheet .dg-scroll { overflow: visible; }
   .exam-topics a { min-height: 0; color: #000; }
 }
-@media (forced-colors: active) { .exam-box, .exam-solution { border-color: CanvasText; } .exam-blank { color: Canvas; } }
+@media (forced-colors: active) { .exam-box, .exam-written, .explain-work { border-color: CanvasText; } .exam-blank { color: Canvas; } }

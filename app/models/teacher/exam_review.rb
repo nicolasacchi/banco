@@ -31,6 +31,10 @@ module Teacher
     # The view of the preview that has this paper as it is here: the student's own, or the drafts while it is not approved or the course is closed.
     def preview_view = entry.approved_latest? && Course::State.released_revision_id(subject) ? "official" : "drafts"
 
+    # The drawing of this revision in the server's Chrome (D-437), an aid: its pictures and how many of its clips are made; nil before it is drawn.
+    def render = @render ||= ExamRender.verdict_for(revision)
+    def clips = @clips ||= Speech::Plan.coverage(revision)
+
     def gate = @gate ||= Exams::Gate.mechanical(revision)
     def approvable? = gate.approvable && !entry.approved_latest?
     def needs_reason? = Exams::Gate.needs_reason?(revision)

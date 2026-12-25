@@ -8,7 +8,7 @@
 #   reviewer and the teacher (W-).
 # stage: where the code is raised (schema, ruby, chrome, roundtrip, verify,
 #   blueprint, review, grading, api).
-version: 53
+version: 54
 
 validation:
   # Skill graph (synchronous).
@@ -265,6 +265,10 @@ validation:
   E-EXAM-TABLE: { stage: ruby, severity: error, description: "A row of a table has not as many cells as its header." }
   E-EXAM-MARKUP: { stage: ruby, severity: error, description: "A text of a paper is outside the lesson markup, or holds a colour role, a link or a glossary term; a title, an item, an option or a cell is not one line." }
   E-EXAM-FIGURE: { stage: ruby, severity: error, description: "A figure of a paper does not match banco.diagram/1, has states (a sheet is printed), or its type or view is not available to authors (config/banco/lesson_types.yml)." }
+  E-EXAM-EXPLAIN: { stage: ruby, severity: error, description: "The guided explanation of a question has no part for an item (or in another order), a part with neither a letter of its own nor a title, a sentence longer than exam.explain.max_sentence_words, or a word that says it is easy (exam.explain.easy_words)." }
+  W-EXAM-EXPLAIN: { stage: ruby, severity: warning, description: "What he writes on the sheet (work_it) has two passages in one paragraph, which is drawn on one line." }
+  E-EXAM-RENDER: { stage: chrome, severity: error, description: "The paper drawn in the server's Chrome (D-437): an exception or a console error, a formula KaTeX refused, markup printed as text, or a timeout. An aid for the reviewer and the teacher, never a gate." }
+  E-EXAM-OVERFLOW: { stage: chrome, severity: error, description: "The paper drawn in the server's Chrome (D-437): the page or something in it is wider than its box. An aid, never a gate." }
   E-EXAM-HYGIENE: { stage: ruby, severity: error, description: "A text of a paper carries one of the private hygiene terms." }
   # Grading proposals (the evening loop).
   E-GRADE-POINT: { stage: grading, severity: error, description: "A grade proposal has an unknown or missing rubric point, or a score that is not an integer between 0 and the weight." }

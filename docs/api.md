@@ -932,7 +932,8 @@ The papers of «Prove d'esame» (D-436) for the content agents; every token role
 | `banco exams list --subject KEY` | `GET /api/v1/subjects/:subject/exams` | the papers with their stage, approved revision and findings |
 | `banco exam open KEY` | `GET /api/v1/exams/:key` | the latest revision whole, or a skeleton; `topics` that a question may name |
 | `banco exam submit FILE [--base REV] [--dry-run]` | `POST /api/v1/exams/submit` `{exam, base}` | checks and stores a revision; the same document again is `replayed: true`; an old base is `409 E-STALE-BASE` |
-| `banco exam status REV` | `GET /api/v1/exam-revisions/:revision` | `stage`, warnings, `gate_reasons`, the reviews with their findings |
+| `banco exam status REV` | `GET /api/v1/exam-revisions/:revision` | `stage`, warnings, `gate_reasons`, the reviews with their findings, `render` (`status` `pending`, `passed`, `failed` or `error`, `errors`, `shots`, `clips: {ready, total}`: an aid, D-437) |
+| `banco exam shots REV [--dir DIR]` | `GET /api/v1/exam-revisions/:revision/shots`, then `GET .../shots/:sha` for each | the solved sheet as the server's Chrome drew it, 390 px and 1280 px, in pieces (`revREV_WIDTH_PIECE.webp`); `404` until it is drawn; a picture taken away by the weekly purge has `available: false` |
 | `banco exam-review open REV [--blind]` | `GET /api/v1/exam-revisions/:revision/review[?blind=1]` | the paper to review; blind: `paper`, as the student gets it, else `body` with the solutions |
 | `banco exam-review submit REV --file review.json [--dry-run]` | `POST /api/v1/exam-revisions/:revision/review` `{review}` | stores the review; `answers_not_the_key` names the closed questions where the reviewer's answer differs |
 

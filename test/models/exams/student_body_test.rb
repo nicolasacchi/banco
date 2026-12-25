@@ -9,7 +9,7 @@ class ExamStudentBodyTest < ActiveSupport::TestCase
   SHEET = %w[id kind points lines words items options table figure label choose passage verse source_it title_it title_en instructions_it instructions_en text_it text_en
              caption_it header_it rows_it questions parts key subject origin minutes tools_it lang scope_it].freeze
   # What goes into a paper beside the sheet: a new field of the schema must be put in one of the two lists.
-  WITHHELD = %w[answer solution_it solution_table solution_figure model_it model_en model_es rubric topics teacher_notes_it schema].freeze
+  WITHHELD = %w[answer solution_it solution_table solution_figure model_it model_en model_es rubric topics teacher_notes_it schema explain ask_it recall_it do_it work_it why_it result_it check_it mistake_it steps].freeze
 
   def revision(body) = ExamRevision.new(exam: Exam.new(key: body["key"]), body_json: JSON.generate(body))
 
@@ -30,7 +30,9 @@ class ExamStudentBodyTest < ActiveSupport::TestCase
       "items" => [ { "label" => "a", **pair.("Primo") }, { "label" => "b", **pair.("Secondo") } ], "options" => [ { "id" => "a", **pair.("Uno") }, { "id" => "b", **pair.("Due") } ],
       "table" => { "caption_it" => "Dati", "header_it" => [ "x" ], "rows_it" => [ [ "1" ] ] }, "answer" => "SECRET answer", "solution_it" => "SECRET solution",
       "solution_table" => { "header_it" => [ "SECRET header" ], "rows_it" => [ [ "SECRET cell" ] ] }, "solution_figure" => figure.merge("caption_it" => "SECRET drawing"),
-      "model_it" => "SECRET model", "model_en" => "SECRET model en", "rubric" => [ { "points" => 25, "text_it" => "SECRET rubric" } ], "topics" => [ "ripasso.math.SECRET" ] }
+      "model_it" => "SECRET model", "model_en" => "SECRET model en", "rubric" => [ { "points" => 25, "text_it" => "SECRET rubric" } ], "topics" => [ "ripasso.math.SECRET" ],
+      "explain" => { "ask_it" => "SECRET ask", "recall_it" => [ "SECRET rule" ], "parts" => [ { "label" => "a", "steps" => [ { "do_it" => "SECRET do", "work_it" => "SECRET work", "why_it" => "SECRET why" } ], "result_it" => "SECRET result" } ],
+                     "check_it" => "SECRET check", "mistake_it" => "SECRET mistake" } }
   end
 
   def full_paper(lang)

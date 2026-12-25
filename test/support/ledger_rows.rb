@@ -92,6 +92,7 @@ module LedgerRows
     exam_revision = ExamRevision.create!(exam: exam, seq: 1, body_json: "{}", body_sha256: "f" * 64, rules_version: "9", warnings_json: "[]")
     rows["exam_revisions"] = exam_revision
     rows["exam_reviews"] = ExamReview.create!(exam_revision: exam_revision, agent_session: session, answers_json: "{}", checklist_json: "[]", findings_json: "[]")
+    rows["exam_renders"] = ExamRender.create!(exam_revision: exam_revision, status: "passed", rules_version: "9", harness_version: "h", result_json: "{}", shots_json: "[]")
     course = CourseRevision.create!(subject: rows["subjects"], seq: 1, skill_graph_revision: graph, body_json: JSON_BODY, warnings_json: "[]")
     rows["course_revisions"] = course
     topic = TopicRevision.create!(lesson: lesson, seq: 1, course_revision: course, lesson_revision: lesson_revision, body_json: JSON_BODY)

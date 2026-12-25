@@ -59,9 +59,9 @@ class ExamsPagesTest < ActionDispatch::IntegrationTest
     hidden = hidden_strings(revision).reject { |text| interface_words.include?(text) }
     assert_operator hidden.size, :>, 8
     hidden.each { |text| assert said.none? { |body| body.include?(text) }, "#{where}: «#{text}» is in the page before the end" }
-    assert_select ".exam-solution, [data-right], .tr", 0
+    assert_select ".exam-solution, .exam-explain, .exam-index, [data-right], .tr", 0
     css_select("script.exam-draws").each do |script|
-      assert_no_match(/answer|solution|model|rubric|topics|notes|"tr"/, JSON.parse(script.text).except("labels").to_json, where)
+      assert_no_match(/answer|solution|model|rubric|topics|notes|explain|recall|"tr"/, JSON.parse(script.text).except("labels").to_json, where)
     end
   end
 
@@ -205,16 +205,54 @@ class ExamsPagesTest < ActionDispatch::IntegrationTest
     assert_select "#exam-a1 li[data-right]", /b\).*Risposta giusta/m
     assert_select "#exam-a2 li[data-right]", /Falso.*Risposta giusta/m
     assert_select "#exam-b1 .exam-solution" do
-      assert_select "ol li", 3
+      assert_select ".exam-written ol li", 3
       assert_select "[data-exam-figure]", 1
       assert_select ".exam-rubric li", /\A20 punti\s*Passaggi giusti/
       assert_select ".exam-topics a[href='/topics/#{TOPIC}']", TOPIC_TITLE
     end
     assert_select "#exam-b2 .exam-solution table td", "12"
+    assert_equal [ "Spiegazione passo per passo", "Come si scrive sul foglio", "Come si danno i punti", "Argomenti da ripassare" ],
+                 css_select("#exam-b1 .exam-solution > details[open] > summary").map { |summary| summary.text.strip }
+    assert_select ".exam-index a", 6
+    assert_select ".exam-index a[href='#exam-b2'] strong", "B2"
+    assert_select "#exam-a2 details.exam-explain[open]" do
+      assert_select "summary h4", "Spiegazione passo per passo"
+      assert_select "h5", "Che cosa ti serve ricordare"
+      assert_select ".explain-recall li", 2
+      assert_select "section.explain-part .example-step", 2
+      assert_select ".example-step:first-child .work-line", [ "2x = 0", "x = 0 : 2", "x = 0" ].size
+      assert_select ".example-result", /La frase è falsa/
+      assert_select ".callout-warning", /niente soluzione/
+    end
     assert_select "#exam-finish, #exam-times, .exam-lines", 0
     assert_no_match(/#{EXAM_NOTES}/, response.body)
     assert_equal before, [ PracticeEvent, LessonEvent, PracticeServe, Decision ].map(&:count), "nothing counts anywhere else"
     assert_equal 1, AppEvent.where(kind: "exam_finished", student: @official).count
+  end
+
+  test "an explanation in several parts: each has its letter, its title or both, and the item is written over its first part" do
+    build_exam_world
+    steps = [ { "do_it" => "Scrivo il conto.", "work_it" => "$12 : 3 = 4$\n\n- [[code:  x = 1]]\n- fine" } ]
+    approve_exam!(revise_exam!(MATH) do |body|
+      body["parts"][1]["questions"][1]["explain"]["parts"] = [ { "title_it" => "Il piano" }, { "label" => "a" }, { "label" => "b" }, { "label" => "b", "title_it" => "La risposta" } ].map { |part| part.merge("steps" => steps, "result_it" => "Fatto.") }
+    end)
+    finish_paper(OFFICIAL, MATH)
+    assert_equal [ "Il piano", "Punto a", "Punto b", "Punto b: La risposta" ], css_select("#exam-b2 details.explain-part[open] > summary h5").map(&:text)
+    assert_equal [ 0, 1, 1, 0 ], css_select("#exam-b2 .explain-part").map { |part| part.css(".explain-item").size }
+    assert_select "#exam-b2 .explain-part:first-of-type .work-line", 3
+    assert_equal "  x = 1", css_select("#exam-b2 .work-code code").first.text
+  end
+
+  test "his switches go to the sheet: the voice, «Più lento» and less movement; a guest's or the teacher's page has none" do
+    build_exam_world
+    Diagnosis::Preferences.record(@official, listen: false, slower: true, reduce_motion: true)
+    open_paper(OFFICIAL, MATH)
+    assert_select ".exam-sheet[data-motion=reduced]"
+    assert_equal({ "listen" => false, "slower" => true, "url" => "/diagnosis/preferences" }, JSON.parse(css_select("script.exam-draws").first.text)["voice"])
+    page(TEACHER, "/teacher/exams/#{MATH}")
+    assert_nil JSON.parse(css_select("script.exam-draws").first.text)["voice"]
+    assert_select ".exam-explain[open], .exam-index, .exam-fold:not([open])", 0
+    assert_select ".exam-explain", 6
   end
 
   # ---- a login or a page that expired during the paper ----

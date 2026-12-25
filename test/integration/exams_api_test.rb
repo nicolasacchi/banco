@@ -6,6 +6,7 @@ require_relative "../support/public_api_tokens"
 class ExamsApiTest < ActionDispatch::IntegrationTest
   include ExamWorld
   include PublicApiTokens
+  include ActiveJob::TestHelper
 
   KEY = "math.prova-1".freeze
 
@@ -27,7 +28,7 @@ class ExamsApiTest < ActionDispatch::IntegrationTest
 
   def review_doc(revision, findings: [], **changes)
     { schema: "banco.exam_review/1", revision: revision, answers: { a1: "b", a2: false, b1: "x = 3", b2: "-2 e 4", c1: "7 e 8", c2: "7" },
-      checklist: (1..8).map { |id| { id: id, result: "pass", evidence: "Ho controllato il punto #{id} su ogni domanda." } }, findings: findings }.merge(changes)
+      checklist: (1..9).map { |id| { id: id, result: "pass", evidence: "Ho controllato il punto #{id} su ogni domanda." } }, findings: findings }.merge(changes)
   end
 
   def review(revision, as: @reviewer, dry: false, **options) = api("/api/v1/exam-revisions/#{revision}/review", method: :post, body: { review: review_doc(revision, **options) }, as: as, dry: dry)
@@ -55,7 +56,7 @@ class ExamsApiTest < ActionDispatch::IntegrationTest
     assert_nil json["body"]
     (EXAM_SECRETS["math"] + [ EXAM_NOTES, "rubric" ]).each { |secret| assert_not_includes response.body, secret }
     api("/api/v1/exam-revisions/#{revision}/review", as: @reviewer)
-    assert_equal [ exam_body(KEY), 8 ], [ json["body"], json["checklist"].size ]
+    assert_equal [ exam_body(KEY), 9 ], [ json["body"], json["checklist"].size ]
 
     review(revision, dry: true)
     assert_response :ok, json.inspect
@@ -78,7 +79,8 @@ class ExamsApiTest < ActionDispatch::IntegrationTest
   test "the same paper again is the same revision; a changed one needs the latest as its base" do
     submit
     first = json["revision_id"]
-    submit
+    assert_enqueued_with(job: RenderExamRevisionJob, args: [ first ])
+    assert_no_enqueued_jobs(only: RenderExamRevisionJob) { submit }
     assert_response :ok
     assert_equal [ first, true, 1 ], [ json["revision_id"], json["replayed"], ExamRevision.count ]
     changed = exam_body(KEY).merge("minutes" => 100)
@@ -135,9 +137,9 @@ class ExamsApiTest < ActionDispatch::IntegrationTest
     revision = json["revision_id"]
     review(revision, answers: { a1: "b" })
     assert_code "E-REVIEW-EMPTY"
-    review(revision, checklist: (1..8).map { |id| { id: id, result: "pass", evidence: "tutto a posto" } })
+    review(revision, checklist: (1..9).map { |id| { id: id, result: "pass", evidence: "tutto a posto" } })
     assert_code "E-REVIEW-EMPTY"
-    review(revision, checklist: (1..8).map { |id| { id: id, result: id == 3 ? "fail" : "pass", evidence: "Ho controllato il punto #{id} su ogni domanda." } })
+    review(revision, checklist: (1..9).map { |id| { id: id, result: id == 3 ? "fail" : "pass", evidence: "Ho controllato il punto #{id} su ogni domanda." } })
     assert_code "E-REVIEW-EMPTY"
     review(revision, findings: [ exam_finding("major", quote: "Risolvi con calma") ])
     assert_code "E-QUOTE-NOT-FOUND"
@@ -148,6 +150,32 @@ class ExamsApiTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "a1" ], "changes_needed" ], json.values_at("answers_not_the_key", "stage")
     api("/api/v1/exam-revisions/#{revision}")
     assert_equal %w[major blocker], json["reviews"].sole["findings"].map { |f| f["severity"] }
+  end
+
+  test "the pictures and the voices of a paper are in its status and in its shots, and a picture is given only by its own revision" do
+    submit
+    revision = json["revision_id"]
+    api("/api/v1/exam-revisions/#{revision}/shots")
+    assert_code "E-NOT-FOUND", :not_found
+    api("/api/v1/exam-revisions/#{revision}")
+    assert_equal "pending", json["render"]["status"]
+    Dir.mktmpdir do |dir|
+      with_env("BANCO_LESSON_SHOTS_DIR" => dir) do
+        sha = LessonShots.put("RIFF picture")
+        ExamRender.create!(exam_revision_id: revision, status: "failed", rules_version: "16", harness_version: "h", result_json: JSON.generate(errors: [ { code: "E-EXAM-OVERFLOW", message: "larga" } ]),
+                           shots_json: JSON.generate([ { viewport: "390x844-cream", piece: 1, width: 390, height: 10, sha256: sha, bytes: 12 } ]), segments_json: JSON.generate([ { lang: "it", text: "Ciao.", voice: 1 } ]))
+        api("/api/v1/exam-revisions/#{revision}")
+        assert_equal [ "failed", 1, { "ready" => 0, "total" => 1 } ], json["render"].values_at("status", "shots", "clips")
+        assert_equal "in_review", json["stage"], "a drawing gates nothing"
+        api("/api/v1/exam-revisions/#{revision}/shots")
+        shot = json["shots"].sole
+        assert_equal [ 1, true ], shot.values_at("piece", "available")
+        api(shot["path"])
+        assert_equal "RIFF picture", response.body
+        api("/api/v1/exam-revisions/#{revision}/shots/#{"0" * 64}")
+        assert_code "E-NOT-FOUND", :not_found
+      end
+    end
   end
 
   test "open gives what a new paper starts from, then the latest revision whole" do

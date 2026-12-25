@@ -56,45 +56,71 @@ export function speakerButton(ctx, { lang, text, node }) {
   return button
 }
 
-// cardListen(article, ctx) : the card's "Ascolta" (it reads the rendered card) and its "Più lento" switch. Hidden until the voice of the card's language (Italian, or the target of a bilingual lesson) can be used.
-export function cardListen(article, ctx) {
+// Makes +button+ read +segments()+ (asked at the tap: what is on the page then), with the word +t.listen+, and «Ferma» while it reads; without +words+ the icon
+// alone says it. What is being read is marked: the node of the segment, or what +unitOf(node)+ gives (the whole step). Returns whether it is reading.
+function reads(button, ctx, segments, { unitOf = (node) => node, words = true } = {}) {
   const t = ctx.t.speech
-  const play = el("button", { type: "button", class: "button secondary speak-card", "aria-pressed": "false" }, icon("listen", "speak-ic"), el("span", { text: t.listen }))
-  const slower = el("button", { type: "button", class: "button secondary small speak-slower", "aria-pressed": String(preferences().slower) }, icon("slower", "speak-ic"), el("span", { text: t.slower }))
-  const box = el("div", { class: "card-listen", hidden: "", "data-nospeech": "" }, play, slower)
+  const face = (name, word) => button.replaceChildren(icon(name, "speak-ic"), ...(words ? [el("span", { text: word })] : []))
   let handle = null
   let marked = null
   const idle = () => {
     handle = null
-    play.setAttribute("aria-pressed", "false")
-    play.replaceChildren(icon("listen", "speak-ic"), el("span", { text: t.listen }))
+    button.setAttribute("aria-pressed", "false")
+    face("listen", t.listen)
     mark(marked, false)
     marked = null
   }
-  play.addEventListener("click", () => {
+  button.addEventListener("click", () => {
     if (handle) { stopAll(); return }
-    const segments = speechOf(article)
-    if (segments.length === 0) return
-    play.setAttribute("aria-pressed", "true")
-    play.replaceChildren(icon("listen-stop", "speak-ic"), el("span", { text: t.stop }))
-    handle = speak(segments, {
+    const said = segments()
+    if (said.length === 0) return
+    button.setAttribute("aria-pressed", "true")
+    face("listen-stop", t.stop)
+    handle = speak(said, {
       preview: ctx.preview,
       slower: preferences().slower,
-      onSegment: (i, segment) => { mark(marked, false); marked = segment.node; mark(marked, true) },
+      onSegment: (i, segment) => { mark(marked, false); marked = unitOf(segment.node); mark(marked, true) },
       onEnd: idle
     })
   })
-  slower.addEventListener("click", () => {
-    const on = slower.getAttribute("aria-pressed") !== "true"
-    slower.setAttribute("aria-pressed", String(on))
+  face("listen", t.listen)
+  return () => handle !== null
+}
+
+// blockListen(ctx, { lang, name, segments, unitOf, words }) : the «Ascolta» of one block of a page (a question, a step by step part): the word, or a round icon when
+// +words+ is false. +name+ says of what: the tooltip, and the name of the icon.
+export function blockListen(ctx, { lang, name, segments, unitOf, words = true }) {
+  const button = el("button", { type: "button", class: `${words ? "button secondary small" : "speak"} speak-block`, hidden: "", "aria-pressed": "false", "data-nospeech": "" })
+  if (!words) button.setAttribute("aria-label", name)
+  reads(button, ctx, segments, { unitOf, words })
+  const label = (tried) => { button.title = tried ? ctx.t.speech.unapproved : name }
+  follow(button, lang, ctx, label)
+  return button
+}
+
+// slowerButton(ctx) : the «Più lento» switch, kept on the server by the page.
+export function slowerButton(ctx) {
+  const button = el("button", { type: "button", class: "button secondary small speak-slower", "aria-pressed": String(preferences().slower) }, icon("slower", "speak-ic"), el("span", { text: ctx.t.speech.slower }))
+  button.addEventListener("click", () => {
+    const on = button.getAttribute("aria-pressed") !== "true"
+    button.setAttribute("aria-pressed", String(on))
     setPreferences({ slower: on })
     ctx.savePreferences?.({ slower: on })
   })
+  return button
+}
+
+// cardListen(article, ctx) : the card's "Ascolta" (it reads the rendered card) and its "Più lento" switch. Hidden until the voice of the card's language (Italian, or the target of a bilingual lesson) can be used.
+export function cardListen(article, ctx) {
+  const t = ctx.t.speech
+  const play = el("button", { type: "button", class: "button secondary speak-card", "aria-pressed": "false" })
+  const box = el("div", { class: "card-listen", hidden: "", "data-nospeech": "" }, play, slowerButton(ctx))
+  const reading = reads(play, ctx, () => speechOf(article))
   // a bilingual card is read in its own language (D-402): the voice that gates the button is the target's, the translation is never read
   follow(box, ctx.lang ?? "it", ctx, (tried) => { play.title = tried ? t.unapproved : "" }) // the teacher's preview may try a voice nobody accepted yet, and says so
   // it stops when the focus leaves the card
   article.addEventListener("focusout", (event) => {
-    if (handle && event.relatedTarget && !article.contains(event.relatedTarget)) stopAll()
+    if (reading() && event.relatedTarget && !article.contains(event.relatedTarget)) stopAll()
   })
   return box
 }

@@ -21,3 +21,6 @@
   html[data-exam-print="sheet"] .exam-review .exam-options > li[data-right] { font-weight: inherit; }
   .exam-notes.card { border: 1px solid #000; box-shadow: none; background: #fff; color: #000; break-inside: avoid; }
 }
+
+/* The pictures of the drawn paper (D-437): as wide as they are, never wider than the page. */
+#exam-render img { display: block; max-width: 100%; height: auto; margin-block: 0.5rem; border: 1px solid var(--border, #888); }

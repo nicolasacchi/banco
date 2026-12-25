@@ -90,6 +90,7 @@ var commands = []command{
 	{name: "exam open", run: runExamOpen},
 	{name: "exam submit", run: runExamSubmit},
 	{name: "exam status", run: runExamStatus},
+	{name: "exam shots", run: runExamShots},
 	{name: "exam-review open", run: runExamReviewOpen},
 	{name: "exam-review submit", run: runExamReviewSubmit},
 	{name: "topics list", run: runTopicsList},

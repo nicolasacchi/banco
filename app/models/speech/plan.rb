@@ -1,5 +1,5 @@
 module Speech
-  # What a lesson revision says aloud with a server voice (D-359): the segments the render check collected (lesson/speech_segments.js, drawn in every
+  # What a lesson revision, or an exam paper (D-437), says aloud with a server voice (D-359): the segments the render check collected (lesson/speech_segments.js, drawn in every
   # state of every card), each with its voice and key. Segments of a language with no server voice (la) have no clip; a text the service would refuse
   # for its length (MAX_CHARS) has none either, and the browser falls back to a device voice for it. A text with nothing to say (marks alone) is no entry.
   module Plan
@@ -18,6 +18,8 @@ module Speech
 
     # The segments of the revision's latest verdict when it passed and collected them, else nil (not drawn yet, drawn before D-359, or a failed draw).
     def segments(revision)
+      return ExamRender.segments_of(revision) if revision.is_a?(ExamRevision) # D-437
+
       row = LessonRender.verdict_for(revision)
       row&.passed? ? row.segments : nil
     end

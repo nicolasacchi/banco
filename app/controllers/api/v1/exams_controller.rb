@@ -1,13 +1,14 @@
 module Api
   module V1
     # The exam papers (D-436): list a subject's papers, open one, submit a revision (banco.exam/1), read its state with the reviews. Everything is checked at
-    # the submit (Validation::ExamChecks); nothing runs later. Nothing here approves anything: the author stops at awaiting_teacher.
+    # the submit (Validation::ExamChecks); a job then draws the paper in Chrome (its pictures, its voices, D-437), which gates nothing. Nothing here approves anything: the author stops at awaiting_teacher.
     class ExamsController < Api::BaseController
       include SubjectScoped
 
       MAX_BODY = 1024 * 1024
 
       before_action :load_subject, only: :index
+      before_action :load_revision, only: %i[status shots shot]
 
       # GET /api/v1/subjects/:subject/exams
       def index
@@ -34,14 +35,30 @@ module Api
 
       # GET /api/v1/exam-revisions/:revision
       def status
-        revision = ExamRevision.find_by(id: params[:revision])
-        return refuse("E-NOT-FOUND", "revision", "no exam revision #{params[:revision].to_s.first(20).inspect}", "banco exams list --subject KEY", 404) unless revision
-
+        revision = @revision
         stage = Exams::Stage.of(revision)
         reviews = revision.reviews.includes(agent_session: :corrections).sort_by(&:id)
         render json: { revision_id: revision.id, exam: revision.exam.key, seq: revision.seq, stage: stage, rules_version: revision.rules_version, warnings: revision.warnings,
                        reviews: reviews.map { |r| { id: r.id, session_id: r.agent_session_id, model: r.agent_session.model, independent: r.independent?, findings: r.findings } },
-                       gate_reasons: Exams::Gate.mechanical(revision).reasons, next: next_step(stage, revision) }
+                       gate_reasons: Exams::Gate.mechanical(revision).reasons, render: ExamRender.summary(revision), next: next_step(stage, revision) }
+      end
+
+      # GET /api/v1/exam-revisions/:revision/shots: the pictures of the solved sheet (D-437), in pieces, at 390 px and on a desktop.
+      def shots
+        row = ExamRender.verdict_for(@revision)
+        return refuse("E-NOT-FOUND", "shots", "revision #{@revision.id} has not been drawn yet", "banco exam status #{@revision.id}", 404) unless row
+
+        shots = row.shots.map { |s| s.merge("available" => LessonShots.exist?(s["sha256"]), "path" => "/api/v1/exam-revisions/#{@revision.id}/shots/#{s['sha256']}") }
+        render json: { revision_id: @revision.id, exam: @revision.exam.key, status: row.status, errors: row.errors_list, shots: shots }
+      end
+
+      # GET /api/v1/exam-revisions/:revision/shots/:sha
+      def shot
+        known = ExamRender.where(exam_revision_id: @revision.id).any? { |r| r.shots.any? { |s| s["sha256"] == params[:sha] } }
+        bytes = LessonShots.read(params[:sha]) if known
+        return refuse("E-NOT-FOUND", "sha", known ? "the image was removed by the purge" : "revision #{@revision.id} has no such image", "banco exam shots #{@revision.id} --dir DIR", 404) unless bytes
+
+        send_data bytes, type: "image/webp", disposition: "inline"
       end
 
       # POST /api/v1/exams/submit {base, exam}
@@ -75,6 +92,11 @@ module Api
       end
 
       private
+
+      def load_revision
+        @revision = ExamRevision.find_by(id: params[:revision])
+        refuse("E-NOT-FOUND", "revision", "no exam revision #{params[:revision].to_s.first(20).inspect}", "banco exams list --subject KEY", 404) unless @revision
+      end
 
       def subject_of(key) = Subject.find_by(key: key.split(".", 2).first)
 
@@ -117,6 +139,7 @@ module Api
         revision, replayed = Exams::Submit.store(body: doc, subject: subject, base: base, warnings: warnings, author: author)
         return refuse("E-STALE-BASE", "base", "another revision of #{key} was stored at the same time", "banco exam open #{key}", 409) if revision.nil?
 
+        RenderExamRevisionJob.perform_later(revision.id) unless replayed
         render json: { exam: key, revision_id: revision.id, seq: revision.seq, replayed: replayed, warnings: revision.warnings, next: next_step("in_review", revision) },
                status: replayed ? :ok : :created
       end

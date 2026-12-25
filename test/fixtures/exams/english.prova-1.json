@@ -52,7 +52,39 @@
           ],
           "topics": [
             "ripasso.english.demo"
-          ]
+          ],
+          "explain": {
+            "ask_it": "Manca il verbo della frase. Parla di Tom.",
+            "recall_it": [
+              "Con [[en:he]], [[en:she]] e [[en:it]] il verbo prende la **-s**."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Cerco chi fa l'azione.",
+                    "work_it": "[[en:Tom]] = [[en:he]]",
+                    "why_it": "È una persona sola: terza persona."
+                  },
+                  {
+                    "do_it": "Aggiungo la fine al verbo.",
+                    "work_it": "[[en:go]] + [[en:es]] = [[en:goes]]",
+                    "why_it": "[[en:go]] finisce con la o, quindi prende -es."
+                  },
+                  {
+                    "do_it": "Guardo la a): [[en:go]]. Non va bene.",
+                    "why_it": "Manca la fine della terza persona."
+                  },
+                  {
+                    "do_it": "Guardo la c): [[en:going]]. Non va bene.",
+                    "why_it": "[[en:going]] da solo non è un verbo completo."
+                  }
+                ],
+                "result_it": "La risposta giusta è la b): [[en:goes]]."
+              }
+            ],
+            "mistake_it": "Si dimentica la -s. Cerco sempre chi fa l'azione."
+          }
         },
         {
           "id": "a2",
@@ -102,7 +134,47 @@
           ],
           "topics": [
             "ripasso.english.demo"
-          ]
+          ],
+          "explain": {
+            "ask_it": "Ci sono due frasi. In ognuna metto il verbo nella forma giusta.",
+            "recall_it": [
+              "Con [[en:she]] il verbo prende la -s.",
+              "Con [[en:they]] il verbo resta uguale."
+            ],
+            "parts": [
+              {
+                "label": "a",
+                "steps": [
+                  {
+                    "do_it": "Guardo chi fa l'azione.",
+                    "work_it": "[[en:She]]",
+                    "why_it": "È la terza persona."
+                  },
+                  {
+                    "do_it": "Aggiungo la -s.",
+                    "work_it": "[[en:drink]] + [[en:s]] = [[en:drinks]]"
+                  }
+                ],
+                "result_it": "La frase è: [[en:She drinks tea]]."
+              },
+              {
+                "label": "b",
+                "steps": [
+                  {
+                    "do_it": "Guardo chi fa l'azione.",
+                    "work_it": "[[en:They]]",
+                    "why_it": "Sono più persone."
+                  },
+                  {
+                    "do_it": "Scrivo il verbo com'è.",
+                    "work_it": "[[en:play]]",
+                    "why_it": "Con più persone non c'è la -s."
+                  }
+                ],
+                "result_it": "La frase è: [[en:They play football]]."
+              }
+            ]
+          }
         }
       ]
     },
@@ -137,7 +209,31 @@
           ],
           "topics": [
             "ripasso.english.demo"
-          ]
+          ],
+          "explain": {
+            "ask_it": "La frase dice che Emma va a scuola in macchina. Cerco nel testo se è vero.",
+            "recall_it": [
+              "Leggo il testo solo dove si parla della scuola."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Trovo la frase del testo.",
+                    "work_it": "[[en:walks to school]]",
+                    "why_it": "C'è la stessa parola della domanda: [[en:school]]."
+                  },
+                  {
+                    "do_it": "Traduco il verbo.",
+                    "work_it": "[[en:walk]] = camminare",
+                    "why_it": "Chi cammina non va in macchina."
+                  }
+                ],
+                "result_it": "La frase è falsa: Emma va a scuola a piedi."
+              }
+            ],
+            "mistake_it": "Si sceglie «vero» perché si riconosce [[en:school]]. Leggo anche il verbo."
+          }
         }
       ]
     },
@@ -174,7 +270,40 @@
           ],
           "topics": [
             "ripasso.english.demo"
-          ]
+          ],
+          "explain": {
+            "ask_it": "Devo scrivere a un amico. Racconto una mia giornata normale.",
+            "recall_it": [
+              "Per le cose che faccio ogni giorno uso il [[en:present simple]].",
+              "Una mail ha un saluto, un centro e una chiusura."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Scrivo il saluto.",
+                    "work_it": "[[en:Hi Sam,]]"
+                  },
+                  {
+                    "do_it": "Scelgo tre momenti.",
+                    "work_it": "mattina, pomeriggio, sera",
+                    "why_it": "Così so che cosa scrivere dopo."
+                  },
+                  {
+                    "do_it": "Scrivo una frase per ogni momento.",
+                    "work_it": "[[en:I get up at seven.]]",
+                    "why_it": "Una frase corta ha meno errori."
+                  },
+                  {
+                    "do_it": "Rileggo i verbi.",
+                    "why_it": "Con [[en:I]] il verbo non ha la -s."
+                  }
+                ],
+                "result_it": "La mail è pronta: ha il saluto, tre momenti della giornata e la chiusura."
+              }
+            ],
+            "check_it": "Conto le parole: servono da $60$ a $90$."
+          }
         }
       ]
     }

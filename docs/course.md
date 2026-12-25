@@ -118,8 +118,10 @@ exercises (pieces to order and complete) are as they were; a task is **not an ex
 Each subject has 2 or 3 papers (`SUBJECT.prova-N`, `banco.exam/1`) that the student does by hand on paper. A paper is its own content unit, not part of a topic nor of the course map; it
 names topics of the map only as places to go back to.
 
-1. The author: `banco exam open KEY`, `banco exam submit FILE --dry-run`, then for real (`Validation::ExamChecks`, all at once; nothing runs later).
-2. The reviewer, on another model: `banco exam-review open REV --blind`, answers everything, `banco exam-review open REV`, `banco exam-review submit REV --file review.json`.
+1. The author: `banco exam open KEY`, `banco exam submit FILE --dry-run`, then for real (`Validation::ExamChecks`, all at once). Every question has its guided explanation (`explain`, D-437). A new
+   revision is then drawn in the server's Chrome (`RenderExamRevisionJob`): pictures for the reviewer and the teacher (`banco exam shots REV`), and the sentences of «Ascolta», from which
+   `SpeakExamRevisionJob` makes the clips (`docs/tts.md`). No gate reads this.
+2. The reviewer, on another model: `banco exam-review open REV --blind`, answers everything, `banco exam-review open REV`, looks at the pictures, `banco exam-review submit REV --file review.json`.
 3. `awaiting_teacher`: the teacher reads the paper with its solutions at `/teacher/exams/:key` and approves the revision (`approve_exam`, `Exams::Gate`: the latest revision, a review that
    counts, no blocker, a reason for a major, the page opened). At the console: `bin/rails banco:decide KIND=approve_exam TEACHER=<login> REVISION=N ATTEST_IT="..." CONFIRM=1`.
 4. The student: `/exams/:key`, «Comincia», «Ho finito», then the solutions (`Exams::Progress`, two app events). He keeps the approved revision until a newer one is approved, and the one he

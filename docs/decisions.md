@@ -439,6 +439,7 @@ Entry format: `## D-NNN · date · title`, then Design ref, Design said, We do, 
 | D-434 | 2026-12-24 | operator · the reviewer of a free page needs another model, not another family (as items and lessons since D-070) | implemented |
 | D-435 | 2026-12-24 | four defects of the figures on the student's pages and in the control pictures: the band «Prova un numero al posto di x» is dark in the dark theme, a drawing stays under its labels, in a check over a cell each target lies on its own part (44 px where there is room) and the whole part lights and can be tapped, the render check shows the poster of a free page | implemented |
 | D-436 | 2026-12-25 | operator · «Prove d'esame»: each subject has 2 or 3 exam papers that the student does by hand on paper; the solutions, the points and the topics to go back to open only after «Ho finito»; authored, reviewed on another model and approved by the teacher (`approve_exam`) like the rest of the content; nothing is typed, graded or counted | implemented |
+| D-437 | 2026-12-25 | operator · every text and page for the student is made for a reader with dyslexia, dyscalculia or an attention disorder too; each question of an exam paper has a guided explanation, one step at a time (`explain`); the papers are read aloud with clips made ahead, collected by a drawing in the server's Chrome that also gives the pictures to the reviewer and the teacher and gates nothing | implemented |
 
 ## D-001 · 2026-10-02 · operator G · diagnosis grading is hybrid
 
@@ -5718,3 +5719,19 @@ coordinates, `AUT` with its shape): a student with devtools could read which sha
 - **Status:** implemented.
 - **Back-port:** `AGENTS.md`, `docs/course.md`, `docs/api.md`, `docs/bot.md`, `docs/ui.md`, `config/banco/changelog.yml`.
 - **Tests:** `test/validation/exam_checks_test.rb`, `test/models/exams/{student_body,catalog}_test.rb`, `test/integration/{exams_api,exam_decision}_test.rb`, `test/db/add_exam_comment_pages_migration_test.rb`, `cli/cmd_exams_test.go`; world `test/support/exam_world.rb`, papers `test/fixtures/exams/`.
+
+## D-437 · 2026-12-25 · operator · written for every reader: the guided explanation and the voice of the exam papers
+
+- **Design ref:** D-436 (the papers), D-249 and D-336 (the drawing in the server's Chrome: lessons, items), D-359 (the clips made ahead), D-311 and D-359 (what «Ascolta» says), firm rule 1.
+- **The operator's rule:** every text and every page for the student is made for a reader with dyslexia, dyscalculia or an attention disorder too: one idea a sentence, one action a step, the reason beside it, the same words for the same thing, room around, nothing told by a colour or a place alone, a voice that reads, one thing at a time. The briefs of new content (`lesson`, `page`, `practice-item`, `exam`) say so. It is a rule of the project, like the contrast of a colour, not a fact about anyone.
+- **Design said:** a solution was one text, the path as it is written on the sheet. That is what the teacher wants to see, and too dense to learn from.
+- **We do:**
+  1. **`explain`**, required in every question: what is asked, the rules to remember, the steps (`do_it`, `work_it`, `why_it`) in parts, the result, a check, the usual slip. `solution_it` stays what he writes on the sheet. Both open only after «Ho finito» (`Exams::StudentBody.solutions`).
+  2. **The checks** (`E-EXAM-EXPLAIN`, thresholds in `validation_rules.yml` `exam.explain`): a part for each item in the same order (the same letter may go on in a second part), a title for a part without a letter of its own, 18 words a sentence, no word that says how easy it is. `W-EXAM-EXPLAIN`: two passages of `work_it` in one paragraph, which the markup draws on one line. The review has a ninth point for the explanation.
+  3. **The drawing.** A stored revision is drawn once by `RenderExamRevisionJob` on the harness listener, with the student's own sheet and modules (`exam/sheet.js`, `exam/speech.js`, host `exam/render_host.js`): the sheet without and with its solutions, for the segments «Ascolta» can ask for in either, then the pictures of the solved sheet at 390 and 1280 px, cut between two boxes. One append-only row in `exam_renders`.
+  4. **The voice.** `SpeakExamRevisionJob` (queue `speech`) makes the clips from those segments, as for a lesson (one base job, `SpeakRevisionJob`). `banco:speech:backfill` covers the approved papers. Without a voice service, or without Chrome, the paper works and the page has the voice of the device.
+  5. **An aid.** The pictures and the findings (`E-EXAM-RENDER`, `E-EXAM-OVERFLOW`) are in `banco exam status`, `banco exam shots` and on the teacher's page of the paper. The gate does not read them, and a finding does not silence the paper.
+- **Not done / must not change:** the segments come from the page's own function and are never written again in Ruby: the key of a clip is its exact text. No clip is made when the student asks. `exam_renders` rows are never rewritten; a new version of the host draws again only when the job is asked for.
+- **Status:** implemented.
+- **Back-port:** `AGENTS.md`, the briefs, `docs/{course,api,tts,ui}.md`.
+- **Tests:** `test/validation/exam_checks_test.rb`, `test/validation/exam_render_runner_test.rb` (Chrome), `test/integration/exams_api_test.rb`, `test/models/speech/backfill_test.rb`, `cli/cmd_exams_test.go`.

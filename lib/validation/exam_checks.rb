@@ -8,7 +8,7 @@ module Validation
   module ExamChecks
     TOTAL = 100
     # The fields that hold blocks (paragraphs and lists); every other text is one line.
-    BLOCK_FIELD = %r{/(?:instructions|solution|model)_(?:it|en|es)\z|/(?:questions/\d+|passage)/text_(?:it|en|es)\z|/teacher_notes_it\z}
+    BLOCK_FIELD = %r{/(?:instructions|solution|model)_(?:it|en|es)\z|/explain/(?!.*/title_it\z)|/(?:questions/\d+|passage)/text_(?:it|en|es)\z|/teacher_notes_it\z}
     # Not markup: names, codes and the figures, which have their own checks.
     PLAIN = %w[schema key subject origin lang id kind label answer source_it topics figure solution_figure].freeze
     REFUSED_NODES = { "role" => "a colour role", "link" => "a link", "gloss" => "a glossary term" }.freeze
@@ -81,6 +81,7 @@ module Validation
       def question(q, path)
         answer(q, path)
         solution(q, path)
+        explain(q, "#{path}/explain")
         repeated(Array(q["items"]).map { |item| item["label"] }).each { |label| add("E-EXAM-ID", "#{path}/items", "#{q['id']}: two items are #{label}", rule: label) }
         repeated(Array(q["options"]).map { |option| option["id"] }).each { |id| add("E-EXAM-ID", "#{path}/options", "#{q['id']}: two options are #{id}", rule: id) }
         %w[table solution_table].each { |key| table(q[key], "#{path}/#{key}", q["id"]) if q[key] }
@@ -114,6 +115,41 @@ module Validation
         elsif !q.key?("solution_it")
           add("E-EXAM-ANSWER", "#{path}/solution_it", "#{q['id']}: the worked solution is missing")
         end
+      end
+
+      # ---- the guided explanation (D-437) -----------------------------------------------------------------------------
+
+      # A part for each item, short sentences, no word that says how easy it is. An item may go on in a second part with its letter again, and a part may
+      # belong to no item (a plan, the rereading): then its title says what it is.
+      def explain(q, path)
+        labels = Array(q["items"]).map { |item| item["label"] }
+        parts = q["explain"]["parts"]
+        given = parts.map { |part| part["label"] }
+        missing = given.any? ? given.compact.uniq != labels : q["kind"] == "open" && labels.size > 1
+        add("E-EXAM-EXPLAIN", "#{path}/parts", "#{q['id']}: a part for each item, with its label and in the same order (items #{labels.join(', ').presence || 'none'}, parts #{given.compact.join(', ').presence || 'without label'})", rule: "labels") if missing
+        parts.each_with_index do |part, i|
+          next if parts.one? || part.key?("title_it") || (part["label"] && given.index(part["label"]) == i)
+
+          add("E-EXAM-EXPLAIN", "#{path}/parts/#{i}", "#{q['id']}: part #{i + 1} has no letter, or the letter of a part before: it needs a title_it of three or four words", rule: "title")
+        end
+        texts(q["explain"], path) { |text, at| at.end_with?("/work_it") ? passages(text, at, q["id"]) : readable(text, at, q["id"]) }
+      end
+
+      # What he writes on the sheet has one passage a paragraph: the markup joins two lines of one paragraph into one.
+      def passages(text, path, id)
+        joined = text.split(/\n\s*\n/).find { |block| block.strip.lines.size > 1 && !block.strip.match?(/\A(?:-|\d+\.)\s/) } or return
+        add("W-EXAM-EXPLAIN", path, "#{id}: two lines of one paragraph are drawn on one line: leave a blank line between two passages («#{joined.strip.first(60)}»)")
+      end
+
+      def readable(text, path, id)
+        max = Rules.get(:exam, :explain, :max_sentence_words)
+        plain = text.gsub(/\[\[code:.*?\]\]/, " x ").gsub(/\$[^$]*\$/, " x ").delete("*")
+        plain.split(/(?<=[.!?:;])\s+|\n+/).each_with_index do |sentence, n|
+          words = sentence.split.size
+          add("E-EXAM-EXPLAIN", path, "#{id}: a sentence of #{words} words (#{max} at most): «#{sentence.strip.first(70)}»", rule: "words-#{n}") if words > max
+        end
+        easy = Rules.get(:exam, :explain, :easy_words).find { |word| text.match?(/(?<!\p{L})(?<!non )#{word}(?!\p{L})/i) } # «non basta» is a fact
+        add("E-EXAM-EXPLAIN", path, "#{id}: «#{easy}» tells a reader who is stuck that it is easy: say what to do", rule: "easy") if easy
       end
 
       def table(data, path, id)
@@ -167,7 +203,7 @@ module Validation
         when Hash
           node.each_key { |key| orphan(node, key, path) }
           untranslated(node, path) if @lang
-          node.each { |key, value| pairs(value, "#{path}/#{key}") unless %w[rubric table solution_table figure solution_figure].include?(key) }
+          node.each { |key, value| pairs(value, "#{path}/#{key}") unless %w[rubric table solution_table figure solution_figure explain].include?(key) } # the explanation is Italian in every paper
         end
       end
 
@@ -236,9 +272,14 @@ module Validation
           passage.each do |key, text|
             next unless key.start_with?("text_")
 
-            text.lines(chomp: true).each_with_index { |line, n| read(line, "/parts/#{i}/passage/#{key}", inline: true, line: n + 1) unless line.strip.empty? }
+            lines(text, "/parts/#{i}/passage/#{key}")
           end
         end
+      end
+
+      # A poem, line by line.
+      def lines(text, path)
+        text.lines(chomp: true).each_with_index { |line, n| read(line, path, inline: true, line: n + 1) unless line.strip.empty? }
       end
 
       def verse?(path) = (m = path.match(%r{\A/parts/(\d+)/passage/text_})) && @body["parts"][m[1].to_i]["passage"]["verse"] == true

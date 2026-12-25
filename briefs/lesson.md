@@ -1,6 +1,6 @@
 ---
 name: lesson
-version: 18
+version: 19
 formats: banco.lesson/2
 ---
 
@@ -18,6 +18,9 @@ it into the data format `banco.lesson/2` (`config/banco/schemas/lesson.json`) an
 own templates. You write data and text, never HTML or code: the student's browser shows what our
 templates draw from your data. The cover (title, picture, goals, the list of cards, the buttons) is
 ours: you do not write it.
+
+**Who reads (D-437).** Every text also works for a reader with dyslexia, dyscalculia or an attention disorder: one idea a sentence, one action a step, the reason
+beside it, the same word for the same thing, room around, nothing told by a colour or a place alone, everything readable by a voice, one thing at a time.
 
 Start with `banco status` and this brief. Work only through `banco`. Never ask for a decision: the
 teacher approves the topic in the browser, you stop at `awaiting_teacher`. The old format

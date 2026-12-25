@@ -2,6 +2,8 @@ package main
 
 import (
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -20,6 +22,7 @@ func TestContractListsTheExamCommands(t *testing.T) {
 		"exam open":          {"GET", "/api/v1/exams/:key"},
 		"exam submit":        {"POST", "/api/v1/exams/submit"},
 		"exam status":        {"GET", "/api/v1/exam-revisions/:revision"},
+		"exam shots":         {"GET", "/api/v1/exam-revisions/:revision/shots"},
 		"exam-review open":   {"GET", "/api/v1/exam-revisions/:revision/review"},
 		"exam-review submit": {"POST", "/api/v1/exam-revisions/:revision/review"},
 	}
@@ -57,7 +60,7 @@ func TestExamCommandsTakeTheirArguments(t *testing.T) {
 			t.Errorf("%v: exit %d, sent %s %s?%s, stderr %s", c.args, res.exit, r.method, r.path, r.query, res.stderr)
 		}
 	}
-	for _, args := range [][]string{{"exams", "list"}, {"exam", "open", "math.verifica-1"}, {"exam", "open", "math.prova-10"}, {"exam", "status", "abc"}, {"exam", "submit"},
+	for _, args := range [][]string{{"exams", "list"}, {"exam", "open", "math.verifica-1"}, {"exam", "open", "math.prova-10"}, {"exam", "status", "abc"}, {"exam", "submit"}, {"exam", "shots"},
 		{"exam-review", "open", "x", "--blind"}, {"exam-review", "submit", "12"}} {
 		*r = recorded{}
 		res := runCLI(t, srv.URL, envToken("tok"), args...)
@@ -116,5 +119,25 @@ func TestExamReviewSubmitWrapsTheReview(t *testing.T) {
 	res := runCLI(t, srv.URL, envToken("tok"), "exam-review", "submit", "12", "--file", file)
 	if res.exit != 0 || r.method != "POST" || r.path != "/api/v1/exam-revisions/12/review" || !strings.Contains(r.body, `"review":{`) {
 		t.Errorf("exit %d, sent %+v, stderr %s", res.exit, *r, res.stderr)
+	}
+}
+
+func TestExamShotsWritesThePieces(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		w.Header().Set("X-Banco-Contract", contract.Digest())
+		if strings.HasSuffix(req.URL.Path, "/shots") {
+			_, _ = w.Write([]byte(`{"revision_id":12,"exam":"math.prova-1","status":"passed","errors":[],"shots":[{"viewport":"390x844-cream","piece":1,"width":390,"available":true,"path":"/api/v1/exam-revisions/12/shots/aa"},{"viewport":"1280x900-cream","piece":2,"width":1280,"available":false,"path":"/x"}]}`))
+			return
+		}
+		_, _ = w.Write([]byte("RIFF-" + filepath.Base(req.URL.Path)))
+	}))
+	t.Cleanup(srv.Close)
+	dir := t.TempDir()
+	res := runCLI(t, srv.URL, envToken("tok"), "exam", "shots", "12", "--dir", dir)
+	if res.exit != 0 || !strings.Contains(res.stdout, `"removed_by_purge":1`) {
+		t.Fatalf("exit %d, stdout %s, stderr %s", res.exit, res.stdout, res.stderr)
+	}
+	if data, err := os.ReadFile(filepath.Join(dir, "rev12_390_01.webp")); err != nil || string(data) != "RIFF-aa" {
+		t.Errorf("the piece was not written: %v %q", err, data)
 	}
 }

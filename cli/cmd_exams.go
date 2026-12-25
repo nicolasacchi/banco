@@ -3,9 +3,11 @@ package main
 import (
 	"encoding/json"
 	"flag"
+	"fmt"
 	"io"
 	"net/url"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -104,4 +106,68 @@ func runExamReviewOpen(e *env, args []string) error {
 
 func runExamReviewSubmit(e *env, args []string) error {
 	return runKeyed(e, keyedCommand{"exam-review submit", "/api/v1/exam-revisions/", "/review", "review", idRe, "revision", "a revision id (a number)", "banco exam-review submit REV --file review.json"}, args)
+}
+
+// exam shots REV [--dir D]: the pictures of the solved sheet as the server's Chrome drew it, in pieces, on the phone (390 px) and on a desktop.
+func runExamShots(e *env, args []string) error {
+	fs := flag.NewFlagSet("exam shots", flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	dir := fs.String("dir", "", "folder for the images (default $TMPDIR/banco-work/exam-shots-REV)")
+	fs.Bool("json", false, "JSON output (the default)")
+	pos, err := parseFlags(fs, args)
+	if err != nil {
+		return err
+	}
+	if len(pos) != 1 || !idRe.MatchString(pos[0]) {
+		return newErr(ExitUsage, "E-USAGE", "revision", "exam shots takes one argument: a revision id (a number)", "banco exam shots 12 --dir /tmp/shots")
+	}
+	rev := pos[0]
+	target := *dir
+	if target == "" {
+		target = filepath.Join(os.TempDir(), "banco-work", "exam-shots-"+rev)
+	}
+	body, err := e.client().do("exam shots", "GET", "/api/v1/exam-revisions/"+rev+"/shots")
+	if err != nil {
+		return err
+	}
+	var list struct {
+		Exam   string          `json:"exam"`
+		Status string          `json:"status"`
+		Errors json.RawMessage `json:"errors"`
+		Shots  []struct {
+			Viewport  string `json:"viewport"`
+			Piece     int    `json:"piece"`
+			Width     int    `json:"width"`
+			Available bool   `json:"available"`
+			Path      string `json:"path"`
+		} `json:"shots"`
+	}
+	if err := json.Unmarshal(body, &list); err != nil {
+		return newErr(ExitServer, "E-HTTP", "", "the server's answer is not JSON: "+err.Error(), "banco health")
+	}
+	files := []map[string]any{}
+	missing := 0
+	for _, s := range list.Shots {
+		if !s.Available {
+			missing++
+			continue
+		}
+		data, err := e.client().do("exam shots", "GET", s.Path)
+		if err != nil {
+			return err
+		}
+		file := filepath.Join(target, fmt.Sprintf("rev%s_%d_%02d.webp", rev, s.Width, s.Piece))
+		if err := writeFile(file, data); err != nil {
+			return err
+		}
+		files = append(files, map[string]any{"viewport": s.Viewport, "piece": s.Piece, "file": file})
+	}
+	out := map[string]any{
+		"revision": rev, "exam": list.Exam, "dir": target, "status": list.Status, "errors": list.Errors, "files": files, "removed_by_purge": missing,
+		"next": "look at every file (390 px is the phone); the solutions are in the pictures: answer the paper blind first (banco exam-review open " + rev + " --blind)",
+	}
+	if root := gitRootAbove(target); root != "" {
+		out["warning"] = "the folder " + target + " is inside the git work tree " + root + ": nothing of the work may be committed there; use --dir OUTSIDE/shots and delete it after"
+	}
+	return json.NewEncoder(e.stdout).Encode(out)
 }

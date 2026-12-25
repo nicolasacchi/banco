@@ -1,10 +1,10 @@
-<%# One question of a sheet, with its solution when there is one. Locals: question, lang, draws, solved, lines, topic_href, topic_title (exams/_sheet). %>
+<%# One question of a sheet, with its solution when there is one. Locals: question, lang, draws, solved, lines, open (its explanation), topic_href, topic_title (exams/_sheet). %>
 <% number = exam_question_number(question) %>
-<div class="exam-question" id="exam-<%= question["id"] %>" data-kind="<%= question["kind"] %>" data-comment-anchor="exam_question:<%= question["id"].upcase %>" data-comment-label="<%= exam_word(lang, "question", n: number) %>">
-  <div class="exam-ask">
-    <span class="exam-number"><%= number %>.</span>
+<div class="exam-question" id="exam-<%= question["id"] %>" data-kind="<%= question["kind"] %>" data-comment-anchor="exam_question:<%= question["id"].upcase %>" data-comment-label="<%= exam_word(lang, "question", n: number) %>" role="group" aria-label="<%= exam_word(lang, "question", n: number) %>">
+  <div class="exam-ask" data-speak="<%= lang %>" data-speak-name="<%= exam_word(lang, "question", n: number) %>">
+    <span class="exam-number" data-nospeech><%= number %>.</span>
     <div class="exam-body">
-      <span class="exam-points"><%= exam_word(lang, "points", count: question["points"]) %></span>
+      <span class="exam-points" data-nospeech><%= exam_word(lang, "points", count: question["points"]) %></span>
       <%= exam_field(question, "text", lang) %>
       <% if question["words"] %><p class="exam-words"><%= exam_word(lang, "words", from: question["words"].first, to: question["words"].last) %></p><% end %>
       <% if question["items"] %>
@@ -19,7 +19,7 @@
           <% question["options"].each do |option| %>
             <% right = solved && option["id"] == question["answer"] %>
             <li<%= ' data-right="true"'.html_safe if right %>><span class="exam-box" aria-hidden="true"><% if right %><%= ui_icon("check") %><% end %></span><span class="exam-letter"><%= option["id"] %>)</span>
-              <div><%= exam_field(option, "text", lang, kind: :inline) %><% if right %> <span class="exam-right" lang="<%= I18n.locale %>"><%= t("exams.solution.right_option") %></span><% end %></div></li>
+              <div><%= exam_field(option, "text", lang, kind: :inline) %><% if right %> <span class="exam-right" data-nospeech lang="<%= I18n.locale %>"><%= t("exams.solution.right_option") %></span><% end %></div></li>
           <% end %>
         </ul>
       <% elsif question["kind"] == "true_false" %>
@@ -27,12 +27,13 @@
           <% [ true, false ].each do |value| %>
             <% right = solved && question["answer"] == value %>
             <li<%= ' data-right="true"'.html_safe if right %>><span class="exam-box" aria-hidden="true"><% if right %><%= ui_icon("check") %><% end %></span>
-              <div><%= exam_word(lang, value ? "true" : "false") %><% if right %> <span class="exam-right" lang="<%= I18n.locale %>"><%= t("exams.solution.right_option") %></span><% end %></div></li>
+              <div><%= exam_word(lang, value ? "true" : "false") %><% if right %> <span class="exam-right" data-nospeech lang="<%= I18n.locale %>"><%= t("exams.solution.right_option") %></span><% end %></div></li>
           <% end %>
         </ul>
       <% end %>
+      <span class="speak-slot"></span>
     </div>
   </div>
   <% if lines && question["lines"] %><div class="exam-lines" aria-hidden="true"><%= safe_join(Array.new(question["lines"]) { tag.i }) %></div><% end %>
-  <%= render "exams/solution", question: question, lang: lang, draws: draws, topic_href: topic_href, topic_title: topic_title if solved %>
+  <%= render "exams/solution", question: question, lang: lang, draws: draws, open: open, topic_href: topic_href, topic_title: topic_title if solved %>
 </div>

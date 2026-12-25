@@ -84,7 +84,7 @@ module Privacy
         lessons lesson_revisions course_revisions topic_revisions pages page_revisions page_files exams exam_revisions speech_clips],
       "the authoring ledger of the content agents and its checks: about the content, never about a student" => %w[
         item_validations item_renders item_reviews blind_solves review_findings finding_responses finding_assessments lesson_reviews
-        lesson_renders lesson_finding_responses page_validations page_reviews exam_reviews agent_sessions agent_session_corrections],
+        lesson_renders lesson_finding_responses page_validations page_reviews exam_reviews exam_renders agent_sessions agent_session_corrections],
       "access of the bots and of view links: tokens and links, never a student's" => %w[
         api_tokens api_token_renewals api_token_revocations view_links view_link_redemptions view_link_revocations],
       "the framework's own bookkeeping" => %w[ar_internal_metadata schema_migrations]

@@ -45,6 +45,7 @@ Rails.application.routes.draw do
       # «Prove d'esame» (D-436): the papers of every subject and one of them with its solutions; the approval is in the decisions below.
       get "exams" => "exams#index", as: :teacher_exams
       get "exams/:key" => "exams#show", constraints: { key: Exam::SEGMENT }, as: :teacher_exam
+      get "exam-revisions/:exam_revision_id/shots/:sha256" => "exam_shots#show", constraints: { exam_revision_id: /\d+/, sha256: /[0-9a-f]{64}/ }, as: :teacher_exam_shot
       get "refs/:key" => "refs#show", constraints: { key: /[a-z0-9][a-z0-9._-]*/ }, as: :teacher_ref
       # Free pages (D-290): the screenshots of a page validation and the browser matrix page.
       get "page-revisions/:page_revision_id/shots" => "page_shots#index", constraints: { page_revision_id: /\d+/ }, as: :teacher_page_shots
@@ -333,6 +334,8 @@ Rails.application.routes.draw do
     post "api/v1/exams/submit" => "api/v1/exams#submit", format: false
     get "api/v1/exams/:key" => "api/v1/exams#open", constraints: { key: Exam::SEGMENT }, format: false
     get "api/v1/exam-revisions/:revision" => "api/v1/exams#status", constraints: revision, format: false
+    get "api/v1/exam-revisions/:revision/shots" => "api/v1/exams#shots", constraints: revision, format: false
+    get "api/v1/exam-revisions/:revision/shots/:sha" => "api/v1/exams#shot", constraints: revision.merge(sha: /[0-9a-f]{64}/), format: false
     get "api/v1/exam-revisions/:revision/review" => "api/v1/exam_reviews#open", constraints: revision, format: false
     post "api/v1/exam-revisions/:revision/review" => "api/v1/exam_reviews#submit", constraints: revision, format: false
     get "api/v1/topics/:topic" => "api/v1/topics#open", constraints: { topic: lesson[:lesson] }, format: false
@@ -402,6 +405,7 @@ Rails.application.routes.draw do
     get "h/:token/:file" => "harness#show", constraints: { token: /[A-Za-z0-9_.-]+/, file: /harness\.html|runner\.mjs|generator\.mjs|verify\.mjs/ }, format: false
     get "h/:token/lesson-render.html" => "harness#lesson", constraints: { token: /[A-Za-z0-9_.-]+/ }, format: false
     get "h/:token/item-render.html" => "harness#item", constraints: { token: /[A-Za-z0-9_.-]+/ }, format: false
+    get "h/:token/exam-render.html" => "harness#exam", constraints: { token: /[A-Za-z0-9_.-]+/ }, format: false
     get "assets/items/:sha256.svg" => "harness#item_asset", constraints: { sha256: /[0-9a-f]{64}/ }, format: false
     get "page-posters/:sha" => "harness#page_poster", constraints: { sha: /[0-9a-f]{64}/ }, format: false
     get "h/:token/:file" => "harness#page_host", constraints: { token: /[A-Za-z0-9_.-]+/, file: /page-host\.html|page-host\.mjs|free-page\.mjs/ }, format: false

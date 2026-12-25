@@ -49,6 +49,7 @@ en:
       hints: "The hints"
       feedback: "The comment on the result"
       solution: "The solution"
+      explanation: "The explanation"
       menu: "The menu"
       setting: "Setting"
       comment: "A comment"

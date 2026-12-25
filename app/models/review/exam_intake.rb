@@ -1,6 +1,6 @@
 module Review
   # Checks a banco.exam_review/1 document against the exam revision it reviews (D-436): the schema, an answer of the reviewer's own to every question, the
-  # evidence of the eight points, and every finding quoting its question exactly. Returns Validation::Findings; nothing is stored.
+  # evidence of the nine points, and every finding quoting its question exactly. Returns Validation::Findings; nothing is stored.
   module ExamIntake
     module_function
 

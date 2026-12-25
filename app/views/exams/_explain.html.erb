@@ -1,0 +1,46 @@
+<%# The explanation of a question, step by step (D-437), in the look of the lessons' worked example: what it asks, the rules to remember, the steps of each part
+    with the result, the check, the typical mistake. All of it is here, in order; exam/guide.js shows the steps one at a time. Always in Italian; the headings
+    follow the interface and are not read aloud. Locals: question, lang, open. %>
+<% explain = question["explain"]; items = Array(question["items"]).index_by { |item| item["label"] } %>
+<details class="exam-explain"<%= " open" if open %> data-comment-anchor="explanation">
+  <summary><h4><%= t("exams.explain.title") %></h4></summary>
+  <div class="callout explain-ask" data-speak="it" data-speak-name="<%= t("exams.explain.ask") %>">
+    <%= ui_icon("circle-help", css: "callout-ic") %>
+    <div class="callout-main"><div class="explain-head"><h5 class="callout-head" data-nospeech><%= t("exams.explain.ask") %></h5><span class="speak-slot"></span></div><div lang="it"><%= exam_text(explain["ask_it"]) %></div></div>
+  </div>
+  <div class="explain-recall" data-speak="it" data-speak-name="<%= t("exams.explain.recall") %>">
+    <div class="explain-head"><h5 data-nospeech><%= t("exams.explain.recall") %></h5><span class="speak-slot"></span></div>
+    <ul><% explain["recall_it"].each do |rule| %><li class="callout callout-rule explain-rule"><%= ui_icon("rule", css: "callout-ic") %><div lang="it"><%= exam_text(rule) %></div></li><% end %></ul>
+  </div>
+  <% explain["parts"].each do |part| %>
+    <%# An item in two parts is written over the first. %>
+    <% item = items.delete(part["label"]); name = exam_explain_part_name(part) %>
+    <%# Several parts are a list to open and close; exam/guide.js keeps one open at a time. %>
+    <% alone = explain["parts"].one?; title = tag.h5(exam_text(name, kind: :inline), data: { nospeech: "" }); slot = tag.span(class: "speak-slot") %>
+    <%= content_tag(alone ? :section : :details, class: "explain-part example", open: !alone || nil, data: { speak: "it", speak_name: name }) do %>
+      <%= alone ? tag.div(title + slot, class: "explain-head") : tag.summary(title, data: { nospeech: "" }) + slot %>
+      <% if item %><div class="explain-item" data-nospeech lang="<%= lang %>"><%= exam_field(item, "text", lang, kind: :inline) %></div><% end %>
+      <ol class="example-steps">
+        <% part["steps"].each_with_index do |step, n| %>
+          <li class="example-step">
+            <p class="step-tag" data-nospeech><strong><%= t("exams.explain.step", n: n + 1) %></strong></p>
+            <div class="step-body"><div class="step-do" lang="it"><%= exam_text(step["do_it"]) %></div></div>
+            <% if step["work_it"] %>
+              <div class="explain-work"><p class="explain-work-label" data-nospeech><%= ui_icon("step-practice") %> <%= t("exams.explain.work") %></p><div lang="it"><%= exam_work(step["work_it"]) %></div></div>
+            <% end %>
+            <% if step["why_it"] %><div class="step-why"><span class="why-label" data-nospeech><%= t("exams.explain.why") %>: </span><span lang="it"><%= exam_text(step["why_it"]) %></span></div><% end %>
+          </li>
+        <% end %>
+      </ol>
+      <div class="example-result"><p class="example-label" data-nospeech><%= ui_icon("circle-check") %> <strong><%= t("exams.explain.result") %></strong></p><div lang="it"><%= exam_text(part["result_it"]) %></div></div>
+    <% end %>
+  <% end %>
+  <% [ [ "check_it", "tip", "remember", "check" ], [ "mistake_it", "warning", "warning", "mistake" ] ].each do |field, kind, icon, name| %>
+    <% if explain[field] %>
+      <div class="callout callout-<%= kind %>" data-speak="it" data-speak-name="<%= t("exams.explain.#{name}") %>">
+        <%= ui_icon(icon, css: "callout-ic") %>
+        <div class="callout-main"><div class="explain-head"><h5 class="callout-head" data-nospeech><%= t("exams.explain.#{name}") %></h5><span class="speak-slot"></span></div><div lang="it"><%= exam_text(explain[field]) %></div></div>
+      </div>
+    <% end %>
+  <% end %>
+</details>

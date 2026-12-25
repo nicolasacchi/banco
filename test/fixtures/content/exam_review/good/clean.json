@@ -46,6 +46,11 @@
       "id": 8,
       "result": "pass",
       "evidence": "Ho controllato il punto 8 su ogni domanda."
+    },
+    {
+      "id": 9,
+      "result": "pass",
+      "evidence": "Ho controllato il punto 9 su ogni domanda."
     }
   ],
   "findings": []

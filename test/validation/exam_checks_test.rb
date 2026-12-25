@@ -129,6 +129,29 @@ class ExamChecksTest < ActiveSupport::TestCase
     assert_empty check("english.prova-1") { |b| question(b, "a2")["figure"] = paired }.map(&:to_h)
   end
 
+  test "the explanation has a part for each item, sentences of 18 words, and no word that says it is easy" do
+    explain = "/parts/1/questions/1/explain"
+    assert_refused("E-EXAM-EXPLAIN", "#{explain}/parts") { |b| question(b, "b2")["explain"]["parts"].reverse! }
+    assert_refused("E-EXAM-EXPLAIN", "#{explain}/parts") { |b| question(b, "b2")["explain"]["parts"].each { |part| part.delete("label") } }
+    assert_refused("E-EXAM-EXPLAIN", "#{explain}/parts") { |b| question(b, "b2")["explain"]["parts"].pop }
+    plan = { "steps" => [ { "do_it" => "Leggo le due domande." } ], "result_it" => "So che cosa cercare." }
+    again = plan.merge("label" => "b", "title_it" => "Il resto")
+    assert_refused("E-EXAM-EXPLAIN", "#{explain}/parts/0") { |b| question(b, "b2")["explain"]["parts"].unshift(plan) }
+    assert_refused("E-EXAM-EXPLAIN", "#{explain}/parts/2") { |b| question(b, "b2")["explain"]["parts"].push(again.except("title_it")) }
+    assert_empty check { |b| question(b, "b2")["explain"]["parts"].unshift(plan.merge("title_it" => "Il piano")).push(again) }.map(&:to_h)
+    assert_refused("E-EXAM-MARKUP", "#{explain}/parts/0/title_it") { |b| question(b, "b2")["explain"]["parts"][0]["title_it"] = "La retta\n\ne i numeri" }
+    assert_empty check { |b| question(b, "b2")["explain"]["parts"][0].merge!("title_it" => "Segno di $x$", "result_it" => "Un quaderno non basta.") }.map(&:to_h)
+    long = "Prendo il numero che sta a sinistra e poi lo porto a destra insieme al suo segno che però cambia."
+    assert_refused("E-EXAM-EXPLAIN", "#{explain}/ask_it") { |b| question(b, "b2")["explain"]["ask_it"] = long }
+    assert_refused("E-EXAM-EXPLAIN", "#{explain}/recall_it/1") { |b| question(b, "b2")["explain"]["recall_it"][1] = "Basta dividere." }
+    assert_refused("E-EXAM-MARKUP", "#{explain}/parts/0/steps/0/work_it") { |b| question(b, "b2")["explain"]["parts"][0]["steps"][0]["work_it"] = "$x = 2$\n\n[[known:tre]]" }
+    fine = "Prendo il numero a sinistra: $3 + 4 + 5 + 6$. Lo porto a destra; il segno cambia, da + a −. Uso [[code:x = x + 1]] solo se serve."
+    assert_empty check { |b| question(b, "b2")["explain"].merge!("ask_it" => fine, "check_it" => "- Abbastanza corto.\n- Anche questo.") }.map(&:to_h)
+    assert_empty check { |b| question(b, "b2")["explain"]["parts"][0]["steps"][0]["work_it"] = "#{long}\n\n- basta\n- qui" }.map(&:to_h)
+    joined = check { |b| question(b, "b2")["explain"]["parts"][0]["steps"][0]["work_it"] = "$2x = 4$\n$x = 2$" }
+    assert_equal [ [ "W-EXAM-EXPLAIN", "#{explain}/parts/0/steps/0/work_it" ] ], joined.map { |f| [ f.code, f.field ] }
+  end
+
   test "a private term is refused without saying which" do
     Tempfile.create("terms") do |file|
       file.write("# elenco\ncartoleria\n")

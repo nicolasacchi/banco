@@ -1,10 +1,10 @@
 ---
 name: page
-version: 2
+version: 3
 formats: banco.page/1
 ---
 
-# Brief: a free page (version 2)
+# Brief: a free page (version 3)
 
 You write one free page: a small interactive scene that the lesson's components cannot do (a 3D solid, a simulation with
 continuous parameters, an exploration with many states). The page runs in the browser of the student and of the teacher, inside a
@@ -19,6 +19,9 @@ must have no road into code. `banco page submit DIR --dry-run` checks the folder
 server validates it in Chrome on every one of the eight seeds (`banco page status REV`, `banco page shots REV --dir D`: look at
 every picture). Another session, on another model, reviews it. You report; you never decide and never ask for a decision: stop at
 `awaiting_teacher`. The teacher tries the page and approves what it shows and teaches.
+
+**Who reads (D-437).** Every text also works for a reader with dyslexia, dyscalculia or an attention disorder: one idea a sentence, one action a step, the reason
+beside it, the same word for the same thing, room around, nothing told by a colour or a place alone, everything readable by a voice, one thing at a time.
 
 Before you write, search what exists: `banco search "WORDS" --subject KEY` finds lessons by card, glossary terms, items, skills and findings, drafts included; a near duplicate of something that exists is a finding, so write something new or say why yours differs. To cite a reference text, find the article with `banco search "WORDS" --kind reference_article` and copy the quote from `banco reference show --key KEY`.
 

@@ -14,8 +14,8 @@ module ExamWorld
   EXAM_FIXTURES = Rails.root.join("test/fixtures/exams")
   DRAFT_KEY = "math.prova-2".freeze
   # Strings of the fixtures that only the solutions, the rubrics or the teacher's notes hold.
-  EXAM_SECRETS = { "math" => [ "Porto $-7$ a destra", "Verifica scritta." ], "italian" => [ "Il campo e la nebbia.", "aspettavo mio zio" ],
-                   "english" => [ "terza persona", "Emma vive a Bath", "Hi Sam" ] }.freeze
+  EXAM_SECRETS = { "math" => [ "Porto $-7$ a destra", "Verifica scritta.", "Torno al numero di partenza" ], "italian" => [ "Il campo e la nebbia.", "aspettavo mio zio", "Faccio la scaletta" ],
+                   "english" => [ "terza persona", "Emma vive a Bath", "Hi Sam", "Chi cammina non va in macchina" ] }.freeze
   EXAM_NOTES = "Nota per il docente".freeze
 
   def exam_body(key) = JSON.parse(File.read(EXAM_FIXTURES.join("#{key}.json")))
@@ -67,7 +67,7 @@ module ExamWorld
   def review_exam!(revision, findings: [], session: exam_reviewer)
     answers = revision.body["parts"].flat_map { |part| part["questions"] }.to_h { |q| [ q["id"], q["answer"].nil? ? "La mia risposta." : q["answer"].to_s ] }
     ExamReview.create!(exam_revision: revision, agent_session: session, answers_json: JSON.generate(answers),
-                       checklist_json: JSON.generate((1..8).map { |id| { id: id, result: "pass", evidence: "Controllato il punto #{id} del foglio." } }), findings_json: JSON.generate(findings))
+                       checklist_json: JSON.generate((1..9).map { |id| { id: id, result: "pass", evidence: "Controllato il punto #{id} del foglio." } }), findings_json: JSON.generate(findings))
   end
 
   def exam_finding(severity, question: "b1", quote: "Risolvi e verifica", problem_it: "Il testo non dice quante cifre servono.", fix_it: "Scrivi quante cifre servono.")

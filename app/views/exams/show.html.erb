@@ -43,7 +43,7 @@
     <% end %>
   </div>
   <% unless todo %>
-    <%= render "exams/sheet", paper: @paper, solutions: @solutions,
+    <%= render "exams/sheet", paper: @paper, solutions: @solutions, guide: true, voice: exam_voice,
                               topic_href: ->(key) { spath("/topics/#{key}") }, topic_title: ->(key) { (found = course_view.find_topic(key)) && topic_title(found.last) } %>
   <% end %>
   <% if @state == :started %>

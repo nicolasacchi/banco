@@ -9,6 +9,7 @@ it:
       date: "Data"
       part: "Parte %{letter}"
       question: "Domanda %{n}"
+      passage: "Testo"
       points:
         one: "(%{count} punto)"
         other: "(%{count} punti)"
@@ -25,6 +26,7 @@ it:
       date: "Date"
       part: "Part %{letter}"
       question: "Question %{n}"
+      passage: "Text"
       points:
         one: "(%{count} point)"
         other: "(%{count} points)"
@@ -41,6 +43,7 @@ it:
       date: "Fecha"
       part: "Parte %{letter}"
       question: "Pregunta %{n}"
+      passage: "Texto"
       points:
         one: "(%{count} punto)"
         other: "(%{count} puntos)"

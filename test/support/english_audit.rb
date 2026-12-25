@@ -56,11 +56,13 @@ module EnglishAudit
         strings.add(s)
         if (outsideCards) loose.add(s)
       }
-      add(document.title, true)
+      // the sheet of an exam paper keeps the language of the paper: a word there is chrome only under the interface's own `lang`
+      const ofThePaper = (el) => el.closest(".exam-page") && !["en", ""].includes(el.closest("[lang]").lang)
+      add(document.title.replace(/^.* · /, ""), true)
       // the whole text of an element that is chrome through and through: a control, a label, a heading with nothing of the content inside it
       const CHROME = /^(SUMMARY|BUTTON|A|LABEL|LEGEND|H1|H2|H3|H4|TH|OPTION)$/
       for (const el of document.body.querySelectorAll("*")) {
-        if (el.closest(CONTENT) || !visible(el)) continue
+        if (el.closest(CONTENT) || ofThePaper(el) || !visible(el)) continue
         const outsideCards = !el.closest(".l2-card, .card-body")
         let own = ""
         for (const node of el.childNodes) if (node.nodeType === 3) own += node.nodeValue

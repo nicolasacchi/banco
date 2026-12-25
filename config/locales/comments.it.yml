@@ -49,6 +49,7 @@ it:
       hints: "Gli aiuti"
       feedback: "Il commento al risultato"
       solution: "La soluzione"
+      explanation: "La spiegazione"
       menu: "Il menu"
       setting: "Impostazione"
       comment: "Un commento"

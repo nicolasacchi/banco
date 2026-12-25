@@ -3,10 +3,11 @@
 // page has the step's reason and the question, not its result nor the steps after it; the server sends them
 // after a right answer or the second try (A2, A9). With a `diagram` whose states match the steps one to one,
 // revealing step i shows state i.
-import { button, el, icon } from "lesson/dom"
+import { el, icon } from "lesson/dom"
 import { renderCheck } from "lesson/blocks/check"
 import { figureFor } from "lesson/blocks/diagram"
 import { tagInfo } from "lesson/blocks/procedure"
+import { paintControls, paintSteps, stepControls } from "lesson/blocks/steps"
 import { renderInlineRich, renderMath, renderRich, scoped } from "lesson/text"
 import { bringIntoView, settle } from "items/view"
 
@@ -44,11 +45,9 @@ export function render(block, ctx, loc) {
   let answered = null
   const said = () => (ctx.lang && answered?.tr ? scoped(ctx, answered) : ctx)
   const rows = []
-  const next = button(ctx.t.first_step, { class: "button" }, () => reveal(shown + 1))
-  const all = button(ctx.t.all_steps, { class: "button secondary" }, () => reveal(steps.length))
-  const count = el("span", { class: "reveal-count", "aria-live": "polite" })
+  const bar = stepControls(ctx.t, { onNext: () => reveal(shown + 1), onAll: () => reveal(steps.length) })
+  const { next, all, node: controls } = bar
   const note = el("p", { class: "hint example-note", role: "status" })
-  const controls = el("p", { class: "example-controls" }, next, all, count)
 
   const stepNode = (step, i) => {
     const ctx = said()
@@ -107,19 +106,8 @@ export function render(block, ctx, loc) {
   }
   function update() {
     // before the first step is asked for, a greyed preview of it (not a step with a question): what comes next
-    const ghost = shown === 0 && steps.length > 0 && !steps[0].blank
-    rows.forEach((row, i) => {
-      const wasHidden = row.hidden
-      const isGhost = ghost && i === 0
-      row.classList.toggle("is-ghost", isGhost)
-      if (isGhost) row.setAttribute("aria-hidden", "true")
-      else row.removeAttribute("aria-hidden")
-      row.hidden = i >= shown && !isGhost
-      row.classList.toggle("is-current", i === shown - 1)
-      row.classList.toggle("is-new", i === shown - 1 && wasHidden && !row.hidden && !isGhost)
-    })
-    next.firstChild.textContent = shown === 0 ? ctx.t.first_step : ctx.t.next_step_example
-    count.textContent = ctx.t.steps_count.replace("%{n}", Math.min(shown, steps.length)).replace("%{total}", Math.max(block.steps_total ?? 0, steps.length))
+    paintSteps(rows, shown, { ghost: shown === 0 && steps.length > 0 && !steps[0].blank })
+    paintControls(bar, ctx.t, { shown: Math.min(shown, steps.length), total: Math.max(block.steps_total ?? 0, steps.length) })
     const gate = steps.findIndex((s) => s.blank && !s.do_it)
     const waiting = gate >= 0 && shown > gate
     const complete = shown >= steps.length && gate < 0

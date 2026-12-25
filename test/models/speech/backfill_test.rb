@@ -88,4 +88,22 @@ class SpeechBackfillTest < ActiveJob::TestCase
     assert_equal "Hola, esta es mi voz.", Speech::Samples.first_sentence("Hola, esta es mi voz. Cuando llegue, te llamaré.")
     assert_equal "Una frase senza punto", Speech::Samples.first_sentence("Una frase senza punto")
   end
+
+  test "the approved exam papers go with the lessons: drawn, then spoken, whatever the drawing found (D-437)" do
+    exam = Exam.create!(key: "math.prova-1", subject: @subject)
+    papers = Array.new(2) { |i| ExamRevision.create!(exam: exam, seq: i + 1, body_json: "{}", body_sha256: (i + 1).to_s * 64, rules_version: "16", warnings_json: "[]") }
+    Decision.create!(kind: "approve_exam", subject: @subject, payload_json: JSON.generate(exam_revision_id: papers.first.id, exam: exam.key, seq: 1), request_id: "x", teacher_login: "owner", remote_addr: "127.0.0.1")
+    row = -> { Speech::Backfill.rows.select(&:exam?).sole }
+    assert_equal [ papers.first, "math.prova-1", :render ], [ row.call.revision, row.call.key, row.call.action ]
+    assert_enqueued_with(job: RenderExamRevisionJob, args: [ papers.first.id ]) { Speech::Client.using(@stub) { Speech::Backfill.run(confirm: true) } }
+
+    draw = ->(segments, version) { ExamRender.create!(exam_revision: papers.first, status: "failed", rules_version: "16", harness_version: version, result_json: "{}", shots_json: "[]", segments_json: segments && JSON.generate(segments)) }
+    draw.call(nil, Validation::Harness.exam_version)
+    assert_equal :render_failed, row.call.action
+    draw.call([ seg("it", "Risolvi e verifica.") ], "an older host")
+    assert_equal [ :speak, 1 ], [ row.call.action, row.call.missing ]
+    assert_enqueued_with(job: SpeakExamRevisionJob, args: [ papers.first.id ]) { Speech::Client.using(@stub) { Speech::Backfill.run(confirm: true) } }
+    Speech::Client.using(@stub) { SpeakExamRevisionJob.perform_now(papers.first.id) }
+    assert_equal :complete, row.call.action
+  end
 end

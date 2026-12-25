@@ -63,6 +63,16 @@ it:
           his: "Apri la revisione %{seq}, quella che ha fatto lo studente"
           approved: "Apri la revisione %{seq}, quella approvata"
         author: "Autore: sessione %{id} (%{model})."
+      render:
+        title: "Come si vede e come si ascolta"
+        clips:
+          one: "«Ascolta»: %{ready} frase pronta su %{count}."
+          other: "«Ascolta»: %{ready} frasi pronte su %{count}."
+        phone: "Foglio con le soluzioni, sul telefono"
+        desktop: "Foglio con le soluzioni, sul computer"
+        alt: "Il foglio con le soluzioni, immagine %{n} di %{total}"
+        removed: "Immagine rimossa."
+        error: "Il controllo ha trovato:"
       review:
         title: "La revisione"
         by: "Sessione %{id}, %{model}."

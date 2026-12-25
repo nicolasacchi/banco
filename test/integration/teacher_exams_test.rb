@@ -117,6 +117,27 @@ class TeacherExamsTest < ActionDispatch::IntegrationTest
     assert_select "button#print-correction", "Stampa la correzione"
   end
 
+  test "the page has the pictures and the count of the voices once the server has drawn the paper (D-437)" do
+    revision = @papers["math.prova-1"]
+    page(PAGE)
+    assert_no_match(/id="exam-render"/, response.body)
+    Dir.mktmpdir do |dir|
+      ENV["BANCO_LESSON_SHOTS_DIR"] = dir
+      kept = LessonShots.put("RIFF kept")
+      shots = [ kept, "0" * 64 ].each_with_index.map { |sha, i| { viewport: "390x844-cream", piece: i + 1, width: 390, height: 10, sha256: sha } }
+      ExamRender.create!(exam_revision: revision, status: "passed", rules_version: "16", harness_version: "h", result_json: "{}", shots_json: JSON.generate(shots), segments_json: JSON.generate([ { lang: "it", text: "Ciao.", voice: 1 } ]))
+      page(PAGE)
+      assert_includes response.body, "«Ascolta»: 0 frase pronta su 1."
+      assert_includes response.body, "Immagine rimossa."
+      path = "/teacher/exam-revisions/#{revision.id}/shots/#{kept}"
+      assert_includes response.body, path
+      page(path)
+      assert_equal [ "RIFF kept", "image/webp" ], [ response.body, response.media_type ]
+    ensure
+      ENV.delete("BANCO_LESSON_SHOTS_DIR")
+    end
+  end
+
   test "«Prova come lo studente» opens the paper in the preview, the draft before the approval and the approved one after" do
     preview = lambda do
       page(PAGE)

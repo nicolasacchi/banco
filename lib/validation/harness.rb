@@ -38,6 +38,12 @@ module Validation
     ITEM_HOST = File.expand_path("../../app/views/harness/item_render.html.erb", __dir__)
     ITEM_SCRIPT = File.expand_path("../../app/javascript/items/render_host.js", __dir__)
 
+    # The render host of an exam revision (D-437, token kind erev): the same policy, the student's own sheet.
+    EXAM_CSP = LESSON_CSP
+    EXAM_SOURCES = %w[app/views/harness/exam_render.html.erb app/views/exams/_*.erb app/helpers/exams_helper.rb app/javascript/exam/*.js app/javascript/items/host_checks.js
+                      app/javascript/lesson/speech.js app/javascript/lesson/speech_math.js app/assets/stylesheets/exams.css config/locales/exams_sheet.it.yml]
+                   .map { |glob| File.expand_path("../../#{glob}", __dir__) }.freeze
+
     # No connection of any kind, no image, no frame, only the page's own scripts.
     CSP = "default-src 'none'; script-src 'self'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'"
 
@@ -90,6 +96,15 @@ module Validation
       "#{base_url}/h/#{token}/item-render.html?n=#{Integer(number)}&theme=#{theme}#{'&tr=1' if translation}#{'&answered=1' if answered}"
     end
 
+    # sha256 of what makes the drawing of a paper differ, first of all what it says aloud. A paper drawn under another version is drawn again when the
+    # speech backfill meets it.
+    def exam_version
+      sources = EXAM_SOURCES.flat_map { |glob| Dir[glob].sort }.map { |f| "#{File.basename(f)}\n#{File.read(f)}" }
+      Digest::SHA256.hexdigest([ JSON.generate(Rules.get(:exam, :render)), *sources ].join("\n"))
+    end
+
+    def exam_page_url(token, solved:, theme: "cream") = "#{base_url}/h/#{token}/exam-render.html?theme=#{theme}#{'&solved=1' if solved}"
+
     # The host page of a free page validation (D-290, SPEC B7): token kind prev (a page revision).
     PAGE_HOST_CSP = "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; frame-src %<origin>s; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'"
     PAGE_SCRIPTS = { "page-host.mjs" => File.join(DIR, "page_host.mjs"), "free-page.mjs" => File.expand_path("../../app/javascript/lesson/free_page.js", __dir__) }.freeze
@@ -131,7 +146,7 @@ module Validation
       return nil unless ActiveSupport::SecurityUtils.secure_compare(sign(message), signature)
 
       kind, id, expires = message.split(":", 3)
-      return nil unless %w[rev stage lrev prev irev].include?(kind) && expires.to_i >= now
+      return nil unless %w[rev stage lrev prev irev erev].include?(kind) && expires.to_i >= now
 
       [ kind, id ]
     rescue ArgumentError

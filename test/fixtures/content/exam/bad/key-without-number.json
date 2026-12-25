@@ -46,7 +46,39 @@
           ],
           "topics": [
             "ripasso.math.demo"
-          ]
+          ],
+          "explain": {
+            "ask_it": "Devo togliere $5$ da $3$. Cerco il risultato fra tre numeri.",
+            "recall_it": [
+              "Se tolgo più di quello che ho, il risultato è negativo."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Parto da $3$ sulla retta dei numeri.",
+                    "why_it": "Il primo numero dice da dove comincio."
+                  },
+                  {
+                    "do_it": "Vado indietro di $5$ passi.",
+                    "work_it": "$3 \\to 2 \\to 1 \\to 0 \\to -1 \\to -2$",
+                    "why_it": "Togliere vuol dire andare indietro."
+                  },
+                  {
+                    "do_it": "Guardo la a): $8$. Non va bene.",
+                    "why_it": "$8$ è la somma, $3 + 5$."
+                  },
+                  {
+                    "do_it": "Guardo la c): $2$. Non va bene.",
+                    "why_it": "$2$ è $5 - 3$: i due numeri sono scambiati."
+                  }
+                ],
+                "result_it": "La risposta giusta è la b): $-2$."
+              }
+            ],
+            "check_it": "Faccio il conto contrario: $-2 + 5 = 3$. Torno al numero di partenza.",
+            "mistake_it": "Si scrive $2$ e si perde il segno. Controllo: ho tolto più di quello che avevo?"
+          }
         },
         {
           "id": "a2",
@@ -63,7 +95,32 @@
           ],
           "topics": [
             "ripasso.math.demo"
-          ]
+          ],
+          "explain": {
+            "ask_it": "Leggo una frase su $2x = 0$. Devo dire se è vera o falsa.",
+            "recall_it": [
+              "Una soluzione è un numero che rende vera l'uguaglianza.",
+              "Zero è un numero come gli altri."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Risolvo l'equazione.",
+                    "work_it": "$2x = 0$\n\n$x = 0 : 2$\n\n$x = 0$",
+                    "why_it": "Divido per $2$ da tutte e due le parti."
+                  },
+                  {
+                    "do_it": "Provo il numero trovato.",
+                    "work_it": "$2 \\cdot 0 = 0$",
+                    "why_it": "Se l'uguaglianza è vera, il numero è una soluzione."
+                  }
+                ],
+                "result_it": "La frase è falsa: la soluzione c'è ed è $x = 0$."
+              }
+            ],
+            "mistake_it": "Si legge $x = 0$ come «niente soluzione». Ma $0$ è una risposta."
+          }
         }
       ]
     }

@@ -1,5 +1,5 @@
 module Review
-  # The eight points of the review of an exam paper (D-436); the numbers are the ids of banco.exam_review/1 and briefs/exam-review.md has the same list in
+  # The nine points of the review of an exam paper (D-436); the numbers are the ids of banco.exam_review/1 and briefs/exam-review.md has the same list in
   # prose.
   module ExamChecklist
     POINTS = [
@@ -10,7 +10,8 @@ module Review
       "the points are fair: the rubric rewards what the question asks, and a right method with a slip earns part of them",
       "the solution teaches: every step that matters with its reason, in short plain sentences; a model answer is at his level",
       "the language is right: Italian and its accents, the decimal comma, the target language and its translation",
-      "nothing gives an answer away (a figure, a table, another question), nothing repeats another paper or an exercise of the lessons, no private name"
+      "nothing gives an answer away (a figure, a table, another question), nothing repeats another paper or an exercise of the lessons, no private name",
+      "the explanation is right, agrees with the key, the solution and the model, has one idea a sentence and one action a step, and skips no passage"
     ].freeze
 
     module_function
