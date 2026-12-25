@@ -34,9 +34,7 @@ class HarnessController < ActionController::API
     html = ApplicationController.render(template: "harness/lesson_render", layout: false,
                                         assigns: { body: Lessons::StudentBody.for(revision, seed: "preview"), theme: params[:theme].to_s == "dark" ? "dark" : "cream",
                                                    config: { labels: texts.lesson2_texts, items: texts.lesson2_item_texts, minPx: Validation::Rules.get(:lesson2, :render, :min_text_px) } })
-    hashes = html.scan(%r{<script(?![^>]*\bsrc=)(?![^>]*application/json)[^>]*>(.*?)</script>}m).map { |(code)| "'sha256-#{Base64.strict_encode64(Digest::SHA256.digest(code))}'" }
-    response.set_header("Content-Security-Policy", format(Validation::Harness::LESSON_CSP, hashes: hashes.join(" ")))
-    send_data html, type: "text/html; charset=utf-8", disposition: "inline"
+    send_host html, Validation::Harness::LESSON_CSP
   end
 
   # GET /h/:token/item-render.html?n=N&theme=cream|dark: the render host of one instance of an item revision (token kind irev, D-336). The page is
@@ -55,9 +53,20 @@ class HarnessController < ActionController::API
     html = ApplicationController.render(template: "harness/item_render", layout: false,
                                         assigns: { theme: params[:theme].to_s == "dark" ? "dark" : "cream", frame: shown[:frame], hints: shown[:hints], prompt: shown[:prompt],
                                                    item: shown[:item], config: item_config(instance, number) })
-    hashes = html.scan(%r{<script(?![^>]*\bsrc=)(?![^>]*application/json)[^>]*>(.*?)</script>}m).map { |(code)| "'sha256-#{Base64.strict_encode64(Digest::SHA256.digest(code))}'" }
-    response.set_header("Content-Security-Policy", format(Validation::Harness::ITEM_CSP, hashes: hashes.join(" ")))
-    send_data html, type: "text/html; charset=utf-8", disposition: "inline"
+    send_host html, Validation::Harness::ITEM_CSP
+  end
+
+  # GET /h/:token/exam-render.html?solved=1: the render host of an exam revision (token kind erev, D-437): the student's sheet, without its solutions or with them.
+  def exam
+    kind, id = Validation::Harness.verify(params[:token])
+    revision = ExamRevision.find_by(id: id) if kind == "erev"
+    return head :not_found unless revision
+
+    topics = (Course::State.latest(revision.exam.subject)&.body || { "topics" => [] })["topics"].to_h { |topic| [ topic["key"], topic["title_it"] ] }
+    html = ApplicationController.render(template: "harness/exam_render", layout: false,
+                                        assigns: { theme: params[:theme].to_s == "dark" ? "dark" : "cream", topics: topics, paper: Exams::StudentBody.paper(revision),
+                                                   solutions: (Exams::StudentBody.solutions(revision) if params[:solved].to_s == "1") })
+    send_host html, Validation::Harness::EXAM_CSP
   end
 
   # What the item host is told besides the item: the number and the texts; with `?answered=1` also the Italian of the passage, which the student reads only
@@ -124,6 +133,13 @@ class HarnessController < ActionController::API
   end
 
   private
+
+  # A page of our own with its inline scripts allowed by hash.
+  def send_host(html, policy)
+    hashes = html.scan(%r{<script(?![^>]*\bsrc=)(?![^>]*application/json)[^>]*>(.*?)</script>}m).map { |(code)| "'sha256-#{Base64.strict_encode64(Digest::SHA256.digest(code))}'" }
+    response.set_header("Content-Security-Policy", format(policy, hashes: hashes.join(" ")))
+    send_data html, type: "text/html; charset=utf-8", disposition: "inline"
+  end
 
   def harden_headers
     response.set_header("Cache-Control", "no-store")

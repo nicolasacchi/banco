@@ -1,0 +1,29 @@
+<%# The solution of a question: the explanation step by step, then in a box each what he writes on the sheet (the short solution, what he draws or fills in, a
+    sample answer), how the points are given, where to go back. All open from the server; on the student's page exam/guide.js closes the boxes. In Italian; a
+    sample answer in another language has its Italian. The headings follow the interface.
+    Locals: question, alone, lang, draws, open, topic_href, topic_title (exams/_sheet). %>
+<% model = question["model_#{lang}"] || question["model_it"] %>
+<section class="exam-solution" lang="<%= I18n.locale %>" data-comment-anchor="solution" aria-label="<%= t("exams.solution.label", n: exam_question_name(question, alone: alone)) %>">
+  <%= render "exams/explain", question: question, lang: lang, open: open if question["explain"] %>
+  <details class="exam-fold exam-written" open data-speak="<%= lang == "it" || question["solution_it"] ? "it" : lang %>" data-speak-name="<%= t("exams.solution.title") %>">
+    <summary data-nospeech><h4><%= t("exams.solution.title") %></h4></summary>
+    <span class="speak-slot"></span>
+    <% if question["solution_it"] %><div lang="it"><%= exam_text(question["solution_it"]) %></div><% end %>
+    <% if question["solution_table"] %><div lang="it"><%= exam_table(question["solution_table"], draws) %></div><% end %>
+    <% Array.wrap(question["solution_figure"]).each do |figure| %><div lang="it"><%= exam_figure(figure, draws) %></div><% end %>
+    <% if model %><h5 data-nospeech><%= t("exams.solution.model") %></h5><div class="exam-model" lang="<%= lang %>"><%= exam_field(question, "model", lang) %></div><% end %>
+  </details>
+  <details class="exam-fold" open>
+    <summary><h4><%= t("exams.solution.rubric") %></h4></summary>
+    <ul class="exam-rubric">
+      <% question["rubric"].each do |line| %><li><strong><%= t("exams.solution.points", count: line["points"]) %></strong><div lang="it"><%= exam_text(line["text_it"], kind: :inline) %></div></li><% end %>
+    </ul>
+  </details>
+  <% topics = question["topics"].filter_map { |key| (title = topic_title.(key)) && [ title, topic_href.(key) ] } %>
+  <% if topics.any? %>
+    <details class="exam-fold" open>
+      <summary><h4><%= t("exams.solution.topics") %></h4></summary>
+      <ul class="exam-topics"><% topics.each do |title, href| %><li lang="it"><%= href ? link_to(title, href) : title %></li><% end %></ul>
+    </details>
+  <% end %>
+</section>

@@ -23,6 +23,7 @@ class LocaleParityTest < ActiveSupport::TestCase
     "ratings.it.yml" => { en: "ratings.en.yml" },
     "schemas.it.yml" => { en: "schemas.en.yml" },
     "games.it.yml" => { en: "games.en.yml" },
+    "exams.it.yml" => { en: "exams.en.yml" },
     "translation.it.yml" => { en: "translation.en.yml" },
     "writing.it.yml" => { en: "writing.en.yml" },
     "changelog.it.yml" => { en: "changelog.en.yml", skip: %w[teacher] }

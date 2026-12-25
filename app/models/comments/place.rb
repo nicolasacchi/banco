@@ -11,6 +11,8 @@ module Comments
     def kind = comment.page_kind
     def anchor_segments = comment.anchor.to_s.split("/")
     def topic_key = page&.topic || (comment.topic_revision&.lesson&.key if kind == "game")
+    # The key of the exam paper (D-436), nil anywhere else.
+    def exam_key = page&.exam
     def subject_key = comment.subject&.key
     def item_revision = comment.item_revision
     def lesson_revision = comment.lesson_revision
@@ -33,6 +35,14 @@ module Comments
       found && [ n, found["type"] ]
     end
 
+    # The place on the sheet of an exam paper the anchor names, as the fragment of its page: the question, else the part ("#exam-b2", "#exam-part-b").
+    def exam_spot
+      found = comment.anchor.to_s.scan(%r{(?:\A|/)(exam_question|part):([A-F]\d{0,2})(?=/|\z)}).to_h
+      return "#exam-#{found["exam_question"].downcase}" if found["exam_question"]
+
+      "#exam-part-#{found["part"].downcase}" if found["part"]
+    end
+
     # The teacher's page about the place, nil when there is none.
     def link
       key = subject_key
@@ -42,6 +52,7 @@ module Comments
       when "lesson", "topic", "schema", "game" then topic_key && "/teacher/subjects/#{key}/topics/#{topic_key}"
       when "practice" then item_revision ? "/teacher/items/#{item_revision.id}" : "/teacher/subjects/#{key}/practice"
       when "sitting", "results" then item_revision ? "/teacher/items/#{item_revision.id}" : "/teacher/subjects/#{key}/test"
+      when "exam" then exam_key && "/teacher/exams/#{exam_key}#{exam_spot}"
       when "subject" then "/teacher/subjects/#{key}/course"
       end
     end

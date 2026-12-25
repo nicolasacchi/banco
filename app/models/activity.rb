@@ -114,12 +114,13 @@ module Activity
   end
 
   def decision_summary(decision, payload)
-    key = decision.kind
-    key += payload["enabled"] ? "_on" : "_off" if key == "set_formula_sheet"
-    key += payload["open"] ? "_open" : "_closed" if key == "release_course"
-    key += payload["subject"].present? ? "_set" : "_clear" if key == "set_focus_subject"
-    text = I18n.t("activity.decision.#{key}", default: I18n.t("activity.decision.other", kind: decision.kind))
-    text += ": #{payload['topic']}" if payload["topic"].present?
+    kind = decision.kind
+    kind += payload["enabled"] ? "_on" : "_off" if kind == "set_formula_sheet"
+    kind += payload["open"] ? "_open" : "_closed" if kind == "release_course"
+    kind += payload["subject"].present? ? "_set" : "_clear" if kind == "set_focus_subject"
+    text = I18n.t("activity.decision.#{kind}", default: I18n.t("activity.decision.other", kind: decision.kind))
+    key = payload["topic"].presence || payload["exam"].presence
+    text += ": #{key}" if key
     text + subject_suffix(decision.subject)
   end
 

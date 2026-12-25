@@ -1,6 +1,6 @@
 ---
 name: practice-item
-version: 12
+version: 13
 formats: banco.item/1
 ---
 
@@ -14,6 +14,9 @@ responses. Everything in `banco brief show diagnosis-item` applies **unless this
 otherwise**: the sources, the component rules, the choice rules, the readability rules, the phrases
 never used, the over-absolute rules, the calculating subjects, the supports (`answer_format_it`,
 `steps_it`) and the generator and verify contract. Read that brief first.
+
+**Who reads (D-437).** Every text also works for a reader with dyslexia, dyscalculia or an attention disorder: one idea a sentence, one action a step, the reason
+beside it, the same word for the same thing, room around, nothing told by a colour or a place alone, everything readable by a voice, one thing at a time.
 
 Start with `banco status` and this brief. Work only through `banco`. Never ask for a decision: you
 stop at `awaiting_teacher`.

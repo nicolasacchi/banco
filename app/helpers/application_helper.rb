@@ -106,7 +106,7 @@ module ApplicationHelper
     when "/today", "" then :today
     when %r{\A/schemas\z}, %r{\A/topics/[^/]+/schema\z} then :schemas
     when %r{\A/games(/|\z)} then :games
-    when %r{\A/(subjects|topics|civics)(/|\z)} then :subjects
+    when %r{\A/(subjects|topics|civics|exams)(/|\z)} then :subjects
     when "/search" then :search
     when %r{\A/diagnosis(/|\z)}, %r{\A/(test|warmup|runs)(/|\z)} then :diagnosis
     when "/settings" then :settings

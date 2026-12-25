@@ -1,0 +1,12 @@
+<%# A table of a sheet, whole without script; exam_sheet_controller.js puts the lesson's own table in its place. Locals: table, index. %>
+<div class="block block-table dg-scroll" data-exam-table="<%= index %>" data-comment-anchor="table">
+  <table class="dg-table dg-keep">
+    <% if table["caption_it"] %><caption><%= exam_text(table["caption_it"], kind: :inline) %></caption><% end %>
+    <thead><tr><% table["header_it"].each do |cell| %><th scope="col"><%= exam_text(cell, kind: :inline) %></th><% end %></tr></thead>
+    <tbody>
+      <% table["rows_it"].each do |row| %>
+        <tr><% row.each_with_index do |cell, i| %><%= content_tag(i.zero? ? :th : :td, exam_text(cell, kind: :inline), scope: ("row" if i.zero?)) %><% end %></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

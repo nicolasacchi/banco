@@ -232,6 +232,17 @@ class AgentSessionCorrectionTest < ActionDispatch::IntegrationTest
     assert_includes result.lines.join("\n"), "gates that close (approvable before, not after): 1"
   end
 
+  test "the dry run names the gate of an exam paper that closes, and the review that stops counting (D-436)" do
+    exam = Exam.create!(key: "math.prova-1", subject: @revision.item.subject)
+    author = AgentSession.create!(label: "a", role: "author", agent: "claude-code", model: OPUS)
+    paper = ExamRevision.create!(exam: exam, seq: 1, body_json: "{}", body_sha256: "f" * 64, rules_version: "9", warnings_json: "[]", author_session: author)
+    review = ExamReview.create!(exam_revision: paper, agent_session: @checker, answers_json: "{}", checklist_json: "[]", findings_json: "[]")
+    Exams::Gate.record_view!(paper)
+    changes = console([ @checker.id ]).changes
+    assert_includes changes[:gates_closed], "exam math.prova-1 r1"
+    assert_includes changes[:stop_counting], "ExamReview #{review.id}"
+  end
+
   test "CONFIRM records one row per session with the console provenance, and the model moves" do
     assert_difference "AgentSessionCorrection.count", 2 do
       result = console([ @checker.id, @solver.id ], confirm: true)

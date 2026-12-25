@@ -6,6 +6,7 @@ require_relative "../support/student_session"
 require_relative "../support/sitting_answers"
 require_relative "../support/changelog_world"
 require_relative "../support/english_audit"
+require_relative "../support/exam_world"
 
 # D-364. The app can be set to English (D-356). This walks every page and state of the student's site
 # with `language: en`, on a desktop window and on a 390 px phone, and collects what a student would trip on instead of stopping at the first one
@@ -1005,6 +1006,65 @@ class EnglishLessonV1WalkTest < ApplicationSystemTestCase
           assert_selector "input[type=text]"
         end
         check_page "Lesson (first format), the question box"
+      end
+      assert_no_findings
+    end
+  end
+end
+
+# An exam paper in English (D-436, D-437): the card, the start, the sheet, the question at the end, the solutions with their explanation. The sheet stays in the
+# language of the paper.
+class EnglishExamWalkTest < ApplicationSystemTestCase
+  include ExamWorld
+  include StudentSession
+  include EnglishAudit
+
+  PAPER = "math.prova-1".freeze
+
+  setup do
+    @saved_users = ENV["BANCO_STUDENT_USERS"]
+    ENV.delete("BANCO_STUDENT_USERS")
+    build_exam_world
+    Diagnosis::Preferences.record(@official, language: "en")
+    sign_in_as :student
+    audit_setup
+  end
+
+  teardown do
+    audit_teardown
+    sign_out_env
+    @saved_users ? ENV["BANCO_STUDENT_USERS"] = @saved_users : ENV.delete("BANCO_STUDENT_USERS")
+  end
+
+  { "on a desktop" => :desktop!, "on a 390 px phone" => :phone! }.each do |where, size|
+    test "English: an exam paper, #{where}" do
+      send(size)
+      section("The start") do
+        visit "/subjects/math"
+        assert_selector "#exams-title", text: en("exams.section")
+        check_page "Subject with exam papers"
+        visit "/exams/#{PAPER}"
+        assert_selector "#exam-begin", text: en("exams.start.button")
+        check_page "Exam paper, the start"
+      end
+      section("The sheet and its end") do
+        find("#exam-begin").click
+        assert_selector ".exam-sheet[data-ready='1']", wait: 30
+        check_page "Exam paper, the sheet"
+        find("#exam-finish").click
+        assert_selector "h1", text: en("exams.finish.title")
+        check_page "Exam paper, the question at the end"
+        find("#exam-finish-yes").click
+      end
+      section("The solutions") do
+        assert_selector ".exam-sheet[data-ready='1'][data-solved=true]", wait: 30
+        assert_selector "#exam-a1 .exam-explain h4", text: en("exams.explain.title")
+        check_page "Exam paper, a solution"
+        find("#exam-next").click
+        find("#exam-a2 button", text: en("lesson2.first_step")).click
+        check_page "Exam paper, a step"
+        find(".exam-whole", text: en("exams.guide.whole")).click
+        check_page "Exam paper, everything"
       end
       assert_no_findings
     end

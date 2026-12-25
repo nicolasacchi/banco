@@ -84,6 +84,7 @@ it:
         schemas: "I miei schemi"
         games: "Giochi"
         game: "Un gioco"
+        exam: "Una prova d'esame"
         changelog: "Novità"
       empty: "Nessun commento con questi filtri."
       trial: "account di prova"

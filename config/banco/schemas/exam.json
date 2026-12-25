@@ -1,0 +1,573 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "banco.exam/1",
+  "description": "An exam paper (D-436): the sheet the student does by hand, its worked solutions, how the points are given. Text fields hold the lesson markup without headings, links, colour roles and glossary terms. What a schema cannot say (the points, the answers, the pairs of a paper in another language, the topics) is Validation::ExamChecks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "key",
+    "subject",
+    "title_it",
+    "origin",
+    "scope_it",
+    "minutes",
+    "tools_it",
+    "parts",
+    "teacher_notes_it"
+  ],
+  "properties": {
+    "schema": {
+      "const": "banco.exam/1"
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z_]+\\.prova-[1-9]$"
+    },
+    "subject": {
+      "type": "string",
+      "pattern": "^[a-z_]+$"
+    },
+    "title_it": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 70
+    },
+    "origin": {
+      "enum": [
+        "real_variant",
+        "written"
+      ],
+      "description": "real_variant: same form as a real paper of such an exam; written: made for banco"
+    },
+    "scope_it": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "description": "One line for the student: what the paper is about"
+    },
+    "minutes": {
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 240
+    },
+    "tools_it": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 80
+      }
+    },
+    "lang": {
+      "enum": [
+        "en",
+        "es"
+      ],
+      "description": "english and spanish only: the language of the sheet; every text_<lang> has its text_it"
+    },
+    "teacher_notes_it": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 3000
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "$ref": "#/$defs/part"
+      }
+    }
+  },
+  "$defs": {
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title_it",
+        "points",
+        "questions"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f]$"
+        },
+        "title_it": {
+          "type": "string",
+          "minLength": 1,
+          "description": "title of the part"
+        },
+        "title_en": {
+          "type": "string",
+          "minLength": 1,
+          "description": "en"
+        },
+        "title_es": {
+          "type": "string",
+          "minLength": 1,
+          "description": "es"
+        },
+        "instructions_it": {
+          "type": "string",
+          "minLength": 1,
+          "description": "what to do"
+        },
+        "instructions_en": {
+          "type": "string",
+          "minLength": 1,
+          "description": "en"
+        },
+        "instructions_es": {
+          "type": "string",
+          "minLength": 1,
+          "description": "es"
+        },
+        "points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "choose": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9,
+          "description": "he answers this many of the questions of the part; they all have the same points"
+        },
+        "passage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text_it"
+          ],
+          "properties": {
+            "title_it": {
+              "type": "string",
+              "minLength": 1,
+              "description": "t"
+            },
+            "title_en": {
+              "type": "string",
+              "minLength": 1,
+              "description": "t"
+            },
+            "title_es": {
+              "type": "string",
+              "minLength": 1,
+              "description": "t"
+            },
+            "text_it": {
+              "type": "string",
+              "minLength": 1,
+              "description": "paragraphs separated by a blank line"
+            },
+            "text_en": {
+              "type": "string",
+              "minLength": 1,
+              "description": "en"
+            },
+            "text_es": {
+              "type": "string",
+              "minLength": 1,
+              "description": "es"
+            },
+            "source_it": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "author and work of a public-domain text, or how the text was made"
+            },
+            "verse": {
+              "type": "boolean",
+              "description": "true: a poem, every line break is kept"
+            }
+          }
+        },
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/question"
+          }
+        }
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "header_it",
+        "rows_it"
+      ],
+      "properties": {
+        "caption_it": {
+          "type": "string",
+          "minLength": 1,
+          "description": "caption"
+        },
+        "header_it": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "string"
+          }
+        },
+        "rows_it": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "points",
+        "text_it",
+        "rubric",
+        "topics",
+        "explain"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f]([1-9]|1[0-9]|20)$"
+        },
+        "kind": {
+          "enum": [
+            "open",
+            "choice",
+            "true_false",
+            "text"
+          ],
+          "description": "open: exercise or question answered with steps or words; choice: one option; true_false; text: a long text of his own"
+        },
+        "points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "text_it": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the question"
+        },
+        "text_en": {
+          "type": "string",
+          "minLength": 1,
+          "description": "en"
+        },
+        "text_es": {
+          "type": "string",
+          "minLength": 1,
+          "description": "es"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "text_it"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "pattern": "^[a-l]$"
+              },
+              "text_it": {
+                "type": "string",
+                "minLength": 1,
+                "description": "t"
+              },
+              "text_en": {
+                "type": "string",
+                "minLength": 1,
+                "description": "t"
+              },
+              "text_es": {
+                "type": "string",
+                "minLength": 1,
+                "description": "t"
+              }
+            }
+          }
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "text_it"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-e]$"
+              },
+              "text_it": {
+                "type": "string",
+                "minLength": 1,
+                "description": "t"
+              },
+              "text_en": {
+                "type": "string",
+                "minLength": 1,
+                "description": "t"
+              },
+              "text_es": {
+                "type": "string",
+                "minLength": 1,
+                "description": "t"
+              }
+            }
+          }
+        },
+        "answer": {
+          "type": [
+            "string",
+            "boolean"
+          ],
+          "description": "choice: the id of the right option; true_false: true or false"
+        },
+        "lines": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60,
+          "description": "dotted lines of the printed sheet"
+        },
+        "words": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 600
+          }
+        },
+        "table": {
+          "$ref": "#/$defs/table"
+        },
+        "figure": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "description": "a figure of banco.diagram/1, as in a lesson"
+        },
+        "solution_it": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the worked solution, step by step; always for open, choice and true_false"
+        },
+        "solution_table": {
+          "$ref": "#/$defs/table"
+        },
+        "solution_figure": {
+          "description": "what he had to draw: one figure, or a list of 2 to 4 figures shown one under the other",
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "type"
+              ]
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "required": [
+                  "type"
+                ]
+              }
+            }
+          ]
+        },
+        "model_it": {
+          "type": "string",
+          "minLength": 1,
+          "description": "a sample answer of the student's level; with lang, the Italian of model_<lang>"
+        },
+        "model_en": {
+          "type": "string",
+          "minLength": 1,
+          "description": "en"
+        },
+        "model_es": {
+          "type": "string",
+          "minLength": 1,
+          "description": "es"
+        },
+        "rubric": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "points",
+              "text_it"
+            ],
+            "properties": {
+              "points": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "text_it": {
+                "type": "string",
+                "minLength": 1,
+                "description": "what earns these points"
+              }
+            }
+          }
+        },
+        "topics": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(ripasso|ponte|lezione|extra)\\.[a-z_]+\\.[a-z0-9-]+$"
+          },
+          "description": "the course topics to go back to"
+        },
+        "explain": {
+          "$ref": "#/$defs/explain"
+        }
+      }
+    },
+    "explain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ask_it",
+        "recall_it",
+        "parts"
+      ],
+      "description": "the guided explanation of a question, for a reader who gets tired or lost in a long text",
+      "properties": {
+        "ask_it": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 260,
+          "description": "what the question asks, in his words: one or two short sentences"
+        },
+        "recall_it": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 220,
+            "description": "one rule, formula or fact he needs, alone"
+          }
+        },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "steps",
+              "result_it"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "pattern": "^[a-l]$",
+                "description": "the item it explains, when the question has items"
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "do_it"
+                  ],
+                  "properties": {
+                    "do_it": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 220,
+                      "description": "what I do: one action"
+                    },
+                    "work_it": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 400,
+                      "description": "what I write on the sheet: one passage a line"
+                    },
+                    "why_it": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 260,
+                      "description": "why"
+                    }
+                  }
+                }
+              },
+              "result_it": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 260,
+                "description": "the result, said in full"
+              },
+              "title_it": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 60,
+                "description": "the name of the part in the list of the parts: «Il piano», «Compilo la cambiale», «Rileggo»; needed when a question has several parts and this one has no label, or repeats the label of the part before it"
+              }
+            }
+          }
+        },
+        "check_it": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300,
+          "description": "how he checks it by himself"
+        },
+        "mistake_it": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300,
+          "description": "the typical mistake here and how to see it"
+        }
+      }
+    }
+  }
+}

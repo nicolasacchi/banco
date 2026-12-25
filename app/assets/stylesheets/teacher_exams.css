@@ -1,0 +1,26 @@
+/*
+ * The teacher's pages of the exam papers (D-436): the lists, the review above the sheet and the approval under it. The sheet itself, also on paper, is
+ * exams.css. «Stampa il foglio» prints what the student gets, «Stampa la correzione» (and the browser's own print) the solutions and the notes too.
+ */
+.exam-rows { list-style: none; margin: 0 0 var(--space-5); padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr)); }
+.exam-row.card { margin: 0; display: flex; flex-direction: column; }
+.exam-row h3 { margin: 0 0 var(--space-2); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); font-size: var(--text-l); }
+.exam-row p { margin: 0 0 var(--space-2); }
+.exam-row .exam-row-action { margin: auto 0 0; padding-top: var(--space-2); }
+.exam-subject { scroll-margin-top: var(--space-4); }
+#exam-facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.exam-review .finding-head a { display: inline-flex; align-items: center; min-height: var(--tap-small); }
+#exam-failed-checks { list-style: none; padding-left: 0; }
+#exam-approve form.decide label { font-weight: 700; }
+#exam-approve form.decide #exam-confirm-seen { margin-right: var(--space-2); }
+
+@media print {
+  /* the correction needs no lines to write on; the sheet for the student carries no trace of an answer */
+  html:not([data-exam-print="sheet"]) .exam-review .exam-lines { display: none; }
+  html[data-exam-print="sheet"] .exam-review :is(.exam-notes, .exam-solution, .exam-right, .exam-box .ic, .tr) { display: none !important; }
+  html[data-exam-print="sheet"] .exam-review .exam-options > li[data-right] { font-weight: inherit; }
+  .exam-notes.card { border: 1px solid #000; box-shadow: none; background: #fff; color: #000; break-inside: avoid; }
+}
+
+/* The pictures of the drawn paper (D-437): as wide as they are, never wider than the page. */
+#exam-render img { display: block; max-width: 100%; height: auto; margin-block: 0.5rem; border: 1px solid var(--border, #888); }

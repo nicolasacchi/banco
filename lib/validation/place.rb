@@ -8,7 +8,7 @@ module Validation
       "cards" => "card", "blocks" => "block", "instances" => "instance", "exercises" => "exercise", "steps" => "step", "checks" => "check", "spans" => "span",
       "options" => "option", "items" => "item", "tiles" => "tile", "elements" => "element", "errors" => "error", "accept" => "accepted answer", "rows" => "row",
       "left" => "left row", "right" => "right entry", "nodes" => "node", "edges" => "edge", "parts" => "part", "cases" => "case", "roles" => "role",
-      "hints" => "hint", "skills" => "skill", "refs" => "reference", "sub_items" => "sub item"
+      "hints" => "hint", "skills" => "skill", "refs" => "reference", "sub_items" => "sub item", "questions" => "question"
     }.freeze
 
     module_function

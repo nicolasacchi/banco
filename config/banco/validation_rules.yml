@@ -373,6 +373,18 @@ practice:                     # practice items (A2.4) and topics (A2.3)
 
 # The shots of an item revision as the student sees it on a phone (D-336), on demand, never part of a verdict: an aid for the reviewer and the
 # blind solver. No existing number changes and no validation reads it, so the version above does not move.
+# The exam papers (D-436, D-437). Read by the papers alone: no existing number changes, no bump.
+exam:
+  explain:                    # the guided explanation of a question, for a reader who gets tired or lost in a long text
+    max_sentence_words: 18    # a sentence of any of its texts but work_it (a formula or a code span is one word)
+    easy_words: ["semplicemente", "ovviamente", "banalmente", "chiaramente", "basta", "è facile"]
+  render:                     # the paper drawn in the server's Chrome: what it says aloud and two pictures, an aid and never a gate
+    viewports: [[390, 844, cream], [1280, 900, cream]]
+    budget_seconds: 300       # one revision: no load begins after it (30 s for most papers, 90 s for one of 1300 formulas)
+    load_seconds: 40          # one load of the sheet: every formula, table and figure drawn
+    piece_height: 3000        # a picture ends at the top of a question or of a box before this height
+    max_pieces: 50            # a longer sheet is pictured to here and says so (a paper with its explanations is 70 000 to 125 000 px tall on a phone)
+
 item_render:
   viewport: [390, 844, cream]
   max_instances: 40           # instances drawn (in the order of their ids; the solver's and the reviewer's numbers); a longer pool is drawn to here and says so

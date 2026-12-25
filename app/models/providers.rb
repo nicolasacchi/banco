@@ -45,8 +45,8 @@ module Providers
     authors.none? { |a| model_key(a.model) == mine }
   end
 
-  # The review or solve rows (ItemReview, BlindSolve, LessonReview, PageReview) that count, among +rows+ on +thing+
-  # (an Item, a Lesson or a Page): the ones whose session is independent of every author of the thing. On a Lesson (D-374)
+  # The review or solve rows (ItemReview, BlindSolve, LessonReview, PageReview, ExamReview) that count, among +rows+ on +thing+
+  # (an Item, a Lesson, a Page or an Exam): the ones whose session is independent of every author of the thing. On a Lesson (D-374)
   # and on an Item (D-391) the authors are ItemSessions#model_authors of the revision the row reviewed: those after the last
   # approved, independently reviewed base, else every author. +revision+: the item or lesson revision of every row, when the caller has it
   # (else each row's own is read).
@@ -67,6 +67,10 @@ module Providers
     authors = ItemSessions.for(thing).sessions("author")
     rows.select { |row| independent?(row.agent_session, authors) }
   end
+
+  # The reviews a gate reads for what they found: the latest that counts and the latest of all. A later review that does not count (a session whose model was
+  # corrected) neither hides what an independent one found nor loses what it says itself. +counting+: the reviews that count, of +reviews+.
+  def weighed(reviews, counting) = [ counting.max_by(&:id), reviews.max_by(&:id) ].compact.uniq
 
   # True when the arbiter session runs on another model than the session that raised the finding (D-316: derived at read time).
   def different_from_raiser?(arbiter_session, raiser_session)

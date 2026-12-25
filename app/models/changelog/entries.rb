@@ -13,7 +13,7 @@ module Changelog
     REQUIRED = %w[id date audience kind title_it body_it].freeze
     OPTIONAL = %w[title_en body_en decisions topics link waits_for].freeze
     # What an entry can wait for before the student reads it (Changelog::Feed.entries_for): a part of the app that others still have to open.
-    WAITS_FOR = %w[games].freeze
+    WAITS_FOR = %w[games exams].freeze
     ID = /\A[a-z0-9][a-z0-9-]{2,63}\z/
     DECISION = /\AD-\d{3,}\z/
     TITLE_MAX = 70

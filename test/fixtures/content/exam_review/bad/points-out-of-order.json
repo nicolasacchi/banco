@@ -1,0 +1,72 @@
+{
+  "schema": "banco.exam_review/1",
+  "revision": 12,
+  "answers": {
+    "a1": "b",
+    "a2": false,
+    "b1": "x = 3"
+  },
+  "checklist": [
+    {
+      "id": 9,
+      "result": "pass",
+      "evidence": "Ho controllato il punto 9 su ogni domanda."
+    },
+    {
+      "id": 8,
+      "result": "pass",
+      "evidence": "Ho controllato il punto 8 su ogni domanda."
+    },
+    {
+      "id": 7,
+      "result": "pass",
+      "evidence": "Ho controllato il punto 7 su ogni domanda."
+    },
+    {
+      "id": 6,
+      "result": "pass",
+      "evidence": "Ho controllato il punto 6 su ogni domanda."
+    },
+    {
+      "id": 5,
+      "result": "pass",
+      "evidence": "Ho controllato il punto 5 su ogni domanda."
+    },
+    {
+      "id": 4,
+      "result": "pass",
+      "evidence": "Ho controllato il punto 4 su ogni domanda."
+    },
+    {
+      "id": 3,
+      "result": "fail",
+      "evidence": "Ho controllato il punto 3 su ogni domanda."
+    },
+    {
+      "id": 2,
+      "result": "pass",
+      "evidence": "Ho controllato il punto 2 su ogni domanda."
+    },
+    {
+      "id": 1,
+      "result": "pass",
+      "evidence": "Ho controllato il punto 1 su ogni domanda."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "major",
+      "question": "b1",
+      "quote": "Risolvi e verifica",
+      "problem_it": "Non dice quante cifre.",
+      "fix_it": "Scrivi quante cifre servono."
+    },
+    {
+      "severity": "minor",
+      "question": null,
+      "quote": "Domande brevi",
+      "problem_it": "Titolo vago.",
+      "fix_it": "Scrivi l'argomento."
+    }
+  ]
+}

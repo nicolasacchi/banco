@@ -114,10 +114,10 @@ module Validation
     def defined_in?(page) = self.class.wait_defined(page, DEFINED_WAIT, @clock)
 
     # Waits (the module script of the host runs after the load event when its files are slow) until the host's global exists.
-    def self.wait_defined(page, seconds, clock = -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) })
+    def self.wait_defined(page, seconds, clock = -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }, global: "bancoItemRender")
       deadline = clock.call + seconds
       loop do
-        return true if page.evaluate("typeof window.bancoItemRender !== 'undefined'")
+        return true if page.evaluate("typeof window.#{global} !== 'undefined'")
         return false if clock.call >= deadline
 
         sleep 0.25

@@ -27,7 +27,7 @@ class DecisionRecorder
   KINDS = %w[approve_skill_graph approve_blueprint confirm_test_reviewed dispose_finding confirm_grade reject_grade resolve_attempt
              void_diagnosis_run void_revision_attempts extend_diagnosis_run close_diagnosis_run release_diagnosis
              record_consent kind_override send_back_item set_formula_sheet approve_topic send_back_lesson release_course set_focus_subject
-             correct_writing].freeze
+             correct_writing approve_exam].freeze
   CSRF_KEY = "banco.csrf_valid".freeze
   DEVICE_COOKIE = "banco_device".freeze
   RESOLVE_VERDICTS = (Grading::VERDICTS - %w[invalid short_answer]).freeze
@@ -103,7 +103,7 @@ class DecisionRecorder
     # the correction of a student's text is a person's own words (firm rule 1); a bot only reads the texts and the corrections.
     KINDS = %w[approve_skill_graph approve_blueprint confirm_test_reviewed dispose_finding confirm_grade reject_grade resolve_attempt
                void_diagnosis_run void_revision_attempts extend_diagnosis_run close_diagnosis_run kind_override send_back_item
-               set_formula_sheet approve_topic send_back_lesson release_course set_focus_subject].freeze
+               set_formula_sheet approve_topic send_back_lesson release_course set_focus_subject approve_exam].freeze
 
     attr_reader :login, :token_id, :remote_addr, :path, :request_id, :user_agent
 
@@ -481,6 +481,24 @@ class DecisionRecorder
     [ lesson.subject, nil, payload ]
   end
 
+  # The teacher approves a revision of an exam paper (D-436), with its solutions: it stays the student's until a newer one is approved. The gate says what is
+  # still missing; a major finding of the review needs her reason.
+  def approve_exam
+    revision = find(ExamRevision, :revision_id)
+    current = Exams::Approvals.decision(revision.exam)
+    # A double click: the approval that is there is the answer (an older revision, approved or not, is refused by the gate).
+    raise Already, Decision.find(current.id) if current && current.payload["exam_revision_id"] == revision.id && revision.exam.latest_revision.id == revision.id
+
+    attested = attestation
+    gate = Exams::Gate.check(revision, reason_it: @params[:reason_it], confirm_seen: truthy?(@params[:confirm_seen]), waive_page_opened: !attested.nil?)
+    raise Invalid, gate.reasons unless gate.approvable
+
+    payload = { exam_revision_id: revision.id, exam: revision.exam.key, seq: revision.seq }
+    payload[:reason_it] = @params[:reason_it].to_s.strip if @params[:reason_it].present?
+    payload.merge!(attested: true, attest_it: attested, waived: [ Exams::Gate::WAIVED ]) if attested
+    [ revision.exam.subject, nil, payload ]
+  end
+
   # The page revision ids ticked on the form ("Ho provato ..."): integers, strings or one comma-separated string from the console.
   def pages_confirmed
     raw = @params[:pages_confirmed]
@@ -489,7 +507,7 @@ class DecisionRecorder
   end
 
   # The words of a console or API approval that waives the preview requirements (D-260, D-327); nil without
-  # them. Only those two origins and only approve_topic and approve_blueprint: anywhere else the parameter is a refusal, never ignored
+  # them. Only those two origins and only approve_topic, approve_blueprint and approve_exam: anywhere else the parameter is a refusal, never ignored
   # silently into a normal approval (the web form cannot send it: the controller does not permit it).
   def attestation
     return nil unless @params.key?(:attest_it)

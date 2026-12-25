@@ -1,0 +1,279 @@
+{
+  "schema": "banco.exam/1",
+  "key": "italian.prova-1",
+  "subject": "italian",
+  "title_it": "Prova 1: una poesia e un testo",
+  "origin": "written",
+  "scope_it": "Comprensione di una poesia di Giovanni Pascoli e un testo personale.",
+  "minutes": 120,
+  "tools_it": [
+    "Penna",
+    "Vocabolario di italiano"
+  ],
+  "parts": [
+    {
+      "id": "a",
+      "title_it": "Comprensione",
+      "instructions_it": "Leggi la poesia e rispondi.",
+      "points": 40,
+      "passage": {
+        "title_it": "Lavandare",
+        "text_it": "Nel campo mezzo grigio e mezzo nero\nresta un aratro senza buoi, che pare\ndimenticato, tra il vapor leggero.\n\nE cadenzato dalla gora viene\nlo sciabordare delle lavandare\ncon tonfi spessi e lunghe cantilene:\n\nIl vento soffia e nevica la frasca,\ne tu non torni ancora al tuo paese!\nquando partisti, come son rimasta!\ncome l'aratro in mezzo alla maggese.",
+        "source_it": "Giovanni Pascoli, Myricae",
+        "verse": true
+      },
+      "questions": [
+        {
+          "id": "a1",
+          "kind": "open",
+          "points": 20,
+          "text_it": "Che cosa vede il poeta nella prima strofa? Rispondi con parole tue.",
+          "lines": 5,
+          "solution_it": "Nella prima strofa c'è un campo arato a metà, con un aratro lasciato lì nella nebbia.",
+          "model_it": "Il poeta vede un campo arato solo a metà. Nella nebbia c'è un aratro senza buoi, che sembra dimenticato.",
+          "rubric": [
+            {
+              "points": 10,
+              "text_it": "Il campo e la nebbia."
+            },
+            {
+              "points": 10,
+              "text_it": "L'aratro solo."
+            }
+          ],
+          "topics": [
+            "ripasso.italian.demo"
+          ],
+          "explain": {
+            "ask_it": "Devo dire che cosa si vede nella prima strofa. Uso parole mie.",
+            "recall_it": [
+              "La strofa è un gruppo di versi. La prima ha tre versi."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Rileggo i primi tre versi.",
+                    "why_it": "La domanda parla solo della prima strofa."
+                  },
+                  {
+                    "do_it": "Cerco le cose che si vedono.",
+                    "work_it": "campo, aratro, vapore",
+                    "why_it": "Sono i nomi."
+                  },
+                  {
+                    "do_it": "Spiego il vapore con una parola mia.",
+                    "work_it": "Il vapore è la nebbia.",
+                    "why_it": "La domanda chiede parole mie."
+                  },
+                  {
+                    "do_it": "Scrivo una frase per ogni cosa.",
+                    "work_it": "Il poeta vede un campo arato solo a metà. Nella nebbia c'è un aratro senza buoi."
+                  }
+                ],
+                "result_it": "Il poeta vede un campo arato a metà e un aratro solo nella nebbia."
+              }
+            ],
+            "check_it": "Guardo se ho nominato il campo, la nebbia e l'aratro.",
+            "mistake_it": "Si copiano i versi. Se una frase è uguale al testo, cambio le parole."
+          }
+        },
+        {
+          "id": "a2",
+          "kind": "choice",
+          "points": 20,
+          "text_it": "A che cosa si paragona la donna del canto?",
+          "options": [
+            {
+              "id": "a",
+              "text_it": "Al vento"
+            },
+            {
+              "id": "b",
+              "text_it": "All'aratro"
+            },
+            {
+              "id": "c",
+              "text_it": "Alla frasca"
+            }
+          ],
+          "answer": "b",
+          "solution_it": "Nell'ultimo verso dice che è rimasta «come l'aratro in mezzo alla maggese».",
+          "rubric": [
+            {
+              "points": 20,
+              "text_it": "Risposta giusta."
+            }
+          ],
+          "topics": [
+            "ripasso.italian.demo"
+          ],
+          "explain": {
+            "ask_it": "La donna dice che somiglia a qualcosa. Devo trovare a che cosa.",
+            "recall_it": [
+              "Un paragone usa spesso la parola «come»."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Cerco «come» nell'ultima strofa.",
+                    "work_it": "«come l'aratro in mezzo alla maggese»",
+                    "why_it": "Dopo «come» c'è la cosa del paragone."
+                  },
+                  {
+                    "do_it": "Guardo la a): il vento. Non va bene.",
+                    "why_it": "Il vento soffia, ma la donna non dice di somigliargli."
+                  },
+                  {
+                    "do_it": "Guardo la c): la frasca. Non va bene.",
+                    "why_it": "La frasca perde le foglie: è il paesaggio."
+                  }
+                ],
+                "result_it": "La risposta giusta è la b): all'aratro."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title_it": "Produzione",
+      "instructions_it": "Scegli **una** traccia.",
+      "points": 60,
+      "choose": 1,
+      "questions": [
+        {
+          "id": "b1",
+          "kind": "text",
+          "points": 60,
+          "text_it": "Racconta una volta in cui hai aspettato qualcuno.",
+          "lines": 30,
+          "words": [
+            150,
+            250
+          ],
+          "model_it": "Era una sera di novembre e aspettavo mio zio alla stazione. Il treno era in ritardo e io contavo i minuti.",
+          "rubric": [
+            {
+              "points": 30,
+              "text_it": "Racconto completo e ordinato."
+            },
+            {
+              "points": 30,
+              "text_it": "Ortografia e sintassi."
+            }
+          ],
+          "topics": [
+            "ripasso.italian.demo"
+          ],
+          "explain": {
+            "ask_it": "Devo raccontare una volta in cui ho aspettato qualcuno.",
+            "recall_it": [
+              "Un testo ha tre parti: inizio, centro, fine.",
+              "Una frase dice una cosa sola."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Scelgo la traccia che mi fa venire in mente più cose.",
+                    "why_it": "Con le idee pronte scrivo più in fretta."
+                  },
+                  {
+                    "do_it": "Faccio la scaletta: tre punti, poche parole.",
+                    "work_it": "1. La stazione, di sera\n2. Il treno in ritardo\n3. L'arrivo dello zio",
+                    "why_it": "La scaletta mi dice che cosa viene dopo."
+                  },
+                  {
+                    "do_it": "Scrivo la prima frase: dove e quando.",
+                    "work_it": "Era una sera di novembre e aspettavo mio zio alla stazione.",
+                    "why_it": "Chi legge capisce subito la situazione."
+                  },
+                  {
+                    "do_it": "Unisco le parti con parole come «poi» e «alla fine».",
+                    "work_it": "Poi il treno è arrivato. Alla fine ho visto mio zio.",
+                    "why_it": "Queste parole mostrano l'ordine."
+                  },
+                  {
+                    "do_it": "Rileggo due volte.",
+                    "why_it": "La prima volta guardo il senso. La seconda guardo accenti e doppie."
+                  }
+                ],
+                "result_it": "Il testo è pronto quando ha le tre parti e l'ho riletto."
+              }
+            ],
+            "check_it": "Conto le parole di una riga e moltiplico per le righe.",
+            "mistake_it": "Si comincia senza scaletta e ci si perde. Se succede, mi fermo e scrivo i tre punti."
+          }
+        },
+        {
+          "id": "b2",
+          "kind": "text",
+          "points": 60,
+          "text_it": "Descrivi un paesaggio che conosci bene.",
+          "lines": 30,
+          "words": [
+            150,
+            250
+          ],
+          "model_it": "Dalla mia finestra si vede una collina. D'inverno è marrone, in primavera diventa verde.",
+          "rubric": [
+            {
+              "points": 30,
+              "text_it": "Descrizione ordinata nello spazio."
+            },
+            {
+              "points": 30,
+              "text_it": "Ortografia e sintassi."
+            }
+          ],
+          "topics": [
+            "ripasso.italian.demo"
+          ],
+          "explain": {
+            "ask_it": "Devo descrivere un paesaggio che conosco.",
+            "recall_it": [
+              "Un testo ha tre parti: inizio, centro, fine.",
+              "Una frase dice una cosa sola."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Scelgo la traccia che mi fa venire in mente più cose.",
+                    "why_it": "Con le idee pronte scrivo più in fretta."
+                  },
+                  {
+                    "do_it": "Faccio la scaletta: tre punti, poche parole.",
+                    "work_it": "1. Da dove guardo\n2. La collina\n3. I colori delle stagioni",
+                    "why_it": "La scaletta mi dice che cosa viene dopo."
+                  },
+                  {
+                    "do_it": "Scrivo la prima frase: dove e quando.",
+                    "work_it": "Dalla mia finestra si vede una collina.",
+                    "why_it": "Chi legge capisce subito la situazione."
+                  },
+                  {
+                    "do_it": "Unisco le parti con parole come «poi» e «alla fine».",
+                    "work_it": "D'inverno è marrone. Poi, in primavera, diventa verde.",
+                    "why_it": "Queste parole mostrano l'ordine."
+                  },
+                  {
+                    "do_it": "Rileggo due volte.",
+                    "why_it": "La prima volta guardo il senso. La seconda guardo accenti e doppie."
+                  }
+                ],
+                "result_it": "Il testo è pronto quando ha le tre parti e l'ho riletto."
+              }
+            ],
+            "check_it": "Conto le parole di una riga e moltiplico per le righe.",
+            "mistake_it": "Si comincia senza scaletta e ci si perde. Se succede, mi fermo e scrivo i tre punti."
+          }
+        }
+      ]
+    }
+  ],
+  "teacher_notes_it": "Nota per il docente: la poesia è di pubblico dominio (l'autore è morto nel 1912)."
+}

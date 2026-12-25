@@ -1,0 +1,18 @@
+<%# What the server's Chrome drew of this revision (D-437): the pictures and the voices, an aid. Locals: paper (Teacher::ExamReview). %>
+<% if paper.render %>
+  <section class="card no-print" id="exam-render">
+    <h2 class="card-title"><%= t("teacher.exams.render.title") %></h2>
+    <% if paper.clips && paper.clips[:total].positive? %><p id="exam-clips"><%= t("teacher.exams.render.clips", ready: paper.clips[:ready], count: paper.clips[:total]) %></p><% end %>
+    <% paper.render.errors_list.each do |error| %><p class="hint"><%= t("teacher.exams.render.error") %> <%= error["message"] %></p><% end %>
+    <% paper.render.shots.group_by { |shot| shot["width"] }.each do |width, shots| %>
+      <details class="disclosure">
+        <summary><%= t(width > 600 ? "teacher.exams.render.desktop" : "teacher.exams.render.phone") %></summary>
+        <% shots.each do |shot| %>
+          <% if LessonShots.exist?(shot["sha256"]) %>
+            <img src="<%= teacher_exam_shot_path(exam_revision_id: paper.revision.id, sha256: shot["sha256"]) %>" alt="<%= t("teacher.exams.render.alt", n: shot["piece"], total: shots.size) %>" width="<%= shot["width"] %>" height="<%= shot["height"] %>" loading="lazy">
+          <% else %><p class="hint"><%= t("teacher.exams.render.removed") %></p><% end %>
+        <% end %>
+      </details>
+    <% end %>
+  </section>
+<% end %>

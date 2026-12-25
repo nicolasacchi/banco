@@ -1,0 +1,64 @@
+<%# The sheet of an exam paper (D-436), drawn like a printed one, for the student's page and the teacher's. The head of the page needs `exam_sheet_head`.
+    Locals:
+      paper         Exams::StudentBody.paper: what the sheet may say before the end
+      solutions     Exams::StudentBody.solutions: each question with its solution (`.exam-solution`) and every text of a language paper with its Italian (`.tr`)
+      topic_href    ->(key) { address or nil }: a topic without an address is only named
+      topic_title   ->(key) { words or nil }: a topic without words is left out
+      guide         the solutions one question at a time, with their index; without it (the teacher's page, a render) everything in order, each explanation closed
+      voice         exam_voice: his switches and the clips there are, for the «Ascolta» of each block; without it there is none
+      print_lines   dotted lines to write on, on paper only (default: only a sheet without solutions has them) %>
+<% body = local_assigns[:solutions] || paper
+   solved = local_assigns[:solutions].present?
+   lang = body["lang"] || "it"
+   guide = solved && local_assigns[:guide]
+   voice = local_assigns[:voice]
+   alone = body["parts"].one?
+   draws = { "subject" => body["subject"], "lang" => body["lang"], "figures" => [], "tables" => [] }
+   lines = local_assigns.fetch(:print_lines, !solved) %>
+<article class="exam-sheet l2" id="exam-sheet" lang="<%= lang %>" data-subject="<%= body["subject"] %>" data-palette="<%= body["subject"] %>" data-controller="exam-sheet" data-exam="<%= body["key"] %>" data-solved="<%= solved %>"<% if guide %> data-guide<% end %><% if voice && voice[:reduce_motion] %> data-motion="reduced"<% end %>>
+  <header class="exam-head">
+    <p class="exam-kind"><%= exam_word(lang, "kind") %></p>
+    <h2 class="exam-title" lang="it"><%= body["title_it"] %></h2>
+    <p class="exam-facts"><%= exam_word(lang, "facts", minutes: body["minutes"], points: body["parts"].sum { |part| part["points"] }) %></p>
+    <p class="exam-name" aria-hidden="true"><span><%= exam_word(lang, "name") %></span><i></i><span><%= exam_word(lang, "date") %></span><i></i></p>
+  </header>
+  <% if solved || voice %>
+    <div class="exam-tools no-print" lang="<%= I18n.locale %>" data-nospeech>
+      <% if guide %><button type="button" class="button secondary small exam-whole" hidden></button><% end %>
+      <% if solved %><button type="button" class="button secondary small exam-print-explained" data-action="exam-sheet#printExplained"><%= ui_icon("print") %> <span><%= t("exams.explain.print") %></span></button><% end %>
+      <% if voice %><span class="exam-slower" hidden></span><% end %>
+    </div>
+  <% end %>
+  <%= render "exams/index", body: body, alone: alone if guide %>
+  <% body["parts"].each do |part| %>
+    <section class="exam-part" data-comment-anchor="part:<%= part["id"].upcase %>" aria-labelledby="exam-part-<%= part["id"] %>">
+      <% label = exam_part_label(part, lang, alone: alone) %>
+      <h3 class="exam-part-title" id="exam-part-<%= part["id"] %>">
+        <span class="exam-part-name"><% if label %><%= label %>. <% end %><%= exam_field(part, "title", lang, kind: :inline) %></span>
+        <span class="exam-points"><%= exam_word(lang, "points", count: part["points"]) %></span>
+      </h3>
+      <% if part["instructions_it"] || part["instructions_#{lang}"] %>
+        <div class="exam-instructions"><%= exam_field(part, "instructions", lang) %></div>
+      <% elsif part["choose"] %>
+        <p class="exam-choose"><strong><%= exam_word(lang, "choose", count: part["choose"], total: part["questions"].size) %></strong></p>
+      <% end %>
+      <% if (passage = part["passage"]) %>
+        <%# With one question on the screen the passage is a box to open (exam/guide.js closes it); on the sheet it is always there. %>
+        <%= content_tag(guide ? :details : :div, class: "exam-passage exam-fold", open: guide || nil, data: { comment_anchor: "passage", speak: lang, speak_name: exam_word(lang, "passage") }) do %>
+          <% titled = passage["title_it"] || passage["title_#{lang}"] %>
+          <% if guide %><summary><span><%= titled ? exam_field(passage, "title", lang, kind: :inline) : exam_word(lang, "passage") %></span></summary><% end %>
+          <span class="speak-slot"></span>
+          <% if titled && !guide %><h4 class="exam-passage-title"><%= exam_field(passage, "title", lang, kind: :inline) %></h4><% end %>
+          <%= exam_field(passage, "text", lang, verse: passage["verse"]) %>
+          <% if passage["source_it"] %><p class="exam-source" lang="it" data-nospeech><%= passage["source_it"] %></p><% end %>
+        <% end %>
+      <% end %>
+      <% part["questions"].each do |question| %>
+        <%= render "exams/question", question: question, alone: alone, lang: lang, draws: draws, solved: solved, lines: lines, open: guide, topic_href: local_assigns[:topic_href], topic_title: local_assigns[:topic_title] %>
+      <% end %>
+    </section>
+  <% end %>
+  <% draws["labels"] = exam_labels(figures: draws["figures"].any?)
+     draws["voice"] = voice&.except(:reduce_motion) %>
+  <script type="application/json" class="exam-draws"><%= json_escape(draws.to_json).html_safe %></script>
+</article>

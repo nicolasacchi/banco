@@ -5,9 +5,13 @@ module Speech
   #   - no such render (the revision was drawn before the segments were collected, or never): RenderLessonRevisionJob draws it again, and its pass
   #     hands the revision to SpeakLessonRevisionJob;
   #   - a render that failed at this version of the host, or an error row: left alone (the teacher's gate says why).
-  # And the samples of «Prova le voci» (Speech::Samples). A dry run (confirm: false) only counts.
+  # The approved exam papers (D-437) go the same way, with RenderExamRevisionJob and SpeakExamRevisionJob: their drawing gates nothing, so its segments count
+  # whatever else it found; one without segments, or by another version of the host, is made again. And the samples of «Prova le voci» (Speech::Samples). A dry run (confirm: false) only counts.
   module Backfill
-    Row = Data.define(:revision, :action, :missing, :total)
+    Row = Data.define(:revision, :action, :missing, :total) do
+      def exam? = revision.is_a?(ExamRevision)
+      def key = exam? ? revision.exam.key : revision.lesson.key
+    end
 
     module_function
 
@@ -19,11 +23,14 @@ module Speech
       (visible + approved).compact.uniq.select(&:lesson2?).sort_by(&:id)
     end
 
+    def papers = ExamRevision.where(id: Exams::Approvals.ids.values).includes(:exam).order(:id).to_a
+
     def rows
-      revisions.map do |revision|
+      (revisions + papers).map do |revision|
         entries = Plan.entries(revision)
-        verdict = LessonRender.verdict_for(revision)
-        if Plan.segments(revision)
+        exam = revision.is_a?(ExamRevision)
+        verdict = LessonRender.verdict_for(revision) unless exam
+        if exam ? ExamRender.heard?(revision) : Plan.segments(revision)
           missing = entries.count { |e| !Clips.exist?(e.key) }
           Row.new(revision: revision, action: missing.positive? ? :speak : :complete, missing: missing, total: entries.size)
         elsif verdict&.status == "failed" && verdict.harness_version == Validation::Harness.lesson_version
@@ -44,8 +51,8 @@ module Speech
       if confirm
         rows.each do |row|
           case row.action
-          when :speak then SpeakLessonRevisionJob.perform_later(row.revision.id)
-          when :render then RenderLessonRevisionJob.perform_later(row.revision.id)
+          when :speak then (row.exam? ? SpeakExamRevisionJob : SpeakLessonRevisionJob).perform_later(row.revision.id)
+          when :render then (row.exam? ? RenderExamRevisionJob : RenderLessonRevisionJob).perform_later(row.revision.id)
           end
         end
         SpeakSamplesJob.perform_later if samples_missing.positive?

@@ -1,0 +1,86 @@
+{
+  "schema": "banco.exam/1",
+  "key": "english.prova-1",
+  "subject": "english",
+  "title_it": "Prova 1: vita di tutti i giorni",
+  "origin": "written",
+  "lang": "en",
+  "scope_it": "Present simple, una lettura breve e una mail.",
+  "minutes": 90,
+  "tools_it": [
+    "Penna"
+  ],
+  "parts": [
+    {
+      "id": "c",
+      "title_en": "Writing",
+      "title_it": "Scrittura",
+      "instructions_en": "Write an email.",
+      "instructions_it": "Scrivi una mail.",
+      "points": 30,
+      "questions": [
+        {
+          "id": "c1",
+          "kind": "text",
+          "points": 30,
+          "text_en": "Write to a friend about your typical day.",
+          "text_it": "Scrivi a un amico della tua giornata tipica.",
+          "lines": 14,
+          "words": [
+            60,
+            90
+          ],
+          "model_en": "Hi Sam, I get up at seven and I have breakfast with my sister.",
+          "model_it": "Ciao Sam, mi alzo alle sette e faccio colazione con mia sorella.",
+          "rubric": [
+            {
+              "points": 15,
+              "text_it": "La giornata è completa."
+            },
+            {
+              "points": 15,
+              "text_it": "Verbi al [[en:present simple]]."
+            }
+          ],
+          "topics": [
+            "ripasso.english.demo"
+          ],
+          "explain": {
+            "ask_it": "Devo scrivere a un amico. Racconto una mia giornata normale.",
+            "recall_it": [
+              "Per le cose che faccio ogni giorno uso il [[en:present simple]].",
+              "Una mail ha un saluto, un centro e una chiusura."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Scrivo il saluto.",
+                    "work_it": "[[en:Hi Sam,]]"
+                  },
+                  {
+                    "do_it": "Scelgo tre momenti.",
+                    "work_it": "mattina, pomeriggio, sera",
+                    "why_it": "Così so che cosa scrivere dopo."
+                  },
+                  {
+                    "do_it": "Scrivo una frase per ogni momento.",
+                    "work_it": "[[en:I get up at seven.]]",
+                    "why_it": "Una frase corta ha meno errori."
+                  },
+                  {
+                    "do_it": "Rileggo i verbi.",
+                    "why_it": "Con [[en:I]] il verbo non ha la -s."
+                  }
+                ],
+                "result_it": "La mail è pronta: ha il saluto, tre momenti della giornata e la chiusura."
+              }
+            ],
+            "check_it": "Conto le parole: servono da $60$ a $90$."
+          }
+        }
+      ]
+    }
+  ],
+  "teacher_notes_it": "Nota per il docente: accetta le forme contratte."
+}

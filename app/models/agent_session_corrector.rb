@@ -73,7 +73,7 @@ class AgentSessionCorrector
     lines = plans.map do |p|
       "session #{p.session.id} (#{p.role}, #{p.session.agent}): declared #{p.declared.inspect}, true now #{p.current.inspect}, new #{p.new_model.inspect}"
     end
-    lines << "reviews, blind solves and lesson or page reviews that stop counting: #{changes[:stop_counting].size}#{detail(changes[:stop_counting])}"
+    lines << "reviews, blind solves and lesson, page or exam reviews that stop counting: #{changes[:stop_counting].size}#{detail(changes[:stop_counting])}"
     lines << "ones that start counting: #{changes[:start_counting].size}#{detail(changes[:start_counting])}"
     lines << "gates that close (approvable before, not after): #{changes[:gates_closed].size}#{detail(changes[:gates_closed])}"
     lines << "gates that open: #{changes[:gates_opened].size}#{detail(changes[:gates_opened])}"
@@ -94,12 +94,12 @@ class AgentSessionCorrector
 
     # {"ItemReview 3" => [independent, session_id], ...}
     def rows
-      [ ItemReview, BlindSolve, LessonReview, PageReview ].each_with_object({}) do |model, out|
+      [ ItemReview, BlindSolve, LessonReview, PageReview, ExamReview ].each_with_object({}) do |model, out|
         model.includes(:agent_session).find_each { |r| out["#{model.name} #{r.id}"] = [ r.independent?, r.agent_session_id ] }
       end
     end
 
-    # {"item key rN" => approvable, "topic key (rN)" => ..., "blueprint subject rN" => ...}
+    # {"item key rN" => approvable, "topic key (rN)" => ..., "blueprint subject rN" => ..., "exam key rN" => ...}
     def gates
       out = {}
       item_ids = ItemReview.distinct.pluck(:item_revision_id) | BlindSolve.distinct.pluck(:item_revision_id)
@@ -112,6 +112,7 @@ class AgentSessionCorrector
         latest = BlueprintRevision.where(subject_id: subject.id).order(:seq).last or next
         out["blueprint #{subject.key} r#{latest.seq}"] = Approval::BlueprintGate.check(latest).approvable
       end
+      ExamRevision.newest.includes(:reviews, exam: :revisions).find_each { |r| out["exam #{r.exam.key} r#{r.seq}"] = Exams::Gate.mechanical(r).approvable }
       out
     end
 

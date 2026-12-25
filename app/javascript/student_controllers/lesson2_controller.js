@@ -15,13 +15,14 @@ export default class extends Controller {
     const body = JSON.parse(source.textContent)
     const { renderLesson } = await import("lesson/render")
     const { preloadFor } = await import("lesson/preload")
+    const { savePreferences } = await import("lesson/save_preferences")
     await preloadFor(body)
     this.api = renderLesson(this.element, body, {
       mode: this.modeValue, safe: this.safeValue, topic: this.topicValue, revisionId: this.revisionIdValue, urls: this.urlsValue,
       resume: this.hasResumeValue && this.resumeValue > 0 ? this.resumeValue : null, view: this.viewValue,
       reduceMotion: this.reduceMotionValue, listen: this.listenValue, slower: this.slowerValue, labels: this.labelsValue, items: this.itemsValue, questionLabels: this.questionLabelsValue,
       unavailableTopics: this.unavailableValue, seen: this.seenValue, schema: this.schemaValue,
-      savePreferences: (change) => this.save(change)
+      savePreferences: (change) => savePreferences(this.urlsValue.preferences || "/diagnosis/preferences", change)
     })
     this.element.dataset.ready = "1"
     window.lessonApi = this.api
@@ -30,18 +31,5 @@ export default class extends Controller {
   disconnect() {
     this.api?.destroy()
     this.api = null
-  }
-
-  // The student's choices (theme, size, view, reduced motion) go to the server, which keeps them for every computer.
-  async save(change) {
-    try {
-      const body = new URLSearchParams()
-      for (const [k, v] of Object.entries(change)) body.set(k, String(v))
-      await fetch(this.urlsValue.preferences || "/diagnosis/preferences", {
-        method: "POST", redirect: "manual", credentials: "same-origin",
-        headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded", "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content || "" },
-        body
-      })
-    } catch (_error) { /* the choice stays on this page */ }
   }
 }

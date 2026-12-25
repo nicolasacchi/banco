@@ -1,0 +1,15 @@
+<% content_for :title, t("teacher.exams.title") %>
+<main class="page wide" id="exams-page">
+  <%= ui_page_header t("teacher.exams.title"), back: [ t("teacher.menu.home"), with_student("/teacher") ] %>
+  <%= render "teacher/student_picker" %>
+  <p class="hint"><%= t("teacher.exams.intro") %></p>
+  <% if @board.by_subject.empty? %><%= ui_empty t("teacher.exams.none") %><% end %>
+  <% @board.by_subject.each do |subject, papers| %>
+    <section id="exams-<%= subject.key %>" class="exam-subject" data-exams-subject="<%= subject.key %>" aria-labelledby="exams-<%= subject.key %>-title">
+      <h2 id="exams-<%= subject.key %>-title"><%= subject.name_it %></h2>
+      <ul class="exam-rows"><% papers.each do |paper| %><%= render "teacher/exams/paper", paper: paper %><% end %></ul>
+    </section>
+  <% end %>
+  <% missing = @board.by_subject.empty? ? [] : @board.subjects_without %>
+  <% if missing.any? %><p class="hint" id="exams-missing"><%= t("teacher.exams.none_for", subjects: missing.map(&:name_it).join(", ")) %></p><% end %>
+</main>

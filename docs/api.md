@@ -96,10 +96,10 @@ The row records the teacher login, `groups: api`, the client address, the token'
 
 - `KIND` is one of `approve_skill_graph approve_blueprint confirm_test_reviewed dispose_finding confirm_grade reject_grade
   resolve_attempt void_diagnosis_run void_revision_attempts extend_diagnosis_run close_diagnosis_run release_diagnosis
-  record_consent kind_override send_back_item set_formula_sheet approve_topic send_back_lesson release_course set_focus_subject`.
+  record_consent kind_override send_back_item set_formula_sheet approve_topic send_back_lesson release_course set_focus_subject approve_exam`.
 - `--params` carries the other parameters of the kind as a JSON object, as the teacher's form would send them. The usual ones:
   `{"subject":"math"}` (approvals of a graph or test take the subject's latest revision, or `{"revision_id":N}`),
-  `{"revision_id":N}` (`approve_topic`), `{"finding_id":N,"disposition":"..."}` (`dispose_finding`),
+  `{"revision_id":N}` (`approve_topic`, and `approve_exam` with the id of an exam revision, D-436), `{"finding_id":N,"disposition":"..."}` (`dispose_finding`),
   `{"grade_proposal_id":N}` (`confirm_grade`, `reject_grade`; `scores` edits a grade), `{"attempt_id":N,"verdict":"correct"}`
   (`resolve_attempt`: `attempt_id` is a diagnosis answer's number, or a ref `"practice-12"` / `"diagnosis-5"` as `banco attempts` names them; a bare number
   that is both a diagnosis answer and a practice try is refused, write the ref; a practice try marked `correct` closes its serve right and the tries after it stop counting, D-352),
@@ -109,8 +109,8 @@ The row records the teacher login, `groups: api`, the client address, the token'
   record it (`bin/rails banco:decide KIND=correct_writing TEACHER=login PARAMS='{"writing_submission_id":3,"text_it":"..."}' CONFIRM=1`), never this API.
 - `--reason` is `reason_it`, the teacher's reason, in Italian, required by the kinds that ask for one. A kind that takes no reason keeps
   the words as `api_reason` in the payload.
-- `--attest` is `attest_it`: the words that waive only the "review opened in the app" requirement of `approve_topic` and
-  `approve_blueprint` (D-260). Every other requirement of the gate holds. It is accepted from the operator's console **and from a
+- `--attest` is `attest_it`: the words that waive only the "review opened in the app" requirement of `approve_topic`,
+  `approve_blueprint` and `approve_exam` (D-260). Every other requirement of the gate holds. It is accepted from the operator's console **and from a
   teacher token over this API** (the operator's decision, D-327), not from the browser. **Risk, named:** a leaked or misled teacher token
   can approve a topic or a test nobody opened; the words are recorded in the payload and shown on the teacher's pages, and the flag
   `BANCO_DECISIONS_ENABLED=0` switches every API decision off at once.
@@ -919,6 +919,26 @@ Not API calls: the student's browser posts them to the web listener (`POST /tran
   solution steps `text_*`, an option's `text` + `text_it`, `final` + `final_it`, `exercise.title_*`; a skill is `label_<lang>` + `label_it` and the next topic of the closing screen
   `title_<lang>` + `title_it` (a legacy name is the one `*_it`). The reading passage is `passage_<lang>` in the part, the instance's own (`display.passage_*`) else the item's;
   its `passage_it` is only in the replies after the answer and in the solution, never in the serve. The shots never carry it.
+
+- **`exam_started`**, **`exam_finished`** (D-436): «Comincia» and «Ho finito» on an exam paper, once each, `{exam, exam_revision_id}` (the revision he started with). Form posts of the
+  page, not a script; never from the preview, whose state is in its browser session. No counter and no skill state reads them.
+
+## Exam papers
+
+The papers of «Prove d'esame» (D-436) for the content agents; every token role reads. No command decides: the teacher approves with `approve_exam`.
+
+| Command | Request | What it does |
+|---|---|---|
+| `banco exams list --subject KEY` | `GET /api/v1/subjects/:subject/exams` | the papers with their stage, approved revision and findings |
+| `banco exam open KEY` | `GET /api/v1/exams/:key` | the latest revision whole, or a skeleton; `topics` that a question may name |
+| `banco exam submit FILE [--base REV] [--dry-run]` | `POST /api/v1/exams/submit` `{exam, base}` | checks and stores a revision; the same document again is `replayed: true`; an old base is `409 E-STALE-BASE` |
+| `banco exam status REV` | `GET /api/v1/exam-revisions/:revision` | `stage`, warnings, `gate_reasons`, the reviews with their findings, `render` (`status` `pending`, `passed`, `failed` or `error`, `errors`, `shots`, `clips: {ready, total}`: an aid, D-437) |
+| `banco exam shots REV [--dir DIR]` | `GET /api/v1/exam-revisions/:revision/shots`, then `GET .../shots/:sha` for each | the solved sheet as the server's Chrome drew it, 390 px and 1280 px, in pieces (`revREV_WIDTH_PIECE.webp`); `404` until it is drawn; a picture taken away by the weekly purge has `available: false` |
+| `banco exam-review open REV [--blind]` | `GET /api/v1/exam-revisions/:revision/review[?blind=1]` | the paper to review; blind: `paper`, as the student gets it, else `body` with the solutions |
+| `banco exam-review submit REV --file review.json [--dry-run]` | `POST /api/v1/exam-revisions/:revision/review` `{review}` | stores the review; `answers_not_the_key` names the closed questions where the reviewer's answer differs |
+
+Stages: `in_review` (no review that counts yet), `changes_needed` (a blocker in the latest review that counts, or in the latest of all), `awaiting_teacher`, `approved`, `superseded`.
+Formats: `banco.exam/1`, `banco.exam_review/1` (`banco brief show exam|exam-review`).
 
 ## Item shots
 

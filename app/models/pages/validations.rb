@@ -27,7 +27,7 @@ module Pages
       return "the page #{key} (revision #{revision.id}) has not passed validation in Chrome" unless verdict
       return "the page #{key} (revision #{revision.id}) has no review by an independent session" if revision.counting_reviews.empty?
 
-      blockers = revision.reviews.max_by(&:id).findings.count { |f| f["severity"] == "blocker" }
+      blockers = revision.weighed_reviews.flat_map(&:findings).count { |f| f["severity"] == "blocker" }
       blockers.positive? ? "the page #{key} (revision #{revision.id}) has #{blockers} blocker finding(s) in its latest review" : nil
     end
   end

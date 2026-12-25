@@ -1,0 +1,11 @@
+<%# The questions of a solved paper, as links (D-437): number and points; exam/guide.js marks the one on the screen and those he has opened. Locals: body, alone. %>
+<nav class="exam-index no-print" aria-label="<%= t("exams.guide.index") %>" lang="<%= I18n.locale %>">
+  <details class="disclosure" open>
+    <summary><%= t("exams.guide.index") %></summary>
+    <ul>
+      <% body["parts"].flat_map { |part| part["questions"] }.each do |question| %>
+        <li><a href="#exam-<%= question["id"] %>"><strong><%= exam_question_name(question, alone: alone) %></strong> <span><%= t("exams.solution.points", count: question["points"]) %></span></a></li>
+      <% end %>
+    </ul>
+  </details>
+</nav>

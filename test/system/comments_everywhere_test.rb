@@ -2,6 +2,7 @@ require "application_system_test_case"
 require_relative "../support/lesson_events_world"
 require_relative "../support/finished_run"
 require_relative "../support/games_world"
+require_relative "../support/exam_world"
 require_relative "../support/student_session"
 
 # D-361, «Commenta» on every page of the student's, in Chrome: the student opens each page, finds the control, writes a comment about the
@@ -9,6 +10,7 @@ require_relative "../support/student_session"
 class CommentsEverywhereTest < ApplicationSystemTestCase
   include LessonEventsWorld
   include GamesWorld
+  include ExamWorld
   include StudentSession
 
   setup { sign_in_as :student }
@@ -40,7 +42,7 @@ class CommentsEverywhereTest < ApplicationSystemTestCase
   test "every page of the course, the lists, the settings, the notices, the conversation and a page that is not there takes a comment" do
     with_pages_store!
     @pinned = [ lamps_page! ]
-    build_student_world(approve: true, release: true)
+    build_exam_world(subjects: %w[math])
     thread = Comment.create!(student: @official, client_comment_id: "c-#{SecureRandom.hex(6)}", reason: "like", page_kind: "today", page_path: "/today", created_at: Time.current)
     pages = {
       "/today" => "today", "/subjects" => "subjects", "/subjects/math" => "subject", "/topics/#{TOPIC}" => "topic", "/topics/#{TOPIC}/lesson" => "lesson",
@@ -48,6 +50,7 @@ class CommentsEverywhereTest < ApplicationSystemTestCase
       "/account" => "account", "/comments" => "comments", "/comments/#{thread.id}" => "comments", "/diagnosis" => "diagnosis",
       "/diagnosis/warmup" => "warmup", "/schemas" => "schemas", "/novita" => "changelog", # D-375
       "/games" => "games", "/games/math.pages-lamps" => "game", # D-429; the pages origin is not there: the page takes a comment while the game loads
+      "/exams/math.prova-1" => "exam", # D-436
       "/topics/#{TOPIC}/schema" => "schema" # D-372; the topic is not done: the page says it is closed, and takes a comment
     }
     pages.each do |path, kind|

@@ -24,7 +24,7 @@ var sinceRe = regexp.MustCompile(`^(0|[1-9][0-9]{0,17})$`)
 
 // runDecide records a teacher decision (POST /api/v1/decisions). The parameters of the kind are a JSON object
 // (--params '{"subject":"math"}' or --params-file); --reason is the teacher's reason (reason_it), --attest the words
-// that waive the "review opened in the app" requirement of approve_topic and approve_blueprint. Without --confirm
+// that waive the "review opened in the app" requirement of approve_topic, approve_blueprint and approve_exam. Without --confirm
 // nothing is written: the answer is the payload and the gate's verdict.
 func runDecide(e *env, args []string) error {
 	fs := flag.NewFlagSet("decide", flag.ContinueOnError)
@@ -32,7 +32,7 @@ func runDecide(e *env, args []string) error {
 	params := fs.String("params", "", `the parameters of the kind, a JSON object, for example '{"subject":"math"}'`)
 	paramsFile := fs.String("params-file", "", "the parameters of the kind in a JSON file")
 	reason := fs.String("reason", "", "the teacher's reason (reason_it)")
-	attest := fs.String("attest", "", "the words that waive the review-opened requirement (approve_topic, approve_blueprint)")
+	attest := fs.String("attest", "", "the words that waive the review-opened requirement (approve_topic, approve_blueprint, approve_exam)")
 	confirm := fs.Bool("confirm", false, "record the decision (without it: a dry run)")
 	fs.Bool("json", false, "JSON output (the default)")
 	pos, err := parseFlags(fs, args)

@@ -1,0 +1,97 @@
+# «Prove d'esame» per il docente (D-436): le prove di ogni materia, il foglio con la correzione e l'approvazione. Solo italiano (le pagine del docente).
+# I testi del foglio e quelli dello studente sono in exams.it.yml.
+it:
+  teacher:
+    decided:
+      approve_exam: "Prova approvata: lo studente la trova nella pagina della materia."
+    menu:
+      exams: "Prove d'esame"
+    exams:
+      title: "Prove d'esame"
+      intro: "Lo studente scrive a mano sul foglio, come all'esame. Il programma non corregge la prova e non la conta nella pratica. Le soluzioni si aprono per lo studente solo quando dice che ha finito. Lo studente vede solo le prove che hai approvato."
+      none: "Non c'è ancora nessuna prova."
+      none_for: "Ancora senza prove: %{subjects}."
+      course_title: "Prove d'esame"
+      course_intro: "I fogli da fare a mano di questa materia. Lo studente vede solo quelli approvati."
+      all_link: "Tutte le prove"
+      minutes: "%{n} minuti"
+      revision: "revisione %{seq}"
+      origin:
+        real_variant: "Sul modello di una prova vera"
+        written: "Scritta per banco"
+      state:
+        draft: "Bozza"
+        to_revise: "Da rivedere"
+        ready: "Da approvare"
+        approved: "Approvata"
+        newer: "Nuova revisione da approvare"
+      state_note:
+        draft: "Manca la revisione di un altro agente."
+        to_revise: "La revisione ha trovato un errore bloccante: serve una revisione nuova."
+        ready: "Manca solo la tua lettura."
+        newer: "Lo studente vede ancora la revisione %{seq}, che hai già approvato."
+        approved_working: "Gli agenti lavorano alla revisione %{latest}. Lo studente vede la %{seq}, che hai approvato."
+      findings:
+        label: "Rilievi della revisione:"
+        none: "nessuno"
+        not_reviewed: "non ancora riletta"
+        blocker:
+          one: "1 bloccante"
+          other: "%{count} bloccanti"
+        major:
+          one: "1 grave"
+          other: "%{count} gravi"
+        minor:
+          one: "1 lieve"
+          other: "%{count} lievi"
+      student:
+        todo: "%{who}: non l'ha ancora cominciata."
+        started: "%{who}: cominciata il %{started}, non ancora finita."
+        finished: "%{who}: cominciata il %{started}, finita il %{finished}."
+      open_review: "Leggi e approva"
+      open: "Apri"
+      show:
+        print_sheet: "Stampa il foglio"
+        print_correction: "Stampa la correzione"
+        preview: "Prova come lo studente"
+        go_approve: "Vai all'approvazione"
+        facts: "%{subject} · %{minutes} · %{points} punti · %{revision}"
+        notes: "Note per chi corregge"
+        older: "Questa è la revisione %{seq}, non l'ultima. Serve solo per leggere e correggere."
+        other:
+          latest: "Apri l'ultima revisione (la %{seq})"
+          his: "Apri la revisione %{seq}, quella che ha fatto lo studente"
+          approved: "Apri la revisione %{seq}, quella approvata"
+        author: "Autore: sessione %{id} (%{model})."
+      render:
+        title: "Come si vede e come si ascolta"
+        clips:
+          one: "«Ascolta»: %{ready} frase pronta su %{count}."
+          other: "«Ascolta»: %{ready} frasi pronte su %{count}."
+        phone: "Foglio con le soluzioni, sul telefono"
+        desktop: "Foglio con le soluzioni, sul computer"
+        alt: "Il foglio con le soluzioni, immagine %{n} di %{total}"
+        removed: "Immagine rimossa."
+        error: "Il controllo ha trovato:"
+      review:
+        title: "La revisione"
+        by: "Sessione %{id}, %{model}."
+        checks:
+          one: "Controlli a posto: %{ok} su 1."
+          other: "Controlli a posto: %{ok} su %{count}."
+        failed: "Da guardare"
+        none: "Nessuno ha ancora riletto questa revisione."
+        findings_title: "Rilievi"
+        no_findings: "Nessun rilievo."
+        question: "Parte %{part}, domanda %{n}"
+        whole: "Tutta la prova"
+      approve:
+        title: "Approvazione"
+        intro: "Approvando dici che il foglio, le soluzioni e i punti vanno bene. Da quel momento lo studente trova la prova nella pagina della materia."
+        confirm_seen: "Ho letto il foglio, le soluzioni e i punti di ogni domanda."
+        reason_label: "La revisione ha rilievi gravi. Scrivi perché approvi lo stesso."
+        reason_placeholder: "Approvo nonostante i rilievi della revisione perché ..."
+        button: "Approva questa prova"
+        done: "Hai approvato questa revisione."
+        attested: "Approvata da console, senza aprire questa pagina: «%{words}»"
+        cannot_yet: "Per ora non puoi approvare."

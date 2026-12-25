@@ -8,7 +8,7 @@
 #   reviewer and the teacher (W-).
 # stage: where the code is raised (schema, ruby, chrome, roundtrip, verify,
 #   blueprint, review, grading, api).
-version: 52
+version: 54
 
 validation:
   # Skill graph (synchronous).
@@ -255,6 +255,21 @@ validation:
   W-PAGE-DRAW: { stage: chrome, severity: warning, description: "The scene of a game takes more than 80 draw calls at rest: merge what does not move (model), instance what repeats (many)." }
   E-PAGE-MEMORY: { stage: chrome, severity: error, description: "The page's JavaScript heap passed 150 MB." }
   E-LESSON-FREEPAGE: { stage: ruby, severity: error, description: "A page block pins a page revision that does not exist, has not passed validation, belongs to another subject, is a third page in a lesson (at most 2), sits in a core card, or names a skill that is not one of the lesson's." }
+  # The exam papers (D-436).
+  E-EXAM-ID: { stage: ruby, severity: error, description: "The key of the paper does not start with its subject, a question id is repeated or does not start with the letter of its part, or two labels of one question are the same." }
+  E-EXAM-POINTS: { stage: ruby, severity: error, description: "The points do not add up: the parts make 100, the questions make their part (in a part with `choose` they all have the same points and `choose` of them make it), the rubric makes its question." }
+  E-EXAM-ANSWER: { stage: ruby, severity: error, description: "A choice whose answer is no option, a true_false without true or false, an open question or a text with options or an answer, a question without its solution, a text without its range of words and its model." }
+  E-EXAM-LANG: { stage: ruby, severity: error, description: "`lang` is not the language the subject teaches (english: en, spanish: es, no other subject), a text of the sheet is only in Italian, or a text in the language has no Italian beside it." }
+  W-EXAM-LANG: { stage: ruby, severity: warning, description: "A title, an instruction or a model answer of a paper in another language is only in Italian." }
+  E-EXAM-TOPIC: { stage: ruby, severity: error, description: "A question sends back to a topic that is not in the subject's latest course map." }
+  E-EXAM-TABLE: { stage: ruby, severity: error, description: "A row of a table has not as many cells as its header." }
+  E-EXAM-MARKUP: { stage: ruby, severity: error, description: "A text of a paper is outside the lesson markup, or holds a colour role, a link or a glossary term; a title, an item, an option or a cell is not one line." }
+  E-EXAM-FIGURE: { stage: ruby, severity: error, description: "A figure of a paper does not match banco.diagram/1, has states (a sheet is printed), or its type or view is not available to authors (config/banco/lesson_types.yml)." }
+  E-EXAM-EXPLAIN: { stage: ruby, severity: error, description: "The guided explanation of a question has no part for an item (or in another order), a part with neither a letter of its own nor a title, a sentence longer than exam.explain.max_sentence_words, or a word that says it is easy (exam.explain.easy_words)." }
+  W-EXAM-EXPLAIN: { stage: ruby, severity: warning, description: "What he writes on the sheet (work_it) has two passages in one paragraph, which is drawn on one line." }
+  E-EXAM-RENDER: { stage: chrome, severity: error, description: "The paper drawn in the server's Chrome (D-437): an exception or a console error, a formula KaTeX refused, markup printed as text, or a timeout. An aid for the reviewer and the teacher, never a gate." }
+  E-EXAM-OVERFLOW: { stage: chrome, severity: error, description: "The paper drawn in the server's Chrome (D-437): the page or something in it is wider than its box. An aid, never a gate." }
+  E-EXAM-HYGIENE: { stage: ruby, severity: error, description: "A text of a paper carries one of the private hygiene terms." }
   # Grading proposals (the evening loop).
   E-GRADE-POINT: { stage: grading, severity: error, description: "A grade proposal has an unknown or missing rubric point, or a score that is not an integer between 0 and the weight." }
   E-GRADE-QUOTE: { stage: grading, severity: error, description: "A score above 0 has no quote, or the quote is shorter than 3 or longer than 300 characters." }

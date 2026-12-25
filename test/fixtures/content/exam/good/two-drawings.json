@@ -1,0 +1,114 @@
+{
+  "schema": "banco.exam/1",
+  "key": "math.prova-1",
+  "subject": "math",
+  "title_it": "Prova 1: equazioni e numeri",
+  "origin": "written",
+  "scope_it": "Equazioni di primo grado, numeri interi e un problema con i dati in tabella.",
+  "minutes": 90,
+  "tools_it": [
+    "Penna e righello",
+    "Calcolatrice non ammessa"
+  ],
+  "parts": [
+    {
+      "id": "a",
+      "title_it": "Domande brevi",
+      "instructions_it": "Segna una sola risposta.",
+      "points": 100,
+      "questions": [
+        {
+          "id": "b1",
+          "kind": "open",
+          "points": 30,
+          "text_it": "Risolvi e verifica: $3x - 7 = 2$.",
+          "lines": 10,
+          "solution_it": "1. Porto $-7$ a destra e cambio segno: $3x = 9$.\n2. Divido per $3$: $x = 3$.\n3. Verifica: $3 \\cdot 3 - 7 = 2$.",
+          "solution_figure": [
+            {
+              "type": "number_line",
+              "alt_it": "Retta numerica da meno cinque a cinque con un punto sul tre.",
+              "min": "-5",
+              "max": "5",
+              "step": "1",
+              "labels": "all",
+              "marks": [
+                {
+                  "at": "3",
+                  "label_it": "3",
+                  "kind": "dot",
+                  "role": "known"
+                }
+              ]
+            },
+            {
+              "type": "number_line",
+              "alt_it": "Retta numerica da meno cinque a cinque con un punto sul tre.",
+              "min": "-5",
+              "max": "5",
+              "step": "1",
+              "labels": "all",
+              "marks": [
+                {
+                  "at": "3",
+                  "label_it": "3",
+                  "kind": "dot",
+                  "role": "known"
+                }
+              ]
+            }
+          ],
+          "rubric": [
+            {
+              "points": 20,
+              "text_it": "Passaggi giusti fino a $x = 3$."
+            },
+            {
+              "points": 10,
+              "text_it": "Verifica scritta."
+            }
+          ],
+          "topics": [
+            "ripasso.math.demo"
+          ],
+          "explain": {
+            "ask_it": "Cerco il numero $x$ che rende vera l'uguaglianza. Poi faccio la verifica.",
+            "recall_it": [
+              "Un termine che passa dall'altra parte cambia segno.",
+              "Per lasciare sola la $x$ divido per il numero che la moltiplica."
+            ],
+            "parts": [
+              {
+                "steps": [
+                  {
+                    "do_it": "Porto $-7$ a destra.",
+                    "work_it": "$3x - 7 = 2$\n\n$3x = 2 + 7$",
+                    "why_it": "Passa dall'altra parte, quindi cambia segno: da − a +."
+                  },
+                  {
+                    "do_it": "Faccio la somma.",
+                    "work_it": "$3x = 9$"
+                  },
+                  {
+                    "do_it": "Divido per $3$ da tutte e due le parti.",
+                    "work_it": "$x = 9 : 3$\n\n$x = 3$",
+                    "why_it": "Così la $x$ resta sola."
+                  },
+                  {
+                    "do_it": "Metto $3$ al posto di $x$.",
+                    "work_it": "$3 \\cdot 3 - 7$\n\n$9 - 7$\n\n$2$",
+                    "why_it": "È la verifica: a destra c'era proprio $2$."
+                  }
+                ],
+                "result_it": "La soluzione è $x = 3$."
+              }
+            ],
+            "check_it": "Rileggo la verifica: a sinistra viene $2$, come a destra.",
+            "mistake_it": "Si porta il $7$ a destra senza cambiare il segno. Allora la verifica non torna."
+          }
+        }
+      ]
+    }
+  ],
+  "teacher_notes_it": "Nota per il docente: accetta anche la soluzione per tentativi, se è spiegata."
+}

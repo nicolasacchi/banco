@@ -451,6 +451,67 @@
       "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-STALE-BASE", "E-SCHEMA", "E-REVIEW-EMPTY", "E-QUOTE-NOT-FOUND", "E-SESSION", "E-SESSION-ROLE", "E-PROVIDER-NOT-ALLOWED", "E-SESSION-NOT-INDEPENDENT"]
     },
     {
+      "name": "exams list",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/subjects/:subject/exams",
+      "args": [],
+      "flags": ["--subject"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "exam open",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/exams/:key",
+      "args": ["key"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "exam submit",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/exams/submit",
+      "args": ["file"],
+      "flags": ["--base", "--dry-run"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-TOO-LARGE", "E-NOT-FOUND", "E-STALE-BASE", "E-SCHEMA", "E-EXAM-ID", "E-EXAM-POINTS", "E-EXAM-ANSWER", "E-EXAM-LANG", "W-EXAM-LANG", "E-EXAM-TOPIC", "E-EXAM-TABLE", "E-EXAM-MARKUP", "E-EXAM-FIGURE", "E-EXAM-EXPLAIN", "W-EXAM-EXPLAIN", "E-EXAM-HYGIENE", "E-LESSON-DIAGRAM", "E-LESSON-ALT", "E-CHEM-SYMBOL", "E-SESSION", "E-SESSION-ROLE"]
+    },
+    {
+      "name": "exam status",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/exam-revisions/:revision",
+      "args": ["revision"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "exam shots",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/exam-revisions/:revision/shots",
+      "args": ["revision"],
+      "flags": ["--dir"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND"]
+    },
+    {
+      "name": "exam-review open",
+      "local": false,
+      "method": "GET",
+      "path": "/api/v1/exam-revisions/:revision/review",
+      "args": ["revision"],
+      "flags": ["--blind"],
+      "error_codes": ["E-AUTH", "E-NOT-FOUND", "E-SESSION", "E-SESSION-ROLE", "E-PROVIDER-NOT-ALLOWED", "E-SESSION-NOT-INDEPENDENT"]
+    },
+    {
+      "name": "exam-review submit",
+      "local": false,
+      "method": "POST",
+      "path": "/api/v1/exam-revisions/:revision/review",
+      "args": ["revision"],
+      "flags": ["--file", "--dry-run"],
+      "error_codes": ["E-AUTH", "E-FILES", "E-NOT-FOUND", "E-STALE-BASE", "E-SCHEMA", "E-REVIEW-EMPTY", "E-QUOTE-NOT-FOUND", "E-SESSION", "E-SESSION-ROLE", "E-PROVIDER-NOT-ALLOWED", "E-SESSION-NOT-INDEPENDENT"]
+    },
+    {
       "name": "topics list",
       "local": false,
       "method": "GET",

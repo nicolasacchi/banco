@@ -173,6 +173,26 @@ No shared component was added to `components.css`.
   After each step `items/view.js` puts the question or the verdict on the screen, between the fixed bars (D-432).
 - **«Giochi»** (D-429, `games.css`): `ul.games-shelf > li.game-card`, the picture (`.game-picture`) standing on a board that runs along the row, then the title, the subject and one
   line. The page of a game is the thin bar `.topbar.game-bar`, the frame (what is left of the window) and, after a round, the line `.game-next` under it.
+- **«Prove d'esame»** (D-436, `exams.css`): `ul.exam-cards > li.exam-card` on a subject's page (title, one line, the state as a pill, minutes). The page of a paper is a
+  start card, then the sheet: `exams/_sheet` (`article.exam-sheet.l2`, drawn like a printed exam; the teacher's page draws the same partial), whose head needs
+  `exam_sheet_head`. The server writes every text and table from `Lessons::Markup`, so it reads without script; `exam_sheet_controller.js` draws formulas, tables and
+  figures with the lesson's renderers and sets `data-ready`. With `solutions` each question has its `.exam-solution` and a language paper its `.tr`. The words of the
+  sheet follow the language of the paper (`exams_sheet.it.yml`), those around it the interface. «Ho finito» is a link to a page of its own with
+  the form, so that a login that expired during the paper goes through the portal and comes back (`ExamsController`). Before the end a figure has no description,
+  numbers or controls: they would say the answer.
+  After the end (D-437) the page shows one question at a time (`exam/guide.js`, local `guide`): the index `.exam-index`, «Avanti» and «Indietro», the address
+  `#exam-b2`, «Mostra tutto». The first question of a part opens at the part's title, with its instructions and its passage. The solution is `exams/_explain`,
+  then three boxes (`details.exam-fold`: what he writes on the sheet, the points, the topics) that the server opens and the guide closes. The explanation:
+  `details.exam-explain` with the callouts of the lessons (what it asks, the rules, the check, the typical mistake) and the steps in the look of the worked
+  example (`lesson/blocks/steps.js` is the one stepper), a part at a time; the list of steps is a live region, as in the lessons. Lines of 32 em at most, left
+  aligned; each passage of the working is a line of its own (`exam_work`); a formula shorter than a line never breaks inside. Without script everything is
+  open and in order.
+  «Ascolta»: a block marked `data-speak` gets a button (`exam/speech.js`, local `voice`), with the word on a question and a round icon at the end of the title
+  elsewhere; the steps get theirs with the first step. The words of the interface are `data-nospeech`, and `segmentsOf` is what the server's clips are made
+  from. The page knows which clips are missing (`exam_clips`): a block that needs one has no button, unless the device has an accepted voice.
+  «Stampa» prints the whole paper without the explanations. The button on the sheet prints the question he sees with its explanation («Stampa questa
+  spiegazione») or, from «Mostra tutto», all of them («Stampa tutte le spiegazioni»).
+  Print: `body:has(.exam-sheet)` prints the `<main>` of the sheet without its `.no-print` parts, black on A4; `beforeprint` lays the figures out at the paper's width.
 - **Sitting and warm-up**: question and answer in one `.sitting-card`; `.sticky-actions` keeps «Invia» and «Non lo so» on screen on a phone,
   above the MathLive keyboard (`--keyboard-offset`, set from its `geometrychange` in `items/expression.js`), except at «Molto grande»; its first line is the page's message (`.status`, D-432); «Come si risponde» is a `details.disclosure`.
 - **End screen**: «non è un voto» first, only non-empty groups as `.result-group` cards (skills as `.tag-list`).

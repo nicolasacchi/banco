@@ -756,6 +756,58 @@ CREATE TRIGGER lesson_finding_responses_no_update BEFORE UPDATE ON lesson_findin
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER lesson_finding_responses_no_delete BEFORE DELETE ON lesson_finding_responses
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE INDEX "index_lesson_revisions_with_pages" ON "lesson_revisions" ("id") WHERE instr(body_json, '"type":"page"') > 0;
+CREATE INDEX "index_decisions_on_kind_with_payload" ON "decisions" ("kind", "id", "subject_id", "student_id", "created_at", "payload_json");
+CREATE INDEX "index_item_revisions_on_facts" ON "item_revisions" (id, item_id, json_extract(body_json, '$.kind', '$.component', '$.skill', '$.accent_policy', '$.form', '$.form_skill', '$.expected_seconds'));
+CREATE INDEX "index_item_revisions_on_item_with_sessions" ON "item_revisions" ("item_id", "seq", "author_session_id", "file_sessions_json");
+CREATE INDEX "index_item_instances_on_facts" ON "item_instances" (id, item_revision_id, fingerprint, json_array_length(display_json, '$.elements'), json_array_length(display_json, '$.left'), json_array_length(hints_json, '$.hints_en'), json_array_length(hints_json, '$.hints_es'), json_array_length(hints_json, '$.hints_it'), json_array_length(hints_json));
+CREATE INDEX "index_item_validations_on_verdict" ON "item_validations" ("item_revision_id", "seq", "status", "codes_json", "rules_version");
+CREATE INDEX "index_topic_revisions_on_facts" ON "topic_revisions" (id, lesson_id, seq, course_revision_id, lesson_revision_id, json_extract(body_json, '$.practice[0].skill', '$.practice[1].skill', '$.practice[2].skill', '$.practice[3].skill', '$.practice[4].skill'));
+CREATE INDEX "index_lesson_revisions_on_lesson_with_session" ON "lesson_revisions" ("lesson_id", "seq", "author_session_id");
+CREATE INDEX "index_item_reviews_on_item_revision_id_and_agent_session_id" ON "item_reviews" ("item_revision_id", "agent_session_id");
+CREATE INDEX "index_blind_solves_on_item_revision_id_and_agent_session_id" ON "blind_solves" ("item_revision_id", "agent_session_id");
+CREATE INDEX "index_review_findings_on_item_revision_id_and_severity" ON "review_findings" ("item_revision_id", "severity");
+CREATE INDEX "index_app_events_on_kind" ON "app_events" ("kind");
+CREATE TABLE "exams" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "key" varchar NOT NULL, "subject_id" integer NOT NULL, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_2b8bcc5100"
+FOREIGN KEY ("subject_id")
+  REFERENCES "subjects" ("id")
+);
+CREATE INDEX "index_exams_on_subject_id" ON "exams" ("subject_id");
+CREATE UNIQUE INDEX "index_exams_on_key" ON "exams" ("key");
+CREATE TABLE "exam_revisions" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "exam_id" integer NOT NULL, "seq" integer NOT NULL, "base_revision_id" integer, "body_json" text NOT NULL, "body_sha256" varchar NOT NULL, "rules_version" varchar NOT NULL, "warnings_json" text NOT NULL, "author_session_id" integer, "brief_sha256" varchar, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_53c298a724"
+FOREIGN KEY ("exam_id")
+  REFERENCES "exams" ("id")
+, CONSTRAINT "fk_rails_3e521f5eab"
+FOREIGN KEY ("base_revision_id")
+  REFERENCES "exam_revisions" ("id")
+, CONSTRAINT "fk_rails_c3ac9dca72"
+FOREIGN KEY ("author_session_id")
+  REFERENCES "agent_sessions" ("id")
+, CONSTRAINT exam_revisions_sha256_length CHECK (length(body_sha256) = 64));
+CREATE INDEX "index_exam_revisions_on_base_revision_id" ON "exam_revisions" ("base_revision_id");
+CREATE INDEX "index_exam_revisions_on_author_session_id" ON "exam_revisions" ("author_session_id");
+CREATE UNIQUE INDEX "index_exam_revisions_on_exam_id_and_seq" ON "exam_revisions" ("exam_id", "seq");
+CREATE TABLE "exam_reviews" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "exam_revision_id" integer NOT NULL, "agent_session_id" integer NOT NULL, "answers_json" text NOT NULL, "checklist_json" text NOT NULL, "findings_json" text NOT NULL, "brief_sha256" varchar, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_42932e1e1d"
+FOREIGN KEY ("exam_revision_id")
+  REFERENCES "exam_revisions" ("id")
+, CONSTRAINT "fk_rails_8a46e83a88"
+FOREIGN KEY ("agent_session_id")
+  REFERENCES "agent_sessions" ("id")
+);
+CREATE INDEX "index_exam_reviews_on_agent_session_id" ON "exam_reviews" ("agent_session_id");
+CREATE UNIQUE INDEX "index_exam_reviews_on_exam_revision_id_and_agent_session_id" ON "exam_reviews" ("exam_revision_id", "agent_session_id");
+CREATE TRIGGER exams_no_update BEFORE UPDATE ON exams
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE TRIGGER exams_no_delete BEFORE DELETE ON exams
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE TRIGGER exam_revisions_no_update BEFORE UPDATE ON exam_revisions
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE TRIGGER exam_revisions_no_delete BEFORE DELETE ON exam_revisions
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE TRIGGER exam_reviews_no_update BEFORE UPDATE ON exam_reviews
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE TRIGGER exam_reviews_no_delete BEFORE DELETE ON exam_reviews
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TABLE "comments" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "student_id" integer NOT NULL, "client_comment_id" varchar NOT NULL, "trial" boolean DEFAULT FALSE NOT NULL, "reason" varchar NOT NULL, "text_it" text, "page_path" varchar NOT NULL, "page_kind" varchar NOT NULL, "anchor" varchar, "selected_text" text, "subject_id" integer, "topic_revision_id" integer, "lesson_revision_id" integer, "card" integer, "practice_serve_id" integer, "diagnosis_run_id" integer, "served_event_id" integer, "item_instance_id" integer, "item_revision_id" integer, "blueprint_revision_id" integer, "viewport_width" integer, "viewport_height" integer, "theme" varchar, "text_size" varchar, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_91b6517bd0"
 FOREIGN KEY ("student_id")
   REFERENCES "students" ("id")
@@ -783,7 +835,7 @@ FOREIGN KEY ("item_revision_id")
 , CONSTRAINT "fk_rails_a75bd33006"
 FOREIGN KEY ("blueprint_revision_id")
   REFERENCES "blueprint_revisions" ("id")
-, CONSTRAINT comments_reason CHECK (reason IN ('not_understood','error','not_working','like','other')), CONSTRAINT comments_selected_length CHECK (selected_text IS NULL OR length(selected_text) BETWEEN 1 AND 300), CONSTRAINT comments_anchor_length CHECK (anchor IS NULL OR length(anchor) BETWEEN 1 AND 200), CONSTRAINT comments_text_length CHECK (text_it IS NULL OR length(text_it) BETWEEN 1 AND 2000), CONSTRAINT comments_page_kind CHECK (page_kind IN ('today','subjects','subject','topic','lesson','practice','diagnosis','warmup','sitting','results','settings','search','comments','privacy','account','civics','not_found','schema','schemas','changelog','games','game')));
+, CONSTRAINT comments_reason CHECK (reason IN ('not_understood','error','not_working','like','other')), CONSTRAINT comments_selected_length CHECK (selected_text IS NULL OR length(selected_text) BETWEEN 1 AND 300), CONSTRAINT comments_anchor_length CHECK (anchor IS NULL OR length(anchor) BETWEEN 1 AND 200), CONSTRAINT comments_text_length CHECK (text_it IS NULL OR length(text_it) BETWEEN 1 AND 2000), CONSTRAINT comments_page_kind CHECK (page_kind IN ('today','subjects','subject','topic','lesson','practice','diagnosis','warmup','sitting','results','settings','search','comments','privacy','account','civics','not_found','schema','schemas','changelog','games','game','exam')));
 CREATE INDEX "index_comments_on_student_id" ON "comments" ("student_id");
 CREATE INDEX "index_comments_on_subject_id" ON "comments" ("subject_id");
 CREATE INDEX "index_comments_on_topic_revision_id" ON "comments" ("topic_revision_id");
@@ -799,19 +851,19 @@ CREATE TRIGGER comments_no_update BEFORE UPDATE ON comments
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 CREATE TRIGGER comments_no_delete BEFORE DELETE ON comments
 BEGIN SELECT RAISE(ABORT, 'append-only'); END;
-CREATE INDEX "index_lesson_revisions_with_pages" ON "lesson_revisions" ("id") WHERE instr(body_json, '"type":"page"') > 0;
-CREATE INDEX "index_decisions_on_kind_with_payload" ON "decisions" ("kind", "id", "subject_id", "student_id", "created_at", "payload_json");
-CREATE INDEX "index_item_revisions_on_facts" ON "item_revisions" (id, item_id, json_extract(body_json, '$.kind', '$.component', '$.skill', '$.accent_policy', '$.form', '$.form_skill', '$.expected_seconds'));
-CREATE INDEX "index_item_revisions_on_item_with_sessions" ON "item_revisions" ("item_id", "seq", "author_session_id", "file_sessions_json");
-CREATE INDEX "index_item_instances_on_facts" ON "item_instances" (id, item_revision_id, fingerprint, json_array_length(display_json, '$.elements'), json_array_length(display_json, '$.left'), json_array_length(hints_json, '$.hints_en'), json_array_length(hints_json, '$.hints_es'), json_array_length(hints_json, '$.hints_it'), json_array_length(hints_json));
-CREATE INDEX "index_item_validations_on_verdict" ON "item_validations" ("item_revision_id", "seq", "status", "codes_json", "rules_version");
-CREATE INDEX "index_topic_revisions_on_facts" ON "topic_revisions" (id, lesson_id, seq, course_revision_id, lesson_revision_id, json_extract(body_json, '$.practice[0].skill', '$.practice[1].skill', '$.practice[2].skill', '$.practice[3].skill', '$.practice[4].skill'));
-CREATE INDEX "index_lesson_revisions_on_lesson_with_session" ON "lesson_revisions" ("lesson_id", "seq", "author_session_id");
-CREATE INDEX "index_item_reviews_on_item_revision_id_and_agent_session_id" ON "item_reviews" ("item_revision_id", "agent_session_id");
-CREATE INDEX "index_blind_solves_on_item_revision_id_and_agent_session_id" ON "blind_solves" ("item_revision_id", "agent_session_id");
-CREATE INDEX "index_review_findings_on_item_revision_id_and_severity" ON "review_findings" ("item_revision_id", "severity");
-CREATE INDEX "index_app_events_on_kind" ON "app_events" ("kind");
+CREATE TABLE "exam_renders" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "exam_revision_id" integer NOT NULL, "status" varchar NOT NULL, "rules_version" varchar NOT NULL, "harness_version" varchar NOT NULL, "chrome_version" varchar, "attempt" integer, "result_json" text NOT NULL, "shots_json" text NOT NULL, "segments_json" text, "created_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_525726b19d"
+FOREIGN KEY ("exam_revision_id")
+  REFERENCES "exam_revisions" ("id")
+, CONSTRAINT exam_renders_status CHECK (status IN ('passed','failed','error')));
+CREATE INDEX "index_exam_renders_on_exam_revision_id" ON "exam_renders" ("exam_revision_id");
+CREATE TRIGGER exam_renders_no_update BEFORE UPDATE ON exam_renders
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+CREATE TRIGGER exam_renders_no_delete BEFORE DELETE ON exam_renders
+BEGIN SELECT RAISE(ABORT, 'append-only'); END;
 INSERT INTO "schema_migrations" (version) VALUES
+('20261225180000'),
+('20261225150100'),
+('20261225150000'),
 ('20261224130000'),
 ('20261224101500'),
 ('20261224090000'),

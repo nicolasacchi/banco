@@ -14,6 +14,7 @@ class ItemSessions
   def self.for(thing)
     return LessonSessions.for(thing) if thing.is_a?(Lesson)
     return PageSessions.new(thing) if thing.is_a?(Page)
+    return ExamSessions.new(thing) if thing.is_a?(Exam)
 
     shelf[thing.id] ||= new(thing)
   end

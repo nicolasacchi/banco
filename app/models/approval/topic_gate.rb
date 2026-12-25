@@ -132,7 +132,7 @@ module Approval
     # The latest review of the lesson revision (the one the teacher reads) has a blocker or major finding.
     def findings_need_reason?(revision)
       serious = ->(review) { review&.findings&.any? { |f| %w[blocker major].include?(f["severity"]) } }
-      serious.call(revision.lesson_revision.reviews.max_by(&:id)) || page_revisions(revision).any? { |r| serious.call(r.reviews.max_by(&:id)) }
+      serious.call(revision.lesson_revision.reviews.max_by(&:id)) || page_revisions(revision).any? { |r| r.weighed_reviews.any?(&serious) }
     end
 
     def viewed?(revision)

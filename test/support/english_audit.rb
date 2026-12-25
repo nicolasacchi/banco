@@ -21,7 +21,7 @@ module EnglishAudit
     "it.yml" => "en.yml", "course.it.yml" => "course.en.yml", "comments.it.yml" => "comments.en.yml", "search.it.yml" => "search.en.yml",
     "lesson_pages.it.yml" => "lesson_pages.en.yml", "lesson_docs.it.yml" => "lesson_docs.en.yml", "lesson.it.yml" => "lesson.en.yml", "lesson_text.it.yml" => "lesson_text.en.yml",
     "lesson_checks.it.yml" => "lesson_checks.en.yml", "grading.it.yml" => "grading.en.yml", "privacy.it.yml" => "privacy.en.yml",
-    "subjects.it.yml" => "subjects.en.yml", "schemas.it.yml" => "schemas.en.yml", "games.it.yml" => "games.en.yml", "changelog.it.yml" => "changelog.en.yml"
+    "subjects.it.yml" => "subjects.en.yml", "schemas.it.yml" => "schemas.en.yml", "games.it.yml" => "games.en.yml", "exams.it.yml" => "exams.en.yml", "changelog.it.yml" => "changelog.en.yml"
   }.freeze
 
   # Italian subtrees that are not chrome: the refusal pages (no student language), the teacher's words, the samples that each voice says in its language.
@@ -56,11 +56,13 @@ module EnglishAudit
         strings.add(s)
         if (outsideCards) loose.add(s)
       }
-      add(document.title, true)
+      // the sheet of an exam paper keeps the language of the paper: a word there is chrome only under the interface's own `lang`
+      const ofThePaper = (el) => el.closest(".exam-page") && !["en", ""].includes(el.closest("[lang]").lang)
+      add(document.title.replace(/^.* · /, ""), true)
       // the whole text of an element that is chrome through and through: a control, a label, a heading with nothing of the content inside it
       const CHROME = /^(SUMMARY|BUTTON|A|LABEL|LEGEND|H1|H2|H3|H4|TH|OPTION)$/
       for (const el of document.body.querySelectorAll("*")) {
-        if (el.closest(CONTENT) || !visible(el)) continue
+        if (el.closest(CONTENT) || ofThePaper(el) || !visible(el)) continue
         const outsideCards = !el.closest(".l2-card, .card-body")
         let own = ""
         for (const node of el.childNodes) if (node.nodeType === 3) own += node.nodeValue

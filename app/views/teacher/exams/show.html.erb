@@ -1,0 +1,97 @@
+<%# One exam paper (D-436): the student's sheet, drawn with his own partial, with the correction under each question, the latest review and the approval. %>
+<% paper = @paper; entry = paper.entry; revision = paper.revision %>
+<% content_for :title, paper.title_it %>
+<% content_for :head, exam_sheet_head(paper.sheet, paper.solutions) %>
+<% blocker = decision_blocker %>
+<main class="page wide exam-review" id="exam-review" data-controller="exam-print" data-exam="<%= paper.exam.key %>" data-revision="<%= revision.id %>">
+  <div class="no-print">
+    <header class="page-header">
+      <h1><%= paper.title_it %> <span class="key">(<%= paper.exam.key %>)</span></h1>
+      <div class="page-actions">
+        <button type="button" class="button secondary small" id="print-sheet" data-action="exam-print#print" data-exam-print-mode-param="sheet"><%= t("teacher.exams.show.print_sheet") %></button>
+        <button type="button" class="button secondary small" id="print-correction" data-action="exam-print#print" data-exam-print-mode-param="correction"><%= t("teacher.exams.show.print_correction") %></button>
+        <%# The preview's view lives in the session (D-309): what the student does not see yet is there only «Con le bozze». %>
+        <% unless reader_only? %><%= button_to t("teacher.exams.show.preview"), preview_view_path, params: { view: paper.preview_view, back: preview_exam_path(key: paper.exam.key) },
+                                                class: "button secondary small", id: "exam-preview", form: { class: "inline" } %><% end %>
+      </div>
+    </header>
+    <p id="exam-facts"><%= exam_state_pill(entry) if paper.latest? %>
+      <%= t("teacher.exams.show.facts", subject: paper.subject.name_it, minutes: t("teacher.exams.minutes", n: paper.body["minutes"]), points: paper.points, revision: t("teacher.exams.revision", seq: revision.seq)) %></p>
+    <% if paper.latest? %><% if (note = exam_state_note(entry)) %><p id="exam-note"><%= note %></p><% end %>
+    <% else %><%= ui_notice :info, t("teacher.exams.show.older", seq: revision.seq), html: { id: "exam-older" } %><% end %>
+    <p class="hint"><%= t("teacher.exams.origin.#{paper.body['origin']}") %>.<% if (author = revision.author_session) %> <%= t("teacher.exams.show.author", id: author.id, model: session_model_text(author)) %><% end %></p>
+    <%= render "teacher/student_picker" %>
+    <% if (line = exam_student_line(entry)) %><p id="exam-student" data-exam-student="<%= entry.progress %>"><%= line %></p><% end %>
+
+    <% if paper.others.any? %>
+      <ul class="plain" id="exam-revisions"><% paper.others.each do |why, other| %><li><%= link_to t("teacher.exams.show.other.#{why}", seq: other.seq), with_revision(paper.exam, other, entry) %></li><% end %></ul>
+    <% end %>
+
+    <% if paper.latest? %>
+    <section class="card" id="exam-findings" data-reviewed="<%= !entry.review.nil? %>">
+      <h2 class="card-title"><%= t("teacher.exams.review.title") %></h2>
+      <% if entry.review.nil? %>
+        <p><%= t("teacher.exams.review.none") %></p>
+      <% else %>
+        <p class="hint"><%= t("teacher.exams.review.by", id: entry.review.agent_session.id, model: session_model_text(entry.review.agent_session)) %> <%= not_independent_pill(revision.counting_reviews.include?(entry.review)) %>
+          <%= t("teacher.exams.review.checks", ok: paper.checklist.size - paper.failed_checks.size, count: paper.checklist.size) %></p>
+        <% if paper.failed_checks.any? %>
+          <h3><%= t("teacher.exams.review.failed") %></h3>
+          <ul class="plain checks" id="exam-failed-checks"><% paper.failed_checks.each do |point| %><li data-point="<%= point["id"] %>"><%= point["evidence"] %></li><% end %></ul>
+        <% end %>
+        <h3><%= t("teacher.exams.review.findings_title") %></h3>
+        <% if paper.findings.empty? %><p id="exam-no-findings"><%= t("teacher.exams.review.no_findings") %></p><% end %>
+        <% paper.findings.each do |finding| %>
+          <div class="finding" data-severity="<%= finding.severity %>">
+            <div class="finding-head">
+              <%= ui_pill(t("teacher.skill.severity.#{finding.severity}"), { "blocker" => :error, "major" => :nearly }.fetch(finding.severity, :muted), icon: ("triangle-alert" if finding.severe?)) %>
+              <span class="hint"><% if finding.question %><a href="#exam-<%= finding.question %>"><%= t("teacher.exams.review.question", part: finding.question[0].upcase, n: exam_question_number("id" => finding.question)) %></a><% else %><%= t("teacher.exams.review.whole") %><% end %></span>
+            </div>
+            <% if finding.quote.present? %><blockquote class="finding-quote"><q data-markup="inline"><%= finding.quote %></q></blockquote><% end %>
+            <p class="finding-problem" data-markup="inline"><%= finding.problem %></p>
+            <% if finding.fix.present? %><p class="finding-fix"><strong><%= t("teacher.skill.fix") %></strong> <span data-markup="inline"><%= finding.fix %></span></p><% end %>
+          </div>
+        <% end %>
+      <% end %>
+      <% unless entry.approved_latest? || reader_only? %><p><a class="button small" href="#exam-approve"><%= t("teacher.exams.show.go_approve") %></a></p><% end %>
+    </section>
+    <% end %>
+  </div>
+
+  <%= render "teacher/exams/render", paper: paper %>
+  <section class="card exam-notes" id="exam-notes" data-controller="exam-sheet">
+    <h2 class="card-title"><%= t("teacher.exams.show.notes") %></h2>
+    <%= exam_text(paper.body["teacher_notes_it"]) %>
+  </section>
+
+  <%= render "exams/sheet", paper: paper.sheet, solutions: paper.solutions, print_lines: true,
+                            topic_href: ->(key) { teacher_topic_path(key: paper.subject.key, topic: key) }, topic_title: ->(key) { topic_name(paper.subject.key, key) } %>
+
+  <% if paper.latest? %>
+  <section class="card no-print" id="exam-approve" data-approvable="<%= paper.gate.approvable %>" data-approved="<%= entry.approved_latest? %>">
+    <h2 class="card-title"><%= t("teacher.exams.approve.title") %></h2>
+    <% if entry.approved_latest? %>
+      <p><%= ui_pill(t("teacher.exams.state.approved"), :success, icon: "circle-check") %> <%= t("teacher.exams.approve.done") %></p>
+      <% if (words = paper.attestation) %><p class="hint" id="exam-attested"><%= t("teacher.exams.approve.attested", words: words) %></p><% end %>
+    <% else %>
+      <% allowed = paper.approvable? && blocker.nil? %>
+      <p class="hint"><%= t("teacher.exams.approve.intro") %></p>
+      <%= decision_form("/teacher/exam-revisions/#{revision.id}/approve", id: "exam-approve-form") do %>
+        <p><label><%= check_box_tag :confirm_seen, "1", false, id: "exam-confirm-seen", required: true, disabled: !allowed %> <%= t("teacher.exams.approve.confirm_seen") %></label></p>
+        <% if paper.needs_reason? %>
+          <label for="exam-reason"><%= t("teacher.exams.approve.reason_label") %></label>
+          <input id="exam-reason" class="answer-input wide" type="text" name="reason_it" minlength="3" maxlength="1000" required placeholder="<%= t('teacher.exams.approve.reason_placeholder') %>" <%= "disabled" unless allowed %>>
+        <% end %>
+        <p><button type="submit" id="exam-approve-button" class="button" <%= "disabled" unless allowed %> aria-describedby="exam-approve-why"><%= t("teacher.exams.approve.button") %></button></p>
+      <% end %>
+      <div id="exam-approve-why" class="hint">
+        <% unless paper.gate.approvable %>
+          <p><%= t("teacher.exams.approve.cannot_yet") %></p>
+          <ul class="plain reasons"><% paper.gate.reasons.each do |reason| %><li><%= Teacher::Wording.italian(reason) %></li><% end %></ul>
+        <% end %>
+        <% if blocker %><p><%= t("teacher.cannot_decide.#{blocker}") %></p><% end %>
+      </div>
+    <% end %>
+  </section>
+  <% end %>
+</main>

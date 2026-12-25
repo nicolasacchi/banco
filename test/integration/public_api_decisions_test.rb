@@ -175,7 +175,7 @@ class PublicApiDecisionsTest < ActionDispatch::IntegrationTest
   test "attest_it is refused for a kind that takes none, and must be words" do
     decide("approve_skill_graph", params: { revision_id: @graph.id }, attest: "Parole.", confirm: true)
     assert_response :unprocessable_entity
-    assert_includes json["reasons"].first, "attest_it is accepted only for approve_topic and approve_blueprint"
+    assert_includes json["reasons"].first, "attest_it is accepted only for approve_topic, approve_blueprint and approve_exam"
     decide("approve_blueprint", params: { revision_id: @blueprint.id }, attest: "  ")
     assert_response :unprocessable_entity
     assert_includes json["reasons"].first, "attest_it must hold"

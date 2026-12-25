@@ -10,10 +10,29 @@
 #   decisions  optional: the decisions of docs/decisions.md behind it, shown to the teacher only
 #   topics     optional: the keys of the topics it is about
 #   link       optional: a page of the app, for example /schemas
-#   waits_for  optional: `games`, the student reads the entry only once he has a game to open (give it the day of the opening as its date)
+#   waits_for  optional: `games` or `exams`, the student reads the entry only once he has a game or an exam paper to open (give it the day of the opening as its date)
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: exam-papers
+    date: 2026-12-25
+    audience: [student]
+    kind: software
+    decisions: [D-436, D-437]
+    link: /subjects
+    waits_for: exams
+    title_it: "Ci sono le prove d'esame"
+    body_it: "Nelle materie che le hanno, trovi «Prove d'esame» in fondo alla pagina: sono fogli come quelli dell'esame, da fare a mano. Quando hai finito si aprono le soluzioni. Ogni esercizio è spiegato un passo alla volta, e la spiegazione si può anche ascoltare."
+    title_en: "There are exam papers"
+    body_en: "In the subjects that have them, you will find “Exam papers” at the bottom of the page: they are sheets like the ones of the exam, to do by hand. When you have finished, the solutions open. Every exercise is explained one step at a time, and you can also listen to the explanation."
+  - id: exam-papers-teacher
+    date: 2026-12-25
+    audience: [teacher]
+    kind: software
+    decisions: [D-436, D-437]
+    link: /teacher/exams
+    title_it: "Le prove d'esame da leggere e approvare"
+    body_it: "In «Prove d'esame» trovi i fogli di ogni materia con soluzioni, spiegazioni passo per passo, punti e rilievi della revisione. Leggi una prova e approvala: da quel momento lo studente la vede. Puoi stampare il foglio da dare a lui e la correzione per te."
   - id: figures-clearer
     date: 2026-12-24
     audience: [student, teacher]

@@ -31,6 +31,7 @@
             </ul>
           </div>
         </li>
+        <li><%= link_to t("teacher.menu.exams"), with_student("/teacher/exams"), id: "menu-exams", **menu_current(:exams) %></li>
         <li><%= link_to t("teacher.menu.search"), with_student("/teacher/search"), id: "menu-search", **menu_current(:search) %></li>
         <li><%= link_to t("teacher.menu.findings"), with_student("/teacher/findings"), id: "menu-findings", **menu_current(:findings) %></li>
         <li><%= link_to t("teacher.menu.corrections"), with_student("/teacher/corrections"), id: "menu-corrections", **menu_current(:corrections) %></li>

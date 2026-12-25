@@ -1,0 +1,52 @@
+<%# One exam paper (D-436), in three states: what he needs and «Comincia»; the sheet, «Stampa» and «Ho finito»; the same sheet with its solutions. %>
+<% subject = @subject_view.subject; todo = @state == :todo; finished = @state == :finished; paired = finished && @paper["lang"] %>
+<% content_for :title, "#{@paper["title_it"]} · #{subject.name_it}" %>
+<% content_for :head, exam_sheet_head(@solutions || @paper) unless todo %>
+<main class="page course exam-page" id="exam-page" data-exam="<%= @exam.key %>" data-state="<%= @state %>" data-comment-anchor="exam" style="--subject: var(--accent-<%= subject.key %>, var(--soft-primary))"<% if paired %> data-tr-scope="page" data-translation="on"<% end %>>
+  <div class="no-print">
+    <%= ui_page_header(t("exams.page_title"), back: [ subject.name_it, spath("/subjects/#{subject.key}#exams-section") ], &tr_actions(paired)) %>
+    <p class="topic-meta cluster"><%= subject_chip(subject.key) %> <span><%= subject.name_it %></span></p>
+    <% unless @entry.approved %><%= ui_notice :info, t("draft.notice"), html: { id: "draft-notice" } %><% end %>
+    <% if preview? %><%= ui_notice :info, t("exams.preview_note"), html: { id: "exam-preview-note" } %><% end %>
+    <% if todo %>
+      <% if params[:again] %><%= ui_notice :info, t("exams.again"), html: { id: "exam-again" } %><% end %>
+      <section class="card exam-start" id="exam-start">
+        <h2 class="card-title" lang="it"><%= @paper["title_it"] %></h2>
+        <p lang="it"><%= @paper["scope_it"] %></p>
+        <h3><%= t("exams.start.needs") %></h3>
+        <ul class="exam-needs">
+          <li><%= t("exams.start.minutes", n: @paper["minutes"]) %></li>
+          <% if (sheets = exam_paper_line(@paper)) %><li><%= sheets %></li><% end %>
+          <% @paper["tools_it"].each do |tool| %><li lang="it"><%= tool %></li><% end %>
+        </ul>
+        <h3><%= t("exams.start.how") %></h3>
+        <ol class="exam-how"><% %w[write open finish].each do |key| %><li><%= t("exams.start.how_#{key}") %></li><% end %></ol>
+        <%= form_with url: "#{exam_href(@exam.key)}/start", method: :post, class: "button-row" do %>
+          <button type="submit" class="button" id="exam-begin"><%= t("exams.start.button") %></button>
+        <% end %>
+      </section>
+    <% elsif finished %>
+      <%= ui_notice :success, title: t("exams.done.title", moment: exam_moment(@finished_at)), html: { id: "exam-done" } do %>
+        <p><%= t("exams.done.compare") %></p>
+        <p id="exam-teacher-line"><%= t("exams.done.teacher") %></p>
+      <% end %>
+    <% else %>
+      <section class="card exam-running" id="exam-running">
+        <p id="exam-times"><strong><%= t("exams.running.started", moment: exam_moment(@started_at)) %></strong> <%= t("exams.running.until", n: @paper["minutes"], time: exam_moment(@started_at + @paper["minutes"].minutes)) %></p>
+        <p><%= t("exams.running.how") %></p>
+      </section>
+    <% end %>
+    <% unless todo %>
+      <p class="button-row exam-print-row" data-controller="schema-print">
+        <button type="button" class="button secondary" id="exam-print" data-action="schema-print#print"><%= ui_icon("print") %> <%= t("exams.print") %></button>
+      </p>
+    <% end %>
+  </div>
+  <% unless todo %>
+    <%= render "exams/sheet", paper: @paper, solutions: @solutions, guide: true, voice: exam_voice(@revision, finished: finished),
+                              topic_href: ->(key) { spath("/topics/#{key}") }, topic_title: ->(key) { (found = course_view.find_topic(key)) && topic_title(found.last) } %>
+  <% end %>
+  <% if @state == :started %>
+    <p class="button-row no-print"><a class="button" id="exam-finish" href="<%= exam_href(@exam.key) %>/finish"><%= t("exams.finish.button") %></a></p>
+  <% end %>
+</main>

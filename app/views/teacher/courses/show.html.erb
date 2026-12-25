@@ -6,6 +6,7 @@
   <% review = @review %>
   <% if !review.present? %>
     <%= ui_empty t("teacher.course.none") %>
+    <%= render "teacher/exams/course", papers: @exams %>
   <% else %>
     <% counts = review.counts %>
     <p id="course-summary" class="course-summary" data-open="<%= review.open? %>" data-ready="<%= review.ready_count %>">
@@ -46,6 +47,8 @@
         </ol>
       </section>
     <% end %>
+
+    <%= render "teacher/exams/course", papers: @exams %>
 
     <section id="course-release" class="card" data-open="<%= review.open? %>" data-releasable="<%= review.releasable? %>">
       <h2 class="card-title"><%= t("teacher.path.release.title") %></h2>

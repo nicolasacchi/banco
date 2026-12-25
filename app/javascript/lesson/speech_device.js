@@ -30,9 +30,10 @@ export function setPreferences({ listen, slower } = {}) {
 export const preferences = () => ({ listen: state.listen, slower: state.slower })
 
 // Whether a speaker may be shown for +lang+: the switch is on and the language has server voices (their clips play where the browser has Audio),
-// or the gate lets a device voice through. A missing clip is met when it is pressed, not here: it falls back to the accepted device voice, or skips.
-export function hasVoice(lang, { preview = false } = {}) {
-  return state.listen && ((canPlayClips() && serverVoice(lang) !== null) || voiceFor(lang, voicesList(), { preview }) !== null)
+// or the gate lets a device voice through. A missing clip is met when it is pressed, not here: it falls back to the accepted device voice, or skips; a page that
+// knows it is missing says so with +clips+ false.
+export function hasVoice(lang, { preview = false, clips = true } = {}) {
+  return state.listen && ((clips && canPlayClips() && serverVoice(lang) !== null) || voiceFor(lang, voicesList(), { preview }) !== null)
 }
 
 // Called when the voice list or a switch changes (voiceschanged arrives late on Safari). Returns the function that stops listening.
