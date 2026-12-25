@@ -440,6 +440,8 @@ Entry format: `## D-NNN · date · title`, then Design ref, Design said, We do, 
 | D-435 | 2026-12-24 | four defects of the figures on the student's pages and in the control pictures: the band «Prova un numero al posto di x» is dark in the dark theme, a drawing stays under its labels, in a check over a cell each target lies on its own part (44 px where there is room) and the whole part lights and can be tapped, the render check shows the poster of a free page | implemented |
 | D-436 | 2026-12-25 | operator · «Prove d'esame»: each subject has 2 or 3 exam papers that the student does by hand on paper; the solutions, the points and the topics to go back to open only after «Ho finito»; authored, reviewed on another model and approved by the teacher (`approve_exam`) like the rest of the content; nothing is typed, graded or counted | implemented |
 | D-437 | 2026-12-25 | operator · every text and page for the student is made for a reader with dyslexia, dyscalculia or an attention disorder too; each question of an exam paper has a guided explanation, one step at a time (`explain`); the papers are read aloud with clips made ahead, collected by a drawing in the server's Chrome that also gives the pictures to the reviewer and the teacher and gates nothing | implemented |
+| D-438 | 2026-12-25 | four small faults after the exam papers: the approval of a topic weighs the lesson reviews as the pages' and the papers' gates do; the Cruscotto lists the exam papers that wait for the teacher; the teacher's list of papers no longer loads them whole; eleven wrong areas in `geo/countries` corrected (`geo/area_overrides.yml`), and every area is compared with the outline on the map | implemented |
+| D-439 | 2026-12-25 | what is wide on a phone, measured on the drawn page (`lesson/formula_fit.js`): a formula longer than its line is no longer printed over the words after it, in lessons as in the papers; the tables of a paper stack, a table of signs or digits gets smaller first | implemented |
 
 ## D-001 · 2026-10-02 · operator G · diagnosis grading is hybrid
 
@@ -5735,3 +5737,31 @@ coordinates, `AUT` with its shape): a student with devtools could read which sha
 - **Status:** implemented.
 - **Back-port:** `AGENTS.md`, the briefs, `docs/{course,api,tts,ui}.md`.
 - **Tests:** `test/validation/exam_checks_test.rb`, `test/validation/exam_render_runner_test.rb` (Chrome), `test/integration/exams_api_test.rb`, `test/models/speech/backfill_test.rb`, `cli/cmd_exams_test.go`.
+
+## D-438 · 2026-12-25 · four small faults after the exam papers: the topic gate, the Cruscotto, the list of papers, the areas
+
+- **Design ref:** D-316 (which reviews count), D-436 (`Providers.weighed`, the papers), D-242 and D-430 (the Cruscotto, what a list may read), D-270 and D-272 (the vetted tables, the map sources).
+- **We do:**
+  1. **The gate of a topic.** `findings_need_reason?` read the latest review of the lesson revision only, so a later review that does not count (a session whose true model is an author's) hid the blocker of one that does. It now reads the weighed reviews, as for the free pages and the papers. It is read at the approval alone: a topic already approved stays approved.
+  2. **The Cruscotto.** «Da fare adesso» has a line for each subject with exam papers that only wait for her (`ExamBoard::Paper#waiting?`: a review that counts, no blocker, not approved), and the strip has their count (`counts.exams` in the API). The digest watches `exam_revisions` and `exam_reviews`.
+  3. **The list of the papers.** `Teacher::ExamBoard` takes from each text the facts of its card (`ExamRevision.light`) and from each review its findings; the Cruscotto asks for the states alone and opens no text. The authors come from two indexes, because their column follows the text in the row. The page of one paper loads that paper.
+  4. **The areas.** `geo/countries` copies the World Bank's surface area of 2021, which copies what each state tells FAO. Eleven rows were not the area of the country: ARE, BMU, CAN, DOM, FRA, FRO, GRL, HRV, MCO, NOR, SWE. For the Emirates the figure is the land plus the territorial sea, by their own numbers; for Greenland it is the land without ice; for the others the sea is the likely reason. `geo/area_overrides.yml` holds the right number, its source and the reason; `bin/build-maps --fetch` keeps it.
+- **Why the same series where it can be:** for eight of the eleven an earlier year of the same World Bank series is right (2005 or 2018), so the table keeps one definition. Canada is wrong in every year: Statistics Canada. The Emirates and Greenland: their own government and statistics office.
+- **How we know the others are right:** a test measures each country's outline (Natural Earth 1:50m) and refuses an area more than a fifth away. Under 3 000 km² the outline is too coarse to say: there only the three rows many times too large were corrected. Cyprus, Somalia and Morocco are left out, because their outline is another territory.
+- **Left as it is:** Serbia (88 490 km²) has Kosovo in it, as Serbia reports it, while the map draws Kosovo apart. A lesson that prints either says which.
+- **Nothing printed changes:** no lesson, exercise or game reads the area from the table, and none of the wrong numbers was found in the latest lessons and exercises.
+- **Status:** implemented.
+- **Back-port:** `docs/api.md`, `docs/course.md`, `config/banco/changelog.yml`.
+- **Tests:** `test/integration/{lesson_findings_teacher,teacher_dashboard,query_budget}_test.rb`, `test/lib/maps/bases_test.rb`.
+
+## D-439 · 2026-12-25 · what is wide on a phone, measured on the drawn page
+
+- **Design ref:** D-335 (a formula with its mark, the kept tables), D-331 and D-310 (a table that stacks), D-437 (the papers, `E-EXAM-OVERFLOW`).
+- **We do:**
+  1. **One place** (`lesson/formula_fit.js`), for the lessons and the papers, run after each change of size. A formula a little longer than its whole line gets smaller first (to 0.85, never under 13 px: `is-snug`); a longer one goes on over the next line, between two brackets or two terms and never inside a bracket that fits on a line, and the words after it start where it ends (`is-broken`). A piece that cannot break and is wider than the line stands alone and gets smaller, never under 0.7 of its letters (about 13 px at the normal size), then scrolls (`is-wide`).
+  2. **The lessons.** The rule of D-335 left 3 em free beside such a formula: at the largest text on a phone its box was narrower than what it held, and it was printed over the next words. A formula in a figure is not touched.
+  3. **The papers.** On a phone «Sul foglio», the solution and the tables have the width of the sheet. A table that does not fit stacks with the names of its columns, before the end and after it; one whose cells are single signs or digits stays a grid and gets smaller.
+- **Left as it is:** in a table of signs with four intervals or more, an interval at the head of a column breaks over two or three lines at 390 px: the columns matter more.
+- **Status:** implemented.
+- **Back-port:** `docs/ui.md`, `config/banco/changelog.yml`.
+- **Tests:** `test/system/exams_test.rb`, `test/system/lesson2_page_test.rb`, with the checks of `test/support/formula_checks.rb`.

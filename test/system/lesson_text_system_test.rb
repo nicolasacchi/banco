@@ -297,7 +297,7 @@ class LessonTextSystemTest < ApplicationSystemTestCase
   # a mark that is the first thing on its line is a failure, and so is a box that the wrapper makes wider than it was.
   PUNCT_SWEEP = <<~'JS'.freeze
     const done = arguments[0];
-    import('lesson/text').then(({ renderRich }) => {
+    Promise.all([import('lesson/text'), import('lesson/formula_fit')]).then(([{ renderRich }, { fitFormulas }]) => {
       const texts = ['Il risultato e $x=\\frac{1}{2}$.', 'Quindi il perimetro misura $2p=14$?)', 'Calcola ($3+4$), poi $a$.', 'Il valore di $a + b + c = d + e + f + g + h = 12345$.', 'La reazione $\\ce{2H2 + O2 -> 2H2O}$, completa.']
       const ctx = { subject: 'math', t: {}, safe: true, noSpeech: true }
       const host = document.querySelector('.l2')
@@ -309,6 +309,7 @@ class LessonTextSystemTest < ApplicationSystemTestCase
         box.appendChild(renderRich(text, ctx))
         box.querySelector('p').style.margin = '0'
         host.appendChild(box)
+        fitFormulas(box, '.nowrap .math') // as the page does for its cards
         wrapped += box.querySelectorAll('.nowrap').length
         const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT)
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {

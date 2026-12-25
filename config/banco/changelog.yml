@@ -14,6 +14,14 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: exam-papers-to-approve-on-the-dashboard
+    date: 2026-12-25
+    audience: [teacher]
+    kind: software
+    decisions: [D-438]
+    link: /teacher
+    title_it: "Il Cruscotto dice quali prove d'esame aspettano te"
+    body_it: "In «Da fare adesso» trovi anche le prove d'esame da approvare, materia per materia. Un tocco e sei all'elenco."
   - id: exam-papers
     date: 2026-12-25
     audience: [student]
@@ -33,6 +41,15 @@ entries:
     link: /teacher/exams
     title_it: "Le prove d'esame da leggere e approvare"
     body_it: "In «Prove d'esame» trovi i fogli di ogni materia con soluzioni, spiegazioni passo per passo, punti e rilievi della revisione. Leggi una prova e approvala: da quel momento lo studente la vede. Puoi stampare il foglio da dare a lui e la correzione per te."
+  - id: wide-tables-and-formulas-on-a-phone
+    date: 2026-12-25
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-439]
+    title_it: "Tabelle e formule larghe si leggono anche sul telefono"
+    body_it: "Nelle prove d'esame una tabella larga diventa un elenco, con il nome di ogni colonna accanto al suo valore. Nelle lezioni, con il testo molto grande, una formula lunga va a capo e non copre più le parole vicine."
+    title_en: "You can read wide tables and formulas on a phone too"
+    body_en: "In the exam papers a wide table becomes a list, with the name of each column next to its value. In the lessons, with the largest text, a long formula goes on to the next line and no longer covers the words near it."
   - id: figures-clearer
     date: 2026-12-24
     audience: [student, teacher]

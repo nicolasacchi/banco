@@ -1,6 +1,7 @@
 require "application_system_test_case"
 require_relative "../support/lesson2_page_world"
 require_relative "../support/student_session"
+require_relative "../support/formula_checks"
 
 # The page of a lesson/2 in Chrome (R2, A10): cards, the map, keys, the balance's try, mistakes, the example with
 # its blank, checks, the try pager, sentences with moving states, chips and spans, print, safe mode, and
@@ -10,6 +11,7 @@ require_relative "../support/student_session"
 class Lesson2PageSystemTest < ApplicationSystemTestCase
   include Lesson2PageWorld
   include StudentSession
+  include FormulaChecks
 
   TRIAL_HEADERS = { "Remote-User" => "trial-x", "Remote-Groups" => "banco-student" }.freeze
   SHOT_DIR = ENV.fetch("BANCO_SHOT_DIR", File.join(Dir.tmpdir, "banco-shots"))
@@ -517,6 +519,21 @@ class Lesson2PageSystemTest < ApplicationSystemTestCase
     shot "card-3-dark-larger"
     overflow = page.evaluate_script("document.documentElement.scrollWidth > window.innerWidth + 1")
     assert_equal false, overflow
+  end
+
+  test "a formula longer than its line goes on over the next one, and the words after it start where it ends" do
+    long = "Moltiplica: $-3y(2y - 5) = -6y^2 + 15y$. Poi $(A + B)^2 = A^2 + 2AB + B^2$, che è un quadrato, e $(x + 1)^2 = 9$. Risolvi $(x + 4)(x - 4)(x + 1)(x - 2)(x + 7) > 0$ e $(x + 4)(x - 4)(x + 1) > 0$."
+    define_singleton_method(:served_body) { |name| super(name).tap { |body| body["cards"][0]["blocks"][0]["text_it"] = long } }
+    open_lesson(fragment: "#scheda-1", size: [ 390, 844 ])
+    { 390 => 844, 1280 => 900 }.each do |width, height|
+      page.current_window.resize_to(width, height)
+      %w[normal larger].each do |size|
+        page.execute_script("document.documentElement.dataset.size = '#{size}'")
+        assert_formulas_fit ".l2-stage .nowrap .math", "#{width} px, #{size}"
+        assert_equal false, page.evaluate_script("document.documentElement.scrollWidth > window.innerWidth + 1")
+      end
+      assert_selector ".l2-stage .math.is-broken .kept", minimum: 1 if width == 390
+    end
   end
 
   %w[equations sentences].each do |name|

@@ -22,6 +22,7 @@ import { speak } from "lesson/speech"
 import { hasVoice, setPreferences, preferences } from "lesson/speech_device"
 import { canPlayClips } from "lesson/speech_state"
 import { bindEscape } from "lesson/speech_ui"
+import { fitFormulas, keepFitted } from "lesson/formula_fit"
 
 // The wave 2 types a lesson draws, loaded before the first card is (a type of a wave 2 family is a module of its own, loaded on demand).
 export function typesOf(body) {
@@ -185,6 +186,9 @@ export function renderLesson(root, body, config) {
   const settingsDialog = el("dialog", { class: "l2-dialog l2-settingsdialog", "aria-label": t.settings })
   if (schema) root.append(live, shell)
   else root.append(live, topbar, shell, barNav, mapDialog, settingsDialog, menuDialog)
+
+  // a formula with the mark after it, in the cards on the page; a figure lays out its own text
+  const fitted = keepFitted(stage, () => fitFormulas(stage, ".nowrap .math:not(.eq-chain):not(.dg *)"))
 
   // ---- cards: built once, kept ----
   const built = new Map()
@@ -656,6 +660,7 @@ export function renderLesson(root, body, config) {
       window.removeEventListener("beforeprint", onBeforePrint)
       printQuery?.removeEventListener?.("change", onPrintChange)
       observer?.disconnect()
+      fitted.destroy()
       clearTimeout(seenTimer)
       events.stop()
       for (const api of trackers) api.destroy?.()

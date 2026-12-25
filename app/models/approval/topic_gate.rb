@@ -9,8 +9,8 @@ module Approval
   #   4. every pinned item revision passes Review::Gate,
   #   5. the teacher opened the topic review page of this very revision (app_event teacher_viewed_topic),
   #   6. the teacher confirmed reading the lesson and the sample instances (confirm_seen), and
-  #   7. when the latest review of the lesson revision has blocker or major findings, the teacher gave a
-  #      reason for approving anyway (3..1000 chars),
+  #   7. when the latest review of the lesson revision that counts, or the latest of all (Providers.weighed, D-438), has blocker or
+  #      major findings, the teacher gave a reason for approving anyway (3..1000 chars),
   #   8. (D-290) every free page the lesson revision pins has a passed validation in Chrome, a review by an
   #      independent session and no blocker in its latest review (a major needs the reason of 7), and
   #   9. the teacher ticked "Ho provato «title»" for each of them (pages_confirmed): the one explicit act per page.
@@ -129,10 +129,10 @@ module Approval
       course.body["topics"].find { |t| t["key"] == key }
     end
 
-    # The latest review of the lesson revision (the one the teacher reads) has a blocker or major finding.
+    # A review that the gate weighs, of the lesson revision or of a free page it pins, has a blocker or major finding.
     def findings_need_reason?(revision)
-      serious = ->(review) { review&.findings&.any? { |f| %w[blocker major].include?(f["severity"]) } }
-      serious.call(revision.lesson_revision.reviews.max_by(&:id)) || page_revisions(revision).any? { |r| r.weighed_reviews.any?(&serious) }
+      serious = ->(review) { review.findings.any? { |f| %w[blocker major].include?(f["severity"]) } }
+      [ revision.lesson_revision, *page_revisions(revision) ].any? { |r| r.weighed_reviews.any?(&serious) }
     end
 
     def viewed?(revision)

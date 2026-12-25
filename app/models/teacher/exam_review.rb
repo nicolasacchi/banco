@@ -13,7 +13,7 @@ module Teacher
     def initialize(exam, student:, seq: nil)
       @exam = exam
       @entry = Teacher::ExamBoard.new(student: student, exams: Exam.where(id: exam.id)).papers.first
-      @revision = seq ? exam.revisions.find_by(seq: seq) : entry&.revision
+      @revision = entry && exam.revisions.find_by(seq: seq || entry.revision.seq) # whole: the entry has the facts of a card
     end
 
     def present? = !entry.nil? && !revision.nil?
@@ -52,7 +52,7 @@ module Teacher
         .sort_by.with_index { |f, i| [ ReviewFinding::SEVERITIES.index(f.severity), question_ids.index(f.question) || -1, i ] }
     end
 
-    def checklist = Array(entry.review&.checklist)
+    def checklist = Array(revision.latest_review&.checklist)
     def failed_checks = checklist.select { |point| point["result"] == "fail" }
 
     private

@@ -525,14 +525,14 @@ An unknown subject, topic or student is 404 `E-NOT-FOUND`. A subject with no cou
 ### `banco teacher home`
 
 What waits for the teacher, subject by subject: the counts of the strip, the to-do list in the order of the page (findings,
-graphs, tests ready, tests blocked, topics, corrections, texts, open contests, comments without an answer, release), one row per subject (stage, what waits, the course line,
+graphs, tests ready, tests blocked, topics, exam papers, corrections, texts, open contests, comments without an answer, release), one row per subject (stage, what waits, the course line,
 what each student did there) and the state of the release.
-`counts.contests` (D-433) is what the student of the dashboard sent with «Per me va bene così» and she has not settled, however old (`open_contests` of `banco grading review` lists them); those contests write no comment, so they are not in `counts.comments`. `counts.comments` is the comments of every student that wait for an answer (state `sent` or `read`; as `comments.due.waiting` of the digest); a «Non ho capito» is one of them (reason `not_understood`). `counts.writings` (D-407) is the number of texts the student wrote himself that wait for her correction.
+`counts.exams` (D-438) is the exam papers whose latest revision she can approve. `counts.contests` (D-433) is what the student of the dashboard sent with «Per me va bene così» and she has not settled, however old (`open_contests` of `banco grading review` lists them); those contests write no comment, so they are not in `counts.comments`. `counts.comments` is the comments of every student that wait for an answer (state `sent` or `read`; as `comments.due.waiting` of the digest); a «Non ho capito» is one of them (reason `not_understood`). `counts.writings` (D-407) is the number of texts the student wrote himself that wait for her correction.
 
 ```json
 {
   "student": "student",
-  "counts": { "findings": 0, "corrections": 0, "topics": 1, "comments": 2, "contests": 0, "writings": 1 },
+  "counts": { "findings": 0, "corrections": 0, "topics": 1, "exams": 0, "comments": 2, "contests": 0, "writings": 1 },
   "todos": [
     { "kind": "topics", "subject": "geography", "count": 1, "clear_findings": null, "text_it": "1 argomento da approvare", "page": "/teacher/subjects/geography/course?only=ready" }
   ],

@@ -73,6 +73,7 @@ details.explain-part > summary .exam-seen { margin-left: auto; color: var(--tone
 .exam-sheet .explain-work-label { display: flex; align-items: center; gap: 0.4em; margin: 0 0 0.4em; font-size: 0.85em; font-weight: 700; color: var(--muted); }
 .exam-sheet .work-line { margin: 0.55em 0; }
 .exam-sheet .work-line .math:not(.is-wide) { font-size: 1.2em; }
+@media not print { .exam-sheet .work-line .math.is-snug { font-size: calc(1.2em * var(--fit, 1)); } }
 .exam-sheet .work-code { margin: 0.1em 0; }
 .exam-sheet .work-code .code-span { display: block; padding: 0.1em 0; border: 0; background: none; font-family: ui-monospace, "DejaVu Sans Mono", Consolas, monospace; font-weight: 400; white-space: pre-wrap; }
 .exam-sheet .example-result { margin-top: 1.1em; padding: 0.8em 1em; font-weight: 700; }
@@ -122,11 +123,10 @@ details.exam-fold[open] > summary::before { content: "▾"; }
 .exam-sheet.l2 p.eq-display { text-align: left; font-size: 1em; }
 .exam-sheet.l2 .eqd { font-weight: 400; }
 .exam-sheet.l2 .katex-display > .katex { white-space: normal; text-align: left; }
-/* A formula goes to the next line whole. Only one longer than a line goes on over a second one, or scrolls (exam/sheet.js finds them). */
-.exam-sheet .math.is-wide { display: block; max-width: 100%; padding-bottom: 0.2em; overflow: auto hidden; }
-.exam-sheet .math.is-wide.goes-on { mask-image: linear-gradient(90deg, #000 calc(100% - 2.5em), transparent); }
-.exam-sheet.l2 .exam-text .math:not(.eq-chain) .katex:not(.katex-display > *) > .katex-html { display: inline-block; max-width: 100%; white-space: normal; }
-.exam-sheet.l2 .exam-text .math.is-broken:not(.eq-chain) .katex:not(.katex-display > *) > .katex-html { display: inline; }
+/* a formula goes to the next line whole, also one with no mark after it; lesson/formula_fit.js finds those that do not fit on a line */
+.exam-sheet.l2 .exam-text .math:not(.eq-chain, .is-broken) .katex:not(.katex-display > *) > .katex-html { display: inline-block; max-width: 100%; white-space: normal; }
+.exam-sheet .block-table > table.dg-table { font-size: calc(0.95em * var(--fit, 1)); }
+.exam-sheet .block-table caption { font-size: calc(1em / var(--fit, 1)); }
 .exam-blank { display: inline-block; min-width: 6em; border-bottom: 1px solid var(--text); color: transparent; line-height: 1.1; user-select: none; }
 
 .exam-passage { margin: 1em 0; padding: 1em 1.2em; border: 1px solid var(--line); }
@@ -181,6 +181,13 @@ details.exam-fold[open] > summary::before { content: "▾"; }
   .exam-page { padding-inline: var(--space-2); }
   .exam-sheet { padding: 1em 0.8em; }
   .exam-passage { padding: 0.8em; }
+  /* what is wide has the whole sheet, not what a number, a circle or a frame leaves of it */
+  .exam-sheet .exam-body > .block { max-width: none; margin-inline: -1.9em 0; }
+  .exam-sheet table.dg-keep :is(th, td) { padding: 0.35em 0.45em; }
+  .exam-solution > .exam-fold { padding-inline: 0.6em; }
+  .exam-solution > .exam-fold > summary { margin-inline: -0.6em; padding-left: 0.6em; }
+  .exam-sheet .example-step { padding-inline: 2.8em 0.6em; }
+  .exam-sheet .explain-work { margin-inline: -2.4em -0.2em; padding-inline: 0.6em; }
 }
 
 /* The width and the letter of the page on A4, on the screen too while the browser prepares the print: the figures are laid out for them (exam_sheet_controller.js). */
@@ -214,6 +221,8 @@ details.exam-fold[open] > summary::before { content: "▾"; }
   .exam-sheet .dg-desc { display: none; }
   .exam-sheet .speak-slot { display: none !important; }
   .exam-sheet .dg-scroll { overflow: visible; }
+  .exam-sheet .block-table > table.dg-table { font-size: 0.95em; }
+  .exam-sheet .block-table caption { font-size: 1em; }
   .exam-topics a { min-height: 0; color: #000; }
 }
 @media (forced-colors: active) { .exam-box, .exam-written, .explain-work { border-color: CanvasText; } .exam-blank { color: Canvas; } }

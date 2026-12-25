@@ -4,6 +4,7 @@ require_relative "../support/decision_world"
 require_relative "../support/topic_world"
 require_relative "../support/arbiter_rows"
 require_relative "../support/practice_rows"
+require_relative "../support/exam_world"
 
 # D-242: the teacher's home is a dashboard. "Da fare adesso", one row per subject, links that open in a new tab,
 # a cheap digest of the ledger and the two small endpoints the open page polls.
@@ -94,6 +95,35 @@ class TeacherDashboardTest < ActionDispatch::IntegrationTest
                      payload_json: JSON.generate(attempt_id: attempts[0].id, attempt_kind: "practice", practice_serve_id: attempts[0].practice_serve_id, try_number: 1,
                                                  verdict: "correct", reason_it: "Era giusta."))
     assert_equal 2, Teacher::Dashboard.new(student: @student).contests
+  end
+
+  test "D-438: an exam paper that only waits for her is in the list, in the strip and in the digest; one in review, with a blocker or approved is not" do
+    extend ExamWorld
+    paper = ->(n, **changes) { store_exam!(exam_body("math.prova-1").merge("key" => "math.prova-#{n}", **changes)) }
+    digest = -> { Teacher::DashboardDigest.current }
+    before = digest.call
+    first = paper.call(1)
+    after = digest.call
+    assert_not_equal before, after
+    review_exam!(first)
+    assert_not_equal after, digest.call
+    paper.call(2)
+    review_exam!(paper.call(3), findings: [ exam_finding("blocker") ])
+    review_exam!(paper.call(4))
+    page("/teacher/dashboard/fragment")
+    assert_select "li[data-todo=exams]", 1
+    assert_select "li[data-todo=exams] a[href='/teacher/exams#exams-math']", /2 prove d'esame da approvare/
+    assert_select "li[data-count=exams] b", "2"
+    assert_select "li[data-count=exams] span", "Prove d'esame"
+
+    approve_exam!(first)
+    page("/teacher/dashboard/fragment")
+    assert_select "li[data-todo=exams] a", /Una prova d'esame da approvare/
+    review_exam!(paper.call(1, "title_it" => "Prova 1, seconda versione"))
+    page("/teacher/dashboard/fragment")
+    assert_select "li[data-count=exams] b", "2", "a newer revision of an approved paper waits too"
+    page("/teacher/exams")
+    assert_select "#exams-math"
   end
 
   test "state and fragment answer the teacher and the guest, refuse the student, and are never cached" do

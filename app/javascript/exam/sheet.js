@@ -1,6 +1,7 @@
 // The sheet of an exam paper (D-436, exams/_sheet): the server has written it whole, this draws what HTML cannot, with the lesson's own renderers: the
 // texts with a formula (`data-exam-text`, the source in `data-source` or the text itself), the tables and the figures (data in script.exam-draws).
 // Used by the page (exam_sheet_controller.js) and by the render host that collects what the paper says aloud.
+import { fitFormulas, keepFitted, shrink } from "lesson/formula_fit"
 import { preloadFor } from "lesson/preload"
 import { renderInlineRich, renderRich } from "lesson/text"
 
@@ -24,19 +25,24 @@ export async function drawSheet(article) {
       renderInlineRich(written, node, TEXT)
     } else node.replaceChildren(renderRich(written, TEXT))
   }
+  const kept = [] // the tables that are a grid on a phone too
   if (draws.tables.length > 0) {
     const { render } = await import("lesson/blocks/table")
     for (const node of article.querySelectorAll("[data-exam-table]")) {
-      const table = render(draws.tables[node.dataset.examTable], TEXT)
-      node.className = table.className
-      node.replaceChildren(...table.childNodes)
+      const data = draws.tables[node.dataset.examTable]
+      const drawn = render(data, TEXT)
+      node.className = drawn.className
+      node.replaceChildren(...drawn.childNodes)
+      const table = node.querySelector("table")
+      if (table.classList.contains("dg-keep")) kept.push({ box: node, table, aligned: isAligned(data) })
     }
   }
   const figures = draws.figures.length > 0 ? await drawFigures(article, draws) : null
-  // another width, or a box that opened; in the next frame, because it changes the height it is told about
-  const size = new ResizeObserver(() => requestAnimationFrame(() => widen(article)))
-  size.observe(article)
-  return { destroy() { size.disconnect(); figures?.destroy() } }
+  const fitted = keepFitted(article, () => {
+    fitTables(kept)
+    fitFormulas(article, ".exam-text .math")
+  })
+  return { destroy() { fitted.destroy(); figures?.destroy() } }
 }
 
 // An answer or a sub-item that is a formula alone is written in full size, as on a printed sheet.
@@ -45,27 +51,21 @@ function large(text) {
   return alone ? `$\\displaystyle ${alone[1]}$` : text
 }
 
-// How each formula sits in its line, looked at again when the sheet changes width. `is-wide`: a piece that cannot break is wider than the line (a root or a table of
-// bits on a phone): it scrolls in a line of its own, faded where it goes on. `is-broken`: it is longer than a whole line (a shorter one goes to the next line in one
-// piece, exams.css), so it goes on over a second line, and what follows it stays close to its end.
-function widen(article) {
-  const formulas = [...article.querySelectorAll(".exam-text .math")]
-  formulas.forEach((node) => node.classList.remove("is-wide", "is-broken"))
-  const seen = formulas.map((node) => {
-    const line = node.closest("p, li, div, td, th").getBoundingClientRect()
-    const pieces = [...node.querySelectorAll(".katex-base")].map((piece) => piece.getBoundingClientRect())
-    return { node, wide: line.width > 0 && pieces.some((piece) => piece.right > line.right + 1), broken: pieces.some((piece, i) => i > 0 && piece.left < pieces[i - 1].right - 1) }
-  })
-  for (const { node, wide, broken } of seen) {
-    node.classList.toggle("is-wide", wide)
-    node.classList.toggle("is-broken", broken && !wide)
-    if (!wide) continue
-    fade({ target: node })
-    node.addEventListener("scroll", fade, { passive: true })
-  }
-}
+// A cell of a table that says its thing by standing in its column: a sign or a digit.
+const ALIGNED = /^\$?[+\-−×0-9]\$?$/
+const isAligned = (table) => table.rows.every((row) => row.slice(1).every((cell) => ALIGNED.test(cell.trim())))
 
-const fade = ({ target }) => target.classList.toggle("goes-on", target.scrollLeft + target.clientWidth < target.scrollWidth - 2)
+// A table that is wider than the sheet: one of signs or digits gets smaller, and scrolls if that is not enough; any other stacks its rows on a phone, each cell with the
+// name of its column, as the lessons' tables do (lesson/blocks/table.js guesses it from the text; here it is measured). On paper both are the table as it is.
+function fitTables(boxes) {
+  for (const { box, table } of boxes) {
+    table.classList.add("dg-keep")
+    box.style.removeProperty("--fit")
+  }
+  const wide = boxes.filter(({ box }) => box.scrollWidth > box.clientWidth + 1)
+  for (const { table, aligned } of wide) if (!aligned) table.classList.remove("dg-keep")
+  shrink(wide.filter(({ aligned }) => aligned).map(({ box }) => box))
+}
 
 async function drawFigures(article, draws) {
   const { figureFor } = await import("lesson/blocks/diagram")

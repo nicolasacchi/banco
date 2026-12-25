@@ -71,7 +71,7 @@ The agent stops at `awaiting_teacher`. The teacher reads and decides in the brow
 - `/teacher/subjects/:key/topics/:topic`: a guided review in four steps with a progress bar (D-241): the lesson as the student sees it with its review, one card per exercise (four instances drawn by the student's templates, hints, messages, solution, review), the findings with the third reviewer's opinions, and the approval with its checklist, "Rimanda all'autore" and the next topic.
 - `/teacher/subjects/:key/practice?student=KEY` and `/practice/skills/:skill`: the student's states, counts, typical errors, the skills whose exercises the student has all seen (D-348), questions, and every try of a skill.
 
-Decisions (POST, web listener, teacher only): `approve_topic` (`confirm_seen=1`, and `lesson_findings_reason_it` when the lesson review has a blocker or major finding), `send_back_lesson` (`reason_code`, `comment_it`), `release_course` (`open=1|0`). The gate is `Approval::TopicGate`; its reasons are worded in Italian by `Teacher::Wording`.
+Decisions (POST, web listener, teacher only): `approve_topic` (`confirm_seen=1`, and `lesson_findings_reason_it` when a lesson review that the gate weighs, the latest that counts or the latest of all, has a blocker or major finding, D-438), `send_back_lesson` (`reason_code`, `comment_it`), `release_course` (`open=1|0`). The gate is `Approval::TopicGate`; its reasons are worded in Italian by `Teacher::Wording`.
 
 ## Topics outside the programme (D-324)
 

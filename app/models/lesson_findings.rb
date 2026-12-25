@@ -3,7 +3,7 @@
 # the same finding: its id is "L<R>-<n>", which no item finding id (a bare number) can be. The author answers
 # one with banco findings respond (LessonFindingResponse); the answer never disposes of it. What the teacher
 # does about a lesson's findings is a decision on the lesson or the topic: send_back_lesson, or approve_topic
-# (with a reason when the latest review has a blocker or major finding, Approval::TopicGate). Read-only.
+# (with a reason when a review that the gate weighs has a blocker or major finding, Approval::TopicGate). Read-only.
 module LessonFindings
   ID = /\AL([1-9]\d{0,17})-([1-9]\d?)\z/
   SEVERE = %w[blocker major].freeze
