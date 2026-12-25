@@ -57,6 +57,16 @@ class PagesApprovalTest < ActionDispatch::IntegrationTest
     assert_empty reasons(pages_confirmed: [ @page.id.to_s ])
   end
 
+  test "a later review that does not count does not hide what an independent one found" do
+    pass_page!(@page)
+    author = AgentSession.create!(label: "t", role: "author", agent: "test", model: "model-a")
+    @page.page.revisions.create!(seq: 2, manifest_json: "{}", bundle_sha256: "d" * 64, rules_version: "9", warnings_json: "[]", author_session: author)
+    same = ->(label) { AgentSession.create!(label: label, role: "reviewer", agent: "test", model: "model-a") }
+    review_page!(severity: "blocker")
+    review_page!(session: same.("t2"))
+    assert_includes reasons(pages_confirmed: [ @page.id ]), "the page math.pages-sample (revision #{@page.id}) has 1 blocker finding(s) in its latest review"
+  end
+
   test "a major finding of the page review needs the same written reason as a lesson finding" do
     pass_page!(@page)
     review_page!(severity: "major")
@@ -110,7 +120,7 @@ class PagesApprovalTest < ActionDispatch::IntegrationTest
   end
 
   test "no new decision kind: the approval of the topic carries the confirmation of the pages" do
-    assert_equal 21, DecisionRecorder::KINDS.size # 19, set_focus_subject (D-399) and correct_writing (D-407); none of them is about a page
+    assert_equal 22, DecisionRecorder::KINDS.size # 19, set_focus_subject (D-399), correct_writing (D-407) and approve_exam (D-436); none of them is about a page
     assert_empty DecisionRecorder::KINDS.grep(/page/i)
   end
 end

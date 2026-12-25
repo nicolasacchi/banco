@@ -13,13 +13,18 @@ module Teacher
 
     # «Come lo vede S» (official) or «Con le bozze» (drafts); kept in the session, never in the address.
     def view
-      session[:preview_view] = params[:view].to_s if PREVIEW_VIEWS.include?(params[:view].to_s)
+      if PREVIEW_VIEWS.include?(params[:view].to_s)
+        # The papers begun in the other view are other sheets (a draft is not what the student has).
+        session.delete(Exams::Progress::SESSION_KEY) if params[:view].to_s != preview_view.to_s
+        session[:preview_view] = params[:view].to_s
+      end
       redirect_back_to_preview
     end
 
     # «Ricomincia da capo»: a new preview student, so a clean slate; the old rows stay (append-only).
     def reset
       Student.reset_preview!
+      session.delete(Exams::Progress::SESSION_KEY)
       redirect_back_to_preview(notice: I18n.t("teacher.preview.reset_done"), home: true)
     end
 

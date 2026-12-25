@@ -1,0 +1,183 @@
+{
+  "schema": "banco.exam/1",
+  "key": "english.prova-1",
+  "subject": "english",
+  "title_it": "Prova 1: vita di tutti i giorni",
+  "origin": "written",
+  "lang": "en",
+  "scope_it": "Present simple, una lettura breve e una mail.",
+  "minutes": 90,
+  "tools_it": [
+    "Penna"
+  ],
+  "parts": [
+    {
+      "id": "a",
+      "title_en": "Grammar",
+      "title_it": "Grammatica",
+      "instructions_en": "Choose the correct answer.",
+      "instructions_it": "Scegli la risposta giusta.",
+      "points": 40,
+      "questions": [
+        {
+          "id": "a1",
+          "kind": "choice",
+          "points": 20,
+          "text_en": "Tom ___ to school by bus.",
+          "text_it": "Tom ___ a scuola in autobus.",
+          "options": [
+            {
+              "id": "a",
+              "text_en": "go",
+              "text_it": "vado"
+            },
+            {
+              "id": "b",
+              "text_en": "goes",
+              "text_it": "va"
+            },
+            {
+              "id": "c",
+              "text_en": "going",
+              "text_it": "andando"
+            }
+          ],
+          "answer": "b",
+          "solution_it": "Con la terza persona singolare il verbo prende la **-s**: [[en:goes]].",
+          "rubric": [
+            {
+              "points": 20,
+              "text_it": "Risposta giusta."
+            }
+          ],
+          "topics": [
+            "ripasso.english.demo"
+          ]
+        },
+        {
+          "id": "a2",
+          "kind": "open",
+          "points": 20,
+          "text_en": "Complete the sentences with the verb in brackets.",
+          "text_it": "Completa le frasi con il verbo tra parentesi.",
+          "items": [
+            {
+              "label": "a",
+              "text_en": "She ___ tea. (drink)",
+              "text_it": "Lei ___ il tè. (bere)"
+            },
+            {
+              "label": "b",
+              "text_en": "They ___ football. (play)",
+              "text_it": "Loro ___ a calcio. (giocare)"
+            }
+          ],
+          "figure": {
+            "type": "number_line",
+            "alt_en": "A line from zero to five with a dot on the number three.",
+            "alt_it": "Una linea da zero a cinque con un punto sul numero tre.",
+            "min": "0",
+            "max": "5",
+            "step": "1",
+            "labels": "all",
+            "marks": [
+              {
+                "at": "3",
+                "label_en": "now",
+                "label_it": "adesso",
+                "kind": "dot"
+              }
+            ]
+          },
+          "solution_it": "a) [[en:drinks]]: terza persona. b) [[en:play]]: con [[en:they]] il verbo non cambia.",
+          "rubric": [
+            {
+              "points": 10,
+              "text_it": "Prima frase."
+            },
+            {
+              "points": 10,
+              "text_it": "Seconda frase."
+            }
+          ],
+          "topics": [
+            "ripasso.english.demo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title_en": "Reading",
+      "title_it": "Lettura",
+      "instructions_en": "Read the text and answer.",
+      "instructions_it": "Leggi il testo e rispondi.",
+      "points": 30,
+      "passage": {
+        "title_en": "A day in Bath",
+        "title_it": "Un giorno a Bath",
+        "text_en": "Emma lives in Bath. She gets up at seven and walks to school.\n\nIn the afternoon she plays the piano.",
+        "text_it": "Emma vive a Bath. Si alza alle sette e va a scuola a piedi.\n\nIl pomeriggio suona il pianoforte.",
+        "source_it": "Testo scritto per banco"
+      },
+      "questions": [
+        {
+          "id": "b1",
+          "kind": "true_false",
+          "points": 30,
+          "text_en": "Emma goes to school by car.",
+          "text_it": "Emma va a scuola in macchina.",
+          "answer": false,
+          "solution_it": "È falso: nel testo c'è [[en:walks to school]], cioè ci va a piedi.",
+          "rubric": [
+            {
+              "points": 30,
+              "text_it": "Risposta giusta."
+            }
+          ],
+          "topics": [
+            "ripasso.english.demo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title_en": "Writing",
+      "title_it": "Scrittura",
+      "instructions_en": "Write an email.",
+      "instructions_it": "Scrivi una mail.",
+      "points": 30,
+      "questions": [
+        {
+          "id": "c1",
+          "kind": "text",
+          "points": 30,
+          "text_en": "Write to a friend about your typical day.",
+          "text_it": "Scrivi a un amico della tua giornata tipica.",
+          "lines": 14,
+          "words": [
+            60,
+            90
+          ],
+          "model_en": "Hi Sam, I get up at seven and I have breakfast with my sister.",
+          "model_it": "Ciao Sam, mi alzo alle sette e faccio colazione con mia sorella.",
+          "rubric": [
+            {
+              "points": 15,
+              "text_it": "La giornata è completa."
+            },
+            {
+              "points": 15,
+              "text_it": "Verbi al [[en:present simple]]."
+            }
+          ],
+          "topics": [
+            "ripasso.english.demo"
+          ]
+        }
+      ]
+    }
+  ],
+  "teacher_notes_it": "Nota per il docente: accetta le forme contratte."
+}

@@ -1,0 +1,248 @@
+{
+  "schema": "banco.exam/1",
+  "key": "math.prova-1",
+  "subject": "math",
+  "title_it": "Prova 1: equazioni e numeri",
+  "origin": "written",
+  "scope_it": "Equazioni di primo grado, numeri interi e un problema con i dati in tabella.",
+  "minutes": 90,
+  "tools_it": [
+    "Penna e righello",
+    "Calcolatrice non ammessa"
+  ],
+  "parts": [
+    {
+      "id": "a",
+      "title_it": "Domande brevi",
+      "instructions_it": "Segna una sola risposta.",
+      "points": 20,
+      "questions": [
+        {
+          "id": "a1",
+          "kind": "choice",
+          "points": 10,
+          "text_it": "Quanto vale $3 - 5$?",
+          "options": [
+            {
+              "id": "a",
+              "text_it": "$8$"
+            },
+            {
+              "id": "b",
+              "text_it": "$-2$"
+            },
+            {
+              "id": "c",
+              "text_it": "$2$"
+            }
+          ],
+          "answer": "b",
+          "solution_it": "$3 - 5 = -2$: tolgo un numero più grande, quindi il risultato è negativo.",
+          "rubric": [
+            {
+              "points": 10,
+              "text_it": "Risposta giusta."
+            }
+          ],
+          "topics": [
+            "ripasso.math.demo"
+          ]
+        },
+        {
+          "id": "a2",
+          "kind": "true_false",
+          "points": 10,
+          "text_it": "L'equazione $2x = 0$ non ha soluzioni.",
+          "answer": false,
+          "solution_it": "È falso: divido per $2$ e trovo $x = 0$, che è una soluzione.",
+          "rubric": [
+            {
+              "points": 10,
+              "text_it": "Risposta giusta."
+            }
+          ],
+          "topics": [
+            "ripasso.math.demo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title_it": "Esercizi",
+      "instructions_it": "Scrivi tutti i passaggi.",
+      "points": 50,
+      "questions": [
+        {
+          "id": "b1",
+          "kind": "open",
+          "points": 30,
+          "text_it": "Risolvi e verifica: $3x - 7 = 2$.",
+          "lines": 10,
+          "solution_it": "1. Porto $-7$ a destra e cambio segno: $3x = 9$.\n2. Divido per $3$: $x = 3$.\n3. Verifica: $3 \\cdot 3 - 7 = 2$.",
+          "solution_figure": {
+            "type": "number_line",
+            "alt_it": "Retta numerica da meno cinque a cinque con un punto sul tre.",
+            "min": "-5",
+            "max": "5",
+            "step": "1",
+            "labels": "all",
+            "marks": [
+              {
+                "at": "3",
+                "label_it": "3",
+                "kind": "dot",
+                "role": "known"
+              }
+            ]
+          },
+          "rubric": [
+            {
+              "points": 20,
+              "text_it": "Passaggi giusti fino a $x = 3$."
+            },
+            {
+              "points": 10,
+              "text_it": "Verifica scritta."
+            }
+          ],
+          "topics": [
+            "ripasso.math.demo"
+          ]
+        },
+        {
+          "id": "b2",
+          "kind": "open",
+          "points": 20,
+          "text_it": "Guarda la retta e la tabella. Poi rispondi.",
+          "lines": 6,
+          "items": [
+            {
+              "label": "a",
+              "text_it": "Quale numero segna il punto?"
+            },
+            {
+              "label": "b",
+              "text_it": "Quanti quaderni si comprano con $12$ euro?"
+            }
+          ],
+          "figure": {
+            "type": "number_line",
+            "alt_it": "Retta numerica da meno cinque a cinque con un punto segnato.",
+            "min": "-5",
+            "max": "5",
+            "step": "1",
+            "labels": "ends",
+            "marks": [
+              {
+                "at": "-2",
+                "kind": "dot",
+                "role": "known"
+              }
+            ]
+          },
+          "table": {
+            "caption_it": "Prezzi della cartoleria",
+            "header_it": [
+              "Oggetto",
+              "Prezzo (€)"
+            ],
+            "rows_it": [
+              [
+                "Penna",
+                "1,50"
+              ],
+              [
+                "Quaderno",
+                "$3$"
+              ]
+            ]
+          },
+          "solution_it": "a) Il punto è su $-2$: conto due passi a sinistra dello zero.\n\nb) $12 : 3 = 4$ quaderni.",
+          "solution_table": {
+            "header_it": [
+              "Quaderni",
+              "Spesa (€)"
+            ],
+            "rows_it": [
+              [
+                "$1$",
+                "$3$"
+              ],
+              [
+                "$4$",
+                "$12$"
+              ]
+            ]
+          },
+          "model_it": "Il punto segna meno due. Con dodici euro compro quattro quaderni.",
+          "rubric": [
+            {
+              "points": 10,
+              "text_it": "Numero letto sulla retta."
+            },
+            {
+              "points": 10,
+              "text_it": "Divisione giusta."
+            }
+          ],
+          "topics": [
+            "ripasso.math.demo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title_it": "Problemi",
+      "instructions_it": "Risolvi **uno** dei due problemi.",
+      "points": 30,
+      "choose": 1,
+      "questions": [
+        {
+          "id": "c1",
+          "kind": "open",
+          "points": 30,
+          "text_it": "La somma di due numeri consecutivi è $15$. Quali sono?",
+          "lines": 12,
+          "solution_it": "Chiamo $x$ il primo: $x + x + 1 = 15$, quindi $2x = 14$ e $x = 7$. I numeri sono $7$ e $8$.",
+          "rubric": [
+            {
+              "points": 15,
+              "text_it": "Equazione giusta."
+            },
+            {
+              "points": 15,
+              "text_it": "Soluzione e risposta."
+            }
+          ],
+          "topics": [
+            "ripasso.math.demo"
+          ]
+        },
+        {
+          "id": "c2",
+          "kind": "open",
+          "points": 30,
+          "text_it": "Il doppio di un numero aumentato di $4$ è $18$. Qual è il numero?",
+          "lines": 12,
+          "solution_it": "$2x + 4 = 18$, quindi $2x = 14$ e $x = 7$.",
+          "rubric": [
+            {
+              "points": 15,
+              "text_it": "Equazione giusta."
+            },
+            {
+              "points": 15,
+              "text_it": "Soluzione e risposta."
+            }
+          ],
+          "topics": [
+            "ripasso.math.demo"
+          ]
+        }
+      ]
+    }
+  ],
+  "teacher_notes_it": "Nota per il docente: accetta anche la soluzione per tentativi, se è spiegata."
+}

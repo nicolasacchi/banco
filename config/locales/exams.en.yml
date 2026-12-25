@@ -1,0 +1,53 @@
+# English texts of «Prove d'esame» (D-436): the exam papers of a subject, to do by hand on a sheet of paper. The Italian file is exams.it.yml.
+en:
+  exams:
+    section: "Exam papers"
+    section_intro: "Sheets like the ones of the exam, to do by hand. They do not change your exercises or your progress."
+    minutes: "%{n} minutes"
+    real_variant: "Modelled on a real paper"
+    state:
+      todo: "To do"
+      started: "Started"
+      finished: "Finished: %{day}"
+    page_title: "Exam paper"
+    at_time: "at %{time}"
+    on_day_at_time: "on %{day} at %{time}"
+    on_day_at_time_elided: "on %{day} at %{time}"
+    again: "The page had been open for a long time. Press once more."
+    print: "Print"
+    preview_note: "Preview: nothing you do here is recorded."
+    start:
+      needs: "What you need"
+      minutes: "About %{n} minutes without a break"
+      squared: "Squared paper"
+      lined: "Lined paper"
+      how: "How it works"
+      how_write: "Write everything by hand, on paper, as at the exam."
+      how_open: "The questions open when you press “Start”. You can also print them."
+      how_finish: "At the end press “I have finished” and the solutions open."
+      button: "Start"
+    running:
+      started: "You started %{moment}."
+      until: "The suggested time is %{n} minutes: it ends %{time}."
+      how: "Write the answers on your own sheet. When you have finished, press “I have finished” at the bottom of the page."
+    finish:
+      button: "I have finished"
+      title: "Have you finished the paper?"
+      solutions_open: "After this, the solutions of all the questions open."
+      no_way_back: "If you still want to write something on your sheet, do it first."
+      "yes": "Yes, open the solutions"
+      "no": "Not yet, back to the sheet"
+    done:
+      title: "You finished %{moment}."
+      compare: "Under each question you will find the solution. Compare it with your sheet."
+      teacher: "Give your sheet of paper to the teacher, who corrects it."
+    solution:
+      label: "Solution of question %{n}"
+      title: "Solution"
+      right_option: "Right answer"
+      model: "A sample answer"
+      rubric: "How the points are given"
+      points:
+        one: "%{count} point"
+        other: "%{count} points"
+      topics: "Topics to go back to"

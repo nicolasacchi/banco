@@ -27,6 +27,7 @@ it:
       set_formula_sheet_on: "Acceso il formulario"
       set_formula_sheet_off: "Spento il formulario"
       approve_topic: "Approvato un argomento"
+      approve_exam: "Approvata una prova d'esame"
       send_back_lesson: "Rimandata una lezione"
       release_course_open: "Aperto il corso allo studente"
       release_course_closed: "Chiuso il corso allo studente"

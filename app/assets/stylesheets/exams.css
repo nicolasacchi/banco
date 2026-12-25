@@ -1,0 +1,122 @@
+/*
+ * «Prove d'esame» (D-436): the cards on a subject's page, the page of a paper and its sheet (exams/_sheet, on the teacher's page too). The sheet is an `.l2`, so
+ * that its tables and figures are the lesson's; it is drawn like a printed exam. On paper: A4, black on white, the sheet alone (what a page marks `.no-print`
+ * and everything outside <main> stays away), with dotted lines to write on.
+ */
+.exam-cards { list-style: none; margin: 0 0 var(--space-5); padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr)); }
+.exam-card {
+  position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); background: var(--surface);
+  border: var(--border-soft); border-left: 0.35rem solid var(--line); border-radius: var(--radius-m); box-shadow: var(--shadow-1);
+}
+.exam-card[data-state="started"] { border-left-color: var(--tone-info); }
+.exam-card[data-state="finished"] { border-left-color: var(--tone-success); }
+.exam-card p { margin: 0; }
+.exam-card-title { margin: 0; font-size: var(--text-l); line-height: var(--leading-tight); }
+.exam-card .exam-card-facts { margin-top: auto; }
+.exam-link { text-decoration: none; }
+.exam-link::after { content: ""; position: absolute; inset: 0; }
+.exam-card:hover { border-color: var(--text); box-shadow: var(--shadow-2); }
+.exam-card:hover .exam-link { text-decoration: underline; text-underline-offset: 0.2em; }
+.exam-card:has(.exam-link:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.exam-link:focus-visible { outline: none; }
+
+.exam-start h3 { margin: var(--space-4) 0 var(--space-1); font-size: var(--text-l); }
+.exam-start :is(ul, ol) { margin: 0; padding-left: 1.4em; }
+.exam-start .button-row { margin-top: var(--space-5); }
+.exam-print-row .button { display: inline-flex; align-items: center; gap: 0.4em; }
+@media (scripting: none) { .exam-print-row { display: none; } }
+
+/* ---- the sheet ---- */
+.exam-sheet { margin: var(--space-4) 0; padding: clamp(1em, 4vw, 2.5em); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1); overflow-wrap: break-word; }
+.exam-head { margin-bottom: 1.5em; padding-bottom: 0.8em; border-bottom: 2px solid var(--text); text-align: center; }
+.exam-sheet .exam-head p { margin: 0; }
+.exam-sheet .exam-title { margin: 0.1em 0; font-size: 1.4em; line-height: var(--leading-tight); }
+.exam-name { display: none; }
+.exam-part { margin-top: 2em; }
+.exam-part:first-of-type { margin-top: 0; }
+.exam-sheet .exam-part-title { display: flex; justify-content: space-between; align-items: baseline; gap: 0.2em 1em; margin: 0 0 0.4em; font-size: 1.15em; line-height: var(--leading-tight); }
+.exam-part-name { min-width: 0; }
+.exam-points { flex: none; white-space: nowrap; font-size: 0.9em; font-weight: 400; color: var(--muted); }
+.exam-text > :first-child { margin-top: 0; }
+.exam-text > :last-child { margin-bottom: 0; }
+.exam-sheet .exam-text :is(ul, ol) { margin: 0.4em 0; padding-left: 1.5em; }
+.exam-text { min-width: 0; }
+/* the Italian of a text starts on the line of its «IT» */
+.exam-sheet .tr > .exam-text, .exam-sheet .tr > .exam-text:not(.exam-verse) > p:first-child { display: inline; }
+.exam-sheet :is(.exam-body, .exam-solution) .block { margin: 1em 0; }
+/* a formula alone on its line stands where the text stands, in ink */
+.exam-sheet.l2 p.eq-display { text-align: left; font-size: 1em; }
+.exam-sheet.l2 .eqd { font-weight: 400; }
+/* a formula that cannot break and is wider than its line scrolls in a line of its own (exam_sheet_controller.js finds them) */
+.exam-sheet .math.is-wide { display: block; max-width: 100%; overflow: auto hidden; }
+.exam-blank { display: inline-block; min-width: 6em; border-bottom: 1px solid var(--text); color: transparent; line-height: 1.1; user-select: none; }
+
+.exam-passage { margin: 1em 0; padding: 1em 1.2em; border: 1px solid var(--line); }
+.exam-sheet .exam-passage-title { margin: 0 0 0.6em; font-size: 1.05em; }
+.exam-sheet .exam-source { margin: 0.8em 0 0; font-size: 0.9em; color: var(--muted); text-align: right; }
+.exam-sheet .exam-verse p { margin: 0 0 1em; }
+/* a verse that wraps goes on under itself; the numbers stand on the right, as in a school book */
+.verse-line { display: block; position: relative; padding: 0 2.4em 0 1.5em; text-indent: -1.5em; white-space: pre-wrap; }
+.verse-line[data-n]::after { content: attr(data-n); position: absolute; right: 0; top: 0; text-indent: 0; font-size: 0.85em; color: var(--muted); }
+
+.exam-question { margin-top: 1.6em; scroll-margin-top: 1em; }
+.exam-ask { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.6em; }
+.exam-number { font-weight: 700; min-width: 1.3em; }
+.exam-question { container: exam-question / inline-size; }
+.exam-body > .exam-points { float: right; margin-left: 0.8em; line-height: inherit; }
+@container exam-question (max-width: 14em) {
+  .exam-body > .exam-points { float: none; display: block; margin: 0; }
+  .exam-sheet .exam-right { white-space: normal; border-radius: var(--radius-m); }
+}
+.exam-sheet .exam-words { font-weight: 700; }
+.exam-sheet :is(.exam-items, .exam-options, .exam-rubric, .exam-topics) { list-style: none; margin: 0.7em 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6em; clear: right; }
+.exam-items > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.5em; align-items: baseline; }
+.exam-letter { min-width: 1.2em; }
+.exam-options > li { display: flex; gap: 0 0.5em; align-items: flex-start; }
+.exam-options > li > div { min-width: 0; }
+.exam-box { flex: none; display: inline-grid; place-items: center; width: 1.1em; height: 1.1em; margin-top: 0.25em; border: 2px solid var(--text); }
+.exam-sheet .exam-box .ic { width: 1em; height: 1em; stroke-width: 4; vertical-align: 0; }
+.exam-sheet .exam-true-false { display: flex; flex-wrap: wrap; gap: 0.6em 2em; }
+.exam-options > li[data-right] { font-weight: 700; }
+.exam-right { display: inline-block; white-space: nowrap; padding: 0 0.6em; border: 1px solid var(--tone-success); border-radius: var(--radius-pill); color: var(--tone-success); font-size: 0.85em; font-weight: 700; }
+.exam-lines { display: none; }
+
+.exam-solution { margin-top: 1em; padding: 0.8em 1.1em 1em; border-left: 0.3em solid var(--tone-success); background: color-mix(in srgb, var(--tone-success) 7%, var(--surface)); }
+.exam-sheet .exam-solution h4 { margin: 1em 0 0.3em; font-size: 1em; color: var(--tone-success); }
+.exam-sheet .exam-solution > h4:first-child { margin-top: 0; }
+.exam-sheet .exam-solution .exam-rubric { margin: 0; gap: 0.3em; }
+.exam-rubric > li { display: flex; flex-wrap: wrap; gap: 0 0.5em; }
+.exam-rubric strong { flex: none; min-width: 5em; }
+.exam-rubric > li > div { flex: 1 1 12em; min-width: 0; }
+.exam-sheet .exam-solution .exam-topics { margin: 0; gap: 0; }
+.exam-topics a { display: inline-flex; align-items: center; min-height: var(--tap-small); }
+
+@media (max-width: 600px) {
+  .exam-page { padding-inline: var(--space-2); }
+  .exam-sheet { padding: 1em 0.8em; }
+  .exam-passage { padding: 0.8em; }
+  .exam-solution { padding-inline: 0.8em; }
+}
+
+/* The width and the letter of the page on A4, on the screen too while the browser prepares the print: the figures are laid out for them (exam_sheet_controller.js). */
+.exam-sheet.l2[data-printing] { box-sizing: content-box; width: 178mm; margin: 0; padding: 0; border: 0; font-size: 11.5pt; line-height: 1.45; }
+@page exam { size: A4 portrait; margin: 15mm 16mm; }
+@media print {
+  body:has(.exam-sheet) { page: exam; background: #fff; color: #000; }
+  body:has(.exam-sheet) > :not(:has(.exam-sheet)), body:has(.exam-sheet) .no-print { display: none !important; }
+  body:has(.exam-sheet) > main { max-width: none; margin: 0; padding: 0; }
+  .exam-sheet.l2 { --text: #000; --muted: #000; --line: #000; --surface: #fff; --bg: #fff; --tone-success: #000; margin: 0; padding: 0; border: 0; box-shadow: none; font-size: 11.5pt; line-height: 1.45; }
+  .exam-name { display: flex; align-items: baseline; gap: 0.5em; margin-top: 1.4em !important; text-align: left; }
+  .exam-name i { flex: 1; border-bottom: 1px dotted #000; }
+  .exam-name i:first-of-type { flex: 3; }
+  .exam-part-title, .exam-instructions, .exam-choose, .exam-solution h4 { break-after: avoid; }
+  .exam-question { container-type: normal; }
+  .exam-ask, .exam-passage p, .exam-rubric > li { break-inside: avoid; }
+  .exam-lines { display: block; margin-top: 0.4em; }
+  .exam-lines i { display: block; height: 2.1em; border-bottom: 1px dotted #000; break-inside: avoid; }
+  .exam-solution { background: none; border-left: 2px solid #000; }
+  .exam-sheet .dg-desc { display: none; }
+  .exam-sheet .dg-scroll { overflow: visible; }
+  .exam-topics a { min-height: 0; color: #000; }
+}
+@media (forced-colors: active) { .exam-box, .exam-solution { border-color: CanvasText; } .exam-blank { color: Canvas; } }

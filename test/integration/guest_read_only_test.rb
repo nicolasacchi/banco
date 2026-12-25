@@ -20,6 +20,8 @@ class GuestReadOnlyTest < ActionDispatch::IntegrationTest
     build_topic_world
     page = Page.create!(key: "math.guest-page", subject: @subject)
     @page_revision = PageRevision.create!(page: page, seq: 1, manifest_json: "{}", bundle_sha256: "c" * 64, rules_version: "9", warnings_json: "[]")
+    exam = Exam.create!(key: "math.prova-1", subject: @subject) # D-436
+    ExamRevision.create!(exam: exam, seq: 1, body_json: File.read(Rails.root.join("test/fixtures/exams/math.prova-1.json")), body_sha256: "e" * 64, rules_version: "9", warnings_json: "[]")
     @values = {
       key: "math", subject: "math", skill: "math.number", revision_id: @short.id, finding_id: 1, grade_proposal_id: @proposal.id,
       attempt_id: @attempt.id, run_id: @run.id, item_revision_id: @short.id, sha256: "0" * 64,
@@ -33,7 +35,7 @@ class GuestReadOnlyTest < ActionDispatch::IntegrationTest
       spec = route.path.spec.to_s.sub("(.:format)", "")
       next unless spec == "/teacher" || spec.start_with?("/teacher/")
 
-      values = spec.start_with?("/teacher/refs/", "/teacher/preview/games/") ? @values.merge(key: "math.number") : spec.start_with?("/teacher/students/") ? @values.merge(key: "student") : @values
+      values = spec.start_with?("/teacher/refs/", "/teacher/preview/games/") ? @values.merge(key: "math.number") : spec.start_with?("/teacher/students/") ? @values.merge(key: "student") : spec.include?("/exams/:key") ? @values.merge(key: "math.prova-1") : @values
       path = spec.gsub(/:(\w+)/) { values.fetch(Regexp.last_match(1).to_sym) { flunk "no sample value for :#{Regexp.last_match(1)} in #{spec}" }.to_s }
       [ route.verb, path ]
     end

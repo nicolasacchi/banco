@@ -107,7 +107,7 @@ class PublicApiHardeningTest < ActionDispatch::IntegrationTest
   test "attest_it over the API is refused for a kind that takes none (the operator accepted it for approve_topic and approve_blueprint: public_api_attestation_test)" do
     decide("approve_skill_graph", params: { revision_id: @graph.id }, attest_it: "Parole.", confirm: true)
     assert_response :unprocessable_entity
-    assert_includes json["reasons"].first, "attest_it is accepted only for approve_topic and approve_blueprint"
+    assert_includes json["reasons"].first, "attest_it is accepted only for approve_topic, approve_blueprint and approve_exam"
     assert_equal 0, Decision.count
   end
 

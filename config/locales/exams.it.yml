@@ -1,0 +1,53 @@
+# «Prove d'esame» (D-436): le prove di una materia, da fare a mano su un foglio. Il gemello inglese è exams.en.yml. Frasi corte, in seconda persona.
+it:
+  exams:
+    section: "Prove d'esame"
+    section_intro: "Fogli come quelli dell'esame, da fare a mano. Non cambiano i tuoi esercizi e i tuoi progressi."
+    minutes: "%{n} minuti"
+    real_variant: "Sul modello di una prova vera"
+    state:
+      todo: "Da fare"
+      started: "Cominciata"
+      finished: "Finita: %{day}"
+    page_title: "Prova d'esame"
+    at_time: "alle %{time}"
+    on_day_at_time: "il %{day} alle %{time}"
+    on_day_at_time_elided: "l'%{day} alle %{time}"
+    again: "La pagina era aperta da tanto tempo. Premi ancora una volta."
+    print: "Stampa"
+    preview_note: "Anteprima: quello che fai qui non viene registrato."
+    start:
+      needs: "Che cosa ti serve"
+      minutes: "Circa %{n} minuti senza interruzioni"
+      squared: "Fogli a quadretti"
+      lined: "Fogli a righe"
+      how: "Come funziona"
+      how_write: "Scrivi tutto a mano, su un foglio, come all'esame."
+      how_open: "Le domande si aprono quando premi «Comincia». Puoi anche stamparle."
+      how_finish: "Alla fine premi «Ho finito» e si aprono le soluzioni."
+      button: "Comincia"
+    running:
+      started: "Hai cominciato %{moment}."
+      until: "Il tempo consigliato è di %{n} minuti: finisce %{time}."
+      how: "Scrivi le risposte sul tuo foglio. Quando hai finito, premi «Ho finito» in fondo alla pagina."
+    finish:
+      button: "Ho finito"
+      title: "Hai finito la prova?"
+      solutions_open: "Dopo si aprono le soluzioni di tutte le domande."
+      no_way_back: "Se vuoi ancora scrivere qualcosa sul foglio, fallo prima."
+      "yes": "Sì, apri le soluzioni"
+      "no": "Non ancora, torna al foglio"
+    done:
+      title: "Hai finito %{moment}."
+      compare: "Sotto ogni domanda trovi la soluzione. Confrontala con il tuo foglio."
+      teacher: "Dai il tuo foglio di carta al docente, che lo corregge."
+    solution:
+      label: "Soluzione della domanda %{n}"
+      title: "Soluzione"
+      right_option: "Risposta giusta"
+      model: "Un esempio di risposta"
+      rubric: "Come si danno i punti"
+      points:
+        one: "%{count} punto"
+        other: "%{count} punti"
+      topics: "Argomenti da ripassare"

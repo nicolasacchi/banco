@@ -1,0 +1,52 @@
+# Le parole del foglio di una prova d'esame (D-436), nella lingua della prova (`it`, `en`, `es`), qualunque sia la lingua dell'interfaccia: per questo non
+# c'è un gemello inglese.
+it:
+  exams_sheet:
+    it:
+      kind: "Prova d'esame"
+      facts: "Tempo: %{minutes} minuti · Totale: %{points} punti"
+      name: "Cognome e nome"
+      date: "Data"
+      part: "Parte %{letter}"
+      question: "Domanda %{n}"
+      points:
+        one: "(%{count} punto)"
+        other: "(%{count} punti)"
+      choose:
+        one: "Scegli %{count} domanda su %{total}."
+        other: "Scegli %{count} domande su %{total}."
+      words: "Da %{from} a %{to} parole."
+      "true": "Vero"
+      "false": "Falso"
+    en:
+      kind: "Exam paper"
+      facts: "Time: %{minutes} minutes · Total: %{points} points"
+      name: "Surname and name"
+      date: "Date"
+      part: "Part %{letter}"
+      question: "Question %{n}"
+      points:
+        one: "(%{count} point)"
+        other: "(%{count} points)"
+      choose:
+        one: "Choose %{count} question out of %{total}."
+        other: "Choose %{count} questions out of %{total}."
+      words: "Write %{from} to %{to} words."
+      "true": "True"
+      "false": "False"
+    es:
+      kind: "Prueba de examen"
+      facts: "Tiempo: %{minutes} minutos · Total: %{points} puntos"
+      name: "Apellidos y nombre"
+      date: "Fecha"
+      part: "Parte %{letter}"
+      question: "Pregunta %{n}"
+      points:
+        one: "(%{count} punto)"
+        other: "(%{count} puntos)"
+      choose:
+        one: "Elige %{count} pregunta de %{total}."
+        other: "Elige %{count} preguntas de %{total}."
+      words: "Escribe de %{from} a %{to} palabras."
+      "true": "Verdadero"
+      "false": "Falso"

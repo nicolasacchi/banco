@@ -48,7 +48,7 @@ module Privacy
       Table.new(name: "decisions", scope: mine.call(Decision), drop: decision_private,
                 description_it: "le decisioni del docente che ti riguardano: il consenso, le correzioni delle tue risposte e dei tuoi testi, la chiusura del test d'ingresso, l'apertura del corso. Di ognuna c'è chi l'ha presa e quando."),
       Table.new(name: "app_events", scope: mine.call(AppEvent), drop: [],
-                description_it: "le cose che banco ha annotato su di te: le scelte in Impostazioni, le risposte rifiutate perché non valide, i promemoria mostrati prima di un esercizio, le risposte segnalate, e ogni volta che hai scaricato i tuoi dati."),
+                description_it: "le cose che banco ha annotato su di te: le scelte in Impostazioni, le risposte rifiutate perché non valide, i promemoria mostrati prima di un esercizio, le risposte segnalate, le prove d'esame cominciate e finite, e ogni volta che hai scaricato i tuoi dati."),
       Table.new(name: "practice_serves", scope: mine.call(PracticeServe), drop: %w[seed],
                 description_it: "gli esercizi che ti sono stati proposti, con la lezione, l'abilità e il perché ti è stato proposto."),
       Table.new(name: "practice_attempts", scope: mine.call(PracticeAttempt), drop: [],
@@ -81,10 +81,10 @@ module Privacy
     NOT_EXPORTED_BY_REASON = {
       "the course and its items are the same for every student, they hold nothing about him" => %w[
         subjects syllabus_sources syllabus_lines reference_texts skill_graph_revisions items item_revisions item_instances blueprint_revisions
-        lessons lesson_revisions course_revisions topic_revisions pages page_revisions page_files speech_clips],
+        lessons lesson_revisions course_revisions topic_revisions pages page_revisions page_files exams exam_revisions speech_clips],
       "the authoring ledger of the content agents and its checks: about the content, never about a student" => %w[
         item_validations item_renders item_reviews blind_solves review_findings finding_responses finding_assessments lesson_reviews
-        lesson_renders lesson_finding_responses page_validations page_reviews agent_sessions agent_session_corrections],
+        lesson_renders lesson_finding_responses page_validations page_reviews exam_reviews agent_sessions agent_session_corrections],
       "access of the bots and of view links: tokens and links, never a student's" => %w[
         api_tokens api_token_renewals api_token_revocations view_links view_link_redemptions view_link_revocations],
       "the framework's own bookkeeping" => %w[ar_internal_metadata schema_migrations]

@@ -85,6 +85,7 @@ Every write is a **dry run** until it carries `--confirm`. Always send the dry r
 ```bash
 banco decide approve_topic --params '{"revision_id":N}' --reason "…"            # dry run
 banco decide approve_topic --params '{"revision_id":N}' --reason "…" --confirm  # recorded
+banco decide approve_exam --params '{"revision_id":N}' --attest "…" --confirm    # an exam paper (D-436); banco exam status N first
 banco comments reply ID --text "…" --confirm
 banco comments resolve ID --reason "…" --confirm      # also: reopen, read
 ```

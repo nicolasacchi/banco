@@ -42,6 +42,9 @@ Rails.application.routes.draw do
       get "students" => "students#show", as: :teacher_students
       get "dashboard/state" => "dashboard#state", as: :teacher_dashboard_state
       get "dashboard/fragment" => "dashboard#fragment", as: :teacher_dashboard_fragment
+      # «Prove d'esame» (D-436): the papers of every subject and one of them with its solutions; the approval is in the decisions below.
+      get "exams" => "exams#index", as: :teacher_exams
+      get "exams/:key" => "exams#show", constraints: { key: Exam::SEGMENT }, as: :teacher_exam
       get "refs/:key" => "refs#show", constraints: { key: /[a-z0-9][a-z0-9._-]*/ }, as: :teacher_ref
       # Free pages (D-290): the screenshots of a page validation and the browser matrix page.
       get "page-revisions/:page_revision_id/shots" => "page_shots#index", constraints: { page_revision_id: /\d+/ }, as: :teacher_page_shots
@@ -126,6 +129,14 @@ Rails.application.routes.draw do
       # «Giochi» (D-429): the free pages of his lessons, the shelf and one of them in the whole window. The key of a page has a dot.
       get "games" => "games#index", as: :games
       get "games/:key" => "games#show", constraints: { key: /[a-z_]+\.[a-z0-9]+(-[a-z0-9]+)*/ }, as: :game
+      # «Prove d'esame» (D-436): a paper, «Comincia» and «Ho finito» (303). The key has a dot. The preview keeps the state in its session.
+      exam = { key: Exam::SEGMENT }
+      get "exams/:key" => "exams#show", constraints: exam, as: :exam
+      post "exams/:key/start" => "exams#start", constraints: exam, as: :exam_start
+      post "exams/:key/finish" => "exams#finish", constraints: exam, as: :exam_finish
+      # The two addresses the login portal comes back to when it expired during the paper: the paper, and the page that asks «Hai finito?».
+      get "exams/:key/start" => "exams#show_start", constraints: exam
+      get "exams/:key/finish" => "exams#confirm_finish", constraints: exam
       # «Novità» (D-375): what is new for the student; the preview shows it and records no visit.
       get "novita" => "changelog#show", as: :changelog
       # The Italian translation of a language course opened (D-402): one informational app event; the preview answers and writes nothing.
@@ -184,6 +195,7 @@ Rails.application.routes.draw do
       post "subjects/:subject/formula-sheet", action: :set_formula_sheet, constraints: { subject: /[a-z_]+/ }
       post "subjects/:subject/kind-override", action: :kind_override, constraints: { subject: /[a-z_]+/ }
       post "topic-revisions/:revision_id/approve", action: :approve_topic, constraints: { revision_id: id }
+      post "exam-revisions/:revision_id/approve", action: :approve_exam, constraints: { revision_id: id }, as: :teacher_exam_approve
       post "lesson-revisions/:lesson_revision_id/send-back", action: :send_back_lesson, constraints: { lesson_revision_id: id }
       post "subjects/:subject/course-release", action: :release_course, constraints: { subject: /[a-z_]+/ }
       # The subject the student starts from (D-399): subject in the body, an empty one clears the recommendation.
@@ -316,6 +328,13 @@ Rails.application.routes.draw do
     get "api/v1/page-revisions/:revision/diff" => "api/v1/pages#diff", constraints: revision, format: false
     get "api/v1/page-revisions/:revision/review" => "api/v1/page_reviews#open", constraints: revision, format: false
     post "api/v1/page-revisions/:revision/review" => "api/v1/page_reviews#submit", constraints: revision, format: false
+    # The exam papers (D-436). No route decides.
+    get "api/v1/subjects/:subject/exams" => "api/v1/exams#index", constraints: subject, format: false
+    post "api/v1/exams/submit" => "api/v1/exams#submit", format: false
+    get "api/v1/exams/:key" => "api/v1/exams#open", constraints: { key: Exam::SEGMENT }, format: false
+    get "api/v1/exam-revisions/:revision" => "api/v1/exams#status", constraints: revision, format: false
+    get "api/v1/exam-revisions/:revision/review" => "api/v1/exam_reviews#open", constraints: revision, format: false
+    post "api/v1/exam-revisions/:revision/review" => "api/v1/exam_reviews#submit", constraints: revision, format: false
     get "api/v1/topics/:topic" => "api/v1/topics#open", constraints: { topic: lesson[:lesson] }, format: false
     post "api/v1/topics/:topic" => "api/v1/topics#submit", constraints: { topic: lesson[:lesson] }, format: false
 

@@ -5,8 +5,8 @@
 # runs the whole recorder inside a savepoint that is rolled back, so it shows the payload and the gate
 # result without writing; confirm: true keeps the row.
 #
-# ATTEST_IT (approve_topic and approve_blueprint only) waives the requirements about having opened the review in the
-# app (the topic page; or the items in the preview and the played-or-confirmed test), on the operator's own words,
+# ATTEST_IT (approve_topic, approve_blueprint and approve_exam only) waives the requirements about having opened the review in the
+# app (the topic page; the page of the exam paper; or the items in the preview and the played-or-confirmed test), on the operator's own words,
 # which the payload records; every other requirement of the gate holds.
 #
 #   DecisionConsole.call(kind: "approve_skill_graph", teacher: "owner", subject: "history", reason: "...", confirm: true)
@@ -17,7 +17,7 @@ class DecisionConsole
 
   APPROVALS = { "approve_skill_graph" => [ SkillGraphRevision, :approved_graph ],
                 "approve_blueprint" => [ BlueprintRevision, :approved_blueprint ] }.freeze
-  ATTESTABLE = %w[approve_topic approve_blueprint].freeze
+  ATTESTABLE = %w[approve_topic approve_blueprint approve_exam].freeze
   SUBJECT_KINDS = %w[kind_override set_formula_sheet release_course].freeze
 
   def self.call(**args) = new(**args).call
@@ -42,7 +42,7 @@ class DecisionConsole
     refusal = DecisionRecorder.refusal(origin)
     raise DecisionRecorder::Refused, refusal if refusal
     field = @origin ? "attest_it" : "ATTEST_IT" # the console's variable, the API's member
-    raise DecisionRecorder::Invalid, "#{field} is accepted only for approve_topic and approve_blueprint" if !@attest_it.nil? && !ATTESTABLE.include?(@kind)
+    raise DecisionRecorder::Invalid, "#{field} is accepted only for #{ATTESTABLE.to_sentence(locale: :en, last_word_connector: " and ")}" if !@attest_it.nil? && !ATTESTABLE.include?(@kind)
     raise DecisionRecorder::Invalid, "#{field} must hold the operator's own words (1..1000 characters)" if !@attest_it.nil? && !(1..1000).cover?(@attest_it.to_s.strip.length)
 
     params = build_params
@@ -94,6 +94,8 @@ class DecisionConsole
   end
 
   def already_approved!(params)
+    return exam_already_approved!(params) if @kind == Exams::Approvals::KIND
+
     model, reader = APPROVALS[@kind]
     return unless model
 
@@ -102,5 +104,10 @@ class DecisionConsole
 
     approved = SubjectStage.public_send(reader, revision.subject)
     raise DecisionRecorder::Invalid, "revision #{revision.id} of #{revision.subject.key} is already approved" if approved&.id == revision.id
+  end
+
+  def exam_already_approved!(params)
+    revision = ExamRevision.find_by(id: Integer(params[:revision_id].to_s, exception: false)) or return
+    raise DecisionRecorder::Invalid, "revision #{revision.id} of #{revision.exam.key} is already approved" if Exams::Approvals.ids[revision.exam.key] == revision.id
   end
 end

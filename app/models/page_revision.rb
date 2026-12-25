@@ -10,6 +10,9 @@ class PageRevision < ApplicationRecord
   # The reviews that count (D-316): the session ran on another TRUE model than every author of the page.
   def counting_reviews = Providers.counting(reviews.includes(agent_session: :corrections), page)
 
+  # The reviews whose findings the gate reads (Providers.weighed).
+  def weighed_reviews = Providers.weighed(reviews, counting_reviews)
+
   def manifest = JSON.parse(manifest_json)
   def warnings = JSON.parse(warnings_json)
 

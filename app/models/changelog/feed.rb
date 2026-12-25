@@ -31,11 +31,20 @@ module Changelog
       ContentUpdates.recent(updates).any? || Followups.for(student, view, updates).any?
     end
 
-    # The entries this student reads: one that waits for the games (`waits_for`, D-429) is told when he has a game to open, never before.
+    # The entries this student reads: one that waits for the games (`waits_for`, D-429) or for the exam papers (D-436) is told when he has one to open,
+    # never before.
     def self.entries_for(view, entries = Entries.for(:student))
-      waiting, ready = entries.partition(&:waits_for)
-      waiting.any? && Course::Games.new(view).any? ? entries : ready
+      open = Hash.new { |known, part| known[part] = part_open?(view, part) }
+      entries.select { |entry| entry.waits_for.nil? || open[entry.waits_for] }
     end
+
+    def self.part_open?(view, part)
+      case part
+      when "games" then Course::Games.new(view).any?
+      when "exams" then view.exam_keys.any?
+      end
+    end
+    private_class_method :part_open?
 
     def self.teacher(since: nil)
       new(entries: Entries.for(:teacher), updates: ContentUpdates.all, followups: [], since: since)

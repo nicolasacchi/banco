@@ -173,6 +173,14 @@ No shared component was added to `components.css`.
   After each step `items/view.js` puts the question or the verdict on the screen, between the fixed bars (D-432).
 - **«Giochi»** (D-429, `games.css`): `ul.games-shelf > li.game-card`, the picture (`.game-picture`) standing on a board that runs along the row, then the title, the subject and one
   line. The page of a game is the thin bar `.topbar.game-bar`, the frame (what is left of the window) and, after a round, the line `.game-next` under it.
+- **«Prove d'esame»** (D-436, `exams.css`): `ul.exam-cards > li.exam-card` on a subject's page (title, one line, the state as a pill, minutes). The page of a paper is a
+  start card, then the sheet: `exams/_sheet` (`article.exam-sheet.l2`, drawn like a printed exam; the teacher's page draws the same partial), whose head needs
+  `exam_sheet_head`. The server writes every text and table from `Lessons::Markup`, so it reads without script; `exam_sheet_controller.js` draws formulas, tables and
+  figures with the lesson's renderers and sets `data-ready`. With `solutions` each question has its `.exam-solution` and a language paper its `.tr`. The words of the
+  sheet follow the language of the paper (`exams_sheet.it.yml`), those around it the interface. «Ho finito» is a link to a page of its own with
+  the form, so that a login that expired during the paper goes through the portal and comes back (`ExamsController`). Before the end a figure has no description,
+  numbers or controls: they would say the answer.
+  Print: `body:has(.exam-sheet)` prints the `<main>` of the sheet without its `.no-print` parts, black on A4; `beforeprint` lays the figures out at the paper's width.
 - **Sitting and warm-up**: question and answer in one `.sitting-card`; `.sticky-actions` keeps «Invia» and «Non lo so» on screen on a phone,
   above the MathLive keyboard (`--keyboard-offset`, set from its `geometrychange` in `items/expression.js`), except at «Molto grande»; its first line is the page's message (`.status`, D-432); «Come si risponde» is a `details.disclosure`.
 - **End screen**: «non è un voto» first, only non-empty groups as `.result-group` cards (skills as `.tag-list`).

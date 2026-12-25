@@ -9,6 +9,7 @@ module Teacher
       @review = Teacher::CourseReview.new(@subject)
       @only_ready = params[:only] == "ready"
       @focus = Course::Focus.subject
+      @exams = Teacher::ExamBoard.new(student: viewed_student, exams: Exam.where(subject: @subject)).papers
     end
   end
 end

@@ -1,11 +1,14 @@
 require "test_helper"
 require "tmpdir"
+require_relative "../support/comment_page_kinds"
 require Rails.root.join("db/migrate/20261223170000_add_game_comment_pages")
 
 # D-429: `games` and `game` are page kinds of a comment. SQLite cannot change a CHECK in place, so the migration rebuilds comments. This runs it on a
 # scratch database made from db/structure.sql with the old CHECK and a few rows, inside a transaction like the real migrator, and proves the rows, the
 # ids, the child's foreign key and the append-only triggers survive (as AddSchemaCommentPagesMigrationTest does).
 class AddGameCommentPagesMigrationTest < ActiveSupport::TestCase
+  include CommentPageKinds
+
   M = AddGameCommentPages
 
   setup do
@@ -13,9 +16,7 @@ class AddGameCommentPagesMigrationTest < ActiveSupport::TestCase
     ActiveRecord::Migration.verbose = false
     @dir = Dir.mktmpdir("game-comment-migration")
     @conn = ActiveRecord::ConnectionAdapters::SQLite3Adapter.new(adapter: "sqlite3", database: File.join(@dir, "scratch.sqlite3"))
-    structure = File.read(Rails.root.join("db/structure.sql"))
-    assert_includes structure, M::KIND_NEW, "db/structure.sql has the new CHECK"
-    @conn.raw_connection.execute_batch(structure.sub(M::KIND_NEW, M::KIND_OLD))
+    @conn.raw_connection.execute_batch(structure_before(M))
     @conn.execute("PRAGMA foreign_keys = ON")
     @conn.execute("INSERT INTO students (id, key, kind, created_at) VALUES (1, 'student', 'student', '2026-12-23')")
     @conn.execute("INSERT INTO comments (id, student_id, client_comment_id, reason, text_it, page_path, page_kind, created_at) VALUES " \

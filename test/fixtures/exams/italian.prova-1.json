@@ -1,0 +1,142 @@
+{
+  "schema": "banco.exam/1",
+  "key": "italian.prova-1",
+  "subject": "italian",
+  "title_it": "Prova 1: una poesia e un testo",
+  "origin": "written",
+  "scope_it": "Comprensione di una poesia di Giovanni Pascoli e un testo personale.",
+  "minutes": 120,
+  "tools_it": [
+    "Penna",
+    "Vocabolario di italiano"
+  ],
+  "parts": [
+    {
+      "id": "a",
+      "title_it": "Comprensione",
+      "instructions_it": "Leggi la poesia e rispondi.",
+      "points": 40,
+      "passage": {
+        "title_it": "Lavandare",
+        "text_it": "Nel campo mezzo grigio e mezzo nero\nresta un aratro senza buoi, che pare\ndimenticato, tra il vapor leggero.\n\nE cadenzato dalla gora viene\nlo sciabordare delle lavandare\ncon tonfi spessi e lunghe cantilene:\n\nIl vento soffia e nevica la frasca,\ne tu non torni ancora al tuo paese!\nquando partisti, come son rimasta!\ncome l'aratro in mezzo alla maggese.",
+        "source_it": "Giovanni Pascoli, Myricae",
+        "verse": true
+      },
+      "questions": [
+        {
+          "id": "a1",
+          "kind": "open",
+          "points": 20,
+          "text_it": "Che cosa vede il poeta nella prima strofa? Rispondi con parole tue.",
+          "lines": 5,
+          "solution_it": "Nella prima strofa c'è un campo arato a metà, con un aratro lasciato lì nella nebbia.",
+          "model_it": "Il poeta vede un campo arato solo a metà. Nella nebbia c'è un aratro senza buoi, che sembra dimenticato.",
+          "rubric": [
+            {
+              "points": 10,
+              "text_it": "Il campo e la nebbia."
+            },
+            {
+              "points": 10,
+              "text_it": "L'aratro solo."
+            }
+          ],
+          "topics": [
+            "ripasso.italian.demo"
+          ]
+        },
+        {
+          "id": "a2",
+          "kind": "choice",
+          "points": 20,
+          "text_it": "A che cosa si paragona la donna del canto?",
+          "options": [
+            {
+              "id": "a",
+              "text_it": "Al vento"
+            },
+            {
+              "id": "b",
+              "text_it": "All'aratro"
+            },
+            {
+              "id": "c",
+              "text_it": "Alla frasca"
+            }
+          ],
+          "answer": "b",
+          "solution_it": "Nell'ultimo verso dice che è rimasta «come l'aratro in mezzo alla maggese».",
+          "rubric": [
+            {
+              "points": 20,
+              "text_it": "Risposta giusta."
+            }
+          ],
+          "topics": [
+            "ripasso.italian.demo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title_it": "Produzione",
+      "instructions_it": "Scegli **una** traccia.",
+      "points": 60,
+      "choose": 1,
+      "questions": [
+        {
+          "id": "b1",
+          "kind": "text",
+          "points": 60,
+          "text_it": "Racconta una volta in cui hai aspettato qualcuno.",
+          "lines": 30,
+          "words": [
+            150,
+            250
+          ],
+          "model_it": "Era una sera di novembre e aspettavo mio zio alla stazione. Il treno era in ritardo e io contavo i minuti.",
+          "rubric": [
+            {
+              "points": 30,
+              "text_it": "Racconto completo e ordinato."
+            },
+            {
+              "points": 30,
+              "text_it": "Ortografia e sintassi."
+            }
+          ],
+          "topics": [
+            "ripasso.italian.demo"
+          ]
+        },
+        {
+          "id": "b2",
+          "kind": "text",
+          "points": 60,
+          "text_it": "Descrivi un paesaggio che conosci bene.",
+          "lines": 30,
+          "words": [
+            150,
+            250
+          ],
+          "model_it": "Dalla mia finestra si vede una collina. D'inverno è marrone, in primavera diventa verde.",
+          "rubric": [
+            {
+              "points": 30,
+              "text_it": "Descrizione ordinata nello spazio."
+            },
+            {
+              "points": 30,
+              "text_it": "Ortografia e sintassi."
+            }
+          ],
+          "topics": [
+            "ripasso.italian.demo"
+          ]
+        }
+      ]
+    }
+  ],
+  "teacher_notes_it": "Nota per il docente: la poesia è di pubblico dominio (l'autore è morto nel 1912)."
+}

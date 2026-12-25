@@ -6,7 +6,7 @@
 module ReadTimeIndependence
   extend ActiveSupport::Concern
 
-  # What was reviewed, for ItemSessions.for: an Item, a Lesson or a Page.
+  # What was reviewed, for ItemSessions.for: an Item, a Lesson, a Page or an Exam.
   def reviewed_thing = raise(NotImplementedError)
 
   def independent? = Providers.counting([ self ], reviewed_thing).any?

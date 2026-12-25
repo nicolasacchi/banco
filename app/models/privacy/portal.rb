@@ -16,6 +16,9 @@ module Privacy
       url.match?(%r{\Ahttps?://\S+\z}) ? url : nil
     end
 
+    # Its scheme, host and port ("https://auth.example.test"), for a content security policy; nil when there is no address.
+    def origin(env = ENV) = (address = url(env)) && URI.parse(address).origin
+
     def settings = @settings ||= YAML.safe_load_file(Rails.root.join(PATH)).freeze
 
     # The numbers as the words of a sentence ("12 ore", "1 ora", "5"), in the current locale.

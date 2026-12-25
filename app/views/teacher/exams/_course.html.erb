@@ -1,0 +1,8 @@
+<%# «Prove d'esame» on the course page of a subject (D-436); nothing when it has no paper. Locals: papers ([Teacher::ExamBoard::Paper]). %>
+<% if papers.any? %>
+  <section id="course-exams">
+    <h2><%= t("teacher.exams.course_title") %></h2>
+    <p class="hint"><%= t("teacher.exams.course_intro") %> <a href="<%= with_student(teacher_exams_path) %>"><%= t("teacher.exams.all_link") %></a></p>
+    <ul class="exam-rows"><% papers.each do |paper| %><%= render "teacher/exams/paper", paper: paper %><% end %></ul>
+  </section>
+<% end %>

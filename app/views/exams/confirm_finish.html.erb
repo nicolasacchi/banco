@@ -1,0 +1,16 @@
+<%# «Hai finito la prova?» (D-436): the page «Ho finito» leads to. The solutions open with its form, never with a link. %>
+<% content_for :title, t("exams.finish.title") %>
+<% content_for :comment_page_path, "/exams/#{@exam.key}" %>
+<main class="page course exam-page" id="exam-finish-page" data-exam="<%= @exam.key %>" data-comment-anchor="exam">
+  <%= ui_page_header(t("exams.finish.title")) %>
+  <% if params[:again] %><%= ui_notice :info, t("exams.again"), html: { id: "exam-again" } %><% end %>
+  <section class="card">
+    <h2 class="card-title" lang="it"><%= @paper["title_it"] %></h2>
+    <p><%= t("exams.finish.solutions_open") %></p>
+    <p><%= t("exams.finish.no_way_back") %></p>
+    <%= form_with url: "#{exam_href(@exam.key)}/finish", method: :post, class: "button-row" do %>
+      <button type="submit" class="button" id="exam-finish-yes"><%= t("exams.finish.yes") %></button>
+      <a class="button secondary" id="exam-finish-no" href="<%= exam_href(@exam.key) %>"><%= t("exams.finish.no") %></a>
+    <% end %>
+  </section>
+</main>

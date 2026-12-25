@@ -26,7 +26,7 @@ module Teacher
       void_revision_attempts: "void_revision_attempts", release: "release_diagnosis", consent: "record_consent",
       kind_override: "kind_override", send_back_item: "send_back_item", set_formula_sheet: "set_formula_sheet",
       approve_topic: "approve_topic", send_back_lesson: "send_back_lesson", release_course: "release_course",
-      set_focus_subject: "set_focus_subject", correct_writing: "correct_writing"
+      set_focus_subject: "set_focus_subject", correct_writing: "correct_writing", approve_exam: "approve_exam"
     }.each do |action, kind|
       define_method(action) { decide(kind) }
     end

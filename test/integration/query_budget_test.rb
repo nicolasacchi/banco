@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../support/multi_user"
 require_relative "../support/public_api_tokens"
 require_relative "../support/games_world"
+require_relative "../support/exam_world"
 require_relative "../support/finished_run"
 
 # D-428: the pages read the ledger in sets. The ledger only grows (every correction is a new revision with a new approval), so a page whose number of
@@ -9,6 +10,7 @@ require_relative "../support/finished_run"
 # small course and in the same course after everything in it has grown (`grow!`), and it must not ask more. Counts only, no time.
 class QueryBudgetTest < ActionDispatch::IntegrationTest
   include GamesWorld
+  include ExamWorld
   include MultiUser
   include PublicApiTokens
   include FinishedRun
@@ -61,6 +63,25 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
   test "the poll of the open Cruscotto is one query" do
     get_as(TEACHER, "/teacher/dashboard/state")
     assert_equal 1, queries { get_as(TEACHER, "/teacher/dashboard/state") }.size
+  end
+
+  # D-436: a paper is 20 KB of text. The student's pages ask no more when there are more papers, his subject's page takes from the texts of its own papers the
+  # few fields of a card, and no other page touches one, though the dot of «Novità» asks everywhere whether he has a paper.
+  test "the papers of a subject are read by its page alone, and more papers are not more queries" do
+    pages = STUDENT_PAGES.slice("Oggi", "Materie", "a subject", "a topic", "Novità").merge("another subject" => "/subjects/italian", "a paper" => "/exams/math.prova-1")
+    exam_course!("italian")
+    paper = ->(key) { store_exam!(exam_body("#{key.split(".").first}.prova-1").merge("key" => key)).tap { |revision| approve_exam!(revision) } }
+    %w[math.prova-1 italian.prova-1].each(&paper)
+    small = counts(pages) { |path| get_as(OFFICIAL, path) }
+    %w[math.prova-2 math.prova-3 italian.prova-2 italian.prova-3].each(&paper)
+    large = counts(pages) { |path| get_as(OFFICIAL, path) }
+    assert_equal small.transform_values(&:size), large.transform_values(&:size)
+
+    texts = large.except("a paper").transform_values { |list| list.grep(/exam_revisions"?\.\*|body_json.*exam_revisions/) }
+    assert_equal [ "a subject", "another subject" ], texts.reject { |_, list| list.empty? }.keys
+    texts.values.flatten.each { |sql| assert_match(/\ASELECT "exam_revisions"."id".* json_extract\(body_json, .* WHERE "exam_revisions"."id" IN \([^()]+\)\z/, sql) }
+    asked = texts.values_at("a subject", "another subject").map { |list| list.sole[/IN \((.+)\)\z/, 1].split(",").size }
+    assert_equal [ 3, 3 ], asked
   end
 
   # D-430: from a cold disk a row costs a seek and a long text ten pages of the file, so a list opens neither: no page scans the rows of a table that grows
