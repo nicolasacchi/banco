@@ -1,0 +1,17 @@
+# The area of a country where the World Bank's figure for 2021 is not the area of the country (its land with its rivers and lakes), with the reason (D-438).
+# The World Bank copies what each state reports to FAO, and some report the territorial sea too (the Emirates say so); Greenland reports only the land without ice.
+# Found by comparing every area with the country's outline on the map (Natural Earth 1:50m): test/lib/maps/bases_test.rb asks it of every row.
+# Where the same series had the right figure in an earlier year, that is the one taken. bin/build-maps --fetch keeps these rows; when the World Bank corrects one, drop it here.
+# id: area_km2, area_year, area_source, why
+overrides:
+  ARE: { area_km2: 71024, area_year: 2023, area_source: "UAE Government portal u.ae, Fact sheet", why: "98 648 is the land (71 023.6) with the territorial sea (27 624.9)" }
+  BMU: { area_km2: 54, area_year: 2005, area_source: "World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0", why: "4 290 is far more than the country, probably with its sea" }
+  CAN: { area_km2: 9984670, area_year: 2011, area_source: "Statistics Canada, Canada at a Glance 2011: land 9 093 507 and fresh water 891 163", why: "15 634 410 is far more than the country, probably with its sea, in every year of the series" }
+  DOM: { area_km2: 48670, area_year: 2018, area_source: "World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0", why: "146 839 is far more than the country, probably with its sea" }
+  FRA: { area_km2: 549087, area_year: 2018, area_source: "World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0", why: "606 410 is neither France in Europe (this one) nor France with its overseas departments" }
+  FRO: { area_km2: 1396, area_year: 2018, area_source: "World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0", why: "12 960 is far more than the country, probably with its sea" }
+  GRL: { area_km2: 2166086, area_year: 2019, area_source: "Statistics Greenland, Greenland in Figures 2019", why: "410 450 is only the land without ice" }
+  HRV: { area_km2: 56590, area_year: 2005, area_source: "World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0", why: "88 070 is far more than the country, probably with its sea" }
+  MCO: { area_km2: 2, area_year: 2005, area_source: "World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0", why: "75 is far more than the country, probably with its sea" }
+  NOR: { area_km2: 385178, area_year: 2005, area_source: "World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0", why: "624 500 is far more than the country, probably with its sea; this one has Svalbard and Jan Mayen, as the map does" }
+  SWE: { area_km2: 447420, area_year: 2005, area_source: "World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0", why: "528 860 is far more than the country, probably with its sea" }

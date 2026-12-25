@@ -1,6 +1,7 @@
 require "application_system_test_case"
 require_relative "../support/exam_world"
 require_relative "../support/student_session"
+require_relative "../support/formula_checks"
 
 # D-436, «Prove d'esame» in Chrome, on a phone (390 px) and on a desktop (1280 px): «Comincia», the sheet with its formulas, table and figure drawn by the
 # lesson's renderers, a reload, the print view (A4, the sheet alone), «Ho finito» with its question, the solutions; the login that expired meanwhile; a poem; the english paper, whose
@@ -8,24 +9,10 @@ require_relative "../support/student_session"
 class ExamsSystemTest < ApplicationSystemTestCase
   include ExamWorld
   include StudentSession
+  include FormulaChecks
 
   MATH = "math.prova-1".freeze
   LONG_CELL = "Biglietto di andata e ritorno per una classe di venticinque studenti".freeze
-
-  # The formulas drawn past the end of their own box, where the next words are.
-  OVER_ITS_BOX = <<~JS.freeze
-    [...document.querySelectorAll(".exam-sheet .math:not(.is-wide) .katex-html")].filter((box) => box.checkVisibility() && getComputedStyle(box).display !== "inline" &&
-      [...box.querySelectorAll(".katex-base")].some((piece) => piece.getBoundingClientRect().right > box.getBoundingClientRect().right + 1.5)).map((box) => box.textContent)
-  JS
-
-  # The formulas on more than one line that would fit on one.
-  BROKEN = <<~JS.freeze
-    [...document.querySelectorAll(".exam-sheet .exam-text .math")].filter((math) => math.checkVisibility()).filter((math) => {
-      const pieces = [...math.querySelectorAll(".katex-base")].map((piece) => piece.getBoundingClientRect())
-      return pieces.some((piece, i) => i > 0 && piece.left < pieces[i - 1].right - 1) &&
-        pieces.reduce((sum, piece) => sum + piece.width, 0) < math.closest("p, li, div, td, th").clientWidth - 12
-    }).map((math) => math.textContent)
-  JS
 
   setup do
     @saved_users = ENV["BANCO_STUDENT_USERS"]
@@ -77,10 +64,7 @@ class ExamsSystemTest < ApplicationSystemTestCase
         .map((e) => [e.tagName + "." + e.className, e.getBoundingClientRect()]).filter(([, r]) => r.width > 1 && (r.right > window.innerWidth + 0.5 || r.left < -0.5)).map(([n]) => n)
     JS
     assert_empty out, "#{where}: out of the window"
-    { OVER_ITS_BOX => "a formula runs over the words after it", BROKEN => "a formula that fits on a line breaks inside" }.each do |script, what|
-      20.times { page.evaluate_script(script).empty? ? break : sleep(0.05) }
-      assert_empty page.evaluate_script(script), "#{where}: #{what}"
-    end
+    assert_formulas_fit ".exam-sheet .exam-text .math", where
   end
 
   # The page keeps the place of a step while its figures are still being laid out (items/view.js): a click made meanwhile would land beside the button.
@@ -425,6 +409,7 @@ class ExamsSystemTest < ApplicationSystemTestCase
     end
     assert_equal %w[exam-b2], on_screen
     find(".exam-whole").click
+    settled
     print_with("Stampa tutte le spiegazioni") do
       assert_selector ".exam-explain", count: 6
       assert_selector ".example-step", count: page.evaluate_script("document.querySelectorAll('.example-step').length")
@@ -439,6 +424,44 @@ class ExamsSystemTest < ApplicationSystemTestCase
     yield
     emulate("screen")
     page.execute_script("window.dispatchEvent(new Event('afterprint'))")
+  end
+
+  test "what is wide on a phone: a table stacks with its column names, signs and digits stay in their columns, and on paper the table is a table" do
+    build_exam_world
+    signs = [ "Fattore", "$x < -4$", "$-4 < x < -1$", "$-1 < x < 2$", "$2 < x < 4$", "$x > 4$" ]
+    approve_exam!(revise_exam!(MATH) do |body|
+      question = body["parts"][1]["questions"][1]
+      question["table"] = { "header_it" => %w[Particella Protoni Neutroni Elettroni Massa], "rows_it" => [ [ "ione potassio", "19", "20", "18", "39" ], [ "rame", "29", "36", "29", "65" ] ] }
+      question["solution_table"] = { "header_it" => signs, "rows_it" => [ [ "$x + 4$", "$-$", "$+$", "$+$", "$+$", "$+$" ], [ "Prodotto", "$+$", "$-$", "$+$", "$-$", "$+$" ] ] }
+      question["explain"]["parts"][0]["steps"][0]["work_it"] = '$\\begin{array}{rrrrrrrr}-128&64&32&16&8&4&2&1\\\\\\hline 1&0&1&1&0&1&1&0\\end{array}$'
+    end)
+    table = "#exam-b2 .exam-ask table"
+    grid = "#exam-b2 .exam-written table"
+    page.current_window.resize_to(390, 844)
+    visit "/exams/#{MATH}"
+    find("#exam-begin").click
+    drawn
+    assert_selector "#{table}:not(.dg-keep) .cell-label", text: "Protoni:", count: 2
+    find("#exam-finish").click
+    find("#exam-finish-yes").click
+    drawn(solved: true)
+    find(".exam-whole").click
+    assert_selector "#{table}:not(.dg-keep)"
+    assert_selector "#{grid}.dg-keep thead th", count: 6
+    settled
+    [ "#exam-b2 .exam-written .block-table", "#exam-b2 .work-line .math.is-wide" ].each do |box|
+      room, content, letters = page.evaluate_script("(() => { const b = document.querySelector('#{box}'); return [b.clientWidth, b.scrollWidth, parseFloat(getComputedStyle(b.querySelector('td, .mord')).fontSize)] })()")
+      assert_operator content, :<=, room + 1, "#{box} does not scroll"
+      assert_operator letters, :>=, 13, box
+    end
+    fits "the wide tables"
+    page.current_window.resize_to(1280, 900)
+    settled
+    emulate("print")
+    assert_selector "#{table} thead", text: "Protoni"
+    assert_no_selector "#{table} .cell-label"
+    assert_equal 1, page.evaluate_script("new Set(['#{table}', '#{grid}'].map((t) => getComputedStyle(document.querySelector(t)).fontSize)).size"), "on paper both have the same letters"
+    emulate("screen")
   end
 
   test "the login expired while he wrote: the browser goes to the portal, never stays still, and the address it comes back to goes on" do

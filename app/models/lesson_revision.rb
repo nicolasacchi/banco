@@ -9,6 +9,9 @@ class LessonRevision < ApplicationRecord
   # The reviews that count (D-316): the session ran on another TRUE model than every author of the lesson.
   def counting_reviews = Providers.counting(reviews.includes(agent_session: :corrections), lesson, revision: self)
 
+  # The reviews whose findings the gate reads (Providers.weighed).
+  def weighed_reviews = Providers.weighed(reviews, counting_reviews)
+
   # The newest revision of each lesson.
   scope :newest, -> { where("lesson_revisions.seq = (SELECT MAX(newer.seq) FROM lesson_revisions newer WHERE newer.lesson_id = lesson_revisions.lesson_id)") }
 

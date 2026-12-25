@@ -196,6 +196,33 @@ class MapsBasesTest < ActiveSupport::TestCase
     c.each_key { |id| assert NAMES.key?(id), "#{id} has no name" }
     assert_empty NAMES.select { |_, n| n["kind"] == "country" }.keys - c.keys, "a country without a countries row"
     assert_operator c.count { |_, r| r["area_km2"] }, :>, 180
+    assert_equal Maps::Tables.build_countries, YAML.safe_load_file(DATA.join("geo/countries.yml")), "geo/countries is what the sources and area_overrides make"
+  end
+
+  # Why the table and the outline on the map measure two different things.
+  OTHER_OUTLINE = { "CYP" => "the north has its own outline", "SOM" => "Somaliland has its own outline", "MAR" => "the outline has Western Sahara" }.freeze
+
+  test "the area of every country is the area of its outline on the map, within a fifth; small ones by hand (D-438)" do
+    c = YAML.safe_load_file(DATA.join("geo/countries.yml")).fetch("countries")
+    drawn = Maps::Tables.countries.group_by { |f| Maps::Tables.country_id(f["p"]) }.transform_values { |list| list.sum { |f| outline_km2(f["g"]) } }
+    wrong = c.filter_map do |id, row|
+      next if !row["area_km2"] || drawn.fetch(id) < 3000 || OTHER_OUTLINE.key?(id)
+
+      ratio = row["area_km2"] / drawn[id]
+      "#{id}: #{row['area_km2']} km² in the table, #{drawn[id].round} on the map" unless ratio.between?(0.83, 1.2)
+    end
+    assert_empty wrong, wrong.join("\n")
+    assert_equal [ 9_984_670, 48_670, 54, 2 ], %w[CAN DOM BMU MCO].map { |id| c.dig(id, "area_km2") }
+    overrides = YAML.safe_load_file(Maps::Tables::AREA_OVERRIDES).fetch("overrides")
+    overrides.each { |id, o| assert o["why"].present?, id; assert_equal o["area_source"], c.dig(id, "area_source") }
+  end
+
+  # The area of a GeoJSON outline on the sphere, holes taken away.
+  def outline_km2(geometry)
+    polygons = geometry["type"] == "Polygon" ? [ geometry["coordinates"] ] : geometry["coordinates"]
+    rad = Math::PI / 180
+    ring = ->(points) { (points.each_cons(2).sum { |(x1, y1), (x2, y2)| (x2 - x1) * rad * (2 + Math.sin(y1 * rad) + Math.sin(y2 * rad)) } * 6371.0072**2 / 2).abs }
+    polygons.sum { |outer, *holes| ring.call(outer) - holes.sum(&ring) }
   end
 
   # Pleiades keeps one record for a city that changed its name (D-417): Byzantium is also Constantinopolis, so the two ids of the gazetteer share its number

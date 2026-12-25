@@ -192,6 +192,10 @@ No shared component was added to `components.css`.
   from. The page knows which clips are missing (`exam_clips`): a block that needs one has no button, unless the device has an accepted voice.
   «Stampa» prints the whole paper without the explanations. The button on the sheet prints the question he sees with its explanation («Stampa questa
   spiegazione») or, from «Mostra tutto», all of them («Stampa tutte le spiegazioni»).
+  What is wide on a phone (D-439): `lesson/formula_fit.js` measures the drawn page, here and in a lesson. A formula a little longer than a line gets smaller
+  (to 0.85, never under 13 px); a longer one goes on over the next line, never inside a bracket that fits on one. One that cannot break, and a table of signs
+  or digits, gets smaller (never under 0.7 of its letters, about 13 px) and only then scrolls. Any other table of a paper stacks its rows with the names of
+  its columns, on the sheet too. On paper all of them are as written.
   Print: `body:has(.exam-sheet)` prints the `<main>` of the sheet without its `.no-print` parts, black on A4; `beforeprint` lays the figures out at the paper's width.
 - **Sitting and warm-up**: question and answer in one `.sitting-card`; `.sticky-actions` keeps «Invia» and «Non lo so» on screen on a phone,
   above the MathLive keyboard (`--keyboard-offset`, set from its `geometrychange` in `items/expression.js`), except at «Molto grande»; its first line is the page's message (`.status`, D-432); «Come si risponde» is a `details.disclosure`.

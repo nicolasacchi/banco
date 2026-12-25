@@ -70,6 +70,19 @@ class LessonFindingsTeacherTest < ActionDispatch::IntegrationTest
     assert Approval::TopicGate.findings_need_reason?(@topic)
   end
 
+  # D-438, as for the free pages and the exam papers (Providers.weighed).
+  test "a later review that does not count does not hide the blocker of one that does: the approval still asks for a reason" do
+    author, same = %w[author reviewer].map { |role| AgentSession.create!(label: "same-#{role}", role: role, agent: "claude-code", model: "claude-opus-5-5") }
+    revision = LessonRevision.create!(@lesson_revision.attributes.except("id", "created_at").merge("seq" => 2, "author_session_id" => author.id))
+    review_lesson!(revision, findings: FINDINGS)
+    review_lesson!(revision, session: same)
+    topic = make_topic(revision, { "math.number" => @topic_items }, course: @topic.course_revision)
+    assert_equal [ true, false ], revision.reviews.order(:id).map(&:independent?)
+    assert Approval::TopicGate.findings_need_reason?(topic)
+    review_lesson!(revision, session: AgentSession.create!(label: "third", role: "reviewer", agent: "omp", model: "gemini-3"))
+    assert_not Approval::TopicGate.findings_need_reason?(TopicRevision.find(topic.id)), "a later review that counts and finds nothing settles it"
+  end
+
   # D-411: a minor lesson finding that the author keeps for the next revision: the findings step and the lesson box say so, and neither calls it answered or lacking one.
   test "a noted minor finding reads «Annotato per la prossima revisione» in the findings step and the box" do
     author = AgentSession.create!(label: "b", role: "author", agent: "claude-code", model: "claude-opus-5-5")

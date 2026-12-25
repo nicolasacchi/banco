@@ -46,9 +46,9 @@ countries:
     population_year: 2023
     population_source: World Bank WDI SP.POP.TOTL, CC BY 4.0
   ARE:
-    area_km2: 98648
-    area_year: 2021
-    area_source: World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0
+    area_km2: 71024
+    area_year: 2023
+    area_source: UAE Government portal u.ae, Fact sheet
     population: 10483751
     population_year: 2023
     population_source: World Bank WDI SP.POP.TOTL, CC BY 4.0
@@ -192,8 +192,8 @@ countries:
     population_year: 2023
     population_source: World Bank WDI SP.POP.TOTL, CC BY 4.0
   BMU:
-    area_km2: 4290
-    area_year: 2021
+    area_km2: 54
+    area_year: 2005
     area_source: World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0
     population: 64698
     population_year: 2023
@@ -248,9 +248,10 @@ countries:
     population_year: 2023
     population_source: World Bank WDI SP.POP.TOTL, CC BY 4.0
   CAN:
-    area_km2: 15634410
-    area_year: 2021
-    area_source: World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0
+    area_km2: 9984670
+    area_year: 2011
+    area_source: 'Statistics Canada, Canada at a Glance 2011: land 9 093 507 and fresh
+      water 891 163'
     population: 40049088
     population_year: 2023
     population_source: World Bank WDI SP.POP.TOTL, CC BY 4.0
@@ -403,8 +404,8 @@ countries:
     population_year: 2023
     population_source: World Bank WDI SP.POP.TOTL, CC BY 4.0
   DOM:
-    area_km2: 146839
-    area_year: 2021
+    area_km2: 48670
+    area_year: 2018
     area_source: World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0
     population: 11331265
     population_year: 2023
@@ -481,15 +482,15 @@ countries:
     population_year: 2016
     population_source: Natural Earth POP_EST (estimate)
   FRA:
-    area_km2: 606410
-    area_year: 2021
+    area_km2: 549087
+    area_year: 2018
     area_source: World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0
     population: 68372286
     population_year: 2023
     population_source: World Bank WDI SP.POP.TOTL, CC BY 4.0
   FRO:
-    area_km2: 12960
-    area_year: 2021
+    area_km2: 1396
+    area_year: 2018
     area_source: World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0
     population: 54398
     population_year: 2023
@@ -576,9 +577,9 @@ countries:
     population_year: 2023
     population_source: World Bank WDI SP.POP.TOTL, CC BY 4.0
   GRL:
-    area_km2: 410450
-    area_year: 2021
-    area_source: World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0
+    area_km2: 2166086
+    area_year: 2019
+    area_source: Statistics Greenland, Greenland in Figures 2019
     population: 56865
     population_year: 2023
     population_source: World Bank WDI SP.POP.TOTL, CC BY 4.0
@@ -619,8 +620,8 @@ countries:
     population_year: 2023
     population_source: World Bank WDI SP.POP.TOTL, CC BY 4.0
   HRV:
-    area_km2: 88070
-    area_year: 2021
+    area_km2: 56590
+    area_year: 2005
     area_source: World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0
     population: 3859686
     population_year: 2023
@@ -890,8 +891,8 @@ countries:
     population_year: 2023
     population_source: World Bank WDI SP.POP.TOTL, CC BY 4.0
   MCO:
-    area_km2: 75
-    area_year: 2021
+    area_km2: 2
+    area_year: 2005
     area_source: World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0
     population: 38956
     population_year: 2023
@@ -1070,8 +1071,8 @@ countries:
     population_year: 2023
     population_source: World Bank WDI SP.POP.TOTL, CC BY 4.0
   NOR:
-    area_km2: 624500
-    area_year: 2021
+    area_km2: 385178
+    area_year: 2005
     area_source: World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0
     population: 5519601
     population_year: 2023
@@ -1349,8 +1350,8 @@ countries:
     population_year: 2023
     population_source: World Bank WDI SP.POP.TOTL, CC BY 4.0
   SWE:
-    area_km2: 528860
-    area_year: 2021
+    area_km2: 447420
+    area_year: 2005
     area_source: World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0
     population: 10536632
     population_year: 2023

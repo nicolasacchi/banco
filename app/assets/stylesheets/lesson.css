@@ -190,9 +190,17 @@ body.student:has(.l2-top) #student-menu, body.student:has(.l2-top) .topbar, body
 .l2 .eq-chain { display: inline; line-height: 1.9; }
 .l2 .eq-chain .katex { display: inline-block; }
 .l2 .eq-arrow { margin: 0 0.15em; }
-/* a formula with the mark next to it (span.nowrap, D-335): an inline-block that breaks inside only when it is wider than the line, so that the
-   mark cannot be left alone at the start of the next line; a chain of equations breaks between its pieces as before */
-.l2 .nowrap .math:not(.eq-chain) .katex-html { display: inline-block; white-space: normal; max-width: calc(100% - 3em); }
+/* a formula with the mark next to it (span.nowrap, D-335): an inline-block, so that the mark cannot be left alone at the start of the next line and the formula goes
+   there whole; a chain of equations breaks between its pieces as before. One longer than the line, or with a piece wider than it: lesson/formula_fit.js says which. */
+.l2 .nowrap .math:not(.eq-chain) .katex-html { display: inline-block; white-space: normal; max-width: 100%; }
+.l2 .math.is-broken:not(.eq-chain) .katex:not(.katex-display > *) > .katex-html { display: inline; white-space: normal; }
+.l2 .math .kept:not(.is-loose) { white-space: nowrap; }
+.l2 .math.is-snug { font-size: calc(1em * var(--fit, 1)); }
+.l2 .math.is-tight .katex-html > :last-child { padding-left: 0.6em; } /* its last piece goes to the next line, with the mark */
+.l2 .math.is-wide { display: block; max-width: 100%; padding-bottom: 0.2em; overflow: auto hidden; font-size: calc(1em * var(--fit, 1)); }
+.l2 .nowrap .math.is-wide { display: inline-block; max-width: calc(100% - 1em); vertical-align: middle; } /* the mark after it stays beside it */
+.l2 .math.is-wide.goes-on { mask-image: linear-gradient(90deg, #000 calc(100% - 2.5em), transparent); }
+@media print { .l2 .math.is-snug { font-size: 1em; } .l2 .math.is-wide { font-size: 1em; overflow: visible; mask-image: none; } }
 .l2 .nowrap .eq-chain { white-space: normal; }
 .l2 .eqd, .l2 .step-do .math, .l2 .example-problem .math { font-weight: 700; }
 .l2 .role-unknown { color: var(--r-math-unknown-fg); font-weight: 800; }

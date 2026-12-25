@@ -84,6 +84,24 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
     assert_equal [ 3, 3 ], asked
   end
 
+  # D-438: the teacher's list takes from each text the facts of its card, the Cruscotto opens none to count the papers that wait.
+  test "the teacher's list of the papers and the Cruscotto load no whole paper, and more papers are not more queries" do
+    pages = { "the papers" => "/teacher/exams", "the course" => "/teacher/subjects/math/course", "the Cruscotto" => "/teacher" }
+    exam_course!("italian")
+    paper = ->(key) { store_exam!(exam_body("#{key.split(".").first}.prova-1").merge("key" => key)).tap { |revision| review_exam!(revision) } }
+    %w[math.prova-1 italian.prova-1].each { |key| approve_exam!(paper.call(key)) }
+    paper.call("math.prova-4")
+    small = counts(pages) { |path| get_as(TEACHER, path) }
+    approve_exam!(paper.call("math.prova-2"))
+    %w[math.prova-3 italian.prova-2 italian.prova-3].each(&paper)
+    large = counts(pages) { |path| get_as(TEACHER, path) }
+    assert_equal small.transform_values(&:size), large.transform_values(&:size)
+    large.each { |name, list| assert_empty list.grep(/"exam_(revisions|reviews)"\.\*/), name }
+    assert_empty large["the Cruscotto"].grep(/body_json.*exam_revisions/)
+    plans = large["the Cruscotto"].grep(/exam_revisions/).flat_map { |sql| ApplicationRecord.connection.select_rows("EXPLAIN QUERY PLAN #{sql.gsub("?", "NULL")}").map(&:last) }
+    assert_empty plans.grep(/\ASCAN exam_revisions\b(?!.* USING (COVERING )?INDEX)/)
+  end
+
   # D-430: from a cold disk a row costs a seek and a long text ten pages of the file, so a list opens neither: no page scans the rows of a table that grows
   # with every revision, and none loads the whole row of an exercise's revision (its item.json and its generator).
   LEDGER = %w[decisions topic_revisions course_revisions skill_graph_revisions lesson_revisions item_revisions item_instances item_validations item_reviews blind_solves

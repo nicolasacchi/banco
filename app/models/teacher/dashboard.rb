@@ -49,18 +49,18 @@ module Teacher
       end
     end
 
-    # The pending actions, most blocking first: findings, graphs, tests ready, tests blocked, topics, corrections, texts, contests, comments, the
+    # The pending actions, most blocking first: findings, graphs, tests ready, tests blocked, topics, exam papers, corrections, texts, contests, comments, the
     # system's lines (failed jobs, a late backup), release.
     def todos
-      @todos ||= [ findings, graphs, tests_ready, tests_blocked, topics, corrections, writings, contested, comments, system_lines, release_line ].flatten
+      @todos ||= [ findings, graphs, tests_ready, tests_blocked, topics, exams, corrections, writings, contested, comments, system_lines, release_line ].flatten
     end
 
-    # The numbers of what waits, for the strip above the list: findings to decide, answers to correct, topics to approve, comments without an answer (of every
+    # The numbers of what waits, for the strip above the list: findings to decide, answers to correct, topics and exam papers to approve, comments without an answer (of every
     # student, as the inbox), open contests, texts.
-    Counts = Data.define(:findings, :corrections, :topics, :comments, :contests, :writings)
+    Counts = Data.define(:findings, :corrections, :topics, :exams, :comments, :contests, :writings)
 
     def counts
-      @counts ||= Counts.new(rows.sum { |r| r.waiting.to_h[:findings].to_i }, home.corrections, rows.sum { |r| r.course&.awaiting.to_i },
+      @counts ||= Counts.new(rows.sum { |r| r.waiting.to_h[:findings].to_i }, home.corrections, rows.sum { |r| r.course&.awaiting.to_i }, exam_papers.values.sum,
                              waiting_comments, contests, writing_board.count)
     end
 
@@ -95,6 +95,12 @@ module Teacher
     def topics
       rows.select { |r| r.course&.awaiting.to_i.positive? }.map { |r| Todo.new(:topics, r.subject, r.course.awaiting, href(:teacher_course_path, r, "?only=ready"), nil, nil, nil) }
     end
+
+    # The exam papers whose latest revision has a review that counts and no blocker, and is not approved (D-438), one line for each subject.
+    def exams = exam_papers.map { |subject, n| Todo.new(:exams, subject, n, "#{with_student("/teacher/exams")}#exams-#{subject.key}", nil, nil, nil) }
+
+    # {Subject => papers that wait for her}, in the order of the subjects.
+    def exam_papers = @exam_papers ||= ExamBoard.new(student: nil, facts: false).by_subject.transform_values { |papers| papers.count(&:waiting?) }.select { |_, n| n.positive? }
 
     def corrections
       home.corrections_by_subject.sort_by { |s, _| s.position.to_i }.map { |s, n| Todo.new(:corrections, s, n, with_student("/teacher/corrections"), nil, nil, nil) }

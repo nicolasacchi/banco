@@ -6,6 +6,9 @@ class ExamReview < ApplicationRecord
   belongs_to :exam_revision, inverse_of: :reviews
   belongs_to :agent_session
 
+  # What a list says of a review, without the reviewer's answers and checklist.
+  scope :light, -> { select(:id, :exam_revision_id, :agent_session_id, :findings_json) }
+
   def reviewed_thing = exam_revision.exam
 
   def answers = JSON.parse(answers_json)

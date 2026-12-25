@@ -7,7 +7,7 @@ class ExamRevision < ApplicationRecord
   has_many :reviews, class_name: "ExamReview", inverse_of: :exam_revision
 
   # The newest revision of each exam.
-  scope :newest, -> { where(id: group(:exam_id).select("MAX(id)")) }
+  scope :newest, -> { where(id: unscoped.group(:exam_id).select("MAX(id)")) }
 
   # What a list says of a paper, without its text (D-430): `light` takes these fields out in SQLite; `body` of a light row reads the text when it is asked.
   FACTS = %w[title_it scope_it minutes origin].freeze

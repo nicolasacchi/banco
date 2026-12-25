@@ -1,9 +1,9 @@
 <%# One exam paper in a list (D-436). Locals: paper (Teacher::ExamBoard::Paper). %>
-<% body = paper.revision.body %>
+<% facts = paper.revision.facts %>
 <li class="card exam-row" data-exam="<%= paper.key %>" data-state="<%= paper.state %>">
   <h3><a href="<%= with_student(teacher_exam_path(key: paper.key)) %>"><%= paper.title_it %></a> <%= exam_state_pill(paper) %></h3>
-  <p><%= body["scope_it"] %></p>
-  <p class="hint"><%= t("teacher.exams.minutes", n: body["minutes"]) %> · <%= t("teacher.exams.origin.#{body['origin']}") %> · <%= t("teacher.exams.revision", seq: paper.revision.seq) %></p>
+  <p><%= facts["scope_it"] %></p>
+  <p class="hint"><%= t("teacher.exams.minutes", n: facts["minutes"]) %> · <%= t("teacher.exams.origin.#{facts['origin']}") %> · <%= t("teacher.exams.revision", seq: paper.revision.seq) %></p>
   <% if (note = exam_state_note(paper)) %><p data-exam-note><%= note %></p><% end %>
   <p class="hint" data-exam-findings><%= exam_findings_line(paper) %></p>
   <% if (line = exam_student_line(paper)) %><p class="hint" data-exam-student="<%= paper.progress %>"><%= line %></p><% end %>

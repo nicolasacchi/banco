@@ -1,5 +1,5 @@
 <% name = todo.subject&.name_it %>
-<% icon = { findings: "triangle-alert", graph: "map", test_ready: "list-checks", test_blocked: "lightbulb", topics: "book-open", corrections: "notebook-pen", writings: "notebook-pen", contests: "circle-help", comments: "comment", jobs: "triangle-alert", backup: "triangle-alert", release: "sparkles" }.fetch(todo.kind, "info") %>
+<% icon = { findings: "triangle-alert", graph: "map", test_ready: "list-checks", test_blocked: "lightbulb", topics: "book-open", exams: "notebook-pen", corrections: "notebook-pen", writings: "notebook-pen", contests: "circle-help", comments: "comment", jobs: "triangle-alert", backup: "triangle-alert", release: "sparkles" }.fetch(todo.kind, "info") %>
 <%= ui_icon(icon, css: "todo-icon") %>
 <span class="todo-text"><% if name %><strong class="todo-subject"><%= name %></strong>: <% end %><%= todo.href ? dash_link(todo.text_it, todo.href) : todo.text_it %>
 <% if todo.extra %><span class="hint"><%= t("teacher.dashboard.clear_of", count: todo.extra) %></span><% end %></span>

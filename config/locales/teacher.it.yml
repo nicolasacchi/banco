@@ -142,6 +142,9 @@ it:
         topics:
           one: "Un argomento del corso da approvare."
           other: "%{count} argomenti del corso da approvare."
+        exams:
+          one: "Una prova d'esame da approvare."
+          other: "%{count} prove d'esame da approvare."
         corrections:
           one: "Una correzione da fare."
           other: "%{count} correzioni da fare."
@@ -194,6 +197,7 @@ it:
         findings: "Rilievi"
         corrections: "Correzioni"
         topics: "Argomenti"
+        exams: "Prove d'esame"
         comments: "Commenti senza risposta"
         contests: "Contestazioni"
       next:

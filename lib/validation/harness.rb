@@ -41,7 +41,7 @@ module Validation
     # The render host of an exam revision (D-437, token kind erev): the same policy, the student's own sheet.
     EXAM_CSP = LESSON_CSP
     EXAM_SOURCES = %w[app/views/harness/exam_render.html.erb app/views/exams/_*.erb app/helpers/exams_helper.rb app/javascript/exam/*.js app/javascript/items/host_checks.js
-                      app/javascript/lesson/speech.js app/javascript/lesson/speech_math.js app/assets/stylesheets/exams.css config/locales/exams_sheet.it.yml]
+                      app/javascript/lesson/speech.js app/javascript/lesson/speech_math.js app/javascript/lesson/formula_fit.js app/assets/stylesheets/exams.css config/locales/exams_sheet.it.yml]
                    .map { |glob| File.expand_path("../../#{glob}", __dir__) }.freeze
 
     # No connection of any kind, no image, no frame, only the page's own scripts.

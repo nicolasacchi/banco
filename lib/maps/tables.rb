@@ -12,6 +12,7 @@ module Maps
     NAMES = File.join(DATA, "geo/names.yml")
     COUNTRIES = File.join(DATA, "geo/countries.yml")
     OVERRIDES = File.join(DATA, "geo/names_overrides.yml")
+    AREA_OVERRIDES = File.join(DATA, "geo/area_overrides.yml")
 
     CONTINENTS = {
       "africa" => [ "Africa", "Africa", "África" ],
@@ -123,12 +124,15 @@ module Maps
     def build_countries
       area = Sources.read_checked("worldbank_area_2021")
       pop = Sources.read_checked("worldbank_population_2023")
+      overrides = YAML.safe_load_file(AREA_OVERRIDES).fetch("overrides")
       out = {}
       countries.each do |f|
         p = f["p"]
         id = country_id(p)
         row = {}
-        if (a = area["values"][id])
+        if (o = overrides[id])
+          row.merge!(o.slice("area_km2", "area_year", "area_source"))
+        elsif (a = area["values"][id])
           row.merge!("area_km2" => a.round, "area_year" => area["year"], "area_source" => "World Bank WDI AG.SRF.TOTL.K2 (FAO), CC BY 4.0")
         end
         if (n = pop["values"][id])
