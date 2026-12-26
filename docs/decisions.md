@@ -443,6 +443,8 @@ Entry format: `## D-NNN · date · title`, then Design ref, Design said, We do, 
 | D-438 | 2026-12-25 | four small faults after the exam papers: the approval of a topic weighs the lesson reviews as the pages' and the papers' gates do; the Cruscotto lists the exam papers that wait for the teacher; the teacher's list of papers no longer loads them whole; eleven wrong areas in `geo/countries` corrected (`geo/area_overrides.yml`), and every area is compared with the outline on the map | implemented |
 | D-439 | 2026-12-25 | what is wide on a phone, measured on the drawn page (`lesson/formula_fit.js`): a formula longer than its line is no longer printed over the words after it, in lessons as in the papers; the tables of a paper stack, a table of signs or digits gets smaller first | implemented |
 | D-440 | 2026-12-26 | operator · the student reaches the exam papers and the games from where he is: «Prove d'esame» is a page (`GET /exams`) and a menu entry, «Puoi anche» on Oggi, links on a subject's page, a card on the topic of a game, «Vai a» on top of the search | implemented |
+| D-441 | 2026-12-26 | a question of the search has five seconds, all its statements together: on a cold index and a busy disk one statement read for minutes with Ruby's lock held, and no page of the site answered | implemented |
+| D-442 | 2026-12-26 | operator · the lessons that were missing: 22 new topics (irrational equations, myth and epic, double entry, the laboratory tests, growth and money, and the lines of the exam programme that no lesson taught); a course map may hold 80 skills instead of 40 | implemented |
 
 ## D-001 · 2026-10-02 · operator G · diagnosis grading is hybrid
 
@@ -5784,3 +5786,26 @@ coordinates, `AUT` with its shape): a student with devtools could read which sha
 - **Status:** implemented.
 - **Back-port:** `AGENTS.md`, `docs/{ui,course}.md`, `config/banco/changelog.yml` (the entry `exam-papers` said «in fondo alla pagina»).
 - **Tests:** `test/integration/reach_test.rb`, `test/system/reach_test.rb`, `test/models/search/places_test.rb`, and the ones of the pages it touches.
+
+## D-441 · 2026-12-26 · a question of the search has five seconds
+
+- **What happened:** eight agents searched at once while other work kept the disk busy. The index (811 MB) was no longer in memory. SQLite reads with Ruby's lock held, so for eight minutes no page answered, `/up` neither, for the student neither. Nothing was broken: it was reading.
+- **Design ref:** D-299 and D-300 (the search), D-413 (E-BUSY), D-428 and D-430 (the slow pages).
+- **We do:** `Search::Engine::BUDGET_SECONDS` (5) is the time of one question, all its statements together. SQLite stops the statement that passes it (`statement_timeout`, a check every 1,000 steps). The limit is put back to none after each statement: the same connection rebuilds the index.
+  - What was found before the time was over is the answer. When only the meaning part is late, the answer is lexical (`semantic: false`).
+  - With nothing found: the student and the teacher read «La ricerca adesso è lenta», and «Vai a» still answers; the API says 503 `E-BUSY` (`field: search`), and the CLI asks again by itself. The pages read by then stay in memory, so the next try goes further.
+- **Not done:** the index in a process of its own, or read ahead of time. Worth it only if five seconds still weigh.
+- **Status:** implemented.
+- **Tests:** `test/models/search/engine_test.rb`, `test/integration/search_{student_door,teacher_door,api}_test.rb`.
+
+## D-442 · 2026-12-26 · operator · the lessons that were missing
+
+- **The operator asked:** «aggiungi le lezioni che mancano, equazioni irrazionali, epica, partita doppia e le altre».
+- **Design ref:** D-324 (topics outside the programme), D-244 and D-402 (the form of the lessons), D-407 (writing tasks), D-436 (the exam papers), D-437 (a reader with dyslexia).
+- **We do:** 22 new topics in eight subjects, each a lesson and its exercises, read and solved blind on another model.
+  - A line of the exam programme that no lesson taught becomes a topic of the course (`lezione`).
+  - What only the class's programme names, or the first year's (epic), is `extra`: the student opens it when he wants, and it is out of the counts. The skills of the two epic topics cite the official line on the genre of a text, the nearest one there is.
+  - The chemistry experiments are read and explained. The dangerous ones are never to be done at home, and the lesson says it there.
+- **The map of a course** holds at most 80 skills (`course.json`; it was 40, and math had 37). Nothing else reads the number.
+- **Not done:** the pieces that are missing inside a lesson that exists (a card, an exercise): they are in the private plan.
+- **Status:** implemented.

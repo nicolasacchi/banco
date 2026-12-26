@@ -42,7 +42,9 @@
 
   <% if @answers_tab %><p class="hint" id="answers-hint"><%= t("teacher.search.answers_hint", student: student_name(viewed_student)) %></p><% end %>
 
-  <% if @like_off %>
+  <% if @busy %>
+    <p class="notice" id="search-busy" role="status"><%= t("teacher.search.busy") %></p>
+  <% elsif @like_off %>
     <p class="notice" id="like-off" role="status"><%= t("teacher.search.like_off") %></p>
   <% elsif @like && @result.source.nil? %>
     <p id="like-unknown" role="status"><%= t("teacher.search.like_unknown", ref: @like) %></p>

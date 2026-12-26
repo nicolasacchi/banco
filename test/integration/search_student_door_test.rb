@@ -224,4 +224,14 @@ class SearchStudentDoorTest < ActionDispatch::IntegrationTest
     search(OFFICIAL, "equazione")
     assert_select "#search-did-you-mean", count: 0
   end
+
+  test "a search that had no answer in its time says to try again and is never an error" do
+    slow = Object.new.tap { |o| def o.call(*, **) = raise(Search::Engine::Busy) }
+    Search::Engine.stub(:new, slow) do
+      search(OFFICIAL, "equazione")
+      assert_response :success
+      assert_match "Aspetta un minuto", css_select("#search-busy").text
+      assert_empty css_select("#search-empty")
+    end
+  end
 end

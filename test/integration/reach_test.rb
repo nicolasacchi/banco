@@ -165,6 +165,10 @@ class ReachTest < ActionDispatch::IntegrationTest
     assert_select "#search-empty", 0
     page(OFFICIAL, "/search?q=gioco+lampade")
     assert_equal [ [ "Le lampade", "/games/#{GAME}" ] ], places.call
+    slow = Object.new.tap { |o| def o.call(*, **) = raise(Search::Engine::Busy) }
+    Search::Engine.stub(:new, slow) { page(OFFICIAL, "/search?q=gioco+lampade") }
+    assert_select "#search-busy"
+    assert_equal 1, places.call.size, "«Vai a» does not read the index: it answers when the search is slow (D-441)"
     page(OFFICIAL, "/search?q=zzz")
     assert_select "#search-places", 0
     page(TRIAL, "/search?q=ancora+equazioni")

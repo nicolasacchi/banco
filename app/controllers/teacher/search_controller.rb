@@ -23,6 +23,8 @@ module Teacher
       @result = Search::Engine.new(scope: @scope).call(@query, subject: @subject_filter, kind: kinds, status: @status, limit: LIMIT)
     rescue Search::Engine::BadKind
       head :forbidden
+    rescue Search::Engine::Busy
+      @busy = true
     end
 
     helper_method :kind_choices

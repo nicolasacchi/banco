@@ -116,4 +116,28 @@ class SearchEngineTest < ActiveSupport::TestCase
     assert_equal "Un'equazione è una bilancia in equilibrio. Si risolve con le operazioni inverse.", hit.snippet(result.terms)
     assert_includes hit.segments(result.terms).select(&:last).map(&:first), "equazione"
   end
+
+  # D-441: SQLite holds Ruby's lock while it reads, so a question has a limit, and the connection keeps none after it.
+  LONG = "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 400000) SELECT COUNT(*) AS n FROM n".freeze
+
+  test "a statement that takes longer than the question may is stopped, and the next one on the connection is not" do
+    engine = Search::Engine.new(scope: Search::Scope::Staff.new, budget: 0.01)
+    engine.start_clock
+    assert_raises(Search::Engine::Busy) { engine.select(LONG, []) }
+    assert_equal 400_000, Search::Record.connection.select_value(LONG)
+    assert_equal 400_000, Search::Engine.new(scope: Search::Scope::Staff.new).select(LONG, []).first["n"]
+  end
+
+  test "what was found before the time is over is an answer; nothing found is Busy" do
+    engine = Search::Engine.new(scope: Search::Scope::Staff.new)
+    late = ->(*) { raise Search::Engine::Busy }
+    engine.stub(:variants_for, late) do
+      assert_equal [ "Repubblica" ], engine.call("repubblica").hits.map(&:title)
+      assert_raises(Search::Engine::Busy) { engine.call("qwertyuiop") }
+    end
+  end
+
+  test "another error of a statement is not read as a search that is slow" do
+    assert_raises(ActiveRecord::StatementInvalid) { @engine.select("SELECT nothing FROM nowhere", []) }
+  end
 end

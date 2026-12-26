@@ -376,4 +376,16 @@ class SearchApiTest < ActionDispatch::IntegrationTest
     on(:api, "/api/v1/search?#{{ like: ref }.merge(extra).to_query}", headers: { "Authorization" => "Bearer #{@token}" })
     response
   end
+
+  test "a search that had no answer in its time answers 503 E-BUSY with the seconds to wait, words and Simili alike" do
+    slow = Object.new.tap { |o| def o.call(*, **) = raise(Search::Engine::Busy); def o.like(*, **) = raise(Search::Engine::Busy) }
+    Search::Engine.stub(:new, slow) do
+      [ { q: "equazione" }, { like: "item:x" } ].each do |params|
+        on(:api, "/api/v1/search?#{params.to_query}", headers: { "Authorization" => "Bearer #{@token}" })
+        assert_response :service_unavailable
+        assert_equal [ "E-BUSY", "search", 5 ], json.values_at("code", "field", "retry_after")
+        assert_equal "5", response.headers["Retry-After"]
+      end
+    end
+  end
 end

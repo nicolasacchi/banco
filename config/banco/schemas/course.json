@@ -44,7 +44,7 @@
     },
     "skills": {
       "type": "array",
-      "maxItems": 40,
+      "maxItems": 80,
       "items": {
         "$ref": "#/$defs/course_skill"
       }
