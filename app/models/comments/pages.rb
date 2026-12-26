@@ -16,7 +16,8 @@ module Comments
       # «Giochi» (D-429): the shelf and a game.
       [ %r{\A/games\z}, "games" ],
       [ %r{\A/games/(?<page>#{PAGE})\z}, "game" ],
-      # «Prove d'esame» (D-436): a paper.
+      # «Prove d'esame» (D-436): a paper, and the list of them (D-440), which is the same kind with no paper.
+      [ %r{\A/exams\z}, "exam" ],
       [ %r{\A/exams/(?<exam>#{Exam::SEGMENT})\z}, "exam" ],
       # «Novità» (D-375).
       [ %r{\A/novita\z}, "changelog" ],

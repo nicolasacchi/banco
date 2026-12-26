@@ -104,10 +104,39 @@
           <% end %>
         </ul>
       <% end %>
-      <%# «Giochi» (D-429): one quiet line, only when there is a game. %>
-      <% if course_games.any? %>
-        <p id="today-games" class="optional" data-comment-anchor="games"><%= t("games.today.line") %> <a href="<%= spath("/games") %>"><%= t("games.today.link") %></a></p>
-      <% end %>
+    </section>
+  <% end %>
+<% end %>
+<%# «Puoi anche» (D-440): the exam papers and the games, each a whole card of the same weight; a paper he left open is said here, never above «Ora». %>
+<% also_html = capture do %>
+  <% if @course_open && (course_exams.any? || course_games.any?) %>
+    <section id="also" class="today-block" aria-labelledby="also-title">
+      <h2 id="also-title"><%= t("today.also.title") %></h2>
+      <ul class="also-cards">
+        <% if course_exams.any? %>
+          <% left = course_exams.open %>
+          <li class="also-card" id="today-exams" data-comment-anchor="exams">
+            <span class="subject-chip" aria-hidden="true"><%= ui_icon("nav-exams") %></span>
+            <div class="also-text">
+              <a class="row-stretch" href="<%= spath("/exams") %>"><%= t("exams.section") %></a>
+              <span class="topic-meta"><%= t("exams.count", count: course_exams.size) %>, <%= t("today.also.in_subjects", count: course_exams.subject_count) %></span>
+              <% if left %><span class="also-left" id="today-exam-left"><%= t("today.also.started") %> <span lang="it"><%= left.title_it %></span></span><% end %>
+            </div>
+            <%= ui_icon("next", css: "row-chev") %>
+            <% if left %><a class="button secondary also-continue" id="today-exam-continue" href="<%= exam_href(left.key) %>"><%= t("exams.index.continue") %></a><% end %>
+          </li>
+        <% end %>
+        <% if course_games.any? %>
+          <li class="also-card" id="today-games" data-comment-anchor="games">
+            <span class="subject-chip" aria-hidden="true"><%= ui_icon("nav-games") %></span>
+            <div class="also-text">
+              <a class="row-stretch" href="<%= spath("/games") %>"><%= t("games.title") %></a>
+              <span class="topic-meta"><%= t("games.count", count: course_games.size) %></span>
+            </div>
+            <%= ui_icon("next", css: "row-chev") %>
+          </li>
+        <% end %>
+      </ul>
     </section>
   <% end %>
 <% end %>
@@ -162,8 +191,8 @@
     <%= ui_notice :info, t("today.closed"), html: { id: "course-closed" } %>
   <% end %>
   <% if now == :entry %>
-    <%= entry_html %><%= path_html %><%= course_html %><%= schema_html %>
+    <%= entry_html %><%= path_html %><%= course_html %><%= also_html %><%= schema_html %>
   <% else %>
-    <%= course_html %><%= schema_html %><%= entry_html %><%= path_html %>
+    <%= course_html %><%= also_html %><%= schema_html %><%= entry_html %><%= path_html %>
   <% end %>
 </main>

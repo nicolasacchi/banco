@@ -7,6 +7,7 @@ module Exams
   #
   #   progress = Exams::Progress.new(acting_student, session: session)   # the session is read for the preview student only
   #   progress.state(exam)      # => :todo | :started | :finished
+  #   progress.unfinished       # => [[key, started at, exam revision id]], the last one first
   #   progress.start!(entry)    # both idempotent; finish! of a paper he did not start does nothing and answers false
   #   progress.finish!(entry)
   class Progress
@@ -34,6 +35,9 @@ module Exams
     # The revision he started with (its id, the ExamRevision), nil for a paper to do.
     def revision_id(exam) = marks.dig(exam.key, STARTED)&.last
     def revision(exam) = (id = revision_id(exam)) && ExamRevision.find_by(id: id)
+
+    # [[key, started at, exam revision id]] of the papers he started and did not finish, the last one first.
+    def unfinished = marks.filter_map { |key, kinds| [ key, *kinds[STARTED] ] if kinds[STARTED] && !kinds[FINISHED] }.sort_by { |_, at, _| at }.reverse
 
     def start!(entry)
       record(STARTED, entry.exam, entry.revision.id)

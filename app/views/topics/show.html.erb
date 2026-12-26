@@ -64,6 +64,17 @@
       </ul>
     </li>
   </ol>
+  <%# D-440: the games of the lesson, after what there is to do. %>
+  <% course_games.of_topic(@subject_view, @topic).each do |game| %>
+    <section class="card topic-game" data-game="<%= game.key %>" data-comment-anchor="game">
+      <span class="subject-chip" aria-hidden="true"><%= ui_icon("nav-games") %></span>
+      <div class="topic-game-text">
+        <h2 class="card-title"><a class="row-stretch" href="<%= game_href(game.key) %>"><%= t("games.one") %>: <span lang="it"><%= game.title_it %></span></a></h2>
+        <p lang="it"><%= game.line_it %></p>
+      </div>
+      <%= ui_icon("next", css: "row-chev") %>
+    </section>
+  <% end %>
   <%# D-407: the writing tasks of the topic, after the exercises; never part of the topic's completion. %>
   <%= render "topics/writing", block: @writing, topic: @topic if @writing.any? %>
   <%# D-372: a done topic has its schema, the summary card of the lesson at a glance. %>

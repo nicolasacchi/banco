@@ -1028,6 +1028,7 @@ class EnglishExamWalkTest < ApplicationSystemTestCase
     Diagnosis::Preferences.record(@official, language: "en")
     sign_in_as :student
     audit_setup
+    allow_content("title_it" => "Ripasso di prova") # the topic of the other subject: it reads like «%{count} prova»
   end
 
   teardown do
@@ -1043,6 +1044,15 @@ class EnglishExamWalkTest < ApplicationSystemTestCase
         visit "/subjects/math"
         assert_selector "#exams-title", text: en("exams.section")
         check_page "Subject with exam papers"
+        visit "/today"
+        assert_selector "#today-exams", text: en("exams.section")
+        check_page "Today with exam papers"
+        visit "/exams"
+        find("details#exams-math > summary").click
+        check_page "The exam papers"
+        visit "/search?q=exam"
+        assert_selector "#search-places h2", text: en("search.places.title")
+        check_page "Search, an exam paper"
         visit "/exams/#{PAPER}"
         assert_selector "#exam-begin", text: en("exams.start.button")
         check_page "Exam paper, the start"

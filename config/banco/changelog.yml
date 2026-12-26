@@ -26,13 +26,13 @@ entries:
     date: 2026-12-25
     audience: [student]
     kind: software
-    decisions: [D-436, D-437]
-    link: /subjects
+    decisions: [D-436, D-437, D-440]
+    link: /exams
     waits_for: exams
     title_it: "Ci sono le prove d'esame"
-    body_it: "Nelle materie che le hanno, trovi «Prove d'esame» in fondo alla pagina: sono fogli come quelli dell'esame, da fare a mano. Quando hai finito si aprono le soluzioni. Ogni esercizio è spiegato un passo alla volta, e la spiegazione si può anche ascoltare."
+    body_it: "Le trovi nel menu, su Oggi e nella pagina di ogni materia che le ha, sempre con il nome «Prove d'esame». Sono fogli come quelli dell'esame, da fare a mano: quando hai finito si aprono le soluzioni. Ogni esercizio è spiegato un passo alla volta, e la spiegazione si può anche ascoltare."
     title_en: "There are exam papers"
-    body_en: "In the subjects that have them, you will find “Exam papers” at the bottom of the page: they are sheets like the ones of the exam, to do by hand. When you have finished, the solutions open. Every exercise is explained one step at a time, and you can also listen to the explanation."
+    body_en: "You will find them in the menu, on Today and on the page of each subject that has them, always under the name “Exam papers”. They are sheets like the ones of the exam, to do by hand: when you have finished, the solutions open. Every exercise is explained one step at a time, and you can also listen to the explanation."
   - id: exam-papers-teacher
     date: 2026-12-25
     audience: [teacher]

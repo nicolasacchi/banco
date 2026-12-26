@@ -4,6 +4,12 @@ it:
   today:
     title: "Oggi"
     nothing: "Per ora non c'è altro da fare qui."
+    also:
+      title: "Puoi anche"
+      in_subjects:
+        one: "in %{count} materia"
+        other: "in %{count} materie"
+      started: "Hai cominciato:"
     entry:
       title: "Test d'ingresso"
       title_warmup: "Riscaldamento"
@@ -112,6 +118,8 @@ it:
   subject:
     topics: "Obbligatori · programma"
     no_topic: "Dal test: da ripassare, ancora senza argomento: %{skills}."
+    ways: "Prove e giochi di questa materia"
+    to_exams: "Prove d'esame (%{count})"
     extra_topics: "Facoltativi · fuori programma"
     extra_intro: "Argomenti in più, fuori dal programma. Li apri quando vuoi: gli esercizi sono facoltativi."
   topic:

@@ -11,7 +11,7 @@ cd664b91f182a2e1b6dd531f5e51c35754ec76a6903ef9a2b2791d71dad908ea  ./banco-sprite
 029be8a54ed8054c60541b733d3a25386e4b65e0eefabb8c58e7bef18dfbf447  ./banco-sprite-math.svg
 82acaf0d6387fa01dd707bd77b7035c9506f3c2ac9200df79a8668a772123ee5  ./banco-sprite-physical_education.svg
 034c7ba1b9c75ca8147f5157b2d2f6eea60b72cd717557079f69a99ecac86cff  ./banco-sprite-spanish.svg
-e9edac131a5d09780451196b30fd7364e5f7ff1a638251b56ce4526f2128805d  ./banco-sprite.svg
+6fb45329d01ab5dec6fddcd96f7c7d4a5f667dea99b1b359085bfdb03db6a65e  ./banco-sprite.svg
 700e6ea86f0565ac5dbefe75a3ecebce674ee834caea4041f3d518f6de835107  ./icons/app-window.svg
 70ad6fba2942b6fe109acf6b6ad94ab0ffa2550ec9925d94bcaee6bb5c67967a  ./icons/armchair.svg
 46b0509a1583e0166868ba030f6cb24532c9a92690595024f65bc3e484e74a39  ./icons/arrow-left-right.svg
@@ -88,6 +88,7 @@ c176ffcd5d425ce23a91101bdc3f8da8c3d018dc50f3673cf54d9cc86b08f084  ./icons/gift.s
 1c603967aa671ab1dd49b3a4ca8fb1ed90f27d952fef557ae27900279e293aaa  ./icons/git-branch.svg
 901d9c569f7bfc0cd93c09d074386e1a94d0a5684c712feea23298080d1cf226  ./icons/git-compare.svg
 5d591ab9888ac71f268923abc8c2552c8840b3775aeea5b78131638e9a700073  ./icons/globe.svg
+7eca97c943744559bd5fff5e75168116694d64d3cd8364adceb5d3301d2593a7  ./icons/graduation-cap.svg
 00f4d1e74a33d7fda408ac72b82298a960be038fb7e24e22e486fd42d3ae347f  ./icons/hand-coins.svg
 843aaa8319061103d915d8050abd0421e4af90daa2520581606c642441a4f1f8  ./icons/hand-helping.svg
 2dffc61abb284db4357364f5370cc89809b6f17e2ada65bf892e236e442273b5  ./icons/handshake.svg

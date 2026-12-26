@@ -1,22 +1,8 @@
-<%# «Prove d'esame» of a subject (D-436): a card for each paper. Nothing when there is none. Locals: entries ([Exams::Catalog::Entry]). %>
+<%# «Prove d'esame» of a subject (D-436): a card for each paper. Nothing when there is none. Locals: entries ([Exams::Catalog::Entry]), subject. %>
 <% if entries.any? %>
   <section id="exams-section" aria-labelledby="exams-title" data-comment-anchor="exams">
-    <div class="section-head"><h2 id="exams-title"><%= t("exams.section") %></h2></div>
+    <div class="section-head"><h2 id="exams-title"><%= t("exams.section") %></h2><a class="exams-all" id="exams-all" href="<%= exams_of_subject_href(subject.key) %>"><%= t("exams.all") %></a></div>
     <p class="hint"><%= t("exams.section_intro") %></p>
-    <ul class="exam-cards">
-      <% entries.each do |entry| %>
-        <% paper = entry.revision.facts; words, tone, icon = exam_state(entry.exam) %>
-        <li class="exam-card" data-exam="<%= entry.key %>" data-state="<%= exam_progress.state(entry.exam) %>">
-          <h3 class="exam-card-title"><a class="exam-link" href="<%= exam_href(entry.key) %>" lang="it"><%= paper["title_it"] %></a></h3>
-          <p lang="it"><%= paper["scope_it"] %></p>
-          <p class="cluster exam-card-facts">
-            <%= ui_pill(words, tone, icon: icon) %>
-            <%= ui_tag(t("exams.minutes", n: paper["minutes"])) %>
-            <% if paper["origin"] == "real_variant" %><%= ui_tag(t("exams.real_variant")) %><% end %>
-            <% unless entry.approved %><%= ui_tag(t("topic.draft"), icon: "info") %><% end %>
-          </p>
-        </li>
-      <% end %>
-    </ul>
+    <%= render "exams/cards", entries: entries %>
   </section>
 <% end %>

@@ -80,12 +80,13 @@ module ApplicationHelper
     sitting ? :sitting : :full
   end
 
-  # [[key, label, href], ...] of the full menu: Materie only when the course is visible to this student, Giochi when his lessons hold a game (D-429), Test
+  # [[key, label, href], ...] of the full menu: Materie only when the course is visible to this student, Prove d'esame when he has one (D-440), Giochi when his lessons hold a game (D-429), Test
   # d'ingresso when the diagnosis is open (a trial student: always) or the warm-up still waits (then the item reads Riscaldamento), Esci when the
   # operator has set a logout address.
   def student_menu_items
     items = [ [ :today, t("student.menu.today"), spath("/today") ] ]
     items << [ :subjects, t("student.menu.subjects"), spath("/subjects") ] if student_course_visible?
+    items << [ :exams, t("student.menu.exams"), spath("/exams") ] if course_exams.any?
     items << [ :schemas, t("student.menu.schemas"), spath("/schemas") ] if student_course_visible?
     items << [ :games, t("student.menu.games"), spath("/games") ] if course_games.any?
     items << [ :search, t("student.menu.search"), spath("/search") ] if student_course_visible?
@@ -106,7 +107,8 @@ module ApplicationHelper
     when "/today", "" then :today
     when %r{\A/schemas\z}, %r{\A/topics/[^/]+/schema\z} then :schemas
     when %r{\A/games(/|\z)} then :games
-    when %r{\A/(subjects|topics|civics|exams)(/|\z)} then :subjects
+    when %r{\A/exams(/|\z)} then :exams
+    when %r{\A/(subjects|topics|civics)(/|\z)} then :subjects
     when "/search" then :search
     when %r{\A/diagnosis(/|\z)}, %r{\A/(test|warmup|runs)(/|\z)} then :diagnosis
     when "/settings" then :settings

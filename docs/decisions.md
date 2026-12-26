@@ -442,6 +442,7 @@ Entry format: `## D-NNN · date · title`, then Design ref, Design said, We do, 
 | D-437 | 2026-12-25 | operator · every text and page for the student is made for a reader with dyslexia, dyscalculia or an attention disorder too; each question of an exam paper has a guided explanation, one step at a time (`explain`); the papers are read aloud with clips made ahead, collected by a drawing in the server's Chrome that also gives the pictures to the reviewer and the teacher and gates nothing | implemented |
 | D-438 | 2026-12-25 | four small faults after the exam papers: the approval of a topic weighs the lesson reviews as the pages' and the papers' gates do; the Cruscotto lists the exam papers that wait for the teacher; the teacher's list of papers no longer loads them whole; eleven wrong areas in `geo/countries` corrected (`geo/area_overrides.yml`), and every area is compared with the outline on the map | implemented |
 | D-439 | 2026-12-25 | what is wide on a phone, measured on the drawn page (`lesson/formula_fit.js`): a formula longer than its line is no longer printed over the words after it, in lessons as in the papers; the tables of a paper stack, a table of signs or digits gets smaller first | implemented |
+| D-440 | 2026-12-26 | operator · the student reaches the exam papers and the games from where he is: «Prove d'esame» is a page (`GET /exams`) and a menu entry, «Puoi anche» on Oggi, links on a subject's page, a card on the topic of a game, «Vai a» on top of the search | implemented |
 
 ## D-001 · 2026-10-02 · operator G · diagnosis grading is hybrid
 
@@ -5765,3 +5766,21 @@ coordinates, `AUT` with its shape): a student with devtools could read which sha
 - **Status:** implemented.
 - **Back-port:** `docs/ui.md`, `config/banco/changelog.yml`.
 - **Tests:** `test/system/exams_test.rb`, `test/system/lesson2_page_test.rb`, with the checks of `test/support/formula_checks.rb`.
+
+## D-440 · 2026-12-26 · operator · the ways to the exam papers and to the games
+
+- **The operator asked:** «assicurati che dall'interfaccia lo studente riesca a raggiungere bene giochi e prove di esame che abbiamo fatto». A paper was only at the bottom of a subject's page; the games had a menu entry and a quiet line on Oggi.
+- **Design ref:** D-429 (the games), D-436 and D-437 (the papers, and that everything is made for a reader who gets lost), D-299 (the search), D-428 and D-430 (what a page may read), D-304 (comments).
+- **We do:** the same two names everywhere, each with one icon.
+  1. **`GET /exams`.** The paper he started last and has not finished, then a closed row for each subject in his usual order, which opens on its papers. `?subject=KEY` is the row he comes back to, open. A subject with no paper is not there.
+  2. **The menu.** «Prove d'esame» after «Materie», when he has a paper; every page under `/exams` is it.
+  3. **Oggi.** «Puoi anche» after the suggestions: two whole cards of the same weight. It takes the place of the games' line. A paper left open is said there, with «Continua», never above «Ora».
+  4. **A subject's page** links to its papers at the bottom and to each of its games under the summary. **A topic's page** has a card for each game of its lesson, also when «Giochi» lists that game under another topic.
+  5. **The search** has «Vai a» on top (`Search::Places`): matched in Ruby against his own catalogs, titles only. A subject's name alone does not bring its papers. Typos are forgiven only when nothing was found as typed, or when another word already says «prova», «esame» or «gioco» («prova desame»).
+     A subject is found by its name in both languages: he may read «History» and write «storia».
+  6. **A paper** has «Tutte le prove» beside the way back to its subject, and «Un'altra prova» at the end of a finished one.
+- **What a page reads:** the menu and Oggi count the papers from their keys, which are read once for the request (`StudentView#exam_keys`), and Oggi reads the title of one paper at most; `/exams` takes the titles of all of them in one read (`Exams::Catalog.all`).
+- **Comments:** the list is an `exam` page with no paper, so the CHECK of `comments` stays as it is; it is called «Prove d'esame» in both inboxes.
+- **Status:** implemented.
+- **Back-port:** `AGENTS.md`, `docs/{ui,course}.md`, `config/banco/changelog.yml` (the entry `exam-papers` said «in fondo alla pagina»).
+- **Tests:** `test/integration/reach_test.rb`, `test/system/reach_test.rb`, `test/models/search/places_test.rb`, and the ones of the pages it touches.

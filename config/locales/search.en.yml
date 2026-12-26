@@ -5,7 +5,7 @@ en:
     placeholder: "For example: equations, fractions, article 3"
     submit: "Search"
     clear: "Clear"
-    hint: "Write a word or two. You'll find lessons, terms, topics and exercises."
+    hint: "Write a word or two. You'll find lessons, terms, topics, exercises, exam papers and games."
     empty: "I found nothing. Try a shorter word or a different word."
     not_ready: "Search isn't ready yet. Try again in a moment."
     count:
@@ -13,6 +13,9 @@ en:
       other: "I found %{count} results."
     did_you_mean_html: "I didn't find «%{term}». Did you mean %{options}?"
     or_word: "or"
+    places:
+      title: "Go to"
+      exams_of: "Exam papers: %{subject}"
     definition: "What it means"
     kinds:
       topic: "Topics"

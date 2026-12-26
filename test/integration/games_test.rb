@@ -259,13 +259,13 @@ class GamesTest < ActionDispatch::IntegrationTest
 
   # ---- the ways in, the language, the comments ----------------------------------------------------------
 
-  test "the menu has «Giochi» after «I miei schemi» and Oggi has one quiet line, in his language" do
+  test "the menu has «Giochi» after «I miei schemi» and Oggi has its card, in his language" do
     build_games_world([ lamps_page! ])
     page(OFFICIAL, "/today")
     labels = css_select("nav.student-menu a").map(&:text)
     assert_equal "Giochi", labels[labels.index("I miei schemi") + 1]
-    assert_select "#course-part #today-games", "Hai voglia di giocare un po'? Apri i giochi"
-    assert_select "#today-games a[href='/games']"
+    assert_select "#also #today-games a[href='/games']", "Giochi"
+    assert_select "#today-games", /1 gioco/
     page(OFFICIAL, "/settings")
     assert_select "#menu-games"
     Diagnosis::Preferences.stub(:language, "en") do

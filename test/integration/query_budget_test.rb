@@ -17,7 +17,7 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
 
   GAME = "math.pages-lamps".freeze
   STUDENT_PAGES = { "Oggi" => "/today", "Materie" => "/subjects", "a subject" => "/subjects/math", "a topic" => "/topics/#{TOPIC}", "a lesson" => "/topics/#{TOPIC}/lesson",
-                    "the practice" => "/topics/#{TOPIC}/practice/#{SKILL}", "Novità" => "/novita", "the schemas" => "/schemas", "the games" => "/games", "a game" => "/games/#{GAME}", "the settings" => "/settings",
+                    "the practice" => "/topics/#{TOPIC}/practice/#{SKILL}", "Novità" => "/novita", "the schemas" => "/schemas", "the papers" => "/exams", "the games" => "/games", "a game" => "/games/#{GAME}", "the settings" => "/settings",
                     "the diagnosis" => "/diagnosis" }.freeze
   TEACHER_PAGES = { "the Cruscotto" => "/teacher", "the course" => "/teacher/subjects/math/course", "a topic" => "/teacher/subjects/math/topics/#{TOPIC}",
                     "the test" => "/teacher/subjects/math/test", "Novità" => "/teacher/changelog", "the comments" => "/teacher/comments", "the contests" => "/teacher/grading" }.freeze
@@ -68,7 +68,7 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
   # D-436: a paper is 20 KB of text. The student's pages ask no more when there are more papers, his subject's page takes from the texts of its own papers the
   # few fields of a card, and no other page touches one, though the dot of «Novità» asks everywhere whether he has a paper.
   test "the papers of a subject are read by its page alone, and more papers are not more queries" do
-    pages = STUDENT_PAGES.slice("Oggi", "Materie", "a subject", "a topic", "Novità").merge("another subject" => "/subjects/italian", "a paper" => "/exams/math.prova-1")
+    pages = STUDENT_PAGES.slice("Oggi", "Materie", "a subject", "a topic", "Novità").merge("another subject" => "/subjects/italian", "the papers" => "/exams", "a paper" => "/exams/math.prova-1")
     exam_course!("italian")
     paper = ->(key) { store_exam!(exam_body("#{key.split(".").first}.prova-1").merge("key" => key)).tap { |revision| approve_exam!(revision) } }
     %w[math.prova-1 italian.prova-1].each(&paper)
@@ -78,10 +78,10 @@ class QueryBudgetTest < ActionDispatch::IntegrationTest
     assert_equal small.transform_values(&:size), large.transform_values(&:size)
 
     texts = large.except("a paper").transform_values { |list| list.grep(/exam_revisions"?\.\*|body_json.*exam_revisions/) }
-    assert_equal [ "a subject", "another subject" ], texts.reject { |_, list| list.empty? }.keys
+    assert_equal [ "a subject", "another subject", "the papers" ], texts.reject { |_, list| list.empty? }.keys
     texts.values.flatten.each { |sql| assert_match(/\ASELECT "exam_revisions"."id".* json_extract\(body_json, .* WHERE "exam_revisions"."id" IN \([^()]+\)\z/, sql) }
-    asked = texts.values_at("a subject", "another subject").map { |list| list.sole[/IN \((.+)\)\z/, 1].split(",").size }
-    assert_equal [ 3, 3 ], asked
+    asked = texts.values_at("a subject", "another subject", "the papers").map { |list| list.sole[/IN \((.+)\)\z/, 1].split(",").size }
+    assert_equal [ 3, 3, 6 ], asked
   end
 
   # D-438: the teacher's list takes from each text the facts of its card, the Cruscotto opens none to count the papers that wait.

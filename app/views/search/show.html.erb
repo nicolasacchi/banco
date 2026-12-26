@@ -18,11 +18,29 @@
 
   <% if @query.blank? %>
     <p class="hint search-hint" id="search-hint"><%= ui_icon("nav-search") %><span><%= t("search.hint") %></span></p>
-  <% elsif !@result.indexed %>
+  <% end %>
+  <% if @places.present? %>
+    <section class="search-group" id="search-places" aria-labelledby="search-places-title">
+      <h2 id="search-places-title"><%= t("search.places.title") %></h2>
+      <ul class="search-hits">
+        <% @places.each do |place| %>
+          <li class="row search-place" data-kind="<%= place.kind %>" data-key="<%= place.key %>">
+            <%= ui_icon(%i[games game].include?(place.kind) ? "nav-games" : "nav-exams") %>
+            <div class="row-main">
+              <a class="row-stretch" href="<%= search_place_href(place) %>"<%= ' lang="it"'.html_safe if place.title %>><%= place.title || search_place_name(place) %></a>
+              <% if place.title %><span class="row-meta"><%= t(place.kind == :game ? "games.one" : "exams.page_title") %> · <%= place.subject.subject.name_it %></span><% end %>
+            </div>
+            <%= ui_icon("next", css: "row-chev") %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+  <% if @result && !@result.indexed %>
     <%= ui_notice :info, t("search.not_ready"), html: { id: "search-not-ready" } %>
-  <% elsif @result.hits.empty? %>
-    <div id="search-empty" role="status"><%= ui_empty(t("search.empty"), icon: "nav-search") %></div>
-  <% else %>
+  <% elsif @result && (@result.hits.empty? || (@places.any? && @result.only_corrected?)) %>
+    <% if @places.empty? %><div id="search-empty" role="status"><%= ui_empty(t("search.empty"), icon: "nav-search") %></div><% end %>
+  <% elsif @result %>
     <% if (notice = search_did_you_mean(@result, spath("/search"), "search.did_you_mean_html")) %>
       <%= ui_notice :hint, notice, html: { id: "search-did-you-mean" } %>
     <% end %>

@@ -9,7 +9,12 @@ class ExamsController < ApplicationController
   rescue_from(ActionController::InvalidAuthenticityToken) { redirect_to "#{request.path}?again=1", status: :see_other }
 
   before_action :allow_portal_after_form
-  before_action :load_exam
+  before_action :load_exam, except: :index
+
+  # «Prove d'esame» (D-440): all his papers, a closed row for each subject; `?subject=` is the row he comes back to, open.
+  def index
+    @shelf = helpers.course_exams
+  end
 
   def show
     @state = progress.state(@exam)

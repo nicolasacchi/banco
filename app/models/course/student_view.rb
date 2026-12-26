@@ -29,9 +29,11 @@ module Course
 
     def subject(key) = subjects.find { |sv| sv.subject.key == key.to_s }
 
-    # The exam papers he sees (D-436): the keys of all of them, without reading one, and those of a subject, [Exams::Catalog::Entry].
-    def exam_keys = Exams::Catalog.keys(@student, view: @view)
-    def exams(subject) = Exams::Catalog.for(@student, subject, view: @view)
+    # The exam papers he sees (D-436): the keys of all of them, without reading one (the menu asks on every page), those of a subject and all,
+    # [Exams::Catalog::Entry].
+    def exam_keys = @exam_keys ||= Exams::Catalog.keys(@student, view: @view, course: self)
+    def exams(subject) = Exams::Catalog.for(@student, subject, view: @view, course: self)
+    def all_exams = Exams::Catalog.all(@student, view: @view, course: self)
 
     def find_topic(key)
       @topics_by_key ||= subjects.reverse.flat_map { |sv| sv.topics.reverse.map { |t| [ t.key, [ sv, t ] ] } }.to_h

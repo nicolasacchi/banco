@@ -11,6 +11,12 @@ module ExamsHelper
 
   def exam_href(key) = spath("/exams/#{key}")
 
+  # Where the papers of one subject are on «Prove d'esame»: its row is open.
+  def exams_of_subject_href(key) = spath("/exams?subject=#{key}#exams-#{key}")
+
+  # The student's papers for the pages that lead to them (the menu, Oggi, «Prove d'esame»). One read model for the request.
+  def course_exams = @_course_exams ||= Exams::Shelf.new(student_course, exam_progress)
+
   # The papers of one subject that this student sees, [Exams::Catalog::Entry].
   def subject_exams(subject) = course_view.exams(subject)
 

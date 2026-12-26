@@ -7,6 +7,9 @@ module Course
   #   games = Course::Games.new(course_view)
   #   games.any?                 # is there a game (the menu entry, Oggi's line)
   #   games.entries              # => [Entry] in course order
+  #   games.size                 # how many, without reading one
+  #   games.of_subject(sv)       # => [Entry] of the topics of one subject
+  #   games.of_topic(sv, topic)  # => [Entry] pinned by the lesson of one topic, also when another topic has them first
   #   games.find(key)            # => Entry or nil
   #   games.practice(entry)      # => Practice(topic:, skill:): where «Prova 3 esercizi» goes
   class Games
@@ -23,7 +26,13 @@ module Course
 
     def any? = places.any?
 
+    def size = places.size
+
     def entries = @entries ||= build(places)
+
+    def of_subject(subject_view) = build(placed(shown.select { |sv, _| sv.subject.id == subject_view.subject.id }))
+
+    def of_topic(subject_view, topic) = build(placed([ [ subject_view, topic ] ]))
 
     def find(key) = (place = places[key.to_s]) && build({ key.to_s => place }).first
 
@@ -41,13 +50,16 @@ module Course
     private
 
     # {page key => [SubjectView, TopicView, pin]}, in course order.
-    def places
-      @places ||= begin
-        shown = Pages.enabled? ? @view.subjects.flat_map { |sv| (@view.programme_topics(sv) + @view.extra_topics(sv)).map { |topic| [ sv, topic ] } } : []
-        pins = shown.any? ? pins_of(shown.map { |_, topic| topic.topic_revision.lesson_revision_id }) : {}
-        shown.each_with_object({}) do |(subject_view, topic), out|
-          pins.fetch(topic.topic_revision.lesson_revision_id, []).each { |pin| out[pin[:key]] ||= [ subject_view, topic, pin ] }
-        end
+    def places = @places ||= placed(shown)
+
+    # The topics he sees, [[SubjectView, TopicView]] in course order.
+    def shown = @shown ||= Pages.enabled? ? @view.subjects.flat_map { |sv| (@view.programme_topics(sv) + @view.extra_topics(sv)).map { |topic| [ sv, topic ] } } : []
+
+    def pins = @pins ||= shown.any? ? pins_of(shown.map { |_, topic| topic.topic_revision.lesson_revision_id }) : {}
+
+    def placed(topics)
+      topics.each_with_object({}) do |(subject_view, topic), out|
+        pins.fetch(topic.topic_revision.lesson_revision_id, []).each { |pin| out[pin[:key]] ||= [ subject_view, topic, pin ] }
       end
     end
 
@@ -63,6 +75,8 @@ module Course
     end
 
     def build(places)
+      return [] if places.empty?
+
       revisions = PageRevision.where(id: places.values.map { |_, _, pin| pin[:revision] }).includes(:page, :validations, :files).index_by(&:id)
       places.values.map do |subject_view, topic, pin|
         Entry.new(subject_view: subject_view, topic: topic, pin: pin, view: Pages::Served.of(revisions.fetch(pin[:revision]), student: @view.student.key))
