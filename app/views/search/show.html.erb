@@ -36,7 +36,9 @@
       </ul>
     </section>
   <% end %>
-  <% if @result && !@result.indexed %>
+  <% if @busy %>
+    <%= ui_notice :info, t("search.busy"), html: { id: "search-busy" } %>
+  <% elsif @result && !@result.indexed %>
     <%= ui_notice :info, t("search.not_ready"), html: { id: "search-not-ready" } %>
   <% elsif @result && (@result.hits.empty? || (@places.any? && @result.only_corrected?)) %>
     <% if @places.empty? %><div id="search-empty" role="status"><%= ui_empty(t("search.empty"), icon: "nav-search") %></div><% end %>

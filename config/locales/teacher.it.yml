@@ -36,6 +36,7 @@ it:
       answers_hint: "Cerchi tra le risposte scritte da %{student}: le vedi solo tu."
       empty: "Nessun risultato."
       not_ready: "L'indice di ricerca non è ancora stato costruito: bin/rails banco:search:rebuild."
+      busy: "La ricerca adesso è lenta e si è fermata dopo cinque secondi. Riprova tra un minuto."
       count:
         one: "Un risultato."
         other: "%{count} risultati."

@@ -14,20 +14,28 @@ class SearchController < ApplicationController
   def show
     @query = params[:q].to_s.squish.first(MAX_QUERY)
     @scope = Search::Scope::Student.for(acting_student, view: preview_view)
-    @result = Search::Engine.new(scope: @scope).call(@query, limit: LIMIT) if @query.present?
+    @result = find if @query.present?
     @groups = grouped(@result.hits) if @result
-    @places = places if @result
+    @places = places if @query.present?
     response.headers["Referrer-Policy"] = "no-referrer"
   end
 
   private
+
+  # nil when the search had no answer in its time (D-441): the page says to try again, and «Vai a» still answers.
+  def find
+    Search::Engine.new(scope: @scope).call(@query, limit: LIMIT)
+  rescue Search::Engine::Busy
+    @busy = true
+    nil
+  end
 
   # «Vai a» (D-440): the exam papers and the games, matched against his catalogs. A misspelled word is forgiven only when nothing was found as it was typed, or
   # when another word says that he wants a paper or a game («prova desame»), whatever the index has found.
   def places
     finder = Search::Places.new(exams: helpers.course_exams, games: helpers.course_games)
     found = finder.call(@query)
-    found = finder.call(@query, typos: true) if found.empty? && (@result.hits.empty? || @result.only_corrected? || finder.named?(@query))
+    found = finder.call(@query, typos: true) if found.empty? && (@result.nil? || @result.hits.empty? || @result.only_corrected? || finder.named?(@query))
     found
   end
 

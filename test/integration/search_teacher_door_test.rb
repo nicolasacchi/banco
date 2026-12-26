@@ -230,4 +230,15 @@ class SearchTeacherDoorTest < ActionDispatch::IntegrationTest
       assert_select "#like-head", count: 0
     end
   end
+
+  test "a search that had no answer in its time says so" do
+    slow = Object.new.tap { |o| def o.call(*, **) = raise(Search::Engine::Busy); def o.like(*, **) = raise(Search::Engine::Busy) }
+    Search::Engine.stub(:new, slow) do
+      [ "", "&like=item%3Ax" ].each do |extra|
+        search(TEACHER, "equazione", extra)
+        assert_response :success
+        assert_equal 1, css_select("#search-busy").size
+      end
+    end
+  end
 end

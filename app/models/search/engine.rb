@@ -21,7 +21,13 @@ module Search
     TITLE_BONUS = 3.0
     COLUMNS = "d.id, d.kind, d.subject, d.key, d.revision_table, d.revision_id, d.status, d.title, d.body, d.anchor, d.lang, d.topic_key, d.skill, d.student_key, d.occurred_at"
 
+    # What one question may cost, all its statements together (D-441). SQLite reads with Ruby's lock held: on a cold file and a busy disk one statement
+    # can read for minutes, and in the meantime no other page of the site answers.
+    BUDGET_SECONDS = 5.0
+
     class BadKind < StandardError; end
+    # The question had no answer within BUDGET_SECONDS. What was read stays in memory, so the same question asked again soon goes further.
+    class Busy < StandardError; end
     # A "Simili" asked of a scope or a setup with no vectors (the student's door, no embedding service).
     class SemanticOff < StandardError; end
 
@@ -57,12 +63,14 @@ module Search
 
     attr_reader :scope
 
-    def initialize(scope:)
+    def initialize(scope:, budget: BUDGET_SECONDS)
       @scope = scope
+      @budget = budget
     end
 
     # kind: a kind or a list of kinds of this scope (anything else raises BadKind). student_key only narrows the teacher's answers.
     def call(query, subject: nil, kind: nil, status: nil, limit: 20)
+      start_clock
       Schema.ensure!
       kinds = Array(kind).map(&:to_s).reject(&:empty?)
       bad = kinds - scope.kinds
@@ -86,6 +94,7 @@ module Search
     # Only for a scope that may use vectors; kinds default to the family of the object (questions with questions, cards with cards).
     # Returns a Result with semantic false and no hits when the object has no vector yet (Result#missing says how many lack one).
     def like(ref, subject: nil, kind: nil, status: nil, limit: 20)
+      start_clock
       Schema.ensure!
       raise SemanticOff unless scope.semantic?
 
@@ -184,15 +193,20 @@ module Search
     # corrections the typo fallback used.
     def candidates(query, terms, filters, embedding: nil)
       content = Text.content_terms(terms)
+      key = key_hits(query, filters) # by index: cheap, so it comes before what may take all the time
       lexical = run(match_for(content, :and), filters, 100, :lexical, content)
-      lexical += run(match_for(content, :or), filters, 100, :lexical, content) if lexical.size < MIN_HITS && content.size > 1
       variants = {}
-      if lexical.size < MIN_HITS
-        variants = variants_for(content, filters)
-        lexical += run(match_for(content, :and, variants), filters, 100, :typo, content) if variants.any?
-        lexical += run(match_for(content, :or, variants), filters, 100, :typo, content + variants.values.flatten) if lexical.size < MIN_HITS && variants.any? && content.size > 1
+      begin
+        lexical += run(match_for(content, :or), filters, 100, :lexical, content) if lexical.size < MIN_HITS && content.size > 1
+        if lexical.size < MIN_HITS
+          variants = variants_for(content, filters)
+          lexical += run(match_for(content, :and, variants), filters, 100, :typo, content) if variants.any?
+          lexical += run(match_for(content, :or, variants), filters, 100, :typo, content + variants.values.flatten) if lexical.size < MIN_HITS && variants.any? && content.size > 1
+        end
+      rescue Busy
+        raise if lexical.empty? && key.empty? # what was found before the time was over is an answer
       end
-      lists = { key: key_hits(query, filters), lexical: lexical.uniq(&:id) }
+      lists = { key: key, lexical: lexical.uniq(&:id) }
       # The staff's and the agents' scopes answer semantic? with true when an embedder is configured; the student's never does.
       semantic = scope.semantic? ? semantic_list(embedding, filters) : nil
       lists[:semantic] = semantic if semantic
@@ -200,12 +214,14 @@ module Search
     end
 
     # The cosine list for a question embedded by +embedding+ (a Thread, see start_embedding): nil (the search stays lexical, the
-    # result says semantic false) when the service did not answer or nothing has a vector yet.
+    # result says semantic false) when the service did not answer, nothing has a vector yet or the time is over.
     def semantic_list(embedding, filters)
       vector = embedding&.value or return nil
       embedder = Embedder.current or return nil
       hits = Semantic.nearest(self, vector, model: embedder.model, filters: filters, limit: SEMANTIC_LIMIT, min: Embedder.min_similarity)
       hits.empty? && !Vectors.any?(embedder) ? nil : hits
+    rescue Busy
+      nil
     end
 
     # ---- queries ----------------------------------------------------------------------------------
@@ -231,7 +247,23 @@ module Search
 
     # The statement carries the person's words: it is run under the name SCHEMA, which Rails's log subscriber does not print, so the
     # words are not in the log at any log level (the student's search is never recorded).
-    def select(sql, binds) = Record.connection.select_all(Record.sanitize_sql_array([ sql, *binds ]), "SCHEMA").to_a
+    def select(sql, binds)
+      connection = Record.connection
+      connection.raw_connection.statement_timeout = [ (seconds_left * 1000).ceil, 1 ].max
+      connection.select_all(Record.sanitize_sql_array([ sql, *binds ]), "SCHEMA").to_a
+    rescue ActiveRecord::StatementInvalid => e
+      raise unless e.cause.is_a?(SQLite3::InterruptException)
+
+      raise Busy, "no answer within #{@budget} s"
+    ensure
+      connection&.raw_connection&.statement_timeout = 0 # the same connection rebuilds the index, which has no limit
+    end
+
+    def start_clock = @deadline = clock + @budget
+
+    def seconds_left = (@deadline || start_clock) - clock
+
+    def clock = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
     def run(match, filters, limit, kind, terms = [])
       where, binds = where(filters)

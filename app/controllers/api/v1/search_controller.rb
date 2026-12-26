@@ -17,6 +17,12 @@ module Api
     # or some of its cards have no vector yet, `waiting:` (documents waiting for one) and a `note`; with none at all, `semantic: false`
     # and no results (D-315).
     class SearchController < Api::BaseController
+      # The question had no answer in its time (D-441): the CLI asks again by itself, and what was read is in memory by then.
+      rescue_from Search::Engine::Busy do
+        response.set_header("Retry-After", BUSY_RETRY_AFTER.to_s)
+        refuse("E-BUSY", "search", "the search had no answer within #{Search::Engine::BUDGET_SECONDS.to_i} s (a cold index on a busy disk)", "retry in #{BUSY_RETRY_AFTER} s", 503, retry_after: BUSY_RETRY_AFTER)
+      end
+
       DEFAULT_LIMIT = 20
       MAX_LIMIT = 50
 

@@ -8,6 +8,7 @@ it:
     hint: "Scrivi una parola o due. Trovi le lezioni, i termini, gli argomenti, gli esercizi, le prove d'esame e i giochi."
     empty: "Non ho trovato niente. Prova con una parola più corta o con un'altra parola."
     not_ready: "La ricerca non è ancora pronta. Riprova tra poco."
+    busy: "La ricerca adesso è lenta. Aspetta un minuto e premi di nuovo «Cerca»."
     count:
       one: "Ho trovato un risultato."
       other: "Ho trovato %{count} risultati."

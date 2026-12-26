@@ -8,6 +8,7 @@ en:
     hint: "Write a word or two. You'll find lessons, terms, topics, exercises, exam papers and games."
     empty: "I found nothing. Try a shorter word or a different word."
     not_ready: "Search isn't ready yet. Try again in a moment."
+    busy: "The search is slow right now. Wait a minute and press «Search» again."
     count:
       one: "I found one result."
       other: "I found %{count} results."
