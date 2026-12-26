@@ -12,6 +12,7 @@ en:
       label: "Menu"
       today: "Today"
       subjects: "Subjects"
+      exams: "Exam papers"
       schemas: "My summaries"
       games: "Games"
       search: "Search"

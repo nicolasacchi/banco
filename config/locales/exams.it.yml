@@ -3,6 +3,19 @@ it:
   exams:
     section: "Prove d'esame"
     section_intro: "Fogli come quelli dell'esame, da fare a mano. Non cambiano i tuoi esercizi e i tuoi progressi."
+    all: "Tutte le prove"
+    another: "Un'altra prova"
+    count:
+      one: "%{count} prova"
+      other: "%{count} prove"
+    index:
+      intro: "Sono fogli come quelli dell'esame: li fai a mano, su carta."
+      intro_solutions: "Le soluzioni si aprono quando hai finito."
+      empty: "Per ora non c'è nessuna prova. Quando ce n'è una, la trovi qui."
+      continue: "Continua"
+      finished:
+        one: "%{count} finita"
+        other: "%{count} finite"
     minutes: "%{n} minuti"
     real_variant: "Sul modello di una prova vera"
     state:

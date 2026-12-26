@@ -13,6 +13,16 @@
       <div class="subject-text"><%= render "course/summary", subject_view: @subject_view, results: true %></div>
     </div>
   </section>
+  <%# D-440: the ways to what is not in the list of the topics: the papers at the bottom of the page, and each game, straight away. %>
+  <% papers = subject_exams(@subject_view.subject); games = course_games.of_subject(@subject_view) %>
+  <% if papers.any? || games.any? %>
+    <nav class="subject-ways" id="subject-ways" aria-label="<%= t("subject.ways") %>">
+      <% if papers.any? %><a class="button secondary" id="to-exams" href="#exams-section"><%= ui_icon("nav-exams") %> <%= t("subject.to_exams", count: papers.size) %></a><% end %>
+      <% games.each do |game| %>
+        <a class="button secondary" href="<%= game_href(game.key) %>" data-game="<%= game.key %>"><%= ui_icon("nav-games") %> <span><%= t("games.one") %>: <span lang="it"><%= game.title_it %></span></span></a>
+      <% end %>
+    </nav>
+  <% end %>
   <% if @without_topic.any? %>
     <%= ui_notice :info, t("subject.no_topic", skills: @without_topic.map { |s| course_view.label(s) }.join(", ")), html: { id: "without-topic" } %>
   <% end %>
@@ -59,5 +69,5 @@
       <% end %>
     </section>
   <% end %>
-  <%= render "course/exams", entries: subject_exams(@subject_view.subject) %>
+  <%= render "course/exams", entries: papers, subject: @subject_view.subject %>
 </main>

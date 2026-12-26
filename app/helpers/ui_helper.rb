@@ -30,8 +30,10 @@ module UiHelper
 
   # The header of a page: an optional back link (one way back, never two), the title, actions, a line under them.
   #   <%= ui_page_header "Titolo", back: ["Materie", "/subjects"], sub: "..." do %> buttons <% end %>
-  def ui_page_header(title, back: nil, sub: nil, &block)
+  # +also+: [label, href], a second way out beside the back link.
+  def ui_page_header(title, back: nil, also: nil, sub: nil, &block)
     back_link = back && link_to(safe_join([ ui_icon("back"), back.first ]), back.last, class: "back")
+    back_link = tag.div(safe_join([ back_link, link_to(also.first, also.last, class: "back") ]), class: "page-ways") if also
     actions = block ? tag.div(capture(&block), class: "page-actions") : nil
     tag.header(safe_join([ back_link, tag.h1(title), actions, (tag.p(sub, class: "page-sub") if sub) ].compact), class: "page-header")
   end

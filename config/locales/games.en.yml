@@ -15,6 +15,7 @@ en:
       short: "on “%{topic}”"
       button: "Try 3 exercises"
       close: "Close the question"
-    today:
-      line: "Do you feel like playing for a bit?"
-      link: "Open the games"
+    one: "Game"
+    count:
+      one: "%{count} game"
+      other: "%{count} games"

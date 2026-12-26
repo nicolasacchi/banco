@@ -20,6 +20,17 @@
 .exam-card:has(.exam-link:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 .exam-link:focus-visible { outline: none; }
 
+/* «Prove d'esame» (D-440): the paper he left open, then a row for each subject */
+.exam-left { margin-bottom: var(--space-5); display: grid; gap: var(--space-3); }
+.exam-left .button { justify-self: start; }
+.exam-subject > summary { min-height: 4.5rem; padding-block: var(--space-2); }
+.exam-subject-name { margin: 0; font-size: var(--text-l); line-height: var(--leading-tight); }
+.exam-subject-done { white-space: nowrap; font-weight: 700; }
+.exam-subject-done .ic { width: 1em; height: 1em; vertical-align: -0.12em; color: var(--tone-success); }
+.exam-subject[open] > summary { margin-bottom: var(--space-3); }
+.exam-subject, #exams-section { scroll-margin-top: 5rem; }
+.exams-all { display: inline-flex; align-items: center; min-height: var(--tap); }
+
 .exam-start h3 { margin: var(--space-4) 0 var(--space-1); font-size: var(--text-l); }
 .exam-start :is(ul, ol) { margin: 0; padding-left: 1.4em; }
 .exam-start .button-row { margin-top: var(--space-5); }

@@ -4,6 +4,12 @@ en:
   today:
     title: "Today"
     nothing: "There is nothing else to do here for now."
+    also:
+      title: "You can also"
+      in_subjects:
+        one: "in %{count} subject"
+        other: "in %{count} subjects"
+      started: "You started:"
     entry:
       title: "Entry test"
       title_warmup: "Warm-up"
@@ -112,6 +118,8 @@ en:
   subject:
     topics: "Required · programme"
     no_topic: "From the test: to review, still without a topic: %{skills}."
+    ways: "Papers and games of this subject"
+    to_exams: "Exam papers (%{count})"
     extra_topics: "Optional · outside the programme"
     extra_intro: "Extra topics, outside the programme. You open them whenever you like: the exercises are optional."
   topic:

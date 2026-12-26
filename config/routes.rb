@@ -131,7 +131,9 @@ Rails.application.routes.draw do
       get "games" => "games#index", as: :games
       get "games/:key" => "games#show", constraints: { key: /[a-z_]+\.[a-z0-9]+(-[a-z0-9]+)*/ }, as: :game
       # «Prove d'esame» (D-436): a paper, «Comincia» and «Ho finito» (303). The key has a dot. The preview keeps the state in its session.
+      # `/exams` is all of them (D-440).
       exam = { key: Exam::SEGMENT }
+      get "exams" => "exams#index", as: :exams
       get "exams/:key" => "exams#show", constraints: exam, as: :exam
       post "exams/:key/start" => "exams#start", constraints: exam, as: :exam_start
       post "exams/:key/finish" => "exams#finish", constraints: exam, as: :exam_finish

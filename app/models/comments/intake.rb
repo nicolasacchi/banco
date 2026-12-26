@@ -203,9 +203,11 @@ module Comments
       { subject: game.subject_view.subject, topic_revision: game.topic.topic_revision }
     end
 
-    # An exam paper (D-436) he can see; the row says the subject, the address says the paper.
+    # An exam paper (D-436) he can see; the row says the subject, the address says the paper. The list of the papers (D-440) has neither.
     def exam_place(parsed)
       allow_refs!
+      return {} unless parsed.exam
+
       entry = Exams::Catalog.find(@student, parsed.exam) or raise Invalid, "page_path"
       { subject: entry.exam.subject }
     end

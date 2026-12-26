@@ -74,6 +74,7 @@ ui:
   nav-today: sun                  # Oggi
   nav-subjects: layers            # Materie
   nav-games: puzzle               # Giochi (D-429)
+  nav-exams: graduation-cap       # Prove d'esame (D-440)
   nav-search: search              # Cerca
   nav-diagnosis: list-checks      # Test d'ingresso
   nav-settings: settings          # Impostazioni (the gear)

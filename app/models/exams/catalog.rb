@@ -5,7 +5,10 @@ module Exams
   #
   #   Exams::Catalog.keys(student, view: nil)           # => ["math.prova-1", ...] of every subject; no text of a paper is read
   #   Exams::Catalog.for(student, subject, view: nil)   # => [Entry] of one subject; the revisions are light: `facts` for a list, `body` when it is asked
+  #   Exams::Catalog.all(student, view: nil)            # => [Entry] of every subject, in one read
   #   Exams::Catalog.find(student, key, view: nil)      # => Entry, or nil for a paper he may not see
+  #
+  # `course:` is his Course::StudentView when the caller has one (it says which subjects he sees).
   #
   # A paper is 20 KB: which revision is shown is read once per request for all of them (Course::Reads, D-428), the texts of the wanted ones alone (D-430).
   module Catalog
@@ -17,10 +20,13 @@ module Exams
 
     module_function
 
-    def keys(student, view: nil) = visible(student, view).map { |shown| shown.exam.key }
+    def keys(student, view: nil, course: nil) = visible(student, view, course).map { |shown| shown.exam.key }
 
-    def for(student, subject, view: nil)
-      shown = visible(student, view).select { |s| s.exam.subject_id == subject.id }
+    def for(student, subject, view: nil, course: nil) = entries(visible(student, view, course).select { |s| s.exam.subject_id == subject.id })
+
+    def all(student, view: nil, course: nil) = entries(visible(student, view, course))
+
+    def entries(shown)
       return [] if shown.empty?
 
       revisions = ExamRevision.light.where(id: shown.map(&:revision_id)).index_by(&:id)
@@ -28,7 +34,7 @@ module Exams
     end
 
     def find(student, key, view: nil)
-      shown = visible(student, view).find { |s| s.exam.key == key.to_s }
+      shown = visible(student, view, nil).find { |s| s.exam.key == key.to_s }
       entry(shown, ExamRevision.find(shown.revision_id)) if shown
     end
 
@@ -38,8 +44,8 @@ module Exams
     end
 
     # The papers of the subjects he sees.
-    def visible(student, view)
-      subject_ids = Course::StudentView.new(student, view: view).subjects.map { |sv| sv.subject.id }
+    def visible(student, view, course)
+      subject_ids = (course || Course::StudentView.new(student, view: view)).subjects.map { |sv| sv.subject.id }
       return [] if subject_ids.empty?
 
       all_shown(student.kind == "preview" ? view != :drafts : student.official?).select { |s| subject_ids.include?(s.exam.subject_id) }
@@ -57,6 +63,6 @@ module Exams
       end
     end
 
-    private_class_method :entry, :visible, :all_shown
+    private_class_method :entries, :entry, :visible, :all_shown
   end
 end

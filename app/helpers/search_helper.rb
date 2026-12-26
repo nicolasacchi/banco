@@ -37,6 +37,21 @@ module SearchHelper
     sentences.any? ? safe_join(sentences, " ") : nil
   end
 
+  # «Vai a» (Search::Places): where a place is, and the name of one that has no title of its own.
+  def search_place_href(place)
+    case place.kind
+    when :exams then spath("/exams")
+    when :subject_exams then exams_of_subject_href(place.subject.subject.key)
+    when :exam then exam_href(place.key)
+    when :games then spath("/games")
+    when :game then game_href(place.key)
+    end
+  end
+
+  def search_place_name(place)
+    { exams: t("exams.section"), games: t("games.title") }[place.kind] || t("search.places.exams_of", subject: place.subject.subject.name_it)
+  end
+
   # The "Simili" button needs vectors: shown on the teacher's pages only when an embedding service is set up.
   def search_similar_enabled? = Search::Embedder.configured?
 

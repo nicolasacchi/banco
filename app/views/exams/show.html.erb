@@ -4,7 +4,7 @@
 <% content_for :head, exam_sheet_head(@solutions || @paper) unless todo %>
 <main class="page course exam-page" id="exam-page" data-exam="<%= @exam.key %>" data-state="<%= @state %>" data-comment-anchor="exam" style="--subject: var(--accent-<%= subject.key %>, var(--soft-primary))"<% if paired %> data-tr-scope="page" data-translation="on"<% end %>>
   <div class="no-print">
-    <%= ui_page_header(t("exams.page_title"), back: [ subject.name_it, spath("/subjects/#{subject.key}#exams-section") ], &tr_actions(paired)) %>
+    <%= ui_page_header(t("exams.page_title"), back: [ subject.name_it, spath("/subjects/#{subject.key}#exams-section") ], also: [ t("exams.all"), exams_of_subject_href(subject.key) ], &tr_actions(paired)) %>
     <p class="topic-meta cluster"><%= subject_chip(subject.key) %> <span><%= subject.name_it %></span></p>
     <% unless @entry.approved %><%= ui_notice :info, t("draft.notice"), html: { id: "draft-notice" } %><% end %>
     <% if preview? %><%= ui_notice :info, t("exams.preview_note"), html: { id: "exam-preview-note" } %><% end %>
@@ -48,5 +48,7 @@
   <% end %>
   <% if @state == :started %>
     <p class="button-row no-print"><a class="button" id="exam-finish" href="<%= exam_href(@exam.key) %>/finish"><%= t("exams.finish.button") %></a></p>
+  <% elsif finished && course_exams.size > 1 %>
+    <p class="button-row no-print"><a class="button" id="exam-another" href="<%= exams_of_subject_href(subject.key) %>"><%= t("exams.another") %></a></p>
   <% end %>
 </main>

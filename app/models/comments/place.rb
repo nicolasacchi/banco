@@ -13,6 +13,8 @@ module Comments
     def topic_key = page&.topic || (comment.topic_revision&.lesson&.key if kind == "game")
     # The key of the exam paper (D-436), nil anywhere else.
     def exam_key = page&.exam
+    # What the page is called (`comments.place`, `teacher.comments.page`): the kind; the list of the papers is an `exam` page with no paper (D-440).
+    def page_key = kind == "exam" && exam_key.nil? ? "exams" : kind
     def subject_key = comment.subject&.key
     def item_revision = comment.item_revision
     def lesson_revision = comment.lesson_revision
@@ -45,6 +47,8 @@ module Comments
 
     # The teacher's page about the place, nil when there is none.
     def link
+      return "/teacher/exams" if page_key == "exams"
+
       key = subject_key
       return nil unless key
 

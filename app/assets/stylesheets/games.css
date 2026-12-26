@@ -53,8 +53,6 @@ body.student:has(.games-page) { --page-w: 60rem; }
 /* The pictures are drawn on the cream theme: in the dark they are a little dimmer, so that they do not shine in the room. */
 @media not print { [data-theme="dark"] .game-picture img { filter: brightness(0.86); } }
 
-.today #today-games.optional { margin-top: var(--space-4); }
-
 /* One game: the bar, then the frame, then (after a round) the line with the exercises. The frame takes what is left of the window. */
 body.student:has(.game-page) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 body.student:has(.game-page) > :not(.game-page) { flex: none; }

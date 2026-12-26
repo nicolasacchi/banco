@@ -5,7 +5,7 @@ it:
     placeholder: "Per esempio: equazioni, frazioni, articolo 3"
     submit: "Cerca"
     clear: "Cancella"
-    hint: "Scrivi una parola o due. Trovi le lezioni, i termini, gli argomenti e gli esercizi."
+    hint: "Scrivi una parola o due. Trovi le lezioni, i termini, gli argomenti, gli esercizi, le prove d'esame e i giochi."
     empty: "Non ho trovato niente. Prova con una parola più corta o con un'altra parola."
     not_ready: "La ricerca non è ancora pronta. Riprova tra poco."
     count:
@@ -13,6 +13,9 @@ it:
       other: "Ho trovato %{count} risultati."
     did_you_mean_html: "Non ho trovato «%{term}». Forse cercavi %{options}?"
     or_word: "o"
+    places:
+      title: "Vai a"
+      exams_of: "Prove d'esame: %{subject}"
     definition: "Che cosa vuol dire"
     kinds:
       topic: "Argomenti"

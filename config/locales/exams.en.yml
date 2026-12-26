@@ -3,6 +3,19 @@ en:
   exams:
     section: "Exam papers"
     section_intro: "Sheets like the ones of the exam, to do by hand. They do not change your exercises or your progress."
+    all: "All the papers"
+    another: "Another paper"
+    count:
+      one: "%{count} paper"
+      other: "%{count} papers"
+    index:
+      intro: "They are sheets like the ones of the exam: you do them by hand, on paper."
+      intro_solutions: "The solutions open when you have finished."
+      empty: "There are no papers yet. When there is one, you will find it here."
+      continue: "Continue"
+      finished:
+        one: "%{count} finished"
+        other: "%{count} finished"
     minutes: "%{n} minutes"
     real_variant: "Modelled on a real paper"
     state:

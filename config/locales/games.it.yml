@@ -16,6 +16,7 @@ it:
       short: "su «%{topic}»"
       button: "Prova 3 esercizi"
       close: "Chiudi la domanda"
-    today:
-      line: "Hai voglia di giocare un po'?"
-      link: "Apri i giochi"
+    one: "Gioco"
+    count:
+      one: "%{count} gioco"
+      other: "%{count} giochi"

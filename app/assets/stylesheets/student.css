@@ -149,6 +149,23 @@ ul.subject-list form.inline { display: flex; margin: 0; }
 .today-block > h2 { margin-top: var(--space-5); }
 .today #entry-warmup.optional { margin-top: var(--space-3); }
 
+/* «Puoi anche» on Oggi, the ways of a subject's page, the game of a topic (D-440): whole cards and big links of one look. ----------- */
+.also-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
+.also-card, .card.topic-game { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.also-card {
+  box-sizing: border-box; min-width: 0; padding: var(--space-4); background: var(--surface); border: var(--border-soft); border-radius: var(--radius-l); box-shadow: var(--shadow-1);
+}
+.also-card:hover, .topic-game:hover { border-color: var(--text); box-shadow: var(--shadow-2); }
+.also-card:has(a.row-stretch:focus-visible), .topic-game:has(a.row-stretch:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.also-card a.row-stretch { font-size: var(--text-l); }
+.also-card a.row-stretch::after, .topic-game a.row-stretch::after { border-radius: var(--radius-l); }
+.also-text, .topic-game-text { flex: 1 1 8rem; min-width: 0; display: grid; gap: var(--space-1); }
+.also-card > .row-chev, .topic-game > .row-chev { flex: none; color: var(--muted); }
+.course .also-card .also-continue { position: relative; z-index: 1; flex: 1 1 100%; box-sizing: border-box; text-align: center; }
+.topic-game p { margin: 0; }
+.subject-ways { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-4); }
+.subject-ways .button { display: inline-flex; align-items: center; gap: var(--space-2); text-align: left; }
+
 /* The «Ora» card: the one next thing, big, in the subject's colour. ----------------------------------------------------------- */
 .now-card, ul.subject-list > li.subject.now-card, ul.topic-list > li.topic.now-card {
   display: grid; gap: var(--space-3); box-sizing: border-box; padding: var(--space-5); border: 2px solid var(--primary); border-radius: var(--radius-l);

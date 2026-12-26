@@ -170,6 +170,8 @@ fieldset { min-width: 0; }
 .page-header h1 { margin: 0; flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
 .page-header .back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); color: var(--text); font-weight: 700; text-decoration: none; flex-basis: 100%; }
 .page-header .back:hover { text-decoration: underline; }
+.page-header .page-ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); flex-basis: 100%; }
+.page-header .page-ways .back { flex-basis: auto; }
 .page-header .page-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .page-header .page-sub { flex-basis: 100%; margin: 0; color: var(--muted); }
 

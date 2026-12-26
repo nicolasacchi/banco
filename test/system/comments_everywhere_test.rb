@@ -50,7 +50,7 @@ class CommentsEverywhereTest < ApplicationSystemTestCase
       "/account" => "account", "/comments" => "comments", "/comments/#{thread.id}" => "comments", "/diagnosis" => "diagnosis",
       "/diagnosis/warmup" => "warmup", "/schemas" => "schemas", "/novita" => "changelog", # D-375
       "/games" => "games", "/games/math.pages-lamps" => "game", # D-429; the pages origin is not there: the page takes a comment while the game loads
-      "/exams/math.prova-1" => "exam", # D-436
+      "/exams" => "exam", "/exams/math.prova-1" => "exam", # D-440, D-436
       "/topics/#{TOPIC}/schema" => "schema" # D-372; the topic is not done: the page says it is closed, and takes a comment
     }
     pages.each do |path, kind|

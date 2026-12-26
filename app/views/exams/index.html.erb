@@ -1,0 +1,39 @@
+<%# «Prove d'esame» (D-440): all his papers in one place. The one he left open on top, then a row for each subject, closed, that opens on its papers. %>
+<% content_for :title, t("exams.section") %>
+<% left = @shelf.open; groups = @shelf.groups %>
+<main class="page course exams-page" id="exams-page">
+  <h1><%= t("exams.section") %></h1>
+  <% if groups.empty? %>
+    <p id="exams-empty"><%= t("exams.index.empty") %></p>
+  <% else %>
+    <p id="exams-intro"><%= t("exams.index.intro") %></p>
+    <p><%= t("exams.index.intro_solutions") %></p>
+    <% if left %>
+      <section class="card action exam-left" id="exam-continue" data-exam="<%= left.key %>" data-comment-anchor="exam" aria-labelledby="exam-continue-title" style="--subject: var(--accent-<%= left.subject_view.subject.key %>, var(--soft-primary))">
+        <div class="subject-line">
+          <%= subject_chip(left.subject_view.subject.key) %>
+          <div class="subject-text">
+            <h2 class="card-title" id="exam-continue-title" lang="it"><%= left.title_it %></h2>
+            <span class="topic-meta"><%= left.subject_view.subject.name_it %> · <%= t("exams.running.started", moment: exam_moment(left.started_at)) %></span>
+          </div>
+        </div>
+        <a class="button" id="exam-continue-link" href="<%= exam_href(left.key) %>"><%= t("exams.index.continue") %></a>
+      </section>
+    <% end %>
+    <% groups.each do |group| %>
+      <% subject = group.subject_view.subject %>
+      <details class="disclosure exam-subject" id="exams-<%= subject.key %>" data-subject="<%= subject.key %>" data-comment-anchor="subject:<%= subject.key %>"<%= " open" if params[:subject] == subject.key || groups.one? %>>
+        <summary>
+          <span class="subject-line">
+            <%= subject_chip(subject.key) %>
+            <span class="subject-text">
+              <h2 class="exam-subject-name"><%= subject.name_it %></h2>
+              <span class="topic-meta"><%= t("exams.count", count: group.entries.size) %><% if group.finished.positive? %> · <span class="exam-subject-done"><%= ui_icon("circle-check") %> <%= t("exams.index.finished", count: group.finished) %></span><% end %></span>
+            </span>
+          </span>
+        </summary>
+        <%= render "exams/cards", entries: group.entries %>
+      </details>
+    <% end %>
+  <% end %>
+</main>

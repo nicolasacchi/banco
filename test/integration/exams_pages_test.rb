@@ -483,7 +483,7 @@ class ExamsPagesTest < ActionDispatch::IntegrationTest
     assert_select "li[data-entry='exam-papers']", 0
     approve_exam!(@papers[MATH])
     page(OFFICIAL, "/novita")
-    assert_select "li[data-entry='exam-papers'] a[href='/subjects']"
+    assert_select "li[data-entry='exam-papers'] a[href='/exams']"
     assert_select "li[data-entry=games]", 0
   end
 end

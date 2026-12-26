@@ -12,7 +12,7 @@ module CommentsHelper
   PLACE_ICONS = { "today" => "compass", "subjects" => "map", "subject" => "map", "topic" => "compass", "lesson" => "book-open", "practice" => "notebook-pen",
                   "diagnosis" => "list-checks", "warmup" => "list-checks", "sitting" => "circle-help", "results" => "list-checks", "settings" => "text-settings",
                   "search" => "info", "comments" => "comment", "privacy" => "info", "account" => "info", "civics" => "map", "not_found" => "info", "schema" => "map", "schemas" => "map",
-                  "games" => "nav-games", "game" => "nav-games", "exam" => "nav-diagnosis" }.freeze
+                  "games" => "nav-games", "game" => "nav-games", "exam" => "nav-exams" }.freeze
 
   STATE_ICONS = { "sent" => "send", "read" => "show", "answered" => "teacher-reply", "closed" => "check", "withdrawn" => "close" }.freeze
 
@@ -126,7 +126,7 @@ module CommentsHelper
 
   # "Lezione: Le frazioni, scheda 3" for the student's list.
   def comment_place_it(comment)
-    parts = [ t("comments.place.#{comment.page_kind}") ]
+    parts = [ t("comments.place.#{Comments::Place.new(comment).page_key}") ]
     page = Comments::Pages.parse(comment.page_path)
     topic = page&.topic && course_view.find_topic(page.topic)&.last
     parts << topic.title_it if topic
@@ -177,7 +177,7 @@ module CommentsHelper
     when "schemas" then comment.page_path if course_view.subjects.any?
     when "games" then comment.page_path if course_games.any?
     when "game" then comment.page_path if course_games.find(page.page)
-    when "exam" then "#{comment.page_path}#{Comments::Place.new(comment).exam_spot}" if course_view.exam_keys.include?(page.exam)
+    when "exam" then page.exam.nil? ? (comment.page_path if course_exams.any?) : "#{comment.page_path}#{Comments::Place.new(comment).exam_spot}" if course_view.exam_keys.include?(page.exam)
     when "subject" then comment.page_path if course_view.subject(page.subject_key)
     when "topic", "practice", "schema" then comment.page_path if course_view.find_topic(page.topic)
     when "lesson" then (comment.card ? "#{comment.page_path}#scheda-#{comment.card}" : comment.page_path) if course_view.find_topic(page.topic)

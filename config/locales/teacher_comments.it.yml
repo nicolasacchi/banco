@@ -85,6 +85,7 @@ it:
         games: "Giochi"
         game: "Un gioco"
         exam: "Una prova d'esame"
+        exams: "Prove d'esame"
         changelog: "Novità"
       empty: "Nessun commento con questi filtri."
       trial: "account di prova"

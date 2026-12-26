@@ -125,7 +125,7 @@ names topics of the map only as places to go back to.
 3. `awaiting_teacher`: the teacher reads the paper with its solutions at `/teacher/exams/:key` and approves the revision (`approve_exam`, `Exams::Gate`: the latest revision, a review that
    counts, no blocker, a reason for a major, the page opened). At the console: `bin/rails banco:decide KIND=approve_exam TEACHER=<login> REVISION=N ATTEST_IT="..." CONFIRM=1`.
 4. The student: `/exams/:key`, «Comincia», «Ho finito», then the solutions (`Exams::Progress`, two app events). He keeps the approved revision until a newer one is approved, and the one he
-   started with from then on. `Exams::StudentBody.paper` is what he is told before the end. Nothing counts: no skill state, no completion, no place in Oggi.
+   started with from then on. `Exams::StudentBody.paper` is what he is told before the end. Nothing counts: no skill state, no completion. He reaches them from the menu and `/exams`, Oggi («Puoi anche»), his subject's page and the search (D-440).
 
 ## Lesson format 2 (rich lessons, D-244..D-251)
 

@@ -112,7 +112,7 @@
               </span>
             </div>
             <p class="comment-place-line">
-              <strong><%= t("teacher.comments.page.#{comment.page_kind}") %><% if comment.subject %>, <%= comment.subject.name_it %><% end %></strong>
+              <strong><%= t("teacher.comments.page.#{Comments::Place.new(comment).page_key}") %><% if comment.subject %>, <%= comment.subject.name_it %><% end %></strong>
               <% if (card = place.card) %><span><%= t("teacher.comments.card", n: card[0], title: card[1]) %></span><% elsif comment.card %><span><%= t("teacher.comments.card", n: comment.card, title: "") %></span><% end %>
               <% if (block = place.block) %><span><%= t("teacher.comments.block", n: block[0], type: block[1]) %></span><% end %>
               <% if place.page&.skill %><%= ref_for(place.page.skill) %><% end %>
