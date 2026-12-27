@@ -107,4 +107,10 @@ class NearlyCorrectTest < ActiveSupport::TestCase
     assert_nil Lessons::Checks.closed(check, key(4), {}, "history").message_it
     assert Lessons::Checks.closed(check, { "l1" => "r1", "l2" => "r2", "l3" => "r1", "l4" => "r1" }, {}, "history").wrong?
   end
+
+  test "the line does not double the quotation marks of a text that has its own" do
+    display = { "left" => [ { "id" => "l1", "text" => "«Cantami, o Diva»" } ], "right" => [ { "id" => "r1", "text" => "il verso «Musa» dell'Odissea" }, { "id" => "r2", "text" => "l'inizio" } ] }
+    line = Grading::PairNote.line(display, { "off_pair" => { "left" => "l1", "key" => "r2", "given" => "r1" } })
+    assert_equal "Giusto, tranne una coppia: «Cantami, o Diva» va con «l'inizio», non con «il verso “Musa” dell'Odissea».", line
+  end
 end
