@@ -30,7 +30,10 @@ module Grading
 
     def text(options, id)
       found = Array(options).find { |o| o.is_a?(Hash) && o["id"].to_s == id.to_s }
-      (found && TEXT_KEYS.filter_map { |k| found[k].presence }.first) || id.to_s
+      unquoted((found && TEXT_KEYS.filter_map { |k| found[k].presence }.first) || id.to_s)
     end
+
+    # The line puts each text between «»: a text that is a quotation already loses its own, and one that holds a quotation keeps it as “…”.
+    def unquoted(text) = text.match?(/\A«[^«»]*»\z/) ? text[1..-2] : text.tr("«»", "“”")
   end
 end

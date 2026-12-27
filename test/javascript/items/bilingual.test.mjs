@@ -282,6 +282,19 @@ test("a short answer's passage follows the same rule", async () => {
 
 // ---- the other templates ----------------------------------------------------------------------------------------
 
+test("matching: an Italian that is the same word as the target text is not drawn, in a row nor in the legend", async () => {
+  const part = {
+    component: "matching", lang: "es",
+    left: [{ id: "l1", text: "el **taxi**", text_it: "el taxi" }, { id: "l2", text: "aquí sube la gente", text_it: "qui sale la gente" }],
+    right: [{ id: "r1", text: "la parada", text_it: "La parada" }, { id: "r2", text: "el coche", text_it: "l'automobile" }]
+  }
+  const handle = await renderItem(part, ctx)
+  assert.deepEqual(handle.element.querySelectorAll(".match-row").map((r) => trNodes(r).map((n) => n.textContent)), [[], ["qui sale la gente"]])
+  assert.deepEqual(handle.element.querySelector(".match-legend").querySelectorAll("li").map((li) => li.textContent), ["el coche = l'automobile"])
+  part.right = [part.right[0]]
+  assert.equal((await renderItem(part, ctx)).element.querySelector(".match-legend"), null, "no line, no legend")
+})
+
 test("matching: the Italian of a left text under its row; the right-hand answers have theirs in a legend under the rows", async () => {
   const part = {
     component: "matching", lang: "en",

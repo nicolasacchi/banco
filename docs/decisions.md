@@ -446,6 +446,7 @@ Entry format: `## D-NNN · date · title`, then Design ref, Design said, We do, 
 | D-441 | 2026-12-26 | a question of the search has five seconds, all its statements together: on a cold index and a busy disk one statement read for minutes with Ruby's lock held, and no page of the site answered | implemented |
 | D-442 | 2026-12-26 | operator · the lessons that were missing: 22 new topics (irrational equations, myth and epic, double entry, the laboratory tests, growth and money, and the lines of the exam programme that no lesson taught); a course map may hold 80 skills instead of 40 | implemented |
 | D-443 | 2026-12-27 | the form «radical_simplified» judges every product, every sum and every root of the answer by its exact worth: `x√(8x)` and the question copied as it was, `(√5+√2)²`, are no longer «Corretto» but «right value, form not reached»; `√(x²+1)` and `x√2 + x²√2`, which are finished, are no longer sent back | implemented |
+| D-444 | 2026-12-27 | three small things the authors of the new lessons met in a matching: an Italian that says the same word as the target text is no longer drawn («la parada» = «la parada»), the line of the pair that is off does not double the quotation marks, «ogni voce» is «ogni riga» | implemented |
 
 ## D-001 · 2026-10-02 · operator G · diagnosis grading is hybrid
 
@@ -5830,3 +5831,13 @@ coordinates, `AUT` with its shape): a student with devtools could read which sha
 - **Status:** implemented.
 - **Back-port:** `AGENTS.md`, `config/locales/grading.{it,en}.yml`, `config/banco/changelog.yml`.
 - **Tests:** `test/fixtures/grading/vectors.json` (`radical-unfinished-*`, `radical-right-*`, run by `test/grading/vectors_test.rb` and `vectors.test.mjs`), the corpus unchanged, `poison.test.mjs` (a long and a deep sum do not hold the worker).
+
+## D-444 · 2026-12-27 · three small things of a matching
+
+- **What the authors and the readers of the new lessons met:**
+  1. With the translation open, a matching whose answers have no Italian to give (it would give the key away) listed each word as its own Italian, «la parada» = «la parada»: nearly every reader took it for a fault. An Italian with the same words as the target text is no longer drawn, in a row nor in the legend; with none left there is no legend.
+  2. «Giusto, tranne una coppia: ««Cantami, o Diva»» va con …»: a text that is a quotation loses its own marks in that line, and one that holds a quotation keeps it as “…”.
+  3. The page's own instruction said «Abbina ogni voce a una risposta», and in a lesson on the narrator «voce» is a voice. It says «ogni riga».
+- **Design ref:** D-402 (the Italian beside a text), D-301 (the pair that is off), D-411 (the page's instruction).
+- **Status:** implemented.
+- **Tests:** `test/javascript/items/bilingual.test.mjs`, `test/grading/nearly_correct_test.rb`.

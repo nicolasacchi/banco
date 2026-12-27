@@ -15,7 +15,7 @@ export function render(part, ctx) {
     const label = renderInline(left.text, el("label", { for: id, class: "match-left" }))
     // A bilingual row (D-402): the Italian of the left text under the row, when the exercise's translation is open. The right-hand answers are the
     // options of a native select, which holds text only: their Italian is the legend under the rows (legendOf).
-    const { italian } = bare(left, "text", lang)
+    const italian = italianOf(left, lang)
     if (lang) label.setAttribute("lang", lang)
     return { select, row: el("div", { class: "match-row", "data-comment-anchor": `row:${index + 1}` }, label, select, italian ? trNode(italian) : null) }
   })
@@ -72,12 +72,19 @@ export function render(part, ctx) {
   })
 }
 
+// The Italian of a row or of an answer, or null when it says the same words as the target text («la parada» = «la parada»): an author writes that where the
+// real translation would give the answer away, and drawn it reads as a fault of the page.
+function italianOf(entry, lang) {
+  const { italian } = bare(entry, "text", lang)
+  return italian && plain(italian).trim().toLowerCase() !== plain(entry.text).trim().toLowerCase() ? italian : null
+}
+
 // The Italian of the right-hand answers (D-402): a native <select> holds text only, so a bilingual matching whose right labels have a `text_it` draws them as a
 // small legend under the rows, one line per label (the target text, then its Italian), shown with the exercise's translation and hidden with it. A label
-// without an Italian has no line, and an item with none (a form material: the labels are the forms the student judges) has no legend at all.
+// without an Italian of its own has no line, and an item with none (a form material: the labels are the forms the student judges) has no legend at all.
 // Returns the list, or null.
 function legendOf(right, lang) {
-  const lines = lang ? (right || []).map((label) => ({ label, italian: bare(label, "text", lang).italian })).filter((line) => line.italian) : []
+  const lines = lang ? (right || []).map((label) => ({ label, italian: italianOf(label, lang) })).filter((line) => line.italian) : []
   if (lines.length === 0) return null
   const list = el("ul", { class: "match-legend", "data-nospeech": "" })
   for (const { label, italian } of lines) {

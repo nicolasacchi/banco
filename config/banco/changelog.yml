@@ -14,6 +14,15 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: matching-clearer-words
+    date: 2026-12-27
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-444]
+    title_it: "Negli abbinamenti parole più chiare"
+    body_it: "La traduzione non ripete più una parola uguale alla sua. La consegna dice «Abbina ogni riga a una risposta»."
+    title_en: "Clearer words when you match"
+    body_en: "The translation no longer repeats a word that is the same as its own. The Italian instruction now says “ogni riga”, every row."
   - id: radicals-simplified-to-the-end
     date: 2026-12-27
     audience: [student, teacher]
