@@ -534,12 +534,6 @@ function monomialInfo(n) {
   const sig = [...vars].sort(([a], [b]) => (a < b ? -1 : 1)).map(([v, k]) => `${v}^${k}`).join('*');
   return { coeff, sig, extraDen, nvars: vars.size };
 }
-function radicalTermSig(n) {
-  const roots = [];
-  (function w(x) { x = strip(x); if (x.t === 'root') { roots.push(`${x.idx}:${JSON.stringify(x.arg, (k, v) => (typeof v === 'bigint' ? String(v) : v))}`); return; } for (const c of children(x)) w(c); })(n);
-  if (!roots.length) return null;
-  return roots.sort().join('|') + '#' + [...freeVars(n)].sort().join(',');
-}
 function numericLiteralCount(n) {
   if (numberForm(n)) return 1;
   return flatFactors(n).factors.filter((x) => numberForm(x)).length;
@@ -601,11 +595,10 @@ function polyRem(a, b) {
   }
   return a;
 }
-function polyGcdDegree(a, b) {
+function polyGcd(a, b) {
   a = polyTrim(a.slice()); b = polyTrim(b.slice());
-  if (!a.length || !b.length) return Math.max(a.length, b.length) - 1;
   while (b.length) { const r = polyRem(a, b); a = b; b = r; }
-  return a.length - 1;
+  return a;
 }
 // the polynomial a node stands for in its single letter, or null (not a polynomial of degree <= 9)
 function asPoly(n, name) {
@@ -619,6 +612,177 @@ function asPoly(n, name) {
   } catch { return null; }
   const p = polyInterp(xs, ys);
   return p.length - 1 <= 9 ? p : null;
+}
+
+// ---- the parts of a radical, by their exact worth (the `radical_simplified` form)
+// partOf(n) is n multiplied out: a Map from a product of atoms to { c: rational coefficient, e: Map atom -> exponent }. An atom is a
+// letter, π, a root (named by its index and its radicand multiplied out) or anything else, as written. null when it is too large.
+const PART_TERMS = 1000, PART_BITS = 4096, PART_EXP = 64n;
+const ROOT_ATOM = /^r\d+\(/;
+const hasRootAtom = (e) => [...e.keys()].some((a) => ROOT_ATOM.test(a));
+const isConstant = (p) => [...p.values()].every(({ e }) => e.size === 0);
+const partKey = (e) => [...e].map(([a, k]) => `${a}^${k}`).sort().join('*');
+const partName = (p) => [...p].map(([key, { c }]) => `${c.n}/${c.d}*${key}`).sort().join('+');
+function partPut(m, c, e) {
+  const key = partKey(e), old = m.get(key);
+  const sum = old ? qadd(old.c, c) : c;
+  if (qzero(sum)) m.delete(key); else m.set(key, { c: sum, e });
+  return m;
+}
+const partNumber = (q) => partPut(new Map(), q, new Map());
+const partAtom = (name) => partPut(new Map(), Q(1n), new Map([[name, 1]]));
+function partMul(a, b) {
+  if (a.size * b.size > PART_TERMS) throw new Fallback('part_too_large');
+  const m = new Map();
+  for (const x of a.values()) for (const y of b.values()) {
+    const e = new Map(x.e);
+    for (const [atom, k] of y.e) { const s = (e.get(atom) || 0) + k; if (s) e.set(atom, s); else e.delete(atom); }
+    const c = qmul(x.c, y.c);
+    if (bitlen(c.n) + bitlen(c.d) > PART_BITS) throw new Fallback('part_too_large');
+    partPut(m, c, e);
+  }
+  return m;
+}
+function partInv(p) {
+  if (p.size !== 1) return partAtom(`1/(${partName(p)})`);
+  const [{ c, e }] = [...p.values()];
+  return partPut(new Map(), qinv(c), new Map([...e].map(([a, k]) => [a, -k])));
+}
+function multiplyOut(n) {
+  switch (n.t) {
+    case 'num': return partNumber(n.q);
+    case 'sym': return partAtom(n.name);
+    case 'neg': return partMul(partNumber(Q(-1n)), knownPart(n.arg));
+    case 'add': return n.args.reduce((m, x) => { for (const { c, e } of knownPart(x).values()) partPut(m, c, e); return m; }, new Map());
+    case 'mul': return n.args.reduce((m, x) => partMul(m, knownPart(x)), partNumber(Q(1n)));
+    case 'div': return partMul(knownPart(n.num), partInv(knownPart(n.den)));
+    case 'root': return partAtom(`r${n.idx}(${partName(knownPart(n.arg))})`);
+    case 'pow': {
+      const e = numberForm(n.exp);
+      if (!e || e.q.d !== 1n || babs(e.q.n) > PART_EXP) return partAtom(canon(n));
+      const base = knownPart(n.base);
+      let p = partNumber(Q(1n));
+      for (let i = babs(e.q.n); i > 0n; i--) p = partMul(p, base);
+      return e.q.n < 0n ? partInv(p) : p;
+    }
+    default: return partAtom(canon(n));
+  }
+}
+const PARTS = new WeakMap(); // node -> its part: a sum inside a sum is multiplied out once
+function partOf(node) {
+  const n = strip(node);
+  if (!PARTS.has(n)) {
+    try { PARTS.set(n, multiplyOut(n)); } catch (e) { if (!(e instanceof Fallback)) throw e; PARTS.set(n, null); }
+  }
+  return PARTS.get(n);
+}
+function knownPart(node) {
+  const p = partOf(node);
+  if (!p) throw new Fallback('part_too_large');
+  return p;
+}
+// The value of a part with a whole number in place of each atom, `keep` excepted: the coefficients of a polynomial in `keep`.
+function partAt(p, keep, rng) {
+  const at = new Map(), out = [];
+  for (const { c, e } of p.values()) {
+    let value = c;
+    for (const [atom, k] of e) {
+      if (atom === keep) continue;
+      if (!at.has(atom)) at.set(atom, BigInt(1000 + Math.floor(rng() * 9000)));
+      value = qmul(value, Q(at.get(atom) ** BigInt(k)));
+    }
+    const k = e.get(keep) || 0;
+    for (let i = out.length; i <= k; i++) out.push(Q(0n));
+    out[k] = qadd(out[k], value);
+  }
+  return polyTrim(out);
+}
+// A factor with letters that appears `times` times or more: x² in 8x², (x+1)² in x²+2x+1. A polynomial has one when it shares a root
+// with its first `times - 1` derivatives; with more letters, the others take two sets of values.
+const REPEATED_MAX_DEGREE = 12;
+function hasRepeatedFactor(p, times) {
+  const rng = mulberry32(0x5eed);
+  const all = [...p.values()];
+  return [...new Set(all.flatMap(({ e }) => [...e.keys()]))].some((atom) => {
+    const powers = all.map(({ e }) => e.get(atom) || 0);
+    if (Math.min(...powers) >= times) return true;
+    if (Math.max(...powers) < times || Math.max(...powers) > REPEATED_MAX_DEGREE) return false;
+    return [1, 2].every(() => {
+      let shared = partAt(p, atom, rng), derivative = shared;
+      for (let i = 1; i < times; i++) {
+        derivative = derivative.slice(1).map((c, k) => qmul(c, Q(BigInt(k + 1))));
+        shared = polyGcd(shared, derivative);
+      }
+      return shared.length > 1;
+    });
+  });
+}
+function isIntegerPower(x, d) {
+  if (x < 0n) return d % 2 === 1 && isIntegerPower(-x, d);
+  let lo = 0n, hi = 1n << BigInt(Math.ceil(bitlen(x) / d));
+  while (lo < hi) { const mid = (lo + hi) >> 1n; if (mid ** BigInt(d) < x) lo = mid + 1n; else hi = mid; }
+  return lo ** BigInt(d) === x;
+}
+// 8 = 2³, 4x² = (2x)², x²+2x+1 = (x+1)²: a perfect d-th power is one at every whole value of its letters.
+function isPerfectPower(p, d) {
+  const rng = mulberry32(0x5eed);
+  return [1, 2, 3, 4, 5].every(() => {
+    const value = partAt(p, null, rng)[0] || Q(0n);
+    return isIntegerPower(value.n, d) && isIntegerPower(value.d, d);
+  });
+}
+// √(√2) and √(2√2) are one root; √(a+b√c) is a sum of two when a²-b²c is a square (√(3+2√2) = 1+√2).
+function isNestedRoot(x, p) {
+  if (p.size === 1 && hasRootAtom([...p.values()][0].e)) return true;
+  if (x.idx !== 2) return false;
+  let s;
+  try { s = evalExact(x.arg, new Map()); } catch (e) { if (e instanceof Fallback || e instanceof DomainError) return false; throw e; }
+  if (s.size !== 2 || !s.has(1n)) return false;
+  const [k, b] = [...s].find(([key]) => key !== 1n), a = s.get(1n);
+  const rest = qadd(qmul(a, a), qneg(qmul(qmul(b, b), Q(k))));
+  return rest.n >= 0n && isIntegerPower(rest.n, 2) && isIntegerPower(rest.d, 2);
+}
+// A tree with every fractional power written as a root: 8^(1/2) is √8, 2^(-1/2) is 1/√2.
+function withRoots(n) {
+  switch (n.t) {
+    case 'num': case 'sym': case 'pi': return n;
+    case 'add': case 'mul': return { ...n, args: n.args.map(withRoots) };
+    case 'div': return { ...n, num: withRoots(n.num), den: withRoots(n.den) };
+    case 'eq': case 'rel': return { ...n, lhs: withRoots(n.lhs), rhs: withRoots(n.rhs) };
+    case 'pow': {
+      const base = withRoots(n.base), e = numberForm(n.exp);
+      if (!e || e.q.d === 1n || e.q.d > 10n) return { ...n, base };
+      const k = babs(e.q.n);
+      const root = { t: 'root', idx: Number(e.q.d), arg: k === 1n ? base : { t: 'pow', base, exp: { t: 'num', q: Q(k), kind: 'int' } } };
+      return e.q.n > 0n ? root : { t: 'div', num: { t: 'num', q: Q(1n), kind: 'int' }, den: root, colon: false };
+    }
+    default: return { ...n, arg: withRoots(n.arg) };
+  }
+}
+function holdsRoot(n) { return n.t === 'root' || (n.t === 'pow' ? holdsRoot(n.base) : children(n).some(holdsRoot)); }
+// The factors of a product, whatever the brackets, the signs and the fractions it is written with.
+function productFactors(node, out = { num: [], den: [] }, side = 'num') {
+  const n = strip(node), other = side === 'num' ? 'den' : 'num';
+  if (n.t === 'neg') productFactors(n.arg, out, side);
+  else if (n.t === 'mul') n.args.forEach((x) => productFactors(x, out, side));
+  else if (n.t === 'div') { productFactors(n.num, out, side); productFactors(n.den, out, other); }
+  else out[side].push(n);
+  return out;
+}
+// The whole factor that every term of a product shares once it is multiplied out; 1 when it cannot be told.
+function sharedFactor(factors) {
+  const p = partOf({ t: 'mul', args: factors });
+  const terms = p ? [...p.values()] : [];
+  return p && terms.every(({ c }) => c.d === 1n) ? terms.reduce((g, { c }) => bgcd(g, c.n), 0n) : 1n;
+}
+// (2x)², (a²)²: a power of one term, to be worked out. A power of a sum, (x+1)², is a factor as it is.
+function isPowerOfTerm(f) {
+  return f.t === 'pow' && !holdsRoot(f) && ['mul', 'div', 'neg', 'pow'].includes(strip(f.base).t);
+}
+function isNumericPower(f) {
+  if (f.t !== 'pow' || holdsRoot(f)) return false;
+  const p = partOf(f);
+  return p !== null && isConstant(p);
 }
 
 const opDiv = (ans, ctx) => ctx.flags.has('division_operator') && numberForm(ans) && numberForm(ans).kind === 'frac';
@@ -657,7 +821,7 @@ const FORMS = {
       if (all.size !== 1) return;
       const name = [...all][0];
       const a = asPoly(x.num, name), b = asPoly(x.den, name);
-      if (a && b && polyGcdDegree(a, b) > 0) v.add('common_factor_not_cancelled');
+      if (a && b && polyGcd(a, b).length > 1) v.add('common_factor_not_cancelled');
     });
     return [...v];
   },
@@ -689,38 +853,64 @@ const FORMS = {
     walk(ans, (x, ctx) => { if (ctx.inDen && x.t === 'root') v.add('not_rationalized'); });
     return [...v];
   },
-  radical_simplified(ans) {
-    const v = new Set(FORMS.rationalized(ans));
-    walk(ans, (x) => {
-      if (x.t !== 'root') return;
-      const r = strip(x.arg);
-      if (r.t === 'root') v.add('nested_root');
-      if (r.t === 'div') v.add('fraction_under_root');
-      if (isIntLit(r)) {
-        if (r.q.n <= 1n) v.add('trivial_root');
-        else { try { const [s] = powerDecomp(r.q.n, x.idx); if (s !== 1n) v.add('radicand_not_reduced'); } catch { /* huge radicand: skip */ } }
+  // Every product and every sum of the answer, at any depth, is finished: the parts are judged by what they are worth (`partOf`), not by
+  // how they were typed. Which code comes first matters: it is the sentence the student reads (D-443).
+  radical_simplified(ans, ctx) {
+    const tree = withRoots(ans);
+    const v = new Set(FORMS.rationalized(tree));
+    const keepsFactors = ctx.form.includes('factored'); // (x-√2)(x+√2) is what that form asks for
+    const root = (x) => {
+      let fraction = false;
+      walk(x.arg, (y, at) => { if (at.inDen || (y.t === 'num' && y.q.d !== 1n)) fraction = true; });
+      const p = partOf(x.arg);
+      if (p && isNestedRoot(x, p)) v.add('nested_root');
+      if (fraction) { v.add('fraction_under_root'); return; }
+      if (!p) return; // too large to tell
+      if (isConstant(p) && [...p.values()].every(({ c }) => babs(c.n) <= 1n)) { v.add('trivial_root'); return; }
+      if (hasRepeatedFactor(p, x.idx)) v.add('factor_not_extracted');
+      const content = [...p.values()].reduce((g, { c }) => bgcd(g, c.n), 0n);
+      try { if (powerDecomp(content, x.idx)[0] !== 1n) v.add('radicand_not_reduced'); } catch (e) { if (!(e instanceof Fallback)) throw e; }
+      if ([2, 3, 5].some((d) => d < x.idx && x.idx % d === 0 && isPerfectPower(p, d))) v.add('root_index_not_reduced');
+    };
+    const visit = (node, underRoot) => {
+      const n = strip(node);
+      if (n.t === 'eq' || n.t === 'rel') { visit(n.lhs, underRoot); visit(n.rhs, underRoot); return; }
+      if (n.t === 'add') {
+        const seen = new Set();
+        for (const { node: term } of terms(n)) {
+          visit(term, underRoot);
+          const p = partOf(term) || new Map();
+          for (const [key, { e }] of p) {
+            if (!seen.has(key)) continue;
+            if (hasRootAtom(e)) v.add('like_radicals_not_combined'); else v.add('like_terms_not_combined');
+          }
+          for (const key of p.keys()) seen.add(key);
+        }
+        return;
       }
-      walk(r, (y) => {
-        if (y.t === 'pow' && strip(y.base).t === 'sym' && isIntLit(strip(y.exp)) && strip(y.exp).q.n >= BigInt(x.idx)) v.add('factor_not_extracted');
-      });
-      if (r.t === 'mul' && r.args.filter((y) => numberForm(y)).length > 1) v.add('radicand_not_multiplied');
-    });
-    let body = strip(ans);
-    if (body.t === 'div' && isIntLit(strip(body.den))) body = body.num; // (a+b√c)/d is acceptable
-    const sigs = new Set();
-    let rationalTerms = 0;
-    for (const t of terms(body)) {
-      const node = strip(t.node);
-      let nroots = 0;
-      walk(node, (y) => { if (y.t === 'root') nroots++; });
-      if (flatFactors(node).factors.filter((y) => y.t === 'root').length > 1) v.add('roots_not_multiplied');
-      if (numericLiteralCount(node) > 1) v.add('coefficients_not_multiplied');
-      const sig = radicalTermSig(node);
-      if (sig === null) { if (!freeVars(node).size) rationalTerms++; continue; }
-      if (sigs.has(sig)) v.add('like_radicals_not_combined');
-      sigs.add(sig);
-    }
-    if (rationalTerms > 1) v.add('like_terms_not_combined');
+      if (n.percent) { visit(n.num, underRoot); return; } // the 100 of a % sign is not a denominator he wrote
+      const { num, den } = productFactors(n);
+      for (const f of [...num, ...den]) {
+        if (f.t === 'root') { root(f); visit(f.arg, true); }
+        else if (f.t === 'pow') visit(f.base, underRoot);
+        else if (f.t === 'add') visit(f, underRoot);
+        else children(f).forEach((c) => visit(c, underRoot));
+      }
+      const holders = num.filter(holdsRoot);
+      if (holders.length > 1 && holders.every((f) => f.t === 'root')) v.add('roots_not_multiplied');
+      else if (!keepsFactors && (holders.length > 1 || [...num, ...den].some((f) => f.t === 'pow' && holdsRoot(f)))) v.add('not_expanded');
+      for (const side of [num, den]) {
+        const numbers = side.filter((f) => f.t === 'num').length;
+        if (underRoot && numbers > 1) v.add('radicand_not_multiplied');
+        // a power of a number is a way to write a radicand (∛(2²)), not a coefficient
+        if (!underRoot && (numbers > 1 || side.some(isNumericPower))) v.add('coefficients_not_multiplied');
+        const bases = side.filter((f) => f.t !== 'num' && !holdsRoot(f)).map((f) => canon(f.t === 'pow' ? f.base : f));
+        if (new Set(bases).size < bases.length) v.add('monomial_not_reduced'); // x·x√2
+        if (!underRoot && side.some((f) => isPowerOfTerm(f) && !isNumericPower(f))) v.add('monomial_not_reduced');
+      }
+      if (!underRoot && den.length && bgcd(sharedFactor(num), sharedFactor(den)) !== 1n) v.add('not_lowest_terms');
+    };
+    visit(tree, false);
     return [...v];
   },
   factored(ans, ctx) {
@@ -881,7 +1071,7 @@ export function createChecker({ ComputeEngine }) {
     // the expected answer must satisfy its own form constraints
     for (const f of form) {
       if (!FORMS[f]) { problems.push(`unknown_form:${f}`); continue; }
-      const v = FORMS[f](exp.ast, { flags: exp.flags, expected: exp.ast, unknown, opts });
+      const v = FORMS[f](exp.ast, { flags: exp.flags, expected: exp.ast, unknown, opts, form });
       if (v.length) problems.push(`expected_violates_form:${f}:${v.join(',')}`);
     }
 
@@ -894,7 +1084,7 @@ export function createChecker({ ComputeEngine }) {
       if (r.equal === null) return { verdict: 'undetermined', reason: r.reason, method: r.method };
       if (r.equal) {
         const fv = [];
-        for (const f of form) fv.push(...FORMS[f](p.ast, { flags: p.flags, expected: exp.ast, unknown, opts }));
+        for (const f of form) fv.push(...FORMS[f](p.ast, { flags: p.flags, expected: exp.ast, unknown, opts, form }));
         return fv.length ? { verdict: 'wrong_form', form_violations: [...new Set(fv)], method: r.method } : { verdict: 'correct', method: r.method };
       }
       const hits = errs.filter((e) => solEq(ansVal, e.ast, opts).equal === true).map((e) => e.code);

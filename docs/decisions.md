@@ -445,6 +445,7 @@ Entry format: `## D-NNN · date · title`, then Design ref, Design said, We do, 
 | D-440 | 2026-12-26 | operator · the student reaches the exam papers and the games from where he is: «Prove d'esame» is a page (`GET /exams`) and a menu entry, «Puoi anche» on Oggi, links on a subject's page, a card on the topic of a game, «Vai a» on top of the search | implemented |
 | D-441 | 2026-12-26 | a question of the search has five seconds, all its statements together: on a cold index and a busy disk one statement read for minutes with Ruby's lock held, and no page of the site answered | implemented |
 | D-442 | 2026-12-26 | operator · the lessons that were missing: 22 new topics (irrational equations, myth and epic, double entry, the laboratory tests, growth and money, and the lines of the exam programme that no lesson taught); a course map may hold 80 skills instead of 40 | implemented |
+| D-443 | 2026-12-27 | the form «radical_simplified» judges every product, every sum and every root of the answer by its exact worth: `x√(8x)` and the question copied as it was, `(√5+√2)²`, are no longer «Corretto» but «right value, form not reached»; `√(x²+1)` and `x√2 + x²√2`, which are finished, are no longer sent back | implemented |
 
 ## D-001 · 2026-10-02 · operator G · diagnosis grading is hybrid
 
@@ -5809,3 +5810,23 @@ coordinates, `AUT` with its shape): a student with devtools could read which sha
 - **The map of a course** holds at most 80 skills (`course.json`; it was 40, and math had 37). Nothing else reads the number.
 - **Not done:** the pieces that are missing inside a lesson that exists (a card, an exercise): they are in the private plan.
 - **Status:** implemented.
+
+## D-443 · 2026-12-27 · a radical is simplified when all of it is
+
+- **What happened:** an item with `form: ["radical_simplified"]` and the key `2x√(2x)` called `x√(8x)` right, and one with the key `7 + 2√10` called right the question itself, `(√5 + √2)²`.
+- **Design ref:** D-029 (the checker: value and form on the raw tree), D-076 (the first violation is the error code), D-362 (answers written in full), D-301 (a change of the grader is not retroactive).
+- **Found:** the form looked at how a few nodes were typed. A radicand was checked only when it was a bare whole number or held a bare power of a letter; products only among the direct factors of a term, terms only at the top. A number beside a letter, a power of a bracket, a product inside a fraction or a sum inside a bracket was never looked at, so it passed.
+  The same shortcut refused finished answers: any square inside a root, also in a sum (`√(x²+1)`), and two terms with the same root and the same letters whatever their exponents (`x√2 + x²√2`).
+- **We do:** the form walks every product and every sum at any depth, and judges each part multiplied out exactly (`partOf` in `checker.mjs`: rational coefficients, letters, π and roots). The verdict is the one there was, `wrong_form`, and its evidence too; the codes are the ones the student already has a sentence for, plus one.
+  1. **A root.** No factor that appears as many times as the index: a number (`radicand_not_reduced`), a letter or a sum (`factor_not_extracted`), also when it is the common factor of a sum (`√(4x+8)`). No fraction or decimal under it. No root that is one root, or the sum of two (`√(2√2)`, `√(3+2√2)`: `nested_root`). No smaller index possible (`⁶√8` is `√2`: the new `root_index_not_reduced`). `8^(1/2)` is read as `√8`.
+  2. **A product.** One root (`roots_not_multiplied`), one number above and one below (`coefficients_not_multiplied`; `2²` outside a root is a product to do), each letter once and no power of one term, `(2x)²` or `2(a²)²` (`monomial_not_reduced`). No whole factor shared by all the terms above and the number below: `(6+2√2)/2`, `6/2 + 2√2/2`, `6√3/3` (`not_lowest_terms`, the code and the sentence of the form `lowest_terms`). A power of something with a root, or two brackets or a root and a bracket that both hold roots, is to be worked out (`not_expanded`), unless the item also asks for `factored`.
+  3. **A sum.** No two terms alike, also inside a bracket, in a fraction or under a root (`like_radicals_not_combined`, `like_terms_not_combined`).
+- **What stays right:** factors and terms in any order. `x√(2x)·2` too: everything is worked out, only the order is unusual, and the order is not what the form asks. `½√2`, `√2/2`, `0,5√2`, `3·(√2/2)`, `½ + √3/2`, `2(√3+1)`, `(x+1)√2`, `(1+√5)/2`, `(2+√2)/2`, `∛(2²)`, `∛(−2)`. `(x+1)²√2` too: a power of a sum with no root is a factor as it is.
+- **Not done:**
+  - A letter above and below, `x√2/x`, is not looked at: that is the form `reduced`. A whole factor is, so an item that asks for a simplified radical need not declare `lowest_terms` as well.
+  - The form `rationalized` alone is as it was (it does not read `2^(−1/2)` as a root).
+  - A part too large to multiply out, or a number under a root above 10¹², is not blamed.
+- **Rules version:** none changes, as for D-301 and D-362: only the verdict of an answer given after the deploy differs. No stored grading is touched and no revision is validated again. A key that is itself unfinished now fails the round trip of a new submission; a stored item with such a key would send its own key back. Read before the release: the 132 instances of the 11 stored items with this form, every key and every final line still right, every declared error with the verdict it had.
+- **Status:** implemented.
+- **Back-port:** `AGENTS.md`, `config/locales/grading.{it,en}.yml`, `config/banco/changelog.yml`.
+- **Tests:** `test/fixtures/grading/vectors.json` (`radical-unfinished-*`, `radical-right-*`, run by `test/grading/vectors_test.rb` and `vectors.test.mjs`), the corpus unchanged, `poison.test.mjs` (a long and a deep sum do not hold the worker).

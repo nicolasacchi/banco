@@ -32,6 +32,7 @@ en:
       not_rationalized: "The denominator must not contain roots: rationalise it."
       radicand_not_reduced: "You can still take something out of the root."
       factor_not_extracted: "You can still take a factor out of the root."
+      root_index_not_reduced: "The root can be written with a smaller index. Write what is under the root as a power."
       radicand_not_multiplied: "Multiply the numbers under the same root."
       roots_not_multiplied: "Join the roots into one."
       like_radicals_not_combined: "Add the like radicals."

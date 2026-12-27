@@ -14,6 +14,17 @@ test('a huge decimal exponent is refused at once, not computed', () => {
   }
 });
 
+test('a radical with a long or a deep sum is judged without holding the worker', () => {
+  const root = checker.compile({ expected: 'x\\sqrt{2}', form: ['radical_simplified'], errors: [] });
+  let deep = 'x';
+  for (let i = 0; i < 150; i++) deep = `(${deep}+1)x`;
+  for (const [zero, verdict] of [[`+${deep}-${deep}`, 'wrong_form'], ['+0\\sqrt{3}'.repeat(1000), 'correct'], ['+((x+y+z+1)^{9})^{9}-((x+y+z+1)^{9})^{9}', 'wrong_form']]) {
+    const t0 = performance.now();
+    assert.equal(root.check(`x\\sqrt{2}${zero}`).verdict, verdict, zero.slice(0, 40));
+    assert.ok(performance.now() - t0 < 2000, `${zero.slice(0, 40)} took ${performance.now() - t0} ms`); // Grading::Expression::TIMEOUT
+  }
+});
+
 test('a reasonable exponent still reads as a number', () => {
   const r = checker.compile({ expected: '0.0000001', form: [], errors: [] }).check('1e-7', { source: 'text' });
   assert.equal(r.verdict, 'correct');

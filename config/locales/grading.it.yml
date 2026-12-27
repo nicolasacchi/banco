@@ -37,6 +37,7 @@ it:
       not_rationalized: "Il denominatore non deve contenere radici: razionalizza."
       radicand_not_reduced: "Puoi ancora portare qualcosa fuori dalla radice."
       factor_not_extracted: "Puoi ancora portare un fattore fuori dalla radice."
+      root_index_not_reduced: "La radice si può scrivere con un indice più piccolo. Scrivi come potenza quello che sta sotto la radice."
       radicand_not_multiplied: "Moltiplica i numeri sotto la stessa radice."
       roots_not_multiplied: "Riunisci le radici in una sola."
       like_radicals_not_combined: "Somma i radicali simili."

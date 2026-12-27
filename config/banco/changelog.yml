@@ -14,6 +14,15 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: radicals-simplified-to-the-end
+    date: 2026-12-27
+    audience: [student, teacher]
+    kind: fix
+    decisions: [D-443]
+    title_it: "Radicali: se manca un passo, te lo dice"
+    body_it: "Quando un esercizio chiede un radicale semplificato e il tuo risultato è giusto ma non finito, una frase ti dice che cosa resta da fare. Per esempio, in x√(8x) puoi ancora portare un 2 fuori dalla radice."
+    title_en: "Roots: if a step is missing, it tells you"
+    body_en: "When an exercise asks for a simplified root and your result is right but not finished, a sentence tells you what is left to do. For example, in x√(8x) you can still take a 2 out of the root."
   - id: twenty-two-new-lessons
     date: 2026-12-27
     audience: [student, teacher]
