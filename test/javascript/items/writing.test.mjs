@@ -2,7 +2,7 @@
 // under banco.woutbox.<item revision>. before it is posted, goes with the same client_writing_id on every resend, and leaves only on a recorded or invalid reply.
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { DRAFT_PREFIX, TEXT_MAX, check, countWords, draftKey } from "../../../app/javascript/items/writing.js"
+import { DRAFT_PREFIX, TEXT_MAX, check, countLines, countWords, draftKey, indentAbove } from "../../../app/javascript/items/writing.js"
 import { Outbox, WRITING_PREFIX } from "../../../app/javascript/items/outbox.js"
 
 class MemoryStorage {
@@ -32,6 +32,21 @@ test("countWords counts runs of non-space characters, as the server does", () =>
   assert.equal(countWords("  Ho  spostato\nil sette,\ta destra. "), 6)
   assert.equal(countWords("l'amico d'infanzia"), 2)
   assert.equal(countWords(null), 0)
+})
+
+test("countLines counts the lines of a program that are not empty (D-445)", () => {
+  assert.deepEqual(["", " \n\t\n", "a", "for i in x:\n\n    print(i)\n"].map(countLines), [0, 0, 1, 2])
+  assert.equal(countLines(null), 0)
+})
+
+test("indentAbove is what opens the line above the caret's, spaces and tabs as they are", () => {
+  const after = (text) => indentAbove(text, text.length)
+  assert.equal(after("  for i in x:\n"), "  ")
+  assert.equal(after("\t  a\n"), "\t  ")
+  assert.equal(after("    \n"), "    ", "a line of spaces alone keeps the place")
+  assert.equal(after("a\n"), "")
+  assert.equal(after("a"), "", "the first line has none above")
+  assert.equal(indentAbove("  a\nb\n    c", 4), "  ", "the caret in the middle of the text")
 })
 
 test("check refuses what the server refuses: nothing but space, and more than 4000 characters", () => {

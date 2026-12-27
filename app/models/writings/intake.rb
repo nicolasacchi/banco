@@ -41,7 +41,7 @@ module Writings
 
       topic = @view.find_topic(@topic_key)&.last or raise Invalid, "topic"
       revision = task(topic)
-      text = WritingSubmission.clean(@params[:text])
+      text = WritingSubmission.clean(@params[:text], program: Writings::Length.of(JSON.parse(revision.body_json))&.program?)
       raise Invalid, "empty" if text.empty?
       raise Invalid, "too_long" if text.length > WritingSubmission::TEXT_MAX
       raise Invalid, "pending" if waiting?(revision)

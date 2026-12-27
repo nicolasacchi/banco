@@ -302,6 +302,32 @@ class ItemRenderRunnerTest < ActiveSupport::TestCase
     assert_equal false, facts["raw"]
   end
 
+  # D-445: a program task and the text it is about, drawn by the same partial.
+  test "a program task about a text is pictured with the text above it, the range of lines and the box of a program" do
+    rubric = { points: [ { id: "loop", weight: 2, expected_it: "Usa un ciclo." }, { id: "print", weight: 1, expected_it: "Stampa." } ], threshold: 0.6, model_answer_it: "for i in range(3):\n    print(i)" }
+    revision = revision_with("short_answer", body: { kind: "short_answer", prompt: { stem_it: "Scrivi il programma del negozio." }, passage_it: "Un negozio vende **pane**.\n\nOgni sera conta i pezzi.",
+                                                     lines_min: 4, lines_max: 12, rubric: rubric, teacher_notes_it: "Guarda i rientri." },
+                                             instances: [ [ { stem_it: "Scrivi il programma del negozio." }, rubric, [], { model_answer_it: rubric[:model_answer_it] } ] ])
+    row = draw(revision)
+    assert_equal "passed", row.status, dump(row)
+    facts = Validation::ChromeRunner.session do |session|
+      session.context do |ctx|
+        open_host(ctx, revision).evaluate(<<~JS)
+          (() => ({
+            order: [...document.querySelectorAll("#item-box .passage, #item-box .writing-stem")].map((n) => n.className),
+            paragraphs: document.querySelectorAll("#item-box .passage p").length, bold: document.querySelector("#item-box .passage strong")?.textContent,
+            range: document.querySelector(".writing-range").textContent, font: getComputedStyle(document.querySelector("textarea")).fontFamily,
+            count: document.querySelector(".writing-meta").textContent
+          }))()
+        JS
+      end
+    end
+    assert_equal [ %w[passage writing-stem], 2, "pane" ], facts.values_at("order", "paragraphs", "bold")
+    assert_equal "Da 4 a 12 righe. Le righe vuote non contano.", facts["range"]
+    assert_match(/monospace/, facts["font"])
+    assert_match(/\A0 righe/, facts["count"])
+  end
+
   test "an instance that runs out of the phone's width is reported, the others are not, and every instance is still pictured" do
     long = (1..40).map { |n| "x_{#{n}}" }.join("+")
     options = (1..4).map { |n| { id: "o#{n}", text: "Risposta #{n}" } }

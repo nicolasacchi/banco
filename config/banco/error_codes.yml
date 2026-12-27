@@ -8,7 +8,7 @@
 #   reviewer and the teacher (W-).
 # stage: where the code is raised (schema, ruby, chrome, roundtrip, verify,
 #   blueprint, review, grading, api).
-version: 54
+version: 55
 
 validation:
   # Skill graph (synchronous).
@@ -102,7 +102,7 @@ validation:
   E-POOL-REDO: { stage: blueprint, severity: error, description: "A skill has fewer than 6 distinct-fingerprint instances across 2 items with 3 low-guess, and does not declare redo_reserve false; or a pinned descent skill has no low-guess instance." }
   E-BLUEPRINT-ENTRIES: { stage: blueprint, severity: error, description: "The blueprint has fewer than 4 or more than 10 entries." }
   E-BLUEPRINT-UNPINNED-DESCENT: { stage: blueprint, severity: error, description: "A skill the descent can reach from the starting skills has neither pinned items nor a not_assessed reason in descent[] (D-038)." }
-  E-WRITING-RANGE: { stage: ruby, severity: error, description: "A writing task (a short_answer with a word range, D-407) has words_min more than words_max." }
+  E-WRITING-RANGE: { stage: ruby, severity: error, description: "A writing task (a short_answer with a range of words, or of lines for a program: D-407, D-445) has words_min more than words_max, or lines_min more than lines_max." }
   E-BLUEPRINT-WRITING-ITEM: { stage: blueprint, severity: error, description: "A blueprint pins a writing task (D-407): it belongs to a topic, the entry test has none." }
   E-ITEM-NOT-PASSED: { stage: blueprint, severity: error, description: "A pinned item revision has no passed validation." }
   # Review and blind solve.
@@ -162,7 +162,7 @@ validation:
   W-MATH-LAST-NOTE: { stage: ruby, severity: warning, description: "The last line of a math block has a note_it: the page draws the note of a line between it and the next line (how to go from one to the other), so the note of the last line is never shown. Put the reason of a line on the line before it." }
   W-MATH-SPACE-PUNCT: { stage: ruby, severity: warning, description: "An inline formula (a lesson text, or an item's display, solution or hint) whose TeX ends with a spacing command (\\;, \\,, \\:, \\ , \\quad) is followed right after the closing dollar sign by a punctuation mark ($C_3H_6\\;$.): the page shows a gap before the mark. Drop the spacing; the renderer already keeps a mark glued to its formula (D-335)." }
   W-MATH-DECIMAL-COMMA: { stage: ruby, severity: warning, description: "A formula between $ (a lesson text or math block, or an item's display, solution or hint) writes a decimal with a bare comma between two digits ($1,5$, outside \\ce{} and \\pu{}): KaTeX draws a comma as punctuation with a space after it, so the student reads «1, 5». Write it 1{,}5. The pages rewrite a bare comma between digits before KaTeX, so a stored text that has one draws well; a new text stays clean (D-411)." }
-  W-TABLE-WIDTH: { stage: ruby, severity: warning, description: "A table (a lesson table that stays a grid on a phone, or the table of an item's prompt) whose longest words and cell padding add up to more than its box at a 390 px window (D-412), so it would scroll sideways. An estimate: the item shots and the render check stay the authority." }
+  W-TABLE-WIDTH: { stage: ruby, severity: warning, description: "A lesson table that stays a grid on a phone and whose longest words and cell padding add up to more than its box at a 390 px window (D-412), so it would scroll sideways. An estimate: the render check stays the authority. The table of an exercise is measured and stacked by the page (D-445)." }
   W-BLANK-STEP-DATUM: { stage: ruby, severity: warning, description: "The do_it of an example's blank step (never shown before the answer) gives in words a number or a cell reference (not in a formula) that nothing visible before the question shows: the student cannot know it. Put it in an earlier step or in the question." }
   E-CHECK-ANSWER-BY-SIMULATION: { stage: ruby, severity: error, description: "A check whose answer equals an output an interactive figure of the same card can show inside its declared ranges; the only way past is reachable_ok_it on the check." }
   E-DIAGRAM-REACHABLE-CAP: { stage: ruby, severity: error, description: "A figure on a card with a check can show more than 500 values within its declared ranges: narrow the ranges or move the check." }
@@ -207,7 +207,7 @@ validation:
   E-TOPIC-PIN: { stage: ruby, severity: error, description: "The lesson with the topic key or a pinned revision does not exist, or a pinned revision is not a revision of the named lesson or item." }
   E-TOPIC-SKILLS: { stage: ruby, severity: error, description: "Practice skills differ from the map topic's skills, a skill twice, an item pinned twice, or the pinned lesson's skills differ from the topic's." }
   E-TOPIC-ITEM-KIND: { stage: ruby, severity: error, description: "A pinned item is not a practice_item, or its skill is not the entry's skill." }
-  E-TOPIC-WRITING: { stage: ruby, severity: error, description: "A pinned writing task (D-407) is not a short_answer item of the topic's subject with a word range, or is also pinned as an exercise or twice." }
+  E-TOPIC-WRITING: { stage: ruby, severity: error, description: "A pinned writing task (D-407) is not a short_answer item of the topic's subject with a range of words or of lines, or is also pinned as an exercise or twice." }
   E-TOPIC-POOL: { stage: ruby, severity: error, description: "Per skill: no level-1 item, fewer than practice.topic_min_instances_per_skill distinct fingerprints, or fewer than practice.topic_min_low_guess_instances_per_skill low-guess ones (for an extra topic, D-324: practice.extra_topic_min_instances_per_skill and practice.extra_topic_min_low_guess_instances_per_skill)." }
   W-TOPIC-INSTANCE-IN-LESSON: { stage: ruby, severity: warning, description: "A pinned instance display equals (normalized) a lesson exercise or worked-example line." }
   W-PRACTICE-DIAGNOSIS-OVERLAP: { stage: ruby, severity: warning, description: "A pinned instance has the fingerprint of a diagnosis instance of the same skill." }

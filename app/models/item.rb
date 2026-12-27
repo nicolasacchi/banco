@@ -14,8 +14,8 @@ class Item < ApplicationRecord
 
   def practice? = PRACTICE_KINDS.include?(kind)
 
-  # A writing task (D-407): a short_answer with a word range, which a topic pins in `writing`. Read from the latest revision.
-  def writing? = kind == "short_answer" && latest_revision.present? && JSON.parse(latest_revision.body_json).key?("words_min")
+  # A writing task (D-407), which a topic pins in `writing`. Read from the latest revision.
+  def writing? = kind == "short_answer" && latest_revision.present? && Writings::Length.task?(JSON.parse(latest_revision.body_json))
 
   # An item of the entry test with the id of its latest revision (nil when it has none).
   Latest = Data.define(:item_id, :key, :revision_id)

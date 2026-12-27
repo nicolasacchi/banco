@@ -15,7 +15,7 @@ func runItemsList(e *env, args []string) error {
 	fs.SetOutput(io.Discard)
 	subject := fs.String("subject", "", "subject key, for example math")
 	current := fs.Bool("current", false, "only the current (latest) revision of each item")
-	kind := fs.String("kind", "", "practice, diagnosis or writing (default: all; a writing task is a short answer with a word range, which diagnosis lists too)")
+	kind := fs.String("kind", "", "practice, diagnosis or writing (default: all; a writing task is a short answer with a range of words or of lines, which diagnosis lists too)")
 	fs.Bool("json", false, "JSON output (the default)")
 	pos, err := parseFlags(fs, args)
 	if err != nil {

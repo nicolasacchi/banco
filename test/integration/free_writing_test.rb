@@ -101,9 +101,9 @@ class FreeWritingTest < ActionDispatch::IntegrationTest
     assert_select fragment, "p.answer-format ~ p.writing-range", text: "Da 20 a 60 parole."
 
     # an item with no english format keeps the Italian one alone; a task of a topic that teaches no language ignores the target keys
-    plain = Writings::Prompt.of({ "prompt" => { "stem_it" => "Scrivi." }, "answer_format_it" => "Usa il presente.", "words_min" => 5, "words_max" => 9 }, "en")
+    plain = Writings::Prompt.of({ "kind" => "short_answer", "prompt" => { "stem_it" => "Scrivi." }, "answer_format_it" => "Usa il presente.", "words_min" => 5, "words_max" => 9 }, "en")
     assert_equal [ "Scrivi.", nil, nil, "Usa il presente.", nil, nil ], plain.to_h.values_at(:stem, :stem_tr, :lang, :format, :format_tr, :format_lang)
-    none = Writings::Prompt.of({ "prompt" => { "stem_it" => "Scrivi." }, "words_min" => 5, "words_max" => 9 }, nil)
+    none = Writings::Prompt.of({ "kind" => "short_answer", "prompt" => { "stem_it" => "Scrivi." }, "words_min" => 5, "words_max" => 9 }, nil)
     assert_nil none.format
     html = ApplicationController.render(partial: "topics/writing_prompt", locals: { prompt: none, id: "writing-1" })
     assert_select Nokogiri::HTML5.fragment(html), ".answer-format", 0
@@ -460,9 +460,112 @@ class FreeWritingTest < ActionDispatch::IntegrationTest
   test "the Teacher::TopicReview reads the task as an item of the review (the gate asks its review and its blind solve) and keeps it out of the exercises" do
     review = Teacher::TopicReview.new(@subject, TOPIC)
     assert_equal [ TASK_KEY ], review.writing_tasks.map { |t| t.card.item.key }
-    assert_equal [ 20, 60, TASK_NOTES ], review.writing_tasks.first.then { |t| [ t.words_min, t.words_max, t.notes_it ] }
+    assert_equal [ 20, 60, TASK_NOTES ], review.writing_tasks.first.then { |t| [ t.prompt.length.min, t.prompt.length.max, t.notes_it ] }
     assert_equal @revisions.map { |r| r.item.key }.sort, review.exercises.map { |e| e.card.item.key }.sort
     assert_includes review.gate.reasons.join, "item revision #{@task.id} is not approvable"
+  end
+
+  # ---- a program (D-445) -------------------------------------------------------------------------------------
+
+  # The topic of the student pins a program task and nothing else.
+  def pin_program(**options)
+    @program = make_writing_item("math-write-program", lines: [ 3, 12 ], text: "Scrivi un programma che stampa i quadrati.", **options)
+    approve_topic!(make_writing_topic(@topic_revision, [ @program ]))
+    @program
+  end
+
+  test "a program task: the box counts lines and changes nothing he types, the text keeps every space, and he reads it so on every page" do
+    pin_program
+    page(OFFICIAL, topic_path)
+    assert_select ".writing-range", "Da 3 a 12 righe. Le righe vuote non contano."
+    assert_select "#writing > p.muted", /un programma tuo/
+    assert_select ".writing-task[data-writing-program-value=true] label", "Il tuo programma"
+    assert_select "textarea.is-program[spellcheck=false][autocapitalize=off][autocorrect=off][autocomplete=off][wrap=off]", 1
+    labels = JSON.parse(css_select(".writing-task").first["data-writing-labels-value"])
+    assert_equal [ "1 riga", "%{count} righe" ], labels.values_at("one", "other")
+
+    body = write("\r\n  \n#{PROGRAM.gsub("\n", "\r\n")}\n \n", item_revision_id: @program.id)
+    assert_equal "recorded", body["status"]
+    assert_equal PROGRAM, body["submission"]["text"], "only the empty lines above and below go"
+    first = WritingSubmission.sole
+    assert_equal PROGRAM, first.text
+    page(OFFICIAL, topic_path)
+    assert_equal PROGRAM, css_select("p.writing-text.is-program[data-writing-target=sentText]").sole.text
+
+    fixed = "  n = int(input())\n  print(n)"
+    correct!(first, fixed)
+    assert_equal fixed, JSON.parse(Decision.find_by!(kind: "correct_writing").payload_json)["text_it"], "her correction of a program keeps its first spaces too"
+    write("print(1)", item_revision_id: @program.id)
+    page(OFFICIAL, topic_path)
+    assert_equal [ PROGRAM ], css_select(".writing-version p.writing-text.is-program").map(&:text)
+
+    cookies.delete("banco_device")
+    page(TEACHER, "/teacher/writings")
+    assert_select "#writing-#{first.id}" do
+      assert_select ".writing-meta", /3 righe scritte\.\s+Chiesto: da 3 a 12 righe\./
+      assert_equal PROGRAM, css_select("#writing-#{first.id} .writing-text.is-program[data-student-text]").sole.text
+    end
+    page(TEACHER, "/teacher/subjects/math/topics/#{TOPIC}")
+    assert_select "#topic-writing p", /Un programma, da 3 a 12 righe\./
+  end
+
+  test "an empty program is refused, and a text of words is stored without the space around it as before" do
+    pin_program
+    assert_equal({ "status" => "invalid", "error" => "empty" }, write(" \n\t\n ", item_revision_id: @program.id))
+    assert_equal "Un testo.", WritingSubmission.clean("  Un testo.\n ")
+    assert_equal [ 0, 1, 3 ], [ "", "a", PROGRAM ].map { |t| WritingSubmission.count_lines(t) }
+  end
+
+  test "the English interface says the lines and the program in English" do
+    pin_program
+    Diagnosis::Preferences.record(@official, language: "en")
+    page(OFFICIAL, topic_path)
+    assert_select ".writing-range", "From 3 to 12 lines. Empty lines do not count."
+    assert_select ".writing-task label", "Your program"
+  end
+
+  test "the API gives a program its range of lines and its count, and no range of words" do
+    pin_program
+    write(PROGRAM, item_revision_id: @program.id)
+    api_as(issue_token("bot_read"), "/api/v1/writings")
+    row = json["writings"].sole
+    assert_equal [ 3, 12, 3, PROGRAM ], row.values_at("lines_min", "lines_max", "line_count", "text")
+    assert_empty row.keys & %w[words_min words_max]
+    api_as(issue_token("bot_read"), "/api/v1/teacher/subjects/math/topics/#{TOPIC}")
+    assert_equal [ 3, 12, nil ], json["writing"].sole.values_at("lines_min", "lines_max", "words_min")
+    api_as(issue_token("agent_claude"), "/api/v1/items?kind=writing&current=1")
+    assert_includes json["rows"].map { |r| r["item"] }, "math-write-program"
+  end
+
+  # ---- the text a task is about (D-445) ------------------------------------------------------------------------
+
+  test "a task about a text shows it above the task, on his page, on the teacher's two pages and in the API" do
+    task = make_writing_item("math-write-passage", extra: { passage_it: "Un fornaio vende il pane.\n\nOgni giorno conta i pezzi." })
+    approve_topic!(make_writing_topic(@topic_revision, [ task ]))
+    page(OFFICIAL, topic_path)
+    assert_select "#writing-1 h3.passage-title", "Brano"
+    assert_select "#writing-1-passage [data-markup=block]", /Un fornaio vende il pane/
+    assert_operator response.body.index("writing-1-passage"), :<, response.body.index("writing-1-stem")
+    write(item_revision_id: task.id)
+    cookies.delete("banco_device")
+    page(TEACHER, "/teacher/writings")
+    assert_select ".writing-entry [data-writing-passage] [data-markup=block]", /Ogni giorno conta i pezzi/
+    page(TEACHER, "/teacher/subjects/math/topics/#{TOPIC}")
+    assert_select "#topic-writing [data-writing-passage]", /Ogni giorno conta i pezzi/
+    api_as(issue_token("bot_read"), "/api/v1/writings")
+    assert_match(/Un fornaio/, json["writings"].sole["passage_it"])
+  end
+
+  test "a passage in the language he studies comes alone; its Italian is there once he has sent his text" do
+    prompt = Writings::Prompt.of({ "kind" => "short_answer", "words_min" => 20, "words_max" => 60, "passage_en" => "Tom has a dog.", "passage_it" => "Tom ha un cane.",
+                                   "prompt" => { "stem_en" => "Write to Tom.", "stem_it" => "Scrivi a Tom." } }, "en")
+    assert_equal [ "Tom has a dog.", "Tom ha un cane.", "en" ], [ prompt.passage, prompt.passage_tr, prompt.passage_lang ]
+    draw = ->(sent) { ApplicationController.render(partial: "topics/writing_prompt", locals: { prompt: prompt, id: "w", sent: sent }) }
+    assert_includes draw.call(false), "Tom has a dog."
+    assert_not_includes draw.call(false), "Tom ha un cane."
+    assert_includes draw.call(true), "Tom ha un cane."
+    alone = Writings::Prompt.of({ "kind" => "short_answer", "words_min" => 20, "words_max" => 60, "passage_en" => "A.", "passage_it" => "B.", "prompt" => { "stem_it" => "Scrivi." } }, "en")
+    assert_equal [ false, true ], [ alone.translations?, alone.translations?(sent: true) ]
   end
 
   # ---- the API --------------------------------------------------------------------------------------------

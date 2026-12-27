@@ -222,6 +222,14 @@
       "description": "short_answer only, a writing task (D-407): the most words the student is asked for, shown to him (what he sends is capped at 4000 characters). With words_min.",
       "type": "integer", "minimum": 1, "maximum": 600
     },
+    "lines_min": {
+      "description": "short_answer only, a writing task that asks for a program (D-445): the least number of lines the student is asked for, shown to him; empty lines do not count. With lines_max, in the place of words_min and words_max.",
+      "type": "integer", "minimum": 1, "maximum": 60
+    },
+    "lines_max": {
+      "description": "short_answer only, a writing task that asks for a program (D-445): the most lines the student is asked for, shown to him (what he sends is capped at 4000 characters). With lines_min.",
+      "type": "integer", "minimum": 1, "maximum": 60
+    },
     "teacher_notes_it": {
       "description": "short_answer only, a writing task (D-407): what the teacher looks at when she corrects the text (the points, the usual slips). Read by the teacher, never served to the student; never translated.",
       "type": "string", "minLength": 1, "maxLength": 1200
@@ -321,7 +329,18 @@
         "dependentRequired": {
           "words_min": ["words_max"],
           "words_max": ["words_min"],
-          "teacher_notes_it": ["words_min"]
+          "lines_min": ["lines_max"],
+          "lines_max": ["lines_min"]
+        },
+        "dependentSchemas": {
+          "lines_min": {
+            "properties": {
+              "words_min": { "not": {}, "x-error": "a writing task asks for words (words_min and words_max) or for lines (lines_min and lines_max), not for both" }
+            }
+          },
+          "teacher_notes_it": {
+            "anyOf": [{ "required": ["words_min"] }, { "required": ["lines_min"] }]
+          }
         },
         "not": {
           "anyOf": [
@@ -410,7 +429,7 @@
     },
     {
       "if": { "properties": { "kind": { "enum": ["diagnosis_item", "testlet", "practice_item"] } }, "required": ["kind"] },
-      "then": { "not": { "anyOf": [{ "required": ["words_min"] }, { "required": ["words_max"] }, { "required": ["teacher_notes_it"] }] } }
+      "then": { "not": { "anyOf": [{ "required": ["words_min"] }, { "required": ["words_max"] }, { "required": ["lines_min"] }, { "required": ["lines_max"] }, { "required": ["teacher_notes_it"] }] } }
     },
     {
       "if": { "properties": { "kind": { "enum": ["diagnosis_item", "short_answer", "testlet"] } }, "required": ["kind"] },

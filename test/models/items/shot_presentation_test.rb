@@ -59,7 +59,11 @@ class ItemsShotPresentationTest < ActiveSupport::TestCase
     ItemInstance.create!(item_revision: writing, seed: 1, display_json: JSON.generate(stem_it: "Racconta."), answer_json: "{}", fingerprint: SecureRandom.hex(8))
     shown = Items::ShotPresentation.call(writing, Items::ShotPresentation.instance(writing, 1), 1)
     assert_equal "writing", shown[:frame]
-    assert_equal [ "Racconta.", "Usa il passato.", 20, 60 ], shown[:prompt].to_h.values_at(:stem, :format, :words_min, :words_max)
+    assert_equal [ "Racconta.", "Usa il passato.", Writings::Length.new(unit: "words", min: 20, max: 60) ], shown[:prompt].to_h.values_at(:stem, :format, :length)
+    program = ItemRevision.create!(item: @revision.item, seq: 5, body_json: JSON.generate(body.except("words_min", "words_max").merge("lines_min" => 3, "lines_max" => 9)), file_sessions_json: "{}")
+    ItemInstance.create!(item_revision: program, seed: 1, display_json: JSON.generate(stem_it: "Racconta."), answer_json: "{}", fingerprint: SecureRandom.hex(8))
+    shown = Items::ShotPresentation.call(program, Items::ShotPresentation.instance(program, 1), 1)
+    assert_equal [ "writing", true ], [ shown[:frame], shown[:prompt].length.program? ]
     plain = ItemRevision.create!(item: @revision.item, seq: 4, body_json: JSON.generate(body.except("words_min", "words_max")), file_sessions_json: "{}")
     ItemInstance.create!(item_revision: plain, seed: 1, display_json: JSON.generate(stem_it: "Riassumi."), answer_json: "{}", fingerprint: SecureRandom.hex(8))
     shown = Items::ShotPresentation.call(plain, Items::ShotPresentation.instance(plain, 1), 1)

@@ -21,7 +21,7 @@ module Api
         items = subject ? Item.where(subject: subject) : Item.all
         items = items.practice if kind == "practice"
         items = items.diagnosis if kind == "diagnosis"
-        # A writing task (D-407, D-411) is a short_answer with a word range: a diagnosis kind in the database, listed here under its own name.
+        # A writing task (D-407, D-411) is a short_answer with a range of words or of lines: a diagnosis kind in the database, listed here under its own name.
         items = items.where(kind: "short_answer") if kind == "writing"
         items = items.includes(:subject, revisions: %i[validations reviews blind_solves]).order(:id)
         only_current = params[:current].to_s.in?(%w[1 true])

@@ -207,7 +207,8 @@
             <% review.writing_tasks.each do |task| %>
               <% card = task.card %>
               <article class="card writing-task" data-writing-task="<%= card.revision.id %>">
-                <p><%= ref_for(card.item) %> <span class="key"><%= t("teacher.skill.revision", seq: card.revision.seq) %></span> · <%= t("teacher.review.writing.words", min: task.words_min, max: task.words_max) %></p>
+                <p><%= ref_for(card.item) %> <span class="key"><%= t("teacher.skill.revision", seq: card.revision.seq) %></span> · <%= t("teacher.review.writing.#{task.prompt.length.unit}", min: task.prompt.length.min, max: task.prompt.length.max) %></p>
+                <% if task.prompt.passage %><p><strong><%= t("teacher.review.writing.passage") %></strong></p><%= render "teacher/writings/passage", prompt: task.prompt %><% end %>
                 <p class="prompt" data-writing-stem><%= task.stem %></p>
                 <% if task.notes_it.present? %><p data-writing-notes><strong><%= t("teacher.review.writing.notes") %></strong> <%= task.notes_it %></p><% end %>
                 <p class="gate" data-approvable="<%= card.gate.approvable %>">

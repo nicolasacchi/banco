@@ -583,7 +583,7 @@ class DecisionRecorder
     submission = find(WritingSubmission, :writing_submission_id)
     raise Invalid, "writing submission #{submission.id} is not a student's text: the preview's texts are not corrected" unless submission.student.kind == "student"
 
-    text = WritingSubmission.clean(@params[:text_it])
+    text = WritingSubmission.clean(@params[:text_it], program: submission.program?)
     raise Invalid, "a correction is required" if text.empty?
     raise Invalid, "the correction is at most #{WritingSubmission::CORRECTION_MAX} characters" if text.length > WritingSubmission::CORRECTION_MAX
 

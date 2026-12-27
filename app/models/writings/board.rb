@@ -5,8 +5,9 @@ module Writings
   #
   #   Writings::Board.new(student: Student.official).entries
   class Board
-    # task_it: what the student was asked, as the teacher reads it (both languages of a bilingual task). correction: the latest of the decisions or nil.
-    Entry = Data.define(:submission, :subject, :topic_key, :topic_title, :item_key, :task_it, :words_min, :words_max, :notes_it, :correction) do
+    # task_it: what the student was asked, as the teacher reads it (both languages of a bilingual task). prompt: the same task as he reads it (Writings::Prompt), for
+    # the text he was given and the range. correction: the latest of the decisions or nil.
+    Entry = Data.define(:submission, :subject, :topic_key, :topic_title, :item_key, :task_it, :prompt, :notes_it, :correction) do
       def pending? = correction.nil?
     end
 
@@ -46,7 +47,7 @@ module Writings
       body = JSON.parse(submission.item_revision.body_json)
       subject = submission.subject
       Entry.new(submission: submission, subject: subject, topic_key: submission.topic_key, topic_title: title(subject, submission.topic_key), item_key: submission.item_key,
-                task_it: Items::Text.both_of(body["prompt"], "stem"), words_min: body["words_min"], words_max: body["words_max"], notes_it: body["teacher_notes_it"], correction: correction)
+                task_it: Items::Text.both_of(body["prompt"], "stem"), prompt: Writings::Prompt.of(body, Lessons::Lang.target(subject.key)), notes_it: body["teacher_notes_it"], correction: correction)
     end
 
     private

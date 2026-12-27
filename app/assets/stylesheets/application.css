@@ -195,6 +195,19 @@ table.data th, table.data td { border: 1px solid var(--line); padding: 0.25rem 0
    wide as its longest word; a table wider than the card scrolls inside .table-wrap, as it was designed to. Only an item's prompt: the teacher's tables
    have no .table-wrap and keep breaking anywhere. */
 .prompt table.data th, .prompt table.data td { overflow-wrap: break-word; word-break: normal; }
+/* On a phone a table wider than the card stacks its rows (items/table_fit.js takes .dg-keep away), each cell after the name of its column, as in the lessons (lesson.css); a
+   table of signs or digits gets smaller (--fit) and keeps its columns (D-445). */
+.prompt table.data .cell-label { display: none; font-weight: 700; }
+@media (max-width: 37.5em) {
+  .prompt table.data.is-aligned.dg-keep { font-size: calc(1em * var(--fit, 1)); }
+  .prompt table.data.is-aligned.dg-keep :is(th, td) { padding: 0.25em 0.5em; }
+  .prompt table.data.has-short-heads.dg-keep td:first-child { white-space: nowrap; }
+  .prompt table.data:not(.dg-keep) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .prompt table.data:not(.dg-keep), .prompt table.data:not(.dg-keep) :is(tbody, tr, td, caption) { display: block; width: 100%; box-sizing: border-box; }
+  .prompt table.data:not(.dg-keep) tr { margin: 0 0 var(--space-2); padding: var(--space-1) 0; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface); }
+  .prompt table.data:not(.dg-keep) td { border: 0; padding: 0.15rem 0.75rem; }
+  .prompt table.data:not(.dg-keep) .cell-label { display: inline; }
+}
 /* A program line in an item (the stem, an option, a table cell): [[code:..]], drawn as a lesson draws it (lesson/text.css): the body font on a calm tint, never
    monospace, whole when it fits and broken at its spaces when it does not. */
 .code-span { font-family: inherit; font-weight: 650; font-size: 0.95em; padding: 0.06em 0.4em 0.1em; border-radius: 0.35em; white-space: pre-wrap; overflow-wrap: break-word;

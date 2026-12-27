@@ -29,7 +29,7 @@
         </div>
       </main>
     <% elsif @frame == "writing" %>
-      <%# A writing task (D-407, D-410): «Scrivi tu» as the topic page draws it: the task text, its answer format and the word range (topics/_writing_prompt, the same partial),
+      <%# A writing task (D-407, D-410): «Scrivi tu» as the topic page draws it: the text to read, the task, its answer format and the range (topics/_writing_prompt, the same partial),
           then the empty box and «Consegna». No «Non lo so», no «Come si risponde»: nothing is graded. The static form stands where writing_controller.js draws nothing more. %>
       <main class="page course topic-page">
         <section class="topic-writing">
@@ -39,9 +39,9 @@
               <%= render "topics/writing_prompt", prompt: @prompt, id: "writing-1" %>
             </div>
             <div class="writing-form">
-              <label for="writing-1-text"><%= t("writing.label") %></label>
-              <textarea id="writing-1-text" class="answer-input wide" rows="10" <%= tag.attributes(lang: @prompt.lang) if @prompt.lang %>></textarea>
-              <p class="writing-meta"><%= t("writing.words_other", count: 0) %> · <%= t("writing.chars", n: 0, max: WritingSubmission::TEXT_MAX) %></p>
+              <label for="writing-1-text"><%= writing_t("label", @prompt.length.program?) %></label>
+              <textarea id="writing-1-text" <%= writing_box_attributes(@prompt) %>></textarea>
+              <p class="writing-meta"><%= t("writing.#{@prompt.length.unit}_other", count: 0) %> · <%= t("writing.chars", n: 0, max: WritingSubmission::TEXT_MAX) %></p>
               <p class="hint"><%= t("writing.draft_kept") %></p>
               <div class="button-row"><button type="button" class="button"><%= t("writing.send") %></button></div>
             </div>

@@ -5,6 +5,7 @@ import { el } from "items/dom"
 import { renderInline } from "items/markup"
 import { renderPrompt, renderSteps } from "items/prompt"
 import { langOf, sides, trNode } from "items/bilingual"
+import { fitTables } from "items/table_fit"
 import { render as number } from "items/number"
 import { render as fraction } from "items/fraction"
 import { render as expression } from "items/expression"
@@ -51,5 +52,9 @@ export async function renderItem(item, ctx) {
   const box = el("div", { class: "item-body", "data-comment-anchor": "item" })
   if (item.component !== "testlet") box.appendChild(result.promptElement)
   box.appendChild(result.element)
-  return { ...result, element: box }
+  const mounted = () => {
+    result.mounted()
+    fitTables(box)
+  }
+  return { ...result, element: box, mounted }
 }

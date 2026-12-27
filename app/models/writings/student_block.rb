@@ -5,10 +5,11 @@ module Writings
   #
   #   Writings::StudentBlock.new(student, topic_view).tasks   # => [Task]
   class StudentBlock
-    # prompt: the task as he reads it (Writings::Prompt: the task text, the answer format, the word range, each in the language he studies when the item has
+    # prompt: the task as he reads it (Writings::Prompt: the text to read, the task text, the answer format, the range, each in the language he studies when the item has
     # the pair and with its Italian when that is a translation to offer). versions: his texts of this item (any revision of it), newest first.
     Task = Data.define(:revision, :item_key, :prompt, :versions) do
       def latest = versions.first
+      def sent? = versions.any?
       def state = latest.nil? ? :new : (latest.correction ? :corrected : :sent)
     end
     Version = Data.define(:submission, :correction)
@@ -21,7 +22,7 @@ module Writings
     def any? = tasks.any?
 
     # Whether the Italian of a task's text is a translation to offer (so the page offers the «Traduzione» button).
-    def translations? = tasks.any? { |t| t.prompt.translations? }
+    def translations? = tasks.any? { |t| t.prompt.translations?(sent: t.sent?) }
 
     # The tasks, in the order of the topic file.
     def tasks

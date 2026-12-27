@@ -26,6 +26,12 @@ export function parse(text, options = {}) {
   })
 }
 
+// The words of a text with no markup, for a name that is text only (an aria-label): the characters of bold, code and quoted words, a formula as it is written.
+export function plainText(text) {
+  const words = (nodes) => nodes.map((node) => (node.children ? words(node.children) : node.v)).join("")
+  return parse(text).flatMap((block) => (block.type === "ol" ? block.items : [block.children])).map(words).join(" ")
+}
+
 // Markup v2, for lessons only: also "- " lists and one nested level ("  - ", 2 to 4 spaces).
 // Blocks: {type: "p", children} or {type: "ol" | "ul", items: [{children, sub: [[node]]}]}; an "ol" whose first
 // number is not 1 also has start: n (a cell «2. Sinalefe» shows 2, D-335).

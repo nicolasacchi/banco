@@ -447,6 +447,7 @@ Entry format: `## D-NNN · date · title`, then Design ref, Design said, We do, 
 | D-442 | 2026-12-26 | operator · the lessons that were missing: 22 new topics (irrational equations, myth and epic, double entry, the laboratory tests, growth and money, and the lines of the exam programme that no lesson taught); a course map may hold 80 skills instead of 40 | implemented |
 | D-443 | 2026-12-27 | the form «radical_simplified» judges every product, every sum and every root of the answer by its exact worth: `x√(8x)` and the question copied as it was, `(√5+√2)²`, are no longer «Corretto» but «right value, form not reached»; `√(x²+1)` and `x√2 + x²√2`, which are finished, are no longer sent back | implemented |
 | D-444 | 2026-12-27 | three small things the authors of the new lessons met in a matching: an Italian that says the same word as the target text is no longer drawn («la parada» = «la parada»), the line of the pair that is off does not double the quotation marks, «ogni voce» is «ogni riga» | implemented |
+| D-445 | 2026-12-27 | operator · the pieces that were missing inside the lessons: a skill of a topic may have 6 exercises instead of 4; a writing task may ask for a program (`lines_min`, `lines_max`) and may be about a text (`passage_it`); on the student's pages a number and its unit stay on one line, the table of an exercise stacks on a phone when it is too wide, an exercise that says how to answer is not told it twice | implemented |
 
 ## D-001 · 2026-10-02 · operator G · diagnosis grading is hybrid
 
@@ -5841,3 +5842,23 @@ coordinates, `AUT` with its shape): a student with devtools could read which sha
 - **Design ref:** D-402 (the Italian beside a text), D-301 (the pair that is off), D-411 (the page's instruction).
 - **Status:** implemented.
 - **Tests:** `test/javascript/items/bilingual.test.mjs`, `test/grading/nearly_correct_test.rb`.
+
+## D-445 · 2026-12-27 · operator · what the missing pieces of the lessons need from the software
+
+- **The operator asked:** «completa anche i pezzi che mancano dentro le lezioni che ci sono già», «pensa sempre a DSA e simili», «risolvi anche i problemi minori».
+- **Design ref:** D-407 and D-410 (the writing tasks and how they are drawn), D-224 (the topic and its exercises), D-439, D-331 and D-412 (what is wide on a phone), D-335 (a formula with its mark), D-216 (the line that says how to answer), D-402 (the Italian of a reading text), D-329 and D-378 (the programs in the lessons), D-437 (a reader with dyslexia).
+- **We do:**
+  1. **Up to 6 exercises for a skill** (`practice[].items` in `banco.topic/1`, it was 4): a lesson that gains an exercise does not have to lose a good one. The least is still 2. Nothing in the practice engine reads the number: the pool gets wider, what closes a skill is the same (`practice/7`).
+  2. **A writing task may ask for a program.** `lines_min` and `lines_max` (1 to 60) stand in the place of `words_min` and `words_max`: exactly one of the two pairs makes a writing task, and `Writings::Length` is the one place that knows it. The page says «Da 5 a 12 righe» and counts the lines that are not empty.
+     - The box and the text shown after, on his page and on the teacher's, have letters of one width. The browser corrects, capitalises and underlines nothing. A line of the program is one line of the box: a longer one scrolls sideways and says so, as in the programs of the lessons.
+     - Enter gives the new line the indentation of the line above. Tab still moves the focus: whoever uses the keyboard alone must be able to leave the box.
+     - The text is stored with every space, the first line's too; only the empty lines above and below it go. The teacher's correction of a program keeps its spaces in the same way.
+     - The API gives `lines_min`, `lines_max` and `line_count`; `banco writings list|show` prints them.
+  3. **A writing task may be about a text.** `passage_it` (or the pair) was accepted and never drawn. It stands above the task, under «Brano», on his page, on the two pages of the teacher and in the shot; the API gives it too. The Italian of a text in another language is on his page only after he has sent his own, as in every exercise.
+  4. **A number and its unit** («12 €», «35 %», «300 km/h», also with the number or the unit in a formula) and a long number written with spaces stay on one line in an exercise: stem, options, cells, hints, solution (`items/number_units.js`). The characters are the ones written.
+  5. **The table of an exercise** is measured on the drawn page (`items/table_fit.js`). On a phone, one that is wider than the card stacks its rows, each cell after the name of its column. A table of single signs or digits gets smaller first and stacks only when that is not enough. A computer has the table as it was. `W-TABLE-WIDTH` is now for the lessons only: it told an author that the table would scroll, and it no longer does.
+  6. **A number answer** with an `answer_format_*` of its own no longer has «Scrivi il numero intero con le cifre» above the box as well: that sentence was wrong for a year, and a second way to say the same thing. The author's sentence is the name of the box for a screen reader. The number checks of a lesson do the same.
+- **Not done:** the lessons do not keep a number with its unit yet: what a lesson says aloud is cut from the drawn text, and a new cut could ask for new clips. The teacher writes her correction of a program in the usual letters: it is mostly prose.
+- **Status:** implemented.
+- **Back-port:** `AGENTS.md`, the briefs `practice-item` (14) and `topic` (3), `docs/{course,api,validation,ui}.md`, `config/banco/error_codes.yml` (55), `config/banco/changelog.yml`.
+- **Tests:** `test/validation/writing_task_test.rb`, `test/integration/free_writing_test.rb`, `test/system/free_writing_test.rb` (Chrome: a program typed on a phone), `test/system/exercise_phone_test.rb` (Chrome: tables, units, the box of a number), `test/validation/item_render_runner_test.rb`, `test/javascript/items/{writing,number_units,exercise_number}.test.mjs`.

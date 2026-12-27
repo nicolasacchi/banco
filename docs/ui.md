@@ -199,6 +199,8 @@ No shared component was added to `components.css`.
   (to 0.85, never under 13 px); a longer one goes on over the next line, never inside a bracket that fits on one. One that cannot break, and a table of signs
   or digits, gets smaller (never under 0.7 of its letters, about 13 px) and only then scrolls. Any other table of a paper stacks its rows with the names of
   its columns, on the sheet too. On paper all of them are as written.
+  In an exercise (D-445): `items/table_fit.js` stacks a `table.data` wider than the card in the same way on a phone (`.dg-keep` taken away), a table of signs or digits gets smaller first;
+  `items/number_units.js` keeps a number and its unit in one `span.nowrap`. A program he writes is `.is-program` (`writing.css`): letters of one width, no line cut in two.
   Print: `body:has(.exam-sheet)` prints the `<main>` of the sheet without its `.no-print` parts, black on A4; `beforeprint` lays the figures out at the paper's width.
 - **Sitting and warm-up**: question and answer in one `.sitting-card`; `.sticky-actions` keeps «Invia» and «Non lo so» on screen on a phone,
   above the MathLive keyboard (`--keyboard-offset`, set from its `geometrychange` in `items/expression.js`), except at «Molto grande»; its first line is the page's message (`.status`, D-432); «Come si risponde» is a `details.disclosure`.

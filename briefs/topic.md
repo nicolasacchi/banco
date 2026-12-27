@@ -1,13 +1,13 @@
 ---
 name: topic
-version: 2
+version: 3
 formats: banco.topic/1
 ---
 
-# Brief: a topic (version 2)
+# Brief: a topic (version 3)
 
 A topic is what the teacher approves and the student opens: one lesson revision and, for each skill of
-the topic, 2 to 4 practice item revisions. You write the topic file (`banco.topic/1`,
+the topic, 2 to 6 practice item revisions (D-445). You write the topic file (`banco.topic/1`,
 `config/banco/schemas/topic.json`) when the lesson and the practice items exist and have passed their
 checks. The topic pins revisions; it does not change them.
 
@@ -50,7 +50,7 @@ state with `banco topics list --subject KEY` and `banco topic open KEY`.
   `E-ITEM-NOT-PASSED`.
 - **Writing tasks (D-407).** `"writing": [{"item": KEY, "revision": "latest"|N}]` (1 to 3) pins short_answer items of the subject that ask the student for a text of his own, which the teacher
   corrects (`banco brief show practice-item`, the section on writing tasks). They stand **beside** the exercises: not a skill's items, no pool, never part of the topic's completion. A pin is a
-  short_answer with `words_min` and `words_max` (`E-TOPIC-WRITING`), pinned once, not also an exercise; the item revision has its review and blind solve like any pinned item.
+  short_answer with `words_min` and `words_max`, or `lines_min` and `lines_max` when it asks for a program (D-445) (`E-TOPIC-WRITING`), pinned once, not also an exercise; the item revision has its review and blind solve like any pinned item.
 - Pool (`E-TOPIC-POOL`), per skill: at least one level 1 item, at least 20 distinct instances
   (distinct fingerprints) and at least 12 hard to guess. An `extra` topic (outside the programme,
   D-324: its exercises are optional for the student) needs at least 10 distinct instances and 6 hard

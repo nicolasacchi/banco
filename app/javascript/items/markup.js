@@ -5,6 +5,7 @@ import katex from "katex"
 import { parse } from "items/markup_parser"
 import { glueFormulas } from "items/formula_punct"
 import { formulaNodes } from "items/formula_text"
+import { glueUnits, numberBefore, unitAfter } from "items/number_units"
 import { decimalCommas } from "items/decimal_comma"
 
 const OPTIONS = { trust: false, strict: "ignore", output: "htmlAndMathml" }
@@ -55,8 +56,10 @@ export function renderMath(latex, target) {
   return target
 }
 
+const UNITS = { before: numberBefore, after: unitAfter }
+
 function inlineNodes(nodes, parent, glued = false) {
-  for (const node of glued ? nodes : glueFormulas(nodes)) {
+  for (const node of glued ? nodes : glueUnits(glueFormulas(nodes, UNITS))) {
     if (node.t === "text") {
       parent.appendChild(document.createTextNode(node.v))
     } else if (node.t === "bold") {
@@ -64,7 +67,7 @@ function inlineNodes(nodes, parent, glued = false) {
       inlineNodes(node.children, strong)
       parent.appendChild(strong)
     } else if (node.t === "nowrap") {
-      // a formula with the mark next to it, kept on one line (D-335)
+      // a formula with the mark next to it (D-335), a number with its unit (D-445): kept on one line
       const span = document.createElement("span")
       span.className = "nowrap"
       inlineNodes(node.children, span, true)

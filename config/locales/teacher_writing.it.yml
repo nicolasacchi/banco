@@ -18,6 +18,8 @@ it:
         title: "Testi da scrivere"
         intro: "Compiti di scrittura libera di questo argomento: lo studente scrive un testo suo e lo correggi tu. Non sono esercizi, non entrano nella pratica né nel finire l'argomento; il controllo dell'approvazione li legge come gli altri."
         words: "Da %{min} a %{max} parole."
+        lines: "Un programma, da %{min} a %{max} righe."
+        passage: "Il brano che legge:"
         notes: "Che cosa guardare:"
         open: "Apri la scheda"
     writings:
@@ -28,8 +30,14 @@ it:
       corrected_title: "Corretti"
       none_pending: "Nessun testo aspetta la tua correzione."
       none_corrected: "Nessun testo corretto finora."
-      meta: "%{student}, %{at}, %{words} parole."
-      range: "Chiesto: da %{min} a %{max} parole."
+      meta: "%{student}, %{at}, %{count_it}."
+      count:
+        words: "%{n} parole"
+        lines: "%{n} righe scritte"
+      range:
+        words: "Chiesto: da %{min} a %{max} parole."
+        lines: "Chiesto: da %{min} a %{max} righe."
+      passage: "Il brano che ha letto"
       task: "Il compito"
       notes: "Che cosa guardare:"
       text: "Il testo dello studente"

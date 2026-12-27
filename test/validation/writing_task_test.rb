@@ -113,10 +113,10 @@ class WritingTaskTest < ActiveSupport::TestCase
 
   test "a word range that runs backwards is E-WRITING-RANGE; the schema wants both ends and the notes only with a range" do
     findings = Validation::Findings.new
-    Validation::ItemChecks.writing_range({ "words_min" => 90, "words_max" => 60 }, findings)
+    Validation::ItemChecks.writing_range({ "kind" => "short_answer", "words_min" => 90, "words_max" => 60 }, findings)
     assert_equal [ "E-WRITING-RANGE" ], findings.map(&:code)
     findings = Validation::Findings.new
-    Validation::ItemChecks.writing_range({ "words_min" => 60, "words_max" => 60 }, findings)
+    Validation::ItemChecks.writing_range({ "kind" => "short_answer", "words_min" => 60, "words_max" => 60 }, findings)
     assert_empty findings.map(&:code)
 
     body = JSON.parse(@task.body_json)
@@ -125,6 +125,33 @@ class WritingTaskTest < ActiveSupport::TestCase
       body.merge("kind" => "diagnosis_item", "component" => "number") ].each do |bad|
       assert_not_empty Banco::Schemas.validate("item", bad), bad.slice("words_min", "words_max", "teacher_notes_it").inspect
     end
+  end
+
+  test "a range of lines makes a writing task too, a program: exactly one of the two pairs, 1 to 60, checked and pinned like the words (D-445)" do
+    program = JSON.parse(@task.body_json).except("words_min", "words_max").merge("lines_min" => 4, "lines_max" => 12)
+    assert_empty Banco::Schemas.validate("item", program).map(&:message)
+    [ program.except("lines_max"), program.merge("lines_min" => 0), program.merge("lines_max" => 61), program.merge("kind" => "diagnosis_item", "component" => "number") ].each do |bad|
+      assert_not_empty Banco::Schemas.validate("item", bad), bad.slice("lines_min", "lines_max").inspect
+    end
+    both = Banco::Schemas.validate("item", program.merge("words_min" => 20, "words_max" => 60))
+    assert_equal [ [ "/words_min", "a writing task asks for words (words_min and words_max) or for lines (lines_min and lines_max), not for both" ] ], both.map { |e| [ e.field, e.message ] }
+
+    findings = Validation::Findings.new
+    Validation::ItemChecks.writing_range(program.merge("lines_min" => 13), findings)
+    assert_equal [ [ "E-WRITING-RANGE", "/lines_min" ] ], findings.map { |f| [ f.code, f.field ] }
+
+    revision = writing_item("math-w-program", without: %w[words_min words_max], "lines_min" => 4, "lines_max" => 12)
+    assert Validation::ItemInfo.for(revision).writing
+    assert revision.item.reload.writing?
+    assert_not_includes codes(topic(writing: [ { "item" => "math-w-program", "revision" => "latest" } ])), "E-TOPIC-WRITING"
+  end
+
+  test "a skill of a topic pins 2 to 6 exercises (D-445)" do
+    ("c".."g").each { |x| make_practice_item("math-p-#{x}", SKILL, level: 1) }
+    keys = ("a".."g").map { |x| "math-p-#{x}" }
+    assert_empty check(topic(items: keys.first(6))).findings.errors.map(&:code)
+    assert_equal 6, check(topic(items: keys.first(6))).stored["practice"].sole["items"].size
+    assert_includes codes(topic(items: keys)), "E-SCHEMA"
   end
 
   test "a blueprint never pins a writing task" do
