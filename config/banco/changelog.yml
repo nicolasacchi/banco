@@ -14,6 +14,16 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: twenty-two-new-lessons
+    date: 2026-12-27
+    audience: [student, teacher]
+    kind: content
+    decisions: [D-442]
+    link: /subjects
+    title_it: "Ventidue lezioni nuove, con i loro esercizi"
+    body_it: "In matematica: equazioni irrazionali, radicali con le lettere, problemi. In italiano: l'epica, le pagine dei Promessi sposi, figure della poesia, podcast, curriculum e discorso indiretto. Poi parole di spagnolo, avverbi in inglese, partita doppia, PIL e moneta, esperimenti di chimica e Calc: sono nella pagina di ogni materia."
+    title_en: "Twenty-two new lessons, with their exercises"
+    body_en: "In maths: equations with roots, roots with letters, word problems. In Italian: epic poems, pages of I promessi sposi, more figures of poetry, podcasts, the CV and reported speech. Then Spanish words, English adverbs, double entry, GDP and money, chemistry experiments and Calc: they are on the page of each subject."
   - id: search-never-stops-the-site
     date: 2026-12-26
     audience: [student, teacher]
