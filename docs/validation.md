@@ -58,8 +58,8 @@ Files left out of a submission are carried forward from the base revision.
    (`E-SUPPORT-LEAK` for the key or a declared error value, `W-STEPS-METHOD`; D-216).
    Added by D-411 and D-412 (error registry 48): `E-MATH-PARSE` (a formula between `$` of the item or of a generated instance that KaTeX with mhchem cannot parse,
    read once in the grader's Node worker with the page's own options: `\ce{CH2#CH}`), `W-STEM-REPEATED` (an instance's `display.stem_it` that repeats the item's
-   `prompt.stem_it`: the page draws it once, a new item leaves the copy out), `W-TABLE-WIDTH` (a table of an item's prompt, or a lesson table that stays a grid on a
-   phone, whose longest words and cell padding exceed its box at 390 px: an estimate, the shots and the render check stay the authority; `Validation::TableWidth`),
+   `prompt.stem_it`: the page draws it once, a new item leaves the copy out), `W-TABLE-WIDTH` (a lesson table that stays a grid on a
+   phone and whose longest words and cell padding exceed its box at 390 px: an estimate, the render check stays the authority; `Validation::TableWidth`; an exercise's table is measured and stacked by the page, D-445),
    `E-POSITION-IN-SHUFFLED` (a solution step, final, hint or error message of a choice, matching or ordering item, and a message, explanation, solution or final of a
    lesson check or exercise, that names a row or an option of a shuffled list by its place: «la seconda opzione», «the last row», «la tercera respuesta»; an ordinal
    beside a noun for a row or an option, or with its article as the subject or the answer of a choice or a matching; «la prima volta» and a place in a passage are
@@ -198,7 +198,7 @@ On demand, never part of a verdict. `POST /api/v1/item-revisions/ID/shots` (a co
 `/h/<irev-token>/item-render.html?n=N` (`HarnessController#item`, `items/render_host.js`) for each stored instance in one browser
 context at 390 x 844, cream, device scale 1, and takes a WebP of the whole page (never under 844 px tall). The page is the student's own: the same CSS, importmap,
 templates, MathLive, KaTeX and figures (`Items::Figures`), inside the practice page's card (a `practice_item`) or the sitting's, unanswered, with what
-`Diagnosis::ItemPresenter` tells the browser and nothing else (no key, error value, hint or solution). A writing task (a `short_answer` with a word range) is pictured as «Scrivi tu» draws it (D-410): the task once with its answer format and the word range, an empty box and «Consegna», no «Non lo so», no «Come si risponde». Choices, matching rows and ordering steps are
+`Diagnosis::ItemPresenter` tells the browser and nothing else (no key, error value, hint or solution). A writing task (a `short_answer` with a range of words, or of lines for a program) is pictured as «Scrivi tu» draws it (D-410, D-445): the text it is about when it has one, the task once with its answer format and the range, an empty box and «Consegna», no «Non lo so», no «Come si risponde». Choices, matching rows and ordering steps are
 shuffled with the fixed seed `item-shots|REVISION|N`; each shot's metadata says the `seed` and the `shown_order` (stored ids in the order
 drawn), so a number in the picture maps to the stored id. The host measures each instance and the runner records its findings (all aids, never a
 gate): `E-ITEM-OVERFLOW` (the page wider than the window, something wider than its box, a long formula that scrolls sideways) and `E-ITEM-RENDER` (an exception or

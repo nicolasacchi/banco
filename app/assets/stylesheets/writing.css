@@ -1,18 +1,24 @@
 /*
  * «Scrivi tu» (D-407): the student's writing box on the topic page, and the teacher's page «Testi da correggere». Lengths are rem, so the root size of
- * D-354 scales the box. A text is shown as he wrote it (line breaks kept, long words wrapped); the correction is the teacher's own words under it.
+ * D-354 scales the box. A text is shown as he wrote it (line breaks kept, long words wrapped); the correction is the teacher's own words under it. A program
+ * (D-445) is in letters of one width, in the box and wherever it is shown, and a line of it is never cut in two: a longer one scrolls, and says so as the programs of the
+ * lessons do (lesson.css: a shadow on the side where there is more, a bar that is always drawn).
  */
 .topic-writing { margin-top: var(--space-5); }
-.writing-task { display: grid; gap: var(--space-2); max-width: 100%; box-sizing: border-box; }
+.writing-task { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); max-width: 100%; box-sizing: border-box; }
 .writing-task [hidden] { display: none; }
 /* The task is drawn with the items' markup (D-410): a blank line is a paragraph and a numbered list is an <ol>, as in an item's stem. The format line under it is
    the practice page's .answer-format. */
 .writing-stem { margin: 0; font-size: var(--text-l); line-height: var(--leading-tight); overflow-wrap: anywhere; }
 .writing-stem > p, .writing-stem > ol { margin: 0 0 var(--space-2); }
 .writing-stem > :last-child { margin-bottom: 0; }
+/* The text a task is about (D-445): its title, then the text beside a line, as a quotation. */
+.writing-task .passage-title { margin: 0; font-size: var(--text-m); }
+:is(.writing-task, .writing-entry) .passage { margin: 0 0 var(--space-2); padding: 0 0 0 var(--space-3); border-inline-start: 0.25rem solid var(--line); background: none; overflow-wrap: anywhere; }
+:is(.writing-task, .writing-entry) .passage :is(p, ol) { margin: 0 0 var(--space-2); }
 .writing-task .answer-format { margin: 0; overflow-wrap: anywhere; }
 .writing-range { margin: 0; color: var(--muted); }
-.writing-form { display: grid; gap: var(--space-2); }
+.writing-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .writing-form label { font-weight: 700; }
 .writing-form textarea { min-height: 12rem; resize: vertical; }
 .writing-meta { margin: 0; color: var(--muted); font-size: var(--text-s); }
@@ -21,17 +27,28 @@
 .writing-note { margin: 0; font-weight: 700; }
 .writing-note:focus { outline: none; }
 .writing-text, .writing-correction-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.writing-text { padding: var(--space-3); border: var(--border-soft) solid var(--line); border-radius: var(--radius-m); background: var(--surface); }
+.writing-text { padding: var(--space-3); border: var(--border-soft); border-radius: var(--radius-m); background: var(--surface); }
+.writing-form textarea.is-program, .writing-text.is-program {
+  font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "DejaVu Sans Mono", monospace; font-size: 0.9em; line-height: 1.5; font-variant-ligatures: none;
+  white-space: pre; overflow-wrap: normal; hyphens: none; tab-size: 4; -moz-tab-size: 4; overflow-x: auto; max-width: 100%; box-sizing: border-box;
+  background-image: linear-gradient(to right, var(--surface), var(--surface)), linear-gradient(to left, var(--surface), var(--surface)),
+    linear-gradient(to right, color-mix(in srgb, var(--text) 32%, transparent), transparent), linear-gradient(to left, color-mix(in srgb, var(--text) 32%, transparent), transparent);
+  background-position: left center, right center, left center, right center; background-repeat: no-repeat; background-size: 1.6em 100%, 1.6em 100%, 1em 100%, 1em 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+.is-program::-webkit-scrollbar { height: 0.7em; width: 0.7em; }
+.is-program::-webkit-scrollbar-track { background: color-mix(in srgb, var(--text) 10%, transparent); border-radius: 0.4em; }
+.is-program::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 0.4em; border: 0.12em solid transparent; background-clip: padding-box; }
 .writing-correction { display: grid; gap: var(--space-1); padding: var(--space-3); border-inline-start: 0.25rem solid var(--primary); background: var(--surface); border-radius: var(--radius-s); }
 .writing-correction h3 { margin: 0; font-size: var(--text-m); }
 .writing-versions { margin-top: var(--space-2); }
-.writing-version { margin-top: var(--space-2); display: grid; gap: var(--space-1); }
+.writing-version { margin-top: var(--space-2); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
 .writing-version h3, .writing-version h4 { margin: 0; font-size: var(--text-m); }
 .writing-today .writing-today-link { margin-left: var(--space-1); }
 
 /* The teacher's page ------------------------------------------------------------ */
 .writings-summary { margin: var(--space-2) 0; }
-.writing-entry { display: grid; gap: var(--space-2); margin-top: var(--space-3); max-width: 100%; box-sizing: border-box; }
+.writing-entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin-top: var(--space-3); max-width: 100%; box-sizing: border-box; }
 .writing-entry h3 { margin: 0; }
 .writing-entry .writing-meta { color: var(--muted); }
 .writing-entry textarea { min-height: 8rem; width: 100%; box-sizing: border-box; }

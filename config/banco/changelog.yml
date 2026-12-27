@@ -14,6 +14,15 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: programs-and-tables-on-the-phone
+    date: 2026-12-27
+    audience: [student, teacher]
+    kind: software
+    decisions: [D-445]
+    title_it: "Scrivi un programma, e gli esercizi si leggono meglio sul telefono"
+    body_it: "In «Scrivi tu» un compito può chiederti un programma: il riquadro tiene gli spazi e conta le righe. Negli esercizi, sul telefono, una tabella larga va a capo riga per riga, con il nome di ogni colonna. Un numero e la sua unità, come 12 €, restano sulla stessa riga."
+    title_en: "Write a program, and exercises are easier to read on the phone"
+    body_en: "In “Write it yourself” a task can ask you for a program: the box keeps your spaces and counts the lines. In the exercises, on the phone, a wide table is shown one row at a time, with the name of each column. A number and its unit, like 12 €, stay on the same line."
   - id: matching-clearer-words
     date: 2026-12-27
     audience: [student, teacher]

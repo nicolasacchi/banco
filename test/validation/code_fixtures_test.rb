@@ -202,7 +202,13 @@ class CodeFixturesTest < ActiveSupport::TestCase
       bad = F.choice_instance("sette", %w[tredici nove undici]).tap { |i| i["solution"]["steps"] = [ { "text_it" => "Prendi la seconda opzione, che è giusta." } ] }
       static_codes(F.choice_item("instances" => [ bad, F.choice_instance("otto", %w[quattro sei dieci]) ]))
     },
-    "W-TABLE-WIDTH" => -> { static_codes(item("prompt" => { "stem_it" => "Leggi la tabella.", "table" => { "header" => [ "Parola", "Significato", "Esempio" ], "rows" => [ [ "Weihnachtsmarkt", "mercato", "Ich gehe hin" ] ] } })) },
+    "W-TABLE-WIDTH" => lambda {
+      findings = Validation::Findings.new
+      ctx = Lessons::Blocks::Context.new(subject: "math", findings: findings)
+      table = { "type" => "table", "header" => %w[Weihnachtsmarkt Kindergarten Handschuhgeschäft], "rows" => [ %w[sì no sì] ] }
+      ctx.at("/cards/2/blocks/1", 7) { Lessons::Blocks::Simple.check(table, ctx) }
+      findings.map(&:code)
+    },
     "W-INSTANCES-ALIKE" => -> { static_codes(matching_item([ 1, 2, 3, 4 ], [ 1, 2, 3, 4, 5 ])) },
     "E-MATCHING-SIZE" => -> { static_codes(matching_item([ 1, 2, 3 ], [ 1, 2, 3, 4 ])) },
     "W-MATCHING-JUDGE-ROWS" => -> { static_codes(judge_item(%w[r1 r1 r1 r1 r1 r2])) },
@@ -392,7 +398,7 @@ class CodeFixturesTest < ActiveSupport::TestCase
     # a writing task whose word range runs backwards (D-407)
     "E-WRITING-RANGE" => lambda {
       found = Validation::Findings.new
-      Validation::ItemChecks.writing_range({ "words_min" => 90, "words_max" => 60 }, found)
+      Validation::ItemChecks.writing_range({ "kind" => "short_answer", "words_min" => 90, "words_max" => 60 }, found)
       found.map(&:code).uniq
     },
     "W-MATH-LAST-NOTE" => lambda {

@@ -1,6 +1,6 @@
 ---
 name: practice-item
-version: 13
+version: 14
 formats: banco.item/1
 ---
 
@@ -74,6 +74,11 @@ stay exercises as they are. Write it as an item of kind `short_answer` (`banco.i
   as every student text; the sentence caps of the target language apply to the task too).
 - `words_min` and `words_max` (both; 1 to 600): the range **shown to the student**, plain numbers a student at this level can reach in the time of the topic (for example 60 and 120).
   It is advice, not a limit: the text is capped at 4000 characters.
+- `lines_min` and `lines_max` (both; 1 to 60) **in the place of the two above** when he has to write a **program** (D-445). Exactly one of the two pairs makes a writing task. The page then says
+  «Da 5 a 12 righe», counts the lines that are not empty, and gives him a box with letters of one width that keeps every space, as an editor does; Enter keeps the indentation of the line above.
+  Say in the task which language the program is in and what it must print or give back. Show a short example of what goes in and what comes out.
+- `passage_it` (or `passage_en|es` with its Italian in `passage_it`), when the task is about a text: he reads it above the task, under «Brano», and the teacher sees it beside his text. The Italian
+  of a passage in another language is there only after he has sent his text, as in every exercise. Do not copy the text into the task.
 - `teacher_notes_it`: what the teacher looks at when she corrects, in Italian, the points of the task and the slips to expect (tenses, agreement, order of the facts, the register
   of a message), at most 1200 characters. The student **never** reads it and it is never translated, never a model text. Write for her, not for the student.
 - The `rubric` that the schema asks of every short answer (two or three points with `expected_it`, a threshold and a `model_answer_it`, a pair in a bilingual item) stands beside the
@@ -213,7 +218,7 @@ or a reading text (a passage keeps its after-the-answer rule). Without the marke
 - A `matching` with 2 categories (a right/wrong judge) has at least 2 rows of each category in every instance (`W-MATCHING-JUDGE-ROWS`).
 - A classification (`reuse_right: true`) has fewer chips than rows, **or as many when one chip is never a right answer** (a distractor, «why» among «because, so, but»): four rows and four chips with one unused chip need no fifth row (`E-MATCHING-SIZE`).
 - A `matching` has at most 4 rows (a right/wrong judge, two labels, at most 5: 3 + 2 lets the split vary): more rows are `W-MATCHING-ROWS` (a warning), 7 or more `E-MATCHING-ROWS` (an error in a new submission); from 4 rows it is already hard to guess and more rows only use up his tries, so split a longer list into two items. A right/wrong judge has 4 or 5 rows here (at least 4: `E-MATCHING-SIZE`; at least 2 of each option: `W-MATCHING-JUDGE-ROWS`; 5 rows are not warned).
-- Per skill a topic needs at least 20 distinct instances over its 2 to 4 pinned items, 12 of them hard
+- Per skill a topic needs at least 20 distinct instances over its 2 to 6 pinned items, 12 of them hard
   to guess (written answers, an ordering or matching of 4 or more): plan the items so that the pool
   reaches that. Write the first, level 1, item first. An `extra` topic (outside the programme, D-324:
   optional exercises) needs 10 distinct instances per skill, 6 of them hard to guess.

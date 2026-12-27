@@ -109,7 +109,8 @@ class GuestReadOnlyTest < ActionDispatch::IntegrationTest
     StudentQuestion.create!(student: @student, client_question_id: "q-marker-1", topic_revision: @topic, text_it: "#{marker} domanda")
     Rating.create!(student: @student, client_rating_id: "r-marker-1", target_kind: "item", target_key: @topic_items.first.item.key, subject: @subject, topic_revision: @topic,
                    item_revision: @topic_items.first, practice_serve: serves.first, stars: 3, text_it: "#{marker} voto", language: "it")
-    WritingSubmission.create!(student: @student, topic_revision: @topic, item_revision: @short, client_writing_id: "w-marker-1", text: "#{marker} testo mio", word_count: 3)
+    task = ItemRevision.create!(item: @short.item, seq: @short.seq + 1, body_json: JSON.generate(JSON.parse(@short.body_json).merge(words_min: 20, words_max: 60)), file_sessions_json: "{}")
+    WritingSubmission.create!(student: @student, topic_revision: @topic, item_revision: task, client_writing_id: "w-marker-1", text: "#{marker} testo mio", word_count: 3)
   end
 
   test "D-433: no teacher's page shows a guest or a view link what the student typed or wrote; the teacher reads it on the same pages" do

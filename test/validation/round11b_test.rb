@@ -8,30 +8,21 @@ class Round11bTest < ActiveSupport::TestCase
 
   # ---- W-TABLE-WIDTH --------------------------------------------------------------------------------------------------------------------
 
-  test "the estimate agrees with what Chrome measured: «hablasteis» is 85 px at the lesson's 19 px and 103 px at the item's 23 px" do
-    assert_in_delta 85.2, W.word_em("hablasteis") * W::EM_SCALE * 19, 0.5
-    assert_in_delta 103.2, W.word_em("hablasteis") * W::EM_SCALE * 23, 0.5
-  end
-
-  test "an item's table with a long word in each of three columns is estimated wider than its 288 px box" do
-    header = [ "Parola", "Significato", "Esempio" ]
-    wide = [ [ "Weihnachtsmarkt", "mercato", "Ich gehe hin" ] ]
-    assert_operator W.min_px(header, wide, W::SPACES[:item]), :>, 288
-    assert_match(/at least \d+ px wide/, W.message(header, wide, :item))
-    assert_nil W.message(%w[N. Parola Senso], [ %w[1 casa home ], %w[2 gatto cat] ], :item), "short words fit"
+  test "the estimate agrees with what Chrome measured: «hablasteis» is 85 px at the lesson's 19 px" do
+    assert_in_delta 85.2, W.word_em("hablasteis") * W::EM_SCALE * W::FONT_PX, 0.5
   end
 
   test "a lesson's table is judged only when it stays a grid: a wide table stacks and cannot overflow" do
     long = [ "Weihnachtsmarkt", "Kindergarten", "Handschuh" ]
     stacked = [ long, long, long, long, long, long ].map { |r| r.map { |w| "#{w} #{w} #{w}" } }
     assert_not W.keeps_grid?(long, stacked)
-    assert_nil W.message(long, stacked, :lesson), "stacked: no warning"
+    assert_nil W.message(long, stacked), "stacked: no warning"
     # compact: every cell after the first column at most 3 characters, so the grid is kept, and its header words and first column decide the width
     header = [ "Weihnachtsmarkt", "Kindergarten", "Handschuhgeschäft" ]
     compact = [ [ "sì", "no", "sì" ], [ "no", "no", "sì" ] ]
     assert W.keeps_grid?(header, compact)
-    assert_match(/scroll sideways/, W.message(header, compact, :lesson))
-    assert_nil W.message(%w[Ora Sì No], [ %w[uno sì no] ], :lesson)
+    assert_match(/scroll sideways/, W.message(header, compact))
+    assert_nil W.message(%w[Ora Sì No], [ %w[uno sì no] ])
   end
 
   test "the Ruby keeps_grid? is the twin of keepsGrid in blocks/table.js on the cases the page tests" do
@@ -59,16 +50,6 @@ class Round11bTest < ActiveSupport::TestCase
     Lessons::Diagrams::Table.state({ "header" => header, "rows" => [ [ "sì", "no", "sì" ] ] }, collector, "")
     assert_equal [ "W-TABLE-WIDTH" ], collector.findings.map(&:code)
     assert_empty figure.to_a
-  end
-
-  test "an item's prompt table, and a testlet sub item's, raise it from ItemChecks" do
-    table = { "header" => [ "Parola", "Significato", "Esempio" ], "rows" => [ [ "Weihnachtsmarkt", "mercato", "Ich gehe hin" ] ] }
-    findings = Validation::Findings.new
-    Validation::ItemChecks.table_width({ "kind" => "diagnosis_item", "prompt" => { "stem_it" => "Leggi.", "table" => table } }, findings)
-    assert_equal [ [ "W-TABLE-WIDTH", "/prompt/table" ] ], findings.map { |f| [ f.code, f.field ] }
-    findings = Validation::Findings.new
-    Validation::ItemChecks.table_width({ "kind" => "testlet", "prompt" => { "stem_it" => "Leggi." }, "sub_items" => [ { "prompt" => { "stem_it" => "A", "table" => table } } ] }, findings)
-    assert_equal [ [ "W-TABLE-WIDTH", "/sub_items/0/prompt/table" ] ], findings.map { |f| [ f.code, f.field ] }
   end
 
   # ---- [[g:term|words]] -----------------------------------------------------------------------------------------------------------------

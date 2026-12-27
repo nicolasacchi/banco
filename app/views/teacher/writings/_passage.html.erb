@@ -1,0 +1,5 @@
+<%# The text a writing task is about (D-445), as the student reads it, with its Italian open under it when it is in another language. Locals: prompt (Writings::Prompt). %>
+<div class="passage" data-writing-passage>
+  <div data-markup="block" <%= tag.attributes(lang: prompt.passage_lang) if prompt.passage_lang %>><%= prompt.passage %></div>
+  <% if prompt.passage_tr %><div data-markup="block"><%= prompt.passage_tr %></div><% end %>
+</div>

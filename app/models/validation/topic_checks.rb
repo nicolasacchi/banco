@@ -1,6 +1,6 @@
 module Validation
   # The synchronous checks of a topic (banco.topic/1, A2.3, A3.2). A topic pins one lesson revision and, per
-  # skill, 2 to 4 practice item revisions; "latest" resolves at submit (a lesson: its newest revision; an item:
+  # skill, 2 to 6 practice item revisions; "latest" resolves at submit (a lesson: its newest revision; an item:
   # its newest passed revision). Reads rows; nothing is written. Result: findings and the stored body (integers
   # only) when there is no error.
   module TopicChecks
@@ -128,7 +128,7 @@ module Validation
       end
     end
 
-    # The writing tasks of the topic (D-407): short_answer items of the subject with a word range, each pinned once and none of them also an exercise. They take no
+    # The writing tasks of the topic (D-407): short_answer items of the subject with a range of words or lines, each pinned once and none of them also an exercise. They take no
     # part in the practice (no pool, no skill): [{key:, revision:, bilingual:}] for what resolved, E-TOPIC-WRITING for what did not.
     def writing_pins(doc, subject, findings)
       seen = doc["practice"].flat_map { |e| e["items"].map { |pin| pin["item"] } }
@@ -146,8 +146,8 @@ module Validation
         seen << pin["item"]
         revision = resolve_item(item, pin["revision"], field, findings) or next
         body = JSON.parse(revision.body_json)
-        unless body["kind"] == "short_answer" && body["words_min"] && body["words_max"]
-          findings.add("E-TOPIC-WRITING", field, "#{pin['item']} is not a writing task: a topic pins a short_answer item with words_min and words_max (banco brief show practice-item)", rule: "kind-#{pin['item']}")
+        unless Writings::Length.task?(body)
+          findings.add("E-TOPIC-WRITING", field, "#{pin['item']} is not a writing task: a topic pins a short_answer item with words_min and words_max, or lines_min and lines_max for a program (banco brief show practice-item)", rule: "kind-#{pin['item']}")
           next
         end
         { key: pin["item"], revision: revision, bilingual: body["bilingual"] == true }

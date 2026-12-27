@@ -1,6 +1,6 @@
 module Api
   module V1
-    # Topics (A2.3, A4): a topic is a lesson plus 2 to 4 pinned practice items per skill, in the order of the course
+    # Topics (A2.3, A4): a topic is a lesson plus 2 to 6 pinned practice items per skill, in the order of the course
     # map. Validation is synchronous. The teacher approves topic revisions in the browser (approve_topic);
     # nothing here does, and the stage the agent can reach is awaiting_teacher.
     class TopicsController < Api::BaseController

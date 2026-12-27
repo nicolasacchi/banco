@@ -284,6 +284,9 @@ The student writes texts of his own on the writing tasks of the topics and the t
 student (`404 E-NOT-FOUND` for a key that is none); pending first (the oldest waits longest), then the corrected ones newest first; `--limit` 1 to 500 (100 by default);
 `total` and `pending` count the filtered list; a value that is not one is `422 E-FILES`.
 
+A task that asks for a program (D-445) has `lines_min`, `lines_max` and `line_count` (the lines that are not empty) and no `words_min` and `words_max`; its `text` has every space and tab as
+the student typed them. `passage_it` is the text the task is about, when it has one (both languages in one string for a bilingual one).
+
 ### `banco writings show ID [--json]`
 
 `GET /api/v1/writings/:id`: one text, the same row.

@@ -1,16 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 import { Outbox, WRITING_PREFIX, newId } from "items/outbox"
-import { TEXT_MAX, check, countWords, draftKey } from "items/writing"
+import { TEXT_MAX, check, countLines, countWords, draftKey, indentAbove } from "items/writing"
 
 // «Scrivi tu» (D-407): one writing task. The student writes a text of his own, the draft stays in localStorage (banco.wdraft.<item>) so a reload or a
 // closed tab loses nothing, a live word count runs under the box, and «Consegna» posts to /topics/:topic/writings through its own outbox
 // (banco.woutbox.<item revision>.): the text is written there before it is posted and leaves only when the server says it has recorded it (or has
 // refused it), and a resend carries the same client_writing_id, so a text that did arrive is never stored twice. After it is recorded the text is read-only
 // and says «Consegnato. Lo corregge il docente.»; a corrected text shows the teacher's words under it (server drawn) and «Scrivi una nuova versione»
-// opens a new box. Nothing here is graded and no model answers (firm rule 1): the teacher corrects.
+// opens a new box. When the task asks for a program (D-445) the lines are counted and Enter keeps the indentation of the line above; Tab moves the focus, as in
+// every box. Nothing here is graded and no model answers (firm rule 1): the teacher corrects.
 export default class extends Controller {
   static targets = ["form", "text", "count", "chars", "status", "send", "cancel", "sent", "sentText", "note", "correction", "again"]
-  static values = { url: String, itemRevision: Number, itemKey: String, preview: Boolean, last: String, labels: Object }
+  static values = { url: String, itemRevision: Number, itemKey: String, preview: Boolean, program: Boolean, last: String, labels: Object }
 
   connect() {
     this.sending = false
@@ -37,7 +38,8 @@ export default class extends Controller {
     if (draft && !this.textTarget.value) this.textTarget.value = draft
   }
 
-  input() {
+  input(event) {
+    if (this.programValue && event?.inputType === "insertLineBreak") this.indent()
     try {
       if (this.textTarget.value) this.storage?.setItem(this.draftKey, this.textTarget.value)
       else this.storage?.removeItem(this.draftKey)
@@ -48,10 +50,18 @@ export default class extends Controller {
     this.count()
   }
 
+  // After Enter in a program: the new line starts where the line above starts, and a box that a long line had moved shows the beginning of the lines again. insertText is one more step of the browser's own undo and stops at maxlength.
+  indent() {
+    const box = this.textTarget
+    const indent = indentAbove(box.value, box.selectionStart)
+    if (indent) document.execCommand("insertText", false, indent)
+    box.scrollLeft = 0
+  }
+
   count() {
     if (!this.hasTextTarget) return
-    const words = countWords(this.textTarget.value)
-    this.countTarget.textContent = words === 1 ? this.labelsValue.one : this.labelsValue.other.replace("%{count}", words)
+    const n = this.programValue ? countLines(this.textTarget.value) : countWords(this.textTarget.value)
+    this.countTarget.textContent = n === 1 ? this.labelsValue.one : this.labelsValue.other.replace("%{count}", n)
     if (this.hasCharsTarget) this.charsTarget.textContent = this.labelsValue.chars.replace("%{n}", this.textTarget.value.length).replace("%{max}", TEXT_MAX)
   }
 

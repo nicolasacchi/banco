@@ -124,6 +124,56 @@ class FreeWritingSystemTest < ApplicationSystemTestCase
     assert_clean "the translation plan"
   end
 
+  # D-445: a program typed on a phone: Enter gives back the indentation of the line above, one step of undo at a time; Tab leaves the box; every space is there after it is sent.
+  test "a program is typed with its indentation, its lines are counted, and it is shown as he wrote it" do
+    program = make_writing_item("math-write-program", lines: [ 3, 12 ], text: "Scrivi un programma che stampa i quadrati dei numeri da 1 a n.",
+                                                      format_it: "Usa Python. Con 2 il programma stampa 1 e 4.", extra: { passage_it: "Il quadrato di un numero è il numero per se stesso." })
+    approve_topic!(make_writing_topic(@topic_revision, [ program ]))
+    visit topic_path
+    assert_selector "#writing-1 .passage-title", text: "Brano"
+    assert_selector "#writing-1 .writing-range", text: "Da 3 a 12 righe. Le righe vuote non contano."
+    box = find("#writing-1-text")
+    box.send_keys("for i in range(3):", :enter, "    if i > 0:", :enter, "    print(\"-- molto lungo, più della riga del telefono --\", i)", :enter, :enter, "print(i)")
+    typed = "for i in range(3):\n    if i > 0:\n        print(\"-- molto lungo, più della riga del telefono --\", i)\n        \n        print(i)"
+    assert_equal typed, box.value
+    assert_selector "[data-writing-target=count]", text: "4 righe"
+    assert_equal typed, page.evaluate_script("localStorage.getItem('banco.wdraft.math-write-program')"), "the draft has the indentation too"
+    assert_equal 0, page.evaluate_script("document.getElementById('writing-1-text').scrollLeft"), "after Enter the beginning of the lines is on the screen"
+    box.send_keys(:tab)
+    assert_equal "Consegna", page.evaluate_script("document.activeElement.textContent.trim()"), "Tab moves the focus out of the box"
+    assert_equal typed, box.value
+    style = page.evaluate_script("(() => { const s = getComputedStyle(document.getElementById('writing-1-text')); return [s.fontFamily, s.whiteSpace, s.fontVariantLigatures]; })()")
+    assert_match(/monospace/, style[0])
+    assert_equal [ "pre", "none" ], style[1..]
+    save_shots("programma-scrive")
+
+    click_button "Consegna"
+    assert_selector "#writing .writing-note", text: "Consegnato. Lo corregge il docente.", wait: 15
+    assert_equal typed, WritingSubmission.sole.text
+    shown = page.evaluate_script("(() => { const p = document.querySelector('.writing-text.is-program'); return { text: p.textContent, font: getComputedStyle(p).fontFamily, scrolls: p.scrollWidth > p.clientWidth, page: document.documentElement.scrollWidth }; })()")
+    assert_equal typed, shown["text"]
+    assert_match(/monospace/, shown["font"])
+    assert shown["scrolls"], "the long line scrolls inside its box"
+    assert_operator shown["page"], :<=, 391, "and never the page"
+    save_shots("programma-consegnato")
+    assert_clean "the program"
+  end
+
+  # BANCO_SHOT_DIR=/some/dir keeps the page as pictures for the eye: the phone, and the desktop in the dark theme.
+  def save_shots(name)
+    return unless (dir = ENV["BANCO_SHOT_DIR"])
+
+    FileUtils.mkdir_p(dir)
+    page.execute_script("const s = document.createElement('style'); s.textContent = '* { transition: none !important } .topbar { position: static !important }'; document.head.appendChild(s); window.scrollTo(0, 0)")
+    page.save_screenshot(File.join(dir, "#{name}-390.png"), full: true)
+    theme = page.evaluate_script("document.documentElement.dataset.theme")
+    page.current_window.resize_to(1280, 900)
+    page.execute_script("document.documentElement.dataset.theme = 'dark'; window.scrollTo(0, 0)")
+    page.save_screenshot(File.join(dir, "#{name}-1280-dark.png"), full: true)
+    page.execute_script("document.documentElement.dataset.theme = '#{theme}'")
+    page.current_window.resize_to(390, 844)
+  end
+
   test "an empty text is not sent and says so; the box fits the phone" do
     visit topic_path
     click_button "Consegna"

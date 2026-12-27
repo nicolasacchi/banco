@@ -35,7 +35,9 @@ export function hyphenPieces(nodes) {
   return out
 }
 
-export function glueFormulas(input) {
+// +units+: how an exercise keeps a number and its unit together too ({ before, after }, items/number_units.js): the unit after a formula, the number before a
+// formula that is only a unit.
+export function glueFormulas(input, units = null) {
   const nodes = hyphenPieces(input)
   if (!nodes.some((node) => node.t === "math")) return nodes
   const out = []
@@ -45,7 +47,7 @@ export function glueFormulas(input) {
     const group = []
     const prev = out[out.length - 1]
     if (prev?.t === "text") {
-      const open = prev.v.match(OPENING)?.[0]
+      const open = prev.v.match(OPENING)?.[0] || units?.before(prev.v, node.v)
       if (open) {
         const before = prev.v.slice(0, prev.v.length - open.length)
         if (before) out[out.length - 1] = { t: "text", v: before }
@@ -57,7 +59,8 @@ export function glueFormulas(input) {
     let rest = null // the text after the closing marks, kept as it was
     const next = nodes[i + 1]
     if (next?.t === "text") {
-      const close = next.v.match(CLOSING)?.[0]
+      const unit = units?.after(next.v) ?? ""
+      const close = unit + (next.v.slice(unit.length).match(CLOSING)?.[0] ?? "")
       if (close) {
         group.push({ t: "text", v: close })
         const after = next.v.slice(close.length)

@@ -79,8 +79,9 @@ module Validation
       "#{base_url}/h/#{token}/lesson-render.html?theme=#{theme}"
     end
 
-    # What the student's item page is made of besides the host: its templates and the stylesheets of the app.
-    ITEM_SOURCES = [ File.expand_path("../../app/javascript/items/*.js", __dir__), File.expand_path("../../app/assets/stylesheets/*.css", __dir__) ].freeze
+    # What the student's item page is made of besides the host: its templates (with what they take from the lessons), the task of a writing item and the stylesheets of the app.
+    ITEM_SOURCES = [ File.expand_path("../../app/javascript/items/*.js", __dir__), File.expand_path("../../app/assets/stylesheets/*.css", __dir__),
+                     File.expand_path("../../app/javascript/lesson/formula_fit.js", __dir__), File.expand_path("../../app/views/topics/_writing_prompt.html.erb", __dir__) ].freeze
 
     # sha256 of what makes an item render differ: the host template and script, the student's item templates and CSS, the markup finder the host shares with the
     # lesson's, and the numbers of the shots. A verdict made under another version needs a new render (Items::ShotRequest).

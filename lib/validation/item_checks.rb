@@ -25,7 +25,6 @@ module Validation
       quote_ref(item.dig("prompt", "quote"), "/prompt/quote", context, findings) if item.dig("prompt", "quote").is_a?(Hash)
       Readability.lint_document(item, "", findings, skip: target_language_keys(item), bilingual: Bilingual.bilingual?(item), stem_max: writing_stem_max(item))
       calculator(item, findings)
-      table_width(item, findings)
       support_method_words(item, findings)
       code_scan(files, findings)
       catalogue_positions(item, findings)
@@ -51,30 +50,16 @@ module Validation
       end
     end
 
-    # ---- W-TABLE-WIDTH (D-412) ------------------------------------------------------
-
-    # The table of an item's prompt (and of each sub item of a testlet), once: a table wider than its box scrolls sideways at 390 px, which the item shots find only
-    # after the revision is stored. An estimate (Validation::TableWidth): the shots stay the authority.
-    def table_width(item, findings)
-      bodies = [ [ "", item ], *Units.of(item).reject { |u| u.path.empty? }.map { |u| [ u.path, u.body ] } ]
-      bodies.each do |path, body|
-        table = body["prompt"]["table"] if body["prompt"].is_a?(Hash)
-        next unless table.is_a?(Hash)
-
-        words = TableWidth.message(table["header"], table["rows"], :item)
-        findings.add("W-TABLE-WIDTH", "#{path}/prompt/table", words, rule: "table-width#{path}") if words
-      end
-    end
-
     # ---- the writing task (D-407) ----------------------------------------------------
 
-    # A short answer with a word range is a writing task: the student writes a text of his own, the teacher corrects it. The range must be a range.
+    # A short answer with a range of words, or of lines for a program (D-445), is a writing task: the student writes a text of his own, the teacher corrects it.
+    # The range must be a range.
     def writing_range(item, findings)
-      min = item["words_min"]
-      max = item["words_max"]
-      return unless min.is_a?(Integer) && max.is_a?(Integer) && min > max
+      length = Writings::Length.of(item)
+      return unless length && length.min > length.max
 
-      findings.add("E-WRITING-RANGE", "/words_min", "words_min #{min} is more than words_max #{max}: the range the student is shown must run from the least to the most", rule: "range")
+      from, to = length.fields.keys
+      findings.add("E-WRITING-RANGE", "/#{from}", "#{from} #{length.min} is more than #{to} #{length.max}: the range the student is shown must run from the least to the most", rule: "range")
     end
 
     # ---- W-STEPS-METHOD (D-216) ------------------------------------------------------
@@ -120,9 +105,9 @@ module Validation
       Bilingual.lint_target(findings, item, lang, known: known, stem_max: writing_stem_max(item))
     end
 
-    # The task text of a writing task (a short answer with a word range) carries the plan of the text: 80 words, not the 60 of an instruction (D-411).
+    # The task text of a writing task carries the plan of the text: 80 words, not the 60 of an instruction (D-411).
     def writing_stem_max(item)
-      Rules.get(:readability, :max_writing_stem_words) if item["kind"] == "short_answer" && item.key?("words_min")
+      Rules.get(:readability, :max_writing_stem_words) if Writings::Length.task?(item)
     end
 
     # ---- E-SKILL-UNKNOWN ---------------------------------------------------------

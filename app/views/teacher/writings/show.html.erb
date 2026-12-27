@@ -11,15 +11,21 @@
     <% if entries.empty? %><%= ui_empty t("teacher.writings.none_#{status}") %><% end %>
     <% entries.each do |entry| %>
       <% submission = entry.submission %>
+      <% length = entry.prompt.length %>
+      <% count = length.program? ? WritingSubmission.count_lines(submission.text) : submission.word_count %>
       <article class="card writing-entry" id="writing-<%= submission.id %>" data-writing-submission="<%= submission.id %>" data-status="<%= status %>">
         <h3><%= entry.subject.name_it %> · <%= entry.topic_title %> · <%= ref_for(entry.item_key) %></h3>
-        <p class="writing-meta"><%= t("teacher.writings.meta", student: student_name(submission.student), at: teacher_time(submission.created_at), words: submission.word_count) %>
-          <% if entry.words_min %><%= t("teacher.writings.range", min: entry.words_min, max: entry.words_max) %><% end %></p>
+        <p class="writing-meta"><%= t("teacher.writings.meta", student: student_name(submission.student), at: teacher_time(submission.created_at), count_it: t("teacher.writings.count.#{length.unit}", n: count)) %>
+          <%= t("teacher.writings.range.#{length.unit}", min: length.min, max: length.max) %></p>
+        <% if entry.prompt.passage %>
+          <h4><%= t("teacher.writings.passage") %></h4>
+          <%= render "teacher/writings/passage", prompt: entry.prompt %>
+        <% end %>
         <h4><%= t("teacher.writings.task") %></h4>
         <p class="prompt" data-writing-task-text><%= entry.task_it %></p>
         <% if entry.notes_it.present? %><p class="writing-task-notes" data-writing-notes><strong><%= t("teacher.writings.notes") %></strong> <%= entry.notes_it %></p><% end %>
         <h4><%= t("teacher.writings.text") %></h4>
-        <%= his_words(submission.text, as: :p, class: "student-text answer-quote writing-text", data: { student_text: true }) %>
+        <%= his_words(submission.text, as: :p, class: "student-text answer-quote #{writing_text_class(length.program?)}", data: { student_text: true }) %>
         <% if entry.correction %>
           <h4><%= t("teacher.writings.correction_done") %></h4>
           <%= his_words(entry.correction.text_it, as: :p, class: "writing-correction-text", data: { writing_correction: true }) %>

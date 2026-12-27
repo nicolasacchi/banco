@@ -4,6 +4,7 @@
 import { el } from "items/dom"
 import { renderInline, renderMarkup } from "items/markup"
 import { softBreaks } from "items/soft_breaks"
+import { hasShortHeads, isAligned } from "items/table_fit"
 import { bare, block, cell, langOf, passageBox, sides, trNode } from "items/bilingual"
 
 // A bilingual item (part.lang, D-402) draws the target text with its Italian translation after it, hidden until the exercise's «Traduzione» (or the
@@ -66,9 +67,11 @@ function quote(data, lang) {
 }
 
 // A table: the target header and cells, and in a bilingual item the Italian of each one under it (`header_it`, `rows_it`, the same shape); no button in
-// a cell. The caption is a pair like the stem (`caption_<lang>` + `caption_it`).
+// a cell. The caption is a pair like the stem (`caption_<lang>` + `caption_it`). Each cell opens with the name of its column, seen only where the rows stack on a phone
+// (items/table_fit.js); a screen reader has it from the header.
 function table(data, lang) {
-  const node = el("table", { class: "data" })
+  const rows = data.rows || []
+  const node = el("table", { class: `data dg-keep${isAligned(rows) ? ` is-aligned${hasShortHeads(rows) ? " has-short-heads" : ""}` : ""}` })
   if (lang) node.setAttribute("lang", lang)
   const caption = sides(data, "caption", lang)
   if (caption?.text) node.appendChild(cell(renderInline(caption.text, el("caption")), caption.italian))
@@ -78,13 +81,20 @@ function table(data, lang) {
   ;(data.header || []).forEach((text, i) => head.appendChild(cell(softBreaks(renderInline(String(text), el("th", { scope: "col" }))), italianHeader[i])))
   node.appendChild(el("thead", {}, head))
   const body = el("tbody")
-  ;(data.rows || []).forEach((row, r) => {
+  rows.forEach((row, r) => {
     const tr = el("tr")
-    row.forEach((text, i) => tr.appendChild(cell(softBreaks(renderInline(String(text), el("td"))), italianRows[r]?.[i])))
+    row.forEach((text, i) => tr.appendChild(cell(softBreaks(renderInline(String(text), el("td", {}, columnName(data.header?.[i])))), italianRows[r]?.[i])))
     body.appendChild(tr)
   })
   node.appendChild(body)
   return el("div", { class: "table-wrap", "data-comment-anchor": "table" }, node)
+}
+
+function columnName(header) {
+  if (String(header ?? "").trim() === "") return null
+  const name = renderInline(String(header), el("span", { class: "cell-label", "aria-hidden": "true" }))
+  name.appendChild(document.createTextNode(": "))
+  return name
 }
 
 // The figure is an <img>: its alt is the target text, and the Italian of the description is a line under it.
