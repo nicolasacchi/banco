@@ -2,11 +2,13 @@
 # (AgentSession#model); a correction of the operator shows next to the declared model, and a review by a session on
 # the same model as an author is marked «non indipendente» (it does not count for any gate).
 module ProvenanceHelper
-  # "claude-opus-5-5", or "claude-opus-5-5 (dichiarato: claude-sonnet-5-5, corretto dall'operatore: reason)".
+  # "claude-opus-5-5", or "claude-opus-5-5 (dichiarato: claude-sonnet-5-5, corretto dall'operatore: reason)"; a reader of the operator's
+  # exception (D-446) says that its model is the author's.
   def session_model_text(session)
-    return session.model.to_s unless session.corrected?
+    return t("teacher.provenance.corrected", model: session.model, declared: session.declared_model, reason: session.correction.reason) if session.corrected?
+    return t("teacher.provenance.same_model", model: session.model) if Providers.same_model_allowed?(session)
 
-    t("teacher.provenance.corrected", model: session.model, declared: session.declared_model, reason: session.correction.reason)
+    session.model.to_s
   end
 
   # The pill «non indipendente», or nil when the row counts.

@@ -62,7 +62,7 @@ class LessonSessions
   end
 
   # Whether +revision+ has a review that counts (D-316): the rule of Providers.counting, from the rows read together.
-  def reviewed?(revision) = @rows.reviewers(revision.id).any? { |session| Providers.independent?(session, model_authors(revision)) }
+  def reviewed?(revision) = @rows.reviewers(revision.id).any? { |session| Providers.counts?(session, model_authors(revision)) }
 
   # The newest approved revision of the lesson before +revision+, when it has a review on record that was independent
   # of the authors it faced (the delta since its own base, else every author up to it); nil otherwise (no fallback to an

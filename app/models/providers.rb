@@ -45,11 +45,23 @@ module Providers
     authors.none? { |a| model_key(a.model) == mine }
   end
 
+  # The operator's exception (D-446): a session opened in one of `same_model_windows` may read, in its role, what its own model wrote.
+  # Judged on the moment the session was opened, so what it filed goes on counting after the window has closed.
+  def same_model_allowed?(session)
+    Array(config["same_model_windows"]).any? do |w|
+      model_key(w["model"]) == model_key(session.model) && w["roles"].include?(session.role) &&
+        session.created_at && session.created_at >= Time.iso8601(w["from"]) && session.created_at < Time.iso8601(w["until"])
+    end
+  end
+
+  # Whether what +session+ filed on a lesson or an exercise of +authors+ counts for the gates.
+  def counts?(session, authors) = independent?(session, authors) || same_model_allowed?(session)
+
   # The review or solve rows (ItemReview, BlindSolve, LessonReview, PageReview, ExamReview) that count, among +rows+ on +thing+
   # (an Item, a Lesson, a Page or an Exam): the ones whose session is independent of every author of the thing. On a Lesson (D-374)
   # and on an Item (D-391) the authors are ItemSessions#model_authors of the revision the row reviewed: those after the last
   # approved, independently reviewed base, else every author. +revision+: the item or lesson revision of every row, when the caller has it
-  # (else each row's own is read).
+  # (else each row's own is read). On those two a row of the operator's exception counts too (D-446).
   def counting(rows, thing, revision: nil)
     rows = rows.to_a
     return rows if rows.empty?
@@ -59,7 +71,7 @@ module Providers
       by_revision = {}
       counted = rows.select do |row|
         reviewed = revision || (thing.is_a?(Lesson) ? row.lesson_revision : row.item_revision)
-        independent?(row.agent_session, by_revision[reviewed.id] ||= sessions.model_authors(reviewed))
+        counts?(row.agent_session, by_revision[reviewed.id] ||= sessions.model_authors(reviewed))
       end
       return counted
     end
@@ -95,7 +107,7 @@ module Providers
         ItemSessions.for(item).sessions(rule["different_model_from"])
       end
       mine = model_key(session.model)
-      same = authors.find { |a| model_key(a.model) == mine }
+      same = authors.find { |a| model_key(a.model) == mine } unless (item.is_a?(Lesson) || item.is_a?(Item)) && same_model_allowed?(session)
       return "a #{session.role} must run on a different model than every author of the item: both are #{session.model.inspect}" if same
     end
     if rule["allow_models"] && !Array(rule["allow_models"]).any? { |p| File.fnmatch?(p.downcase, model_key(session.model)) }
