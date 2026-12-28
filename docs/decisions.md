@@ -448,6 +448,7 @@ Entry format: `## D-NNN · date · title`, then Design ref, Design said, We do, 
 | D-443 | 2026-12-27 | the form «radical_simplified» judges every product, every sum and every root of the answer by its exact worth: `x√(8x)` and the question copied as it was, `(√5+√2)²`, are no longer «Corretto» but «right value, form not reached»; `√(x²+1)` and `x√2 + x²√2`, which are finished, are no longer sent back | implemented |
 | D-444 | 2026-12-27 | three small things the authors of the new lessons met in a matching: an Italian that says the same word as the target text is no longer drawn («la parada» = «la parada»), the line of the pair that is off does not double the quotation marks, «ogni voce» is «ogni riga» | implemented |
 | D-445 | 2026-12-27 | operator · the pieces that were missing inside the lessons: a skill of a topic may have 6 exercises instead of 4; a writing task may ask for a program (`lines_min`, `lines_max`) and may be about a text (`passage_it`); on the student's pages a number and its unit stay on one line, the table of an exercise stacks on a phone when it is too wide, an exercise that says how to answer is not told it twice | implemented |
+| D-446 | 2026-12-28 | operator · a bounded exception to D-070: from 28 December 13:00 to 30 December 00:00 UTC a session on claude-opus-5-6 may review and blind-solve the lessons and exercises that claude-opus-5-6 wrote, and it counts for the gates; never a base, not for exam papers and free pages; the teacher reads that the model is the author's | implemented |
 
 ## D-001 · 2026-10-02 · operator G · diagnosis grading is hybrid
 
@@ -5862,3 +5863,17 @@ coordinates, `AUT` with its shape): a student with devtools could read which sha
 - **Status:** implemented.
 - **Back-port:** `AGENTS.md`, the briefs `practice-item` (14) and `topic` (3), `docs/{course,api,validation,ui}.md`, `config/banco/error_codes.yml` (55), `config/banco/changelog.yml`.
 - **Tests:** `test/validation/writing_task_test.rb`, `test/integration/free_writing_test.rb`, `test/system/free_writing_test.rb` (Chrome: a program typed on a phone), `test/system/exercise_phone_test.rb` (Chrome: tables, units, the box of a number), `test/validation/item_render_runner_test.rb`, `test/javascript/items/{writing,number_units,exercise_number}.test.mjs`.
+
+## D-446 · 2026-12-28 · operator · a bounded exception: Opus 5.6 reads what Opus 5.6 wrote
+
+- **What happened:** the readers of the wave «the pieces that were missing inside the lessons» (claude-sonnet-5-6, D-070) could no longer run: the account's login had expired and its limit ended on 1 January. 35 topics had been read and were ready; the other 31 had every correction done and missed only the reading.
+- **The operator decided:** «fai un giro con opus e siamo a posto»; told that the authors are Opus 5.6 and that the server refuses a reader of the same model, «use claude-opus-5-6».
+- **Design ref:** A-08, D-070 (another model than the author), D-316 (the true model of a session), D-374 and D-391 (the base), D-059 (the teacher decides).
+- **We do:** `same_model_windows` in `config/banco/providers.yml` names one model, its roles (reviewer, blind solver) and a window of time, 28 December 13:00 to 30 December 00:00 UTC. A session **opened** in the window may review or blind-solve a lesson or an exercise written by its own model, and what it files counts for `Review::Gate` and `Approval::TopicGate`, after the window too (`Providers.same_model_allowed?`, `Providers.counts?`).
+  - The model is declared as it is. The teacher's pages write it out: «lo stesso modello di chi scrive, in un'altra sessione: l'ha deciso l'operatore».
+  - What stays: another session than the author's (`E-SESSION-NOT-INDEPENDENT`), a blind solver that never sees the key, the mechanical validation, the drawing of the lesson, the teacher's approval.
+  - `Providers.independent?` does not change: such a reading is not independent, so an approved revision that has no other one is no base for the next change (D-374, D-391). Exam papers and free pages keep the rule.
+- **Why a window and not a new rule:** the reason is an account, not a judgement on readers. When it closes, the usual rule is back with nothing to undo.
+- **Cost:** the same model shares the blind spots of the author; a mistake it makes twice in the same way is not seen by this reading. The 31 topics can be read again by another model later: their next revision asks for it anyway.
+- **Status:** implemented.
+- **Tests:** `test/integration/same_model_window_test.rb`.

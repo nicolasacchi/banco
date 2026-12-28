@@ -14,6 +14,16 @@
 #
 # The student's text has no decision number and no jargon; it is second person and never blames. Newest first is the order of the pages, not of this file.
 entries:
+  - id: missing-pieces-inside-lessons
+    date: 2026-12-28
+    audience: [student, teacher]
+    kind: content
+    decisions: [D-445, D-446]
+    link: /subjects
+    title_it: "Dentro le lezioni ci sono i pezzi che mancavano"
+    body_it: "Per esempio: la mole e la molarità, le forze tra le molecole, l'angolo che trovi dall'arco, il tasso che trovi dal montante, la scaletta di un tema. Molti argomenti hanno anche esercizi nuovi. Quello che hai già fatto resta fatto."
+    title_en: "The missing pieces are now inside the lessons"
+    body_en: "For example: the mole and molarity, the forces between molecules, the angle you find from the arc, the rate you find from the final amount, the outline of an essay. Many topics have new exercises too. What you have already done stays done."
   - id: programs-and-tables-on-the-phone
     date: 2026-12-27
     audience: [student, teacher]

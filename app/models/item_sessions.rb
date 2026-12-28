@@ -99,7 +99,7 @@ class ItemSessions
   def worked?(revision) = [ ItemReview, BlindSolve ].all? { |klass| counting?(klass, revision) }
 
   # Whether a row of +klass+ (ItemReview, BlindSolve) on +revision+ counts: the rule of Providers.counting, from the rows read together.
-  def counting?(klass, revision) = @rows.filed(klass, revision.id).any? { |session| Providers.independent?(session, model_authors(revision)) }
+  def counting?(klass, revision) = @rows.filed(klass, revision.id).any? { |session| Providers.counts?(session, model_authors(revision)) }
 
   # Whether anybody filed a row of +klass+ on +revision+, counting or not.
   def filed?(klass, revision) = @rows.filed(klass, revision.id).any?

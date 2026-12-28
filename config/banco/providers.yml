@@ -19,6 +19,13 @@ families:
   mistral: [ "mistral*", "mixtral*", "codestral*" ]
   meta: [ "llama*", "meta/*" ]
 
+# The operator's exception to `different_model_from: author` below (D-446): a reviewer or blind-solver session opened in
+# this window, on this model, may read a lesson or an exercise written by the same model, and what it files counts for the
+# gates. It must still be another session, with nothing of the author's in front of it, and the teacher's pages say that the
+# model is the author's. It never makes a base (D-374, D-391). Outside the window the rule is the usual one, by itself.
+same_model_windows:
+  - { model: claude-opus-5-6, roles: [ reviewer, solver ], from: "2026-12-28T13:00:00Z", until: "2026-12-30T00:00:00Z", decision: D-446 }
+
 roles:
   author: {}
   verifier: {}
