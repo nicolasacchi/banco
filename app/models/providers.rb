@@ -45,7 +45,7 @@ module Providers
     authors.none? { |a| model_key(a.model) == mine }
   end
 
-  # The operator's exception (D-446): a session opened in one of `same_model_windows` may read, in its role, what its own model wrote.
+  # The operator's exception (D-446, D-447): a session opened in one of `same_model_windows` may read, in its role, what its own model wrote.
   # Judged on the moment the session was opened, so what it filed goes on counting after the window has closed.
   def same_model_allowed?(session)
     Array(config["same_model_windows"]).any? do |w|

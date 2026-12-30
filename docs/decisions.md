@@ -449,6 +449,7 @@ Entry format: `## D-NNN · date · title`, then Design ref, Design said, We do, 
 | D-444 | 2026-12-27 | three small things the authors of the new lessons met in a matching: an Italian that says the same word as the target text is no longer drawn («la parada» = «la parada»), the line of the pair that is off does not double the quotation marks, «ogni voce» is «ogni riga» | implemented |
 | D-445 | 2026-12-27 | operator · the pieces that were missing inside the lessons: a skill of a topic may have 6 exercises instead of 4; a writing task may ask for a program (`lines_min`, `lines_max`) and may be about a text (`passage_it`); on the student's pages a number and its unit stay on one line, the table of an exercise stacks on a phone when it is too wide, an exercise that says how to answer is not told it twice | implemented |
 | D-446 | 2026-12-28 | operator · a bounded exception to D-070: from 28 December 13:00 to 30 December 00:00 UTC a session on claude-opus-5-6 may review and blind-solve the lessons and exercises that claude-opus-5-6 wrote, and it counts for the gates; never a base, not for exam papers and free pages; the teacher reads that the model is the author's | implemented |
+| D-447 | 2026-12-30 | operator · the exception of D-446 opened again, from 30 December 12:00 to 1 January 00:00 UTC, for the exercises and lessons whose minor notes are being settled; the same limits | implemented |
 
 ## D-001 · 2026-10-02 · operator G · diagnosis grading is hybrid
 
@@ -5875,5 +5876,16 @@ coordinates, `AUT` with its shape): a student with devtools could read which sha
   - `Providers.independent?` does not change: such a reading is not independent, so an approved revision that has no other one is no base for the next change (D-374, D-391). Exam papers and free pages keep the rule.
 - **Why a window and not a new rule:** the reason is an account, not a judgement on readers. When it closes, the usual rule is back with nothing to undo.
 - **Cost:** the same model shares the blind spots of the author; a mistake it makes twice in the same way is not seen by this reading. The 31 topics can be read again by another model later: their next revision asks for it anyway.
+- **Status:** implemented.
+- **Tests:** `test/integration/same_model_window_test.rb`.
+
+## D-447 · 2026-12-30 · operator · the exception of D-446, opened again until 1 January
+
+- **What happened:** the operator asked to settle the minor notes on approved exercises («sistema anche le 130 annotazioni minori»), then the ones that are open in the other topics too. Every corrected exercise has to be read and solved again; the window of D-446 had closed the night before, and the login of the usual reader (claude-sonnet-5-6) was still expired.
+- **The operator decided:** offered Opus 5.6 again, Grok (another model, never tried as a reader) or waiting for Sonnet 5.6, he answered «usa opus 5.6».
+- **Design ref:** D-446, D-070, D-316, D-391.
+- **We do:** a second row of `same_model_windows` in `config/banco/providers.yml`: the same model and roles, sessions opened from 30 December 12:00 to 1 January 00:00 UTC. Between the two windows and after the second the usual rule holds. Everything D-446 says of the limits is the same: another session, the model declared as it is, never a base, not for exam papers and free pages.
+  - The line on the teacher's pages no longer names a decision's number: «lo stesso modello di chi scrive, in un'altra sessione: l'ha deciso l'operatore».
+- **Cost:** as in D-446. A third time would ask for a rule, not for a window.
 - **Status:** implemented.
 - **Tests:** `test/integration/same_model_window_test.rb`.

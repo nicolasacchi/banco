@@ -105,7 +105,7 @@ not against intent: the model is declared, not proven.
   base, every author of the item. The refusal and the read-time counting use the same function, so `Review::Gate` and
   `Approval::TopicGate` see the delta. Grader: Claude only (`E-PROVIDER-NOT-ALLOWED`). Reviewer and solver receive item
   text only; the grader reads the student's answers.
-- The operator's exception (D-446): `same_model_windows` in `config/banco/providers.yml` names a model, its roles and a window of
+- The operator's exception (D-446, D-447): `same_model_windows` in `config/banco/providers.yml` names a model, its roles and a window of
   time; a session opened in it may review or solve a lesson or an exercise of its own model, and it counts (`Providers.counts?`).
   It is never a base, exam papers and free pages keep the rule, and the teacher's pages say that the model is the author's.
 - `banco review open|submit REV`: `review open` also reads without a session (D-158); `banco.review/1` with the 11-point checklist. Refused:

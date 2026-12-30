@@ -3,7 +3,7 @@
 # the same model as an author is marked «non indipendente» (it does not count for any gate).
 module ProvenanceHelper
   # "claude-opus-5-5", or "claude-opus-5-5 (dichiarato: claude-sonnet-5-5, corretto dall'operatore: reason)"; a reader of the operator's
-  # exception (D-446) says that its model is the author's.
+  # exception (D-446, D-447) says that its model is the author's.
   def session_model_text(session)
     return t("teacher.provenance.corrected", model: session.model, declared: session.declared_model, reason: session.correction.reason) if session.corrected?
     return t("teacher.provenance.same_model", model: session.model) if Providers.same_model_allowed?(session)
