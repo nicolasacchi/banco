@@ -2,7 +2,7 @@ require "test_helper"
 require_relative "../support/course_rows"
 require_relative "../support/topic_world"
 
-# D-446: the operator's exception to «another model than the author». A reviewer or blind-solver session opened in a window of
+# D-446, D-447: the operator's exception to «another model than the author». A reviewer or blind-solver session opened in a window of
 # `same_model_windows` may read a lesson or an exercise of its own model and counts for the gates; nothing else moves.
 class SameModelWindowTest < ActionDispatch::IntegrationTest
   include CourseRows
@@ -58,6 +58,8 @@ class SameModelWindowTest < ActionDispatch::IntegrationTest
       assert_match(/different model/, refusal(late, @item, @item_revision))
       assert_not Providers.counting([ review_lesson!(@lesson_revision, session: late) ], @lesson).any?
     end
+    assert Providers.counts?(session!(:reviewer, OPUS, at: Time.utc(2026, 12, 30, 12)), [ @author ]), "the second window (D-447)"
+    assert_not Providers.counts?(session!(:reviewer, OPUS, at: Time.utc(2027, 1, 1)), [ @author ]), "and its end"
     other = session!(:author, "claude-opus-5-5")
     assert_not Providers.counts?(session!(:reviewer, "claude-opus-5-5", at: INSIDE), [ other ])
     assert_not Providers.same_model_allowed?(session!(:author, OPUS, at: INSIDE))
